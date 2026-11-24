@@ -22,6 +22,7 @@ internal sealed class FakeErgConnection(
     private readonly TaskCompletionSource _waitingForever = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private int _pendingSegments;
     private bool _reconnectDuringNextSegment;
+    private bool _failToClose;
 
     public string SerialNumber { get; } = serialNumber;
 
@@ -111,8 +112,21 @@ internal sealed class FakeErgConnection(
         return scripted.Measurement;
     }
 
+    public int DisposeCount { get; private set; }
+
+    public void WillFailToClose()
+    {
+        _failToClose = true;
+    }
+
     public ValueTask DisposeAsync()
     {
+        DisposeCount++;
+        if (_failToClose)
+        {
+            throw new IOException($"{Machine} could not be closed.");
+        }
+
         IsDisposed = true;
         ChangeState(ErgConnectionState.Disconnected);
         return ValueTask.CompletedTask;
