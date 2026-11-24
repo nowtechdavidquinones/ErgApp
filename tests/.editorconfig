@@ -1,0 +1,4 @@
+[*.cs]
+
+# Los tests se nombran Metodo_Escenario_ResultadoEsperado
+dotnet_diagnostic.CA1707.severity = none
