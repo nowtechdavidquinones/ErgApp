@@ -7,8 +7,8 @@ package="com.companyname.ergapp.app"
 mkdir -p "$out"
 
 dismiss_system_dialogs() { python3 .github/scripts/tap_text.py "Wait" >/dev/null 2>&1 || true; }
-shot() { sleep 2; dismiss_system_dialogs; adb exec-out screencap -p > "$out/$1.png"; }
-tap() { dismiss_system_dialogs; python3 .github/scripts/tap_text.py "$1" || adb exec-out uiautomator dump /dev/tty > "$out/ui-missing-$(echo "$1" | tr -c 'A-Za-z0-9' '_').xml"; sleep 1; }
+shot() { sleep 2; dismiss_system_dialogs; adb exec-out screencap -p > "$out/$1.png"; echo "$1 pid=$(adb shell pidof "$package")" >> "$out/steps.txt"; }
+tap() { echo "tap $1 pid=$(adb shell pidof "$package")" >> "$out/steps.txt"; dismiss_system_dialogs; python3 .github/scripts/tap_text.py "$1" || adb exec-out uiautomator dump /dev/tty > "$out/ui-missing-$(echo "$1" | tr -c 'A-Za-z0-9' '_').xml"; sleep 1; }
 scroll_down() { adb shell input swipe 540 1900 540 700 400; }
 
 adb shell cmd uimode night yes
@@ -57,6 +57,8 @@ tap "Ajustes"
 shot 07-ajustes
 tap "class:android.widget.Switch"
 shot 07b-simuladas-activadas
+sleep 5
+shot 07c-cinco-segundos-despues
 tap "Entreno"
 tap "Empezar de cero"
 adb shell input swipe 540 700 540 2000 300
