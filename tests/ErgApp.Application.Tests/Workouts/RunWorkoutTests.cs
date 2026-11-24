@@ -89,7 +89,29 @@ public sealed class RunWorkoutTests
         Assert.Empty(_repository.Saved);
     }
 
-    private Task<CompletedWorkout> Execute(CancellationToken cancellationToken)
+    [Fact]
+    public async Task ExecuteAsync_ReportsWhenAMachineReconnectsButNotWhenItIsClosedAtTheEnd()
+    {
+        await using FakeErgConnection ski = new(MachineType.SkiErg, _clock, s_skiDevice.SerialNumber);
+        await using FakeErgConnection row = new(MachineType.RowErg, _clock, s_rowDevice.SerialNumber);
+        ski.WillReconnectDuringNextSegment();
+        ski.WillComplete(Measurement());
+        row.WillComplete(Measurement());
+        ConnectBoth(ski, row);
+        RecordingProgress<ErgConnectionChange> changes = new();
+
+        await Execute(CancellationToken.None, changes);
+
+        Assert.Equal(
+            [
+                new ErgConnectionChange(MachineType.SkiErg, s_skiDevice.SerialNumber, ErgConnectionState.Reconnecting),
+                new ErgConnectionChange(MachineType.SkiErg, s_skiDevice.SerialNumber, ErgConnectionState.Connected),
+            ],
+            changes.Reports);
+        Assert.True(ski.IsDisposed);
+    }
+
+    private Task<CompletedWorkout> Execute(CancellationToken cancellationToken, IProgress<ErgConnectionChange>? connectionChanges = null)
     {
         WorkoutPreparer preparer = new(_connector, ErgConnectionRetryOptions.Default, _clock, NullLogger<WorkoutPreparer>.Instance);
         RunWorkout runWorkout = new(preparer, new WorkoutRunner(_clock), _repository);
@@ -99,7 +121,7 @@ public sealed class RunWorkoutTests
             [MachineType.RowErg] = s_rowDevice,
         };
 
-        return runWorkout.ExecuteAsync(s_skiAndRow, selection, progress: null, cancellationToken);
+        return runWorkout.ExecuteAsync(s_skiAndRow, selection, progress: null, connectionChanges, cancellationToken);
     }
 
     private void ConnectBoth(FakeErgConnection ski, FakeErgConnection row)

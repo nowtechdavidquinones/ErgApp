@@ -12,9 +12,11 @@ public sealed class RunWorkout(WorkoutPreparer preparer, WorkoutRunner runner, I
         WorkoutPlan plan,
         IReadOnlyDictionary<MachineType, DiscoveredErg> selectedErgs,
         IProgress<WorkoutProgress>? progress,
+        IProgress<ErgConnectionChange>? connectionChanges,
         CancellationToken cancellationToken)
     {
         await using ConnectedErgs ergs = await preparer.ConnectAsync(plan, selectedErgs, cancellationToken);
+        using IDisposable reporting = ErgConnectionReporter.Start(ergs.Connections, connectionChanges);
         CompletedWorkout workout = await runner.RunAsync(plan, ergs.Connections, progress, cancellationToken);
         await repository.SaveAsync(workout, cancellationToken);
         return workout;
