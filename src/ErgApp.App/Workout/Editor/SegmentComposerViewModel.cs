@@ -1,0 +1,184 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+
+using CommunityToolkit.Mvvm.ComponentModel;
+
+using ErgApp.Domain.Machines;
+using ErgApp.Domain.Measures;
+using ErgApp.Domain.Workouts;
+
+namespace ErgApp.App.Workout.Editor;
+
+public sealed partial class SegmentComposerViewModel : ObservableObject
+{
+    private static readonly string[] s_timeFormats = [@"m\:ss", @"mm\:ss", @"h\:mm\:ss"];
+
+    public SegmentComposerViewModel()
+    {
+        Activities =
+        [
+            new("Remo", (int)ActivityKind.Row, ChooseActivity),
+            new("Ski", (int)ActivityKind.Ski, ChooseActivity),
+            new("Bici", (int)ActivityKind.Bike, ChooseActivity),
+            new("Correr", (int)ActivityKind.Run, ChooseActivity),
+            new("Otra", (int)ActivityKind.Other, ChooseActivity),
+        ];
+        Targets =
+        [
+            new("Metros", (int)TargetKind.Meters, ChooseTarget),
+            new("Tiempo", (int)TargetKind.Time, ChooseTarget),
+            new("Calorías", (int)TargetKind.Calories, ChooseTarget),
+        ];
+        OtherName = string.Empty;
+        AmountText = string.Empty;
+        ChooseActivity(Activities[0]);
+        ChooseTarget(Targets[0]);
+    }
+
+    public IReadOnlyList<OptionViewModel> Activities { get; }
+
+    public IReadOnlyList<OptionViewModel> Targets { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsOtherActivity))]
+    public partial ActivityKind Activity { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AmountPlaceholder), nameof(AmountUnit))]
+    public partial TargetKind Target { get; private set; }
+
+    [ObservableProperty]
+    public partial string OtherName { get; set; }
+
+    [ObservableProperty]
+    public partial string AmountText { get; set; }
+
+    public bool IsOtherActivity => Activity == ActivityKind.Other;
+
+    public string AmountPlaceholder => Target switch
+    {
+        TargetKind.Time => "Minutos o m:ss (2:00)",
+        TargetKind.Calories => "Calorías",
+        _ => "Metros",
+    };
+
+    public string AmountUnit => Target switch
+    {
+        TargetKind.Time => "min",
+        TargetKind.Calories => "cal",
+        _ => "m",
+    };
+
+    public bool TryBuild([NotNullWhen(true)] out WorkoutSegment? segment, [NotNullWhen(false)] out string? problem)
+    {
+        segment = null;
+        if (!TryBuildActivity(out SegmentActivity? activity, out problem) || !TryBuildTarget(out SegmentTarget? target, out problem))
+        {
+            return false;
+        }
+
+        segment = new WorkoutSegment(activity, target);
+        return true;
+    }
+
+    private void ChooseActivity(OptionViewModel option)
+    {
+        Select(Activities, option);
+        Activity = (ActivityKind)option.Value;
+        bool isMachine = Activity is ActivityKind.Row or ActivityKind.Ski or ActivityKind.Bike;
+        Targets[(int)TargetKind.Calories].IsAvailable = isMachine;
+        if (!isMachine && Target == TargetKind.Calories)
+        {
+            ChooseTarget(Targets[(int)TargetKind.Meters]);
+        }
+    }
+
+    private void ChooseTarget(OptionViewModel option)
+    {
+        if (!option.IsAvailable)
+        {
+            return;
+        }
+
+        Select(Targets, option);
+        Target = (TargetKind)option.Value;
+        AmountText = Target switch
+        {
+            TargetKind.Time => "2:00",
+            TargetKind.Calories => "20",
+            _ => "500",
+        };
+    }
+
+    private bool TryBuildActivity([NotNullWhen(true)] out SegmentActivity? activity, [NotNullWhen(false)] out string? problem)
+    {
+        problem = null;
+        activity = Activity switch
+        {
+            ActivityKind.Row => new ErgActivity(MachineType.RowErg),
+            ActivityKind.Ski => new ErgActivity(MachineType.SkiErg),
+            ActivityKind.Bike => new ErgActivity(MachineType.BikeErg),
+            ActivityKind.Run => new ManualActivity("Correr"),
+            _ => string.IsNullOrWhiteSpace(OtherName) ? null : new ManualActivity(OtherName.Trim()),
+        };
+
+        if (activity is null)
+        {
+            problem = "Escribe qué actividad es (burpees, comba…).";
+            return false;
+        }
+
+        return true;
+    }
+
+    private bool TryBuildTarget([NotNullWhen(true)] out SegmentTarget? target, [NotNullWhen(false)] out string? problem)
+    {
+        target = null;
+        problem = null;
+        string amount = AmountText.Trim();
+        switch (Target)
+        {
+            case TargetKind.Time when TryReadDuration(amount, out TimeSpan duration):
+                target = new TimeTarget(duration);
+                return true;
+            case TargetKind.Calories when TryReadPositive(amount, out int calories):
+                target = new CaloriesTarget(calories);
+                return true;
+            case TargetKind.Meters when TryReadPositive(amount, out int meters):
+                target = new DistanceTarget(Distance.FromMeters(meters));
+                return true;
+            default:
+                problem = Target switch
+                {
+                    TargetKind.Time => "Escribe el tiempo en minutos (2) o en m:ss (1:30).",
+                    TargetKind.Calories => "Escribe unas calorías mayores que cero.",
+                    _ => "Escribe unos metros mayores que cero.",
+                };
+                return false;
+        }
+    }
+
+    private static bool TryReadDuration(string text, out TimeSpan duration)
+    {
+        if (TryReadPositive(text, out int minutes))
+        {
+            duration = TimeSpan.FromMinutes(minutes);
+            return true;
+        }
+
+        return TimeSpan.TryParseExact(text, s_timeFormats, CultureInfo.InvariantCulture, out duration) && duration > TimeSpan.Zero;
+    }
+
+    private static bool TryReadPositive(string text, out int value)
+    {
+        return int.TryParse(text, NumberStyles.Integer, CultureInfo.CurrentCulture, out value) && value > 0;
+    }
+
+    private static void Select(IReadOnlyList<OptionViewModel> options, OptionViewModel chosen)
+    {
+        foreach (OptionViewModel option in options)
+        {
+            option.IsSelected = ReferenceEquals(option, chosen);
+        }
+    }
+}
