@@ -23,6 +23,17 @@
                 </VerticalStackLayout>
             </Border>
 
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Pruebas" Style="{StaticResource Kicker}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label Grid.Column="0" Text="Máquinas simuladas" FontFamily="BarlowSemiBold" FontSize="17" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" IsToggled="{Binding UsesSimulatedErgs}" />
+                    </Grid>
+                    <Label Text="Al buscar PM5 aparecen un remo, un ski y una bici de mentira que hacen los tramos solos. Sirve para probar la app sin máquinas." Style="{StaticResource Hint}" />
+                </VerticalStackLayout>
+            </Border>
+
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

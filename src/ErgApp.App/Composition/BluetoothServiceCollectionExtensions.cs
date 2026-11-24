@@ -1,6 +1,8 @@
 using ErgApp.App.Bluetooth;
 using ErgApp.Application.Ergs;
+using ErgApp.App.Settings;
 using ErgApp.Infrastructure.Bluetooth;
+using ErgApp.Infrastructure.Simulation;
 
 using Plugin.BLE;
 using Plugin.BLE.Abstractions.Contracts;
@@ -15,8 +17,14 @@ public static class BluetoothServiceCollectionExtensions
         services.AddSingleton<IAdapter>(provider => provider.GetRequiredService<IBluetoothLE>().Adapter);
         services.AddSingleton<IBluetoothReadiness, BluetoothReadiness>();
         services.AddSingleton(Pm5ReconnectionOptions.Default);
-        services.AddSingleton<IErgScanner, Pm5ErgScanner>();
-        services.AddSingleton<IErgConnector, Pm5ErgConnector>();
+        services.AddSingleton<Pm5ErgScanner>();
+        services.AddSingleton<Pm5ErgConnector>();
+        services.AddSingleton<SimulatedErgScanner>();
+        services.AddSingleton<SimulatedErgConnector>();
+        services.AddSingleton<ISimulationSettings, SimulationSettings>();
+        services.AddSingleton<ISimulationSwitch>(provider => provider.GetRequiredService<ISimulationSettings>());
+        services.AddSingleton<IErgScanner, SwitchableErgScanner>();
+        services.AddSingleton<IErgConnector, SwitchableErgConnector>();
         return services;
     }
 }
