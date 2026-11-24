@@ -4,64 +4,40 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-using ErgApp.Domain.Machines;
-using ErgApp.Domain.Measures;
+using ErgApp.App.Workout.Editor;
 using ErgApp.Domain.Workouts;
 
 namespace ErgApp.App.Workout;
 
-public sealed partial class WorkoutEditorViewModel : ObservableObject
+public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHost
 {
-    private const string ManualOption = "Manual";
-    private const int AmrapIndex = 1;
-
-    private readonly List<WorkoutBlock> _closedBlocks = [];
-    private readonly List<WorkoutSegment> _currentSegments = [];
+    private const string EmptyPlanHint = "Añade el primer tramo con «+ Tramo».";
 
     public WorkoutEditorViewModel()
     {
-        ManualName = "Correr";
-        MetersText = "500";
-        SecondsText = "60";
-        CaloriesText = "20";
-        RoundsText = "1";
         TimeCapMinutesText = string.Empty;
         CountTransitions = true;
-        Problem = "Añade los tramos del entreno.";
+        Problem = EmptyPlanHint;
+        Overview = string.Empty;
+        Blocks.Add(new BlockEditorViewModel(this));
+        Rebuild();
     }
 
     public event EventHandler? PlanChanged;
 
-    public IReadOnlyList<string> ActivityOptions { get; } = [.. Enum.GetNames<MachineType>(), ManualOption];
+    public ObservableCollection<BlockEditorViewModel> Blocks { get; } = [];
 
-    public IReadOnlyList<string> ScoringOptions { get; } = ["Por tiempo", "AMRAP"];
-
-    public ObservableCollection<string> Lines { get; } = [];
+    public SegmentComposerViewModel Composer { get; } = new();
 
     public WorkoutPlan? Plan { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsManualSelected), nameof(IsMachineSelected))]
-    public partial int SelectedActivityIndex { get; set; }
+    [NotifyPropertyChangedFor(nameof(IsForTime), nameof(TimeCapPlaceholder))]
+    public partial bool IsAmrap { get; private set; }
 
-    [ObservableProperty]
-    public partial string ManualName { get; set; }
+    public bool IsForTime => !IsAmrap;
 
-    [ObservableProperty]
-    public partial string MetersText { get; set; }
-
-    [ObservableProperty]
-    public partial string SecondsText { get; set; }
-
-    [ObservableProperty]
-    public partial string CaloriesText { get; set; }
-
-    [ObservableProperty]
-    public partial string RoundsText { get; set; }
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsAmrap), nameof(IsForTime))]
-    public partial int SelectedScoringIndex { get; set; }
+    public string TimeCapPlaceholder => IsAmrap ? "Duración del AMRAP" : "Tiempo límite (opcional)";
 
     [ObservableProperty]
     public partial string TimeCapMinutesText { get; set; }
@@ -72,128 +48,82 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject
     [ObservableProperty]
     public partial string? Problem { get; set; }
 
-    public bool IsManualSelected => ActivityOptions[SelectedActivityIndex] == ManualOption;
+    [ObservableProperty]
+    public partial string Overview { get; private set; }
 
-    public bool IsMachineSelected => !IsManualSelected;
+    void IBlockHost.OnBlockChanged() => Rebuild();
 
-    public bool IsAmrap => SelectedScoringIndex == AmrapIndex;
+    void IBlockHost.Remove(BlockEditorViewModel block)
+    {
+        if (Blocks.Count > 1)
+        {
+            Blocks.Remove(block);
+            Rebuild();
+        }
+    }
 
-    public bool IsForTime => !IsAmrap;
+    void IBlockHost.StartComposing(BlockEditorViewModel block)
+    {
+        foreach (BlockEditorViewModel candidate in Blocks)
+        {
+            candidate.IsComposing = ReferenceEquals(candidate, block);
+        }
+    }
 
-    partial void OnSelectedScoringIndexChanged(int value) => Rebuild();
+    void IBlockHost.StopComposing()
+    {
+        foreach (BlockEditorViewModel block in Blocks)
+        {
+            block.IsComposing = false;
+        }
+    }
+
+    void IBlockHost.ShowProblem(string problem) => Problem = problem;
 
     partial void OnTimeCapMinutesTextChanged(string value) => Rebuild();
 
     partial void OnCountTransitionsChanged(bool value) => Rebuild();
 
-    partial void OnRoundsTextChanged(string value) => Rebuild();
-
     [RelayCommand]
-    private void AddDistanceSegment()
+    private void ChooseForTime()
     {
-        if (TryReadPositive(MetersText, out int meters))
-        {
-            AddSegment(new DistanceTarget(Distance.FromMeters(meters)));
-        }
-        else
-        {
-            Problem = "Escribe una distancia en metros mayor que cero.";
-        }
-    }
-
-    [RelayCommand]
-    private void AddTimeSegment()
-    {
-        if (TryReadPositive(SecondsText, out int seconds))
-        {
-            AddSegment(new TimeTarget(TimeSpan.FromSeconds(seconds)));
-        }
-        else
-        {
-            Problem = "Escribe un tiempo en segundos mayor que cero.";
-        }
-    }
-
-    [RelayCommand]
-    private void AddCaloriesSegment()
-    {
-        if (TryReadPositive(CaloriesText, out int calories))
-        {
-            AddSegment(new CaloriesTarget(calories));
-        }
-        else
-        {
-            Problem = "Escribe unas calorías mayores que cero.";
-        }
-    }
-
-    [RelayCommand]
-    private void RemoveLastSegment()
-    {
-        if (_currentSegments.Count > 0)
-        {
-            _currentSegments.RemoveAt(_currentSegments.Count - 1);
-        }
-        else if (_closedBlocks.Count > 0)
-        {
-            WorkoutBlock reopened = _closedBlocks[^1];
-            _closedBlocks.RemoveAt(_closedBlocks.Count - 1);
-            _currentSegments.AddRange(reopened.Segments.Take(reopened.Segments.Count - 1));
-            RoundsText = reopened.Rounds.ToString(CultureInfo.CurrentCulture);
-        }
-
+        IsAmrap = false;
         Rebuild();
     }
 
     [RelayCommand]
-    private void CloseBlock()
+    private void ChooseAmrap()
     {
-        if (_currentSegments.Count == 0 || !TryReadRounds(out int rounds))
-        {
-            Problem = "Añade tramos y unas vueltas válidas antes de cerrar el bloque.";
-            return;
-        }
-
-        _closedBlocks.Add(new WorkoutBlock(_currentSegments, rounds));
-        _currentSegments.Clear();
-        RoundsText = "1";
+        IsAmrap = true;
         Rebuild();
+    }
+
+    [RelayCommand]
+    private void AddBlock()
+    {
+        BlockEditorViewModel block = new(this);
+        Blocks.Add(block);
+        Rebuild();
+        ((IBlockHost)this).StartComposing(block);
     }
 
     [RelayCommand]
     private void Clear()
     {
-        _closedBlocks.Clear();
-        _currentSegments.Clear();
-        RoundsText = "1";
-        Rebuild();
-    }
-
-    private void AddSegment(SegmentTarget target)
-    {
-        SegmentActivity activity;
-        if (IsManualSelected)
-        {
-            if (string.IsNullOrWhiteSpace(ManualName))
-            {
-                Problem = "Escribe el nombre de la actividad manual.";
-                return;
-            }
-
-            activity = new ManualActivity(ManualName);
-        }
-        else
-        {
-            activity = new ErgActivity(Enum.Parse<MachineType>(ActivityOptions[SelectedActivityIndex]));
-        }
-
-        _currentSegments.Add(new WorkoutSegment(activity, target));
+        Blocks.Clear();
+        Blocks.Add(new BlockEditorViewModel(this));
         Rebuild();
     }
 
     private void Rebuild()
     {
-        RefreshLines();
+        for (int index = 0; index < Blocks.Count; index++)
+        {
+            Blocks[index].Number = index + 1;
+            Blocks[index].ShowsRounds = IsForTime;
+            Blocks[index].CanBeRemoved = Blocks.Count > 1;
+        }
+
         Plan = null;
         try
         {
@@ -209,66 +139,70 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject
             Problem = exception.Message;
         }
 
+        Overview = Plan is null ? string.Empty : Describe(Plan);
         PlanChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private WorkoutPlan BuildPlan()
     {
-        if (!TryReadRounds(out int rounds))
+        List<WorkoutBlock> blocks = [.. Blocks.Select(block => block.ToBlock(singleRound: IsAmrap)).OfType<WorkoutBlock>()];
+        if (blocks.Count == 0)
         {
-            throw new FormatException("Las vueltas tienen que ser un número entre 1 y 100.");
+            throw new FormatException(EmptyPlanHint);
         }
 
-        List<WorkoutBlock> blocks = [.. _closedBlocks];
-        if (_currentSegments.Count > 0)
-        {
-            blocks.Add(new WorkoutBlock(_currentSegments, rounds));
-        }
-
+        EnsureManualSegmentsCanEnd(blocks);
         return new WorkoutPlan(WorkoutPlanId.New(), "Entreno", blocks, BuildScoring());
+    }
+
+    private void EnsureManualSegmentsCanEnd(List<WorkoutBlock> blocks)
+    {
+        List<WorkoutSegment> order = [.. blocks.SelectMany(block => block.Segments)];
+        if (!order.Any(segment => !segment.IsManual))
+        {
+            throw new FormatException("Añade al menos un tramo en una máquina.");
+        }
+
+        if (IsForTime && order[^1].IsManual)
+        {
+            throw new FormatException("Un entreno por tiempo no puede acabar con un tramo sin máquina: termina con una máquina.");
+        }
+
+        for (int index = 0; index < order.Count - 1; index++)
+        {
+            if (order[index].IsManual && order[index + 1].IsManual)
+            {
+                throw new FormatException("Después de un tramo sin máquina tiene que venir una máquina: así la app sabe cuándo acaba.");
+            }
+        }
     }
 
     private WorkoutScoring BuildScoring()
     {
-        bool hasTimeCap = TryReadPositive(TimeCapMinutesText, out int minutes);
+        bool hasTimeCap = int.TryParse(TimeCapMinutesText, NumberStyles.Integer, CultureInfo.CurrentCulture, out int minutes) && minutes > 0;
         if (!hasTimeCap && !string.IsNullOrWhiteSpace(TimeCapMinutesText))
         {
-            throw new FormatException("El tiempo límite tiene que ser un número de minutos mayor que cero.");
+            throw new FormatException("El tiempo tiene que ser un número de minutos mayor que cero.");
         }
 
         if (IsAmrap)
         {
             return hasTimeCap
                 ? new AmrapScoring(TimeSpan.FromMinutes(minutes))
-                : throw new FormatException("Un AMRAP necesita su tiempo en minutos.");
+                : throw new FormatException("Escribe cuántos minutos dura el AMRAP.");
         }
 
         TransitionTiming transitionTiming = CountTransitions ? TransitionTiming.Included : TransitionTiming.Excluded;
         return new ForTimeScoring(transitionTiming, hasTimeCap ? TimeSpan.FromMinutes(minutes) : null);
     }
 
-    private void RefreshLines()
+    private static string Describe(WorkoutPlan plan)
     {
-        Lines.Clear();
-        for (int index = 0; index < _closedBlocks.Count; index++)
-        {
-            WorkoutBlock block = _closedBlocks[index];
-            Lines.Add($"Bloque {index + 1} · {block.Rounds} vuelta(s): {string.Join(" → ", block.Segments.Select(WorkoutFormat.Segment))}");
-        }
-
-        if (_currentSegments.Count > 0)
-        {
-            Lines.Add($"Bloque {_closedBlocks.Count + 1} (abierto): {string.Join(" → ", _currentSegments.Select(WorkoutFormat.Segment))}");
-        }
-    }
-
-    private bool TryReadRounds(out int rounds)
-    {
-        return TryReadPositive(RoundsText, out rounds) && rounds <= WorkoutBlock.MaximumRounds;
-    }
-
-    private static bool TryReadPositive(string text, out int value)
-    {
-        return int.TryParse(text, NumberStyles.Integer, CultureInfo.CurrentCulture, out value) && value > 0;
+        string scoring = plan.Scoring is AmrapScoring amrap
+            ? $"AMRAP {amrap.Duration.TotalMinutes:0} min"
+            : plan.Scoring.TimeCap is TimeSpan cap ? $"Por tiempo · límite {cap.TotalMinutes:0} min" : "Por tiempo";
+        string segments = plan.IsAmrap ? $"{plan.OneRound.Count} tramos por vuelta" : $"{plan.Segments.Count} tramos";
+        string machines = string.Join(", ", plan.RequiredMachines);
+        return $"{scoring} · {segments} · {machines}";
     }
 }

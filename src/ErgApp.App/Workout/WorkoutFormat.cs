@@ -16,22 +16,28 @@ public static class WorkoutFormat
 
     public static string Segment(WorkoutSegment segment)
     {
-        string target = segment.Target switch
-        {
-            DistanceTarget distance => $"{distance.Distance.Meters} m",
-            TimeTarget time => Time(time.Duration),
-            CaloriesTarget calories => $"{calories.Calories} cal",
-            _ => segment.Target.ToString(),
-        };
+        return $"{Activity(segment)} · {Target(segment.Target)}";
+    }
 
-        string activity = segment.Activity switch
+    public static string Activity(WorkoutSegment segment)
+    {
+        return segment.Activity switch
         {
             ErgActivity erg => erg.Machine.ToString(),
             ManualActivity manual => manual.Name,
             _ => segment.Activity.ToString(),
         };
+    }
 
-        return $"{activity} · {target}";
+    public static string Target(SegmentTarget target)
+    {
+        return target switch
+        {
+            DistanceTarget distance => $"{distance.Distance.Meters} m",
+            TimeTarget time => time.Duration.ToString(time.Duration >= TimeSpan.FromHours(1) ? @"h\:mm\:ss" : @"m\:ss", CultureInfo.InvariantCulture),
+            CaloriesTarget calories => $"{calories.Calories} cal",
+            _ => target.ToString() ?? string.Empty,
+        };
     }
 
     public static string Pace(Pace? pace)
