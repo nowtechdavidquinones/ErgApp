@@ -23,6 +23,7 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject
         ManualName = "Correr";
         MetersText = "500";
         SecondsText = "60";
+        CaloriesText = "20";
         RoundsText = "1";
         TimeCapMinutesText = string.Empty;
         CountTransitions = true;
@@ -40,7 +41,7 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject
     public WorkoutPlan? Plan { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsManualSelected))]
+    [NotifyPropertyChangedFor(nameof(IsManualSelected), nameof(IsMachineSelected))]
     public partial int SelectedActivityIndex { get; set; }
 
     [ObservableProperty]
@@ -51,6 +52,9 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject
 
     [ObservableProperty]
     public partial string SecondsText { get; set; }
+
+    [ObservableProperty]
+    public partial string CaloriesText { get; set; }
 
     [ObservableProperty]
     public partial string RoundsText { get; set; }
@@ -69,6 +73,8 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject
     public partial string? Problem { get; set; }
 
     public bool IsManualSelected => ActivityOptions[SelectedActivityIndex] == ManualOption;
+
+    public bool IsMachineSelected => !IsManualSelected;
 
     public bool IsAmrap => SelectedScoringIndex == AmrapIndex;
 
@@ -105,6 +111,19 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject
         else
         {
             Problem = "Escribe un tiempo en segundos mayor que cero.";
+        }
+    }
+
+    [RelayCommand]
+    private void AddCaloriesSegment()
+    {
+        if (TryReadPositive(CaloriesText, out int calories))
+        {
+            AddSegment(new CaloriesTarget(calories));
+        }
+        else
+        {
+            Problem = "Escribe unas calorías mayores que cero.";
         }
     }
 
