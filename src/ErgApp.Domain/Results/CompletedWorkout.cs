@@ -7,7 +7,7 @@ namespace ErgApp.Domain.Results;
 
 public sealed class CompletedWorkout
 {
-    public CompletedWorkout(CompletedWorkoutId id, WorkoutPlan plan, IEnumerable<SegmentResult> results)
+    public CompletedWorkout(CompletedWorkoutId id, WorkoutPlan plan, IEnumerable<SegmentResult> results, DateTimeOffset? clockStartedAt = null)
     {
         if (id == default)
         {
@@ -20,10 +20,15 @@ public sealed class CompletedWorkout
         ImmutableArray<SegmentResult> orderedResults = [.. results];
         EnsureResultsFollowThePlan(plan, orderedResults);
         EnsureResultsDoNotOverlap(orderedResults);
+        if (clockStartedAt > orderedResults[0].StartedAt)
+        {
+            throw new ArgumentOutOfRangeException(nameof(clockStartedAt), clockStartedAt, "The clock cannot start after the first segment.");
+        }
 
         Id = id;
         Plan = plan;
         Results = orderedResults;
+        StartedAt = clockStartedAt ?? orderedResults[0].StartedAt;
     }
 
     public CompletedWorkoutId Id { get; }
@@ -32,7 +37,7 @@ public sealed class CompletedWorkout
 
     public IReadOnlyList<SegmentResult> Results { get; }
 
-    public DateTimeOffset StartedAt => Results[0].StartedAt;
+    public DateTimeOffset StartedAt { get; }
 
     public DateTimeOffset FinishedAt => Results[^1].FinishedAt;
 
