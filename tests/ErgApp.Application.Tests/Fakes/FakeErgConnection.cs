@@ -47,6 +47,11 @@ internal sealed class FakeErgConnection(
         _scriptedSegments.Enqueue(new ScriptedSegment(null, TimeSpan.Zero));
     }
 
+    public void WillLoseConnection()
+    {
+        _scriptedSegments.Enqueue(new ScriptedSegment(null, TimeSpan.Zero, LosesConnection: true));
+    }
+
     public void WillReconnectDuringNextSegment()
     {
         _reconnectDuringNextSegment = true;
@@ -78,6 +83,12 @@ internal sealed class FakeErgConnection(
         if (!_scriptedSegments.TryDequeue(out ScriptedSegment? scripted))
         {
             throw new InvalidOperationException($"{Machine} has no scripted segment left.");
+        }
+
+        if (scripted.LosesConnection)
+        {
+            ChangeState(ErgConnectionState.Disconnected);
+            throw new ErgConnectionLostException(Machine, SerialNumber);
         }
 
         if (scripted.Measurement is null)
@@ -113,5 +124,5 @@ internal sealed class FakeErgConnection(
         StateChanged?.Invoke(this, state);
     }
 
-    private sealed record ScriptedSegment(SegmentMeasurement? Measurement, TimeSpan RestBefore);
+    private sealed record ScriptedSegment(SegmentMeasurement? Measurement, TimeSpan RestBefore, bool LosesConnection = false);
 }

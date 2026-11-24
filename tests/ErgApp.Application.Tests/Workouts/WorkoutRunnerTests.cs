@@ -166,6 +166,28 @@ public sealed class WorkoutRunnerTests
     }
 
     [Fact]
+    public async Task RunAsync_WhenAMachineIsLost_InterruptsKeepingTheFinishedSegments()
+    {
+        WorkoutPlan plan = new(
+            "Vueltas",
+            [Segment(MachineType.SkiErg, 500), Segment(MachineType.RowErg, 500), Segment(MachineType.SkiErg, 500)],
+            TransitionTiming.Included);
+        FakeErgConnection skiErg = new(MachineType.SkiErg, _clock);
+        FakeErgConnection rowErg = new(MachineType.RowErg, _clock, serialNumber: "430000077");
+        skiErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)));
+        rowErg.WillLoseConnection();
+
+        WorkoutInterruptedException interruption = await Assert.ThrowsAsync<WorkoutInterruptedException>(
+            () => new WorkoutRunner(_clock).RunAsync(plan, [skiErg, rowErg], progress: null, CancellationToken.None));
+
+        SegmentResult kept = Assert.Single(interruption.CompletedResults);
+        Assert.Equal(plan.Segments[0], kept.Segment);
+        Assert.Same(plan, interruption.Plan);
+        Assert.Equal(MachineType.RowErg, interruption.ConnectionLost.Machine);
+        Assert.Equal("430000077", interruption.ConnectionLost.SerialNumber);
+    }
+
+    [Fact]
     public async Task RunAsync_WhenCancelledMidWorkout_StopsWithoutResult()
     {
         WorkoutPlan plan = new("Ski y remo", [Segment(MachineType.SkiErg, 500), Segment(MachineType.RowErg, 500)], TransitionTiming.Included);

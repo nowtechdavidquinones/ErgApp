@@ -14,9 +14,28 @@ public sealed class WorkoutRunner(TimeProvider timeProvider)
         CancellationToken cancellationToken)
     {
         WorkoutErgs ergs = new(plan, connections);
-        UpcomingSegments upcomingSegments = new(plan);
         List<SegmentResult> results = new(plan.Segments.Count);
 
+        try
+        {
+            await RunSegmentsAsync(plan, ergs, results, progress, cancellationToken);
+        }
+        catch (ErgConnectionLostException connectionLost)
+        {
+            throw new WorkoutInterruptedException(plan, [.. results], connectionLost);
+        }
+
+        return new CompletedWorkout(CompletedWorkoutId.New(), plan, results);
+    }
+
+    private async Task RunSegmentsAsync(
+        WorkoutPlan plan,
+        WorkoutErgs ergs,
+        List<SegmentResult> results,
+        IProgress<WorkoutProgress>? progress,
+        CancellationToken cancellationToken)
+    {
+        UpcomingSegments upcomingSegments = new(plan);
         foreach (MachineType machine in plan.RequiredMachines)
         {
             await ProgramNextSegmentAsync(ergs.For(machine), upcomingSegments, cancellationToken);
@@ -32,8 +51,6 @@ public sealed class WorkoutRunner(TimeProvider timeProvider)
             await ProgramNextSegmentAsync(erg, upcomingSegments, cancellationToken);
             progress?.Report(Progress(plan, results));
         }
-
-        return new CompletedWorkout(CompletedWorkoutId.New(), plan, results);
     }
 
     private static WorkoutProgress Progress(WorkoutPlan plan, List<SegmentResult> results)
