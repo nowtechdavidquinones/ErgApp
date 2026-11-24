@@ -17,7 +17,17 @@ public sealed class RunWorkout(WorkoutPreparer preparer, WorkoutRunner runner, I
     {
         await using ConnectedErgs ergs = await preparer.ConnectAsync(plan, selectedErgs, cancellationToken);
         using IDisposable reporting = ErgConnectionReporter.Start(ergs.Connections, connectionChanges);
-        CompletedWorkout workout = await runner.RunAsync(plan, ergs.Connections, progress, cancellationToken);
+        CompletedWorkout workout;
+        try
+        {
+            workout = await runner.RunAsync(plan, ergs.Connections, progress, cancellationToken);
+        }
+        catch (WorkoutInterruptedException interruption) when (interruption.IncompleteWorkout is not null)
+        {
+            await repository.SaveAsync(interruption.IncompleteWorkout, cancellationToken);
+            throw;
+        }
+
         await repository.SaveAsync(workout, cancellationToken);
         return workout;
     }

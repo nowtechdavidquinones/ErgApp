@@ -24,7 +24,10 @@ public sealed class WorkoutRunner(TimeProvider timeProvider, ILogger<WorkoutRunn
         }
         catch (ErgConnectionLostException connectionLost)
         {
-            throw new WorkoutInterruptedException(plan, [.. run.Results], connectionLost);
+            CompletedWorkout? incomplete = run.Results.Count == 0
+                ? null
+                : new CompletedWorkout(CompletedWorkoutId.New(), plan, run.Results, run.ClockStartedAt, isInterrupted: true);
+            throw new WorkoutInterruptedException(plan, incomplete, connectionLost);
         }
         finally
         {
