@@ -74,6 +74,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
             return;
         }
 
+        _adapter.DeviceConnectionLost -= OnDeviceConnectionLost;
         foreach (ICharacteristic characteristic in _characteristics.All)
         {
             characteristic.ValueUpdated -= OnValueUpdated;
@@ -87,6 +88,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
 
     internal async Task StartAsync(CancellationToken cancellationToken)
     {
+        _adapter.DeviceConnectionLost += OnDeviceConnectionLost;
         foreach (ICharacteristic characteristic in _characteristics.All)
         {
             characteristic.ValueUpdated += OnValueUpdated;
@@ -108,6 +110,17 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         {
             LogMalformedMessage(_logger, args.Characteristic.Id, SerialNumber, exception);
         }
+    }
+
+    private void OnDeviceConnectionLost(object? sender, DeviceErrorEventArgs args)
+    {
+        if (args.Device?.Id != _device.Id)
+        {
+            return;
+        }
+
+        ChangeState(ErgConnectionState.Disconnected);
+        _samples.Writer.TryComplete(new ErgConnectionLostException(Machine, SerialNumber));
     }
 
     private ErgSample? BuildSample(ICharacteristic characteristic)

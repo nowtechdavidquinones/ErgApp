@@ -109,6 +109,43 @@ public sealed class Pm5ErgConnectionTests
     }
 
     [Fact]
+    public async Task WhenTheDeviceIsLost_TheSamplesEndWithConnectionLost()
+    {
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+
+        _adapter.DeviceConnectionLost += Raise.EventWith(_adapter, new DeviceErrorEventArgs { Device = _device });
+
+        ErgConnectionLostException exception = await Assert.ThrowsAsync<ErgConnectionLostException>(() => ReadAllSamplesAsync(connection));
+        Assert.Equal("430000001", exception.SerialNumber);
+        Assert.Equal(ErgConnectionState.Disconnected, connection.State);
+    }
+
+    [Fact]
+    public async Task WhenAnotherDeviceIsLost_KeepsReceivingSamples()
+    {
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+        IDevice otherDevice = Substitute.For<IDevice>();
+        otherDevice.Id.Returns(Guid.NewGuid());
+        _device.Id.Returns(Guid.NewGuid());
+
+        _adapter.DeviceConnectionLost += Raise.EventWith(_adapter, new DeviceErrorEventArgs { Device = otherDevice });
+        Notify(_generalStatus, Pm5Payloads.GeneralStatus(elapsedHundredths: 1000, distanceTenths: 400));
+
+        Assert.Equal(ErgConnectionState.Connected, connection.State);
+        Assert.Equal(TimeSpan.FromSeconds(10), (await FirstSampleAsync(connection)).ElapsedTime);
+    }
+
+    [Fact]
+    public async Task DisposeAsync_StopsListeningForLostConnections()
+    {
+        Pm5ErgConnection connection = await StartConnectionAsync();
+
+        await connection.DisposeAsync();
+
+        _adapter.Received(1).DeviceConnectionLost -= Arg.Any<EventHandler<DeviceErrorEventArgs>>();
+    }
+
+    [Fact]
     public async Task ProgramSegmentAsync_IsNotAvailableYet()
     {
         await using Pm5ErgConnection connection = await StartConnectionAsync();
