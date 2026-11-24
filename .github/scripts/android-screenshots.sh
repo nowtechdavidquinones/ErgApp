@@ -10,7 +10,6 @@ dismiss_system_dialogs() { python3 .github/scripts/tap_text.py "Wait" >/dev/null
 shot() { sleep 2; dismiss_system_dialogs; adb exec-out screencap -p > "$out/$1.png"; }
 tap() { dismiss_system_dialogs; python3 .github/scripts/tap_text.py "$1" || adb exec-out uiautomator dump /dev/tty > "$out/ui-missing-$(echo "$1" | tr -c 'A-Za-z0-9' '_').xml"; sleep 1; }
 scroll_down() { adb shell input swipe 540 1900 540 700 400; }
-choose_activity() { tap "$1"; tap "$2"; }
 
 adb shell cmd uimode night yes
 adb install -r "$apk"
@@ -25,13 +24,21 @@ adb exec-out screencap -p > "$out/00-pantalla-de-inicio.png"
 sleep 20
 shot 01-entreno
 
-tap "+ Metros"
-choose_activity "RowErg" "SkiErg"
-tap "+ Calorías"
-choose_activity "SkiErg" "Manual"
-tap "+ Metros"
-choose_activity "Manual" "BikeErg"
-tap "+ Metros"
+add_segment() { tap "+ Tramo"; tap "$1"; tap "$2"; tap "Añadir"; }
+tap "+ Tramo"
+shot 01b-nuevo-tramo
+tap "Ski"
+tap "Añadir"
+add_segment "Remo" "Metros"
+tap "+"
+tap "+ Añadir bloque"
+tap "Remo"
+tap "Añadir"
+scroll_down
+tap "+ Añadir bloque"
+tap "Bici"
+tap "Calorías"
+tap "Añadir"
 shot 02-entreno-con-tramos
 
 scroll_down
