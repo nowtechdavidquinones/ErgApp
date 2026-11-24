@@ -19,6 +19,7 @@ internal sealed class FakeErgConnection(
     private readonly List<string> _activityLog = activityLog ?? [];
     private readonly List<SegmentTarget> _programmedTargets = [];
     private readonly Queue<ScriptedSegment> _scriptedSegments = new();
+    private readonly TaskCompletionSource _waitingForever = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private int _pendingSegments;
 
     public string SerialNumber { get; } = serialNumber;
@@ -33,9 +34,16 @@ internal sealed class FakeErgConnection(
 
     public event EventHandler<ErgConnectionState>? StateChanged;
 
+    public Task WaitingForever => _waitingForever.Task;
+
     public void WillComplete(SegmentMeasurement measurement, TimeSpan restBefore = default)
     {
         _scriptedSegments.Enqueue(new ScriptedSegment(measurement, restBefore));
+    }
+
+    public void WillNeverFinish()
+    {
+        _scriptedSegments.Enqueue(new ScriptedSegment(null, TimeSpan.Zero));
     }
 
     public Task ProgramSegmentAsync(SegmentTarget target, CancellationToken cancellationToken)
@@ -53,7 +61,7 @@ internal sealed class FakeErgConnection(
         yield break;
     }
 
-    public Task<SegmentMeasurement> WaitForSegmentMeasurementAsync(CancellationToken cancellationToken)
+    public async Task<SegmentMeasurement> WaitForSegmentMeasurementAsync(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (_pendingSegments == 0)
@@ -66,10 +74,16 @@ internal sealed class FakeErgConnection(
             throw new InvalidOperationException($"{Machine} has no scripted segment left.");
         }
 
+        if (scripted.Measurement is null)
+        {
+            _waitingForever.TrySetResult();
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+        }
+
         _pendingSegments--;
-        _clock.Advance(scripted.RestBefore + scripted.Measurement.ElapsedTime);
+        _clock.Advance(scripted.RestBefore + scripted.Measurement!.ElapsedTime);
         _activityLog.Add($"{Machine} finished");
-        return Task.FromResult(scripted.Measurement);
+        return scripted.Measurement;
     }
 
     public ValueTask DisposeAsync()
@@ -85,5 +99,5 @@ internal sealed class FakeErgConnection(
         StateChanged?.Invoke(this, state);
     }
 
-    private sealed record ScriptedSegment(SegmentMeasurement Measurement, TimeSpan RestBefore);
+    private sealed record ScriptedSegment(SegmentMeasurement? Measurement, TimeSpan RestBefore);
 }

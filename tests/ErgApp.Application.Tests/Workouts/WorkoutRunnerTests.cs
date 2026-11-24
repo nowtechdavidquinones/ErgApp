@@ -147,6 +147,35 @@ public sealed class WorkoutRunnerTests
             });
     }
 
+    [Fact]
+    public async Task RunAsync_WhenCancelledMidWorkout_StopsWithoutResult()
+    {
+        WorkoutPlan plan = new("Ski y remo", [Segment(MachineType.SkiErg, 500), Segment(MachineType.RowErg, 500)], TransitionTiming.Included);
+        FakeErgConnection skiErg = new(MachineType.SkiErg, _clock);
+        FakeErgConnection rowErg = new(MachineType.RowErg, _clock);
+        skiErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)));
+        rowErg.WillNeverFinish();
+        using CancellationTokenSource cancellation = new();
+
+        Task<CompletedWorkout> run = new WorkoutRunner(_clock).RunAsync(plan, [skiErg, rowErg], progress: null, cancellation.Token);
+        await rowErg.WaitingForever;
+        await cancellation.CancelAsync();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => run);
+    }
+
+    [Fact]
+    public async Task RunAsync_WhenAlreadyCancelled_DoesNotProgramAnyMachine()
+    {
+        WorkoutPlan plan = new("Remo", [Segment(MachineType.RowErg, 500)], TransitionTiming.Included);
+        FakeErgConnection rowErg = new(MachineType.RowErg, _clock);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => new WorkoutRunner(_clock).RunAsync(plan, [rowErg], progress: null, new CancellationToken(canceled: true)));
+
+        Assert.Empty(rowErg.ProgrammedTargets);
+    }
+
     private static WorkoutSegment Segment(MachineType machine, int meters)
     {
         return new WorkoutSegment(machine, new DistanceTarget(Distance.FromMeters(meters)));
