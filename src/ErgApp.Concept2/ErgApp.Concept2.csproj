@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="ErgApp.Concept2.Tests" />
+  </ItemGroup>
+
 </Project>
