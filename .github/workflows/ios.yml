@@ -1,12 +1,6 @@
 name: iOS
 
 on:
-  push:
-    paths:
-      - "src/**"
-      - "global.json"
-      - "Directory.Build.props"
-      - ".github/workflows/ios.yml"
   workflow_dispatch:
 
 permissions:

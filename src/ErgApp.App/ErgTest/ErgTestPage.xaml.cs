@@ -14,6 +14,6 @@ public partial class ErgTestPage : ContentPage
     protected override async void OnDisappearing()
     {
         base.OnDisappearing();
-        await _viewModel.DisconnectAsync();
+        await _viewModel.DisconnectAllAsync();
     }
 }

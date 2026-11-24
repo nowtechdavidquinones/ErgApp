@@ -7,37 +7,43 @@
              x:DataType="ergtest:ErgTestViewModel"
              Title="Prueba PM5">
 
-    <Grid Padding="16" RowSpacing="16" RowDefinitions="Auto,Auto,*">
+    <Grid Padding="16" RowSpacing="12" RowDefinitions="Auto,Auto,Auto,*">
 
         <Label Grid.Row="0" Text="{Binding Status}" FontSize="16" />
 
-        <VerticalStackLayout Grid.Row="1" Spacing="12" IsVisible="{Binding IsDisconnected}">
-            <Button Text="Buscar PM5" Command="{Binding ScanCommand}" />
-        </VerticalStackLayout>
+        <Button Grid.Row="1" Text="Buscar PM5" Command="{Binding ScanCommand}" />
 
         <CollectionView Grid.Row="2"
-                        x:Name="ErgList"
-                        IsVisible="{Binding IsDisconnected}"
+                        HeightRequest="140"
                         ItemsSource="{Binding FoundErgs}"
                         SelectionMode="Single"
-                        SelectionChangedCommand="{Binding ConnectCommand}"
-                        SelectionChangedCommandParameter="{Binding SelectedItem, Source={x:Reference ErgList}, x:DataType=CollectionView}">
+                        SelectedItem="{Binding SelectedErg}">
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="ergs:DiscoveredErg">
-                    <Label Padding="0,12" FontSize="18" Text="{Binding SerialNumber, StringFormat='PM5 {0}'}" />
+                    <Label Padding="0,10" FontSize="18" Text="{Binding SerialNumber, StringFormat='PM5 {0}'}" />
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-        <VerticalStackLayout Grid.Row="1" Grid.RowSpan="2" Spacing="12" IsVisible="{Binding IsConnected}">
-            <Label Text="{Binding ConnectedErg}" FontSize="18" FontAttributes="Bold" />
-            <Label Text="{Binding ElapsedTime}" FontSize="56" FontAttributes="Bold" />
-            <Label Text="{Binding Distance}" FontSize="32" />
-            <Label Text="{Binding StrokeRate}" FontSize="24" />
-            <Label Text="{Binding Watts}" FontSize="24" />
-            <Label Text="{Binding HeartRate}" FontSize="24" />
-            <Button Text="Desconectar" Command="{Binding DisconnectCommand}" />
-        </VerticalStackLayout>
+        <CollectionView Grid.Row="3" ItemsSource="{Binding ConnectedErgs}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="ergtest:ConnectedErgViewModel">
+                    <Border Margin="0,0,0,12" Padding="12" StrokeThickness="1">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="{Binding Title}" FontSize="16" FontAttributes="Bold" />
+                            <Label Text="{Binding ElapsedTime}" FontSize="40" FontAttributes="Bold" />
+                            <Label Text="{Binding Distance}" FontSize="24" />
+                            <HorizontalStackLayout Spacing="16">
+                                <Label Text="{Binding StrokeRate}" FontSize="18" />
+                                <Label Text="{Binding Watts}" FontSize="18" />
+                                <Label Text="{Binding HeartRate}" FontSize="18" />
+                            </HorizontalStackLayout>
+                            <Button Text="Desconectar" Command="{Binding DisconnectCommand}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
 
     </Grid>
 </ContentPage>
