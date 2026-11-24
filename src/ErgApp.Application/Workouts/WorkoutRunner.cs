@@ -7,7 +7,11 @@ namespace ErgApp.Application.Workouts;
 
 public sealed class WorkoutRunner(TimeProvider timeProvider)
 {
-    public async Task<CompletedWorkout> RunAsync(WorkoutPlan plan, IEnumerable<IErgConnection> connections, CancellationToken cancellationToken)
+    public async Task<CompletedWorkout> RunAsync(
+        WorkoutPlan plan,
+        IEnumerable<IErgConnection> connections,
+        IProgress<WorkoutProgress>? progress,
+        CancellationToken cancellationToken)
     {
         WorkoutErgs ergs = new(plan, connections);
         UpcomingSegments upcomingSegments = new(plan);
@@ -18,15 +22,24 @@ public sealed class WorkoutRunner(TimeProvider timeProvider)
             await ProgramNextSegmentAsync(ergs.For(machine), upcomingSegments, cancellationToken);
         }
 
+        progress?.Report(Progress(plan, results));
+
         foreach (WorkoutSegment segment in plan.Segments)
         {
             IErgConnection erg = ergs.For(segment.Machine);
             SegmentMeasurement measurement = await erg.WaitForSegmentMeasurementAsync(cancellationToken);
             results.Add(CreateResult(segment, measurement, results.LastOrDefault()));
             await ProgramNextSegmentAsync(erg, upcomingSegments, cancellationToken);
+            progress?.Report(Progress(plan, results));
         }
 
         return new CompletedWorkout(CompletedWorkoutId.New(), plan, results);
+    }
+
+    private static WorkoutProgress Progress(WorkoutPlan plan, List<SegmentResult> results)
+    {
+        WorkoutSegment? nextSegment = results.Count < plan.Segments.Count ? plan.Segments[results.Count] : null;
+        return new WorkoutProgress(results.Count, plan.Segments.Count, results.LastOrDefault(), nextSegment);
     }
 
     private static async Task ProgramNextSegmentAsync(IErgConnection erg, UpcomingSegments upcomingSegments, CancellationToken cancellationToken)
