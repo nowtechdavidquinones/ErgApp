@@ -5,11 +5,16 @@ using ErgApp.Domain.Machines;
 using ErgApp.Domain.Results;
 using ErgApp.Domain.Workouts;
 
+using Microsoft.Extensions.Time.Testing;
+
 namespace ErgApp.Application.Tests.Fakes;
 
-internal sealed class FakeErgConnection(MachineType machine, string serialNumber = "430000001") : IErgConnection
+internal sealed class FakeErgConnection(MachineType machine, FakeTimeProvider? clock = null, string serialNumber = "430000001") : IErgConnection
 {
+    private readonly FakeTimeProvider _clock = clock ?? new FakeTimeProvider();
     private readonly List<SegmentTarget> _programmedTargets = [];
+    private readonly Queue<ScriptedSegment> _scriptedSegments = new();
+    private int _pendingSegments;
 
     public string SerialNumber { get; } = serialNumber;
 
@@ -23,10 +28,16 @@ internal sealed class FakeErgConnection(MachineType machine, string serialNumber
 
     public event EventHandler<ErgConnectionState>? StateChanged;
 
+    public void WillComplete(SegmentMeasurement measurement, TimeSpan restBefore = default)
+    {
+        _scriptedSegments.Enqueue(new ScriptedSegment(measurement, restBefore));
+    }
+
     public Task ProgramSegmentAsync(SegmentTarget target, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         _programmedTargets.Add(target);
+        _pendingSegments++;
         return Task.CompletedTask;
     }
 
@@ -38,7 +49,20 @@ internal sealed class FakeErgConnection(MachineType machine, string serialNumber
 
     public Task<SegmentMeasurement> WaitForSegmentMeasurementAsync(CancellationToken cancellationToken)
     {
-        throw new NotSupportedException("Not needed yet.");
+        cancellationToken.ThrowIfCancellationRequested();
+        if (_pendingSegments == 0)
+        {
+            throw new InvalidOperationException($"{Machine} was asked for a result without a programmed segment.");
+        }
+
+        if (!_scriptedSegments.TryDequeue(out ScriptedSegment? scripted))
+        {
+            throw new InvalidOperationException($"{Machine} has no scripted segment left.");
+        }
+
+        _pendingSegments--;
+        _clock.Advance(scripted.RestBefore + scripted.Measurement.ElapsedTime);
+        return Task.FromResult(scripted.Measurement);
     }
 
     public ValueTask DisposeAsync()
@@ -53,4 +77,6 @@ internal sealed class FakeErgConnection(MachineType machine, string serialNumber
         State = state;
         StateChanged?.Invoke(this, state);
     }
+
+    private sealed record ScriptedSegment(SegmentMeasurement Measurement, TimeSpan RestBefore);
 }

@@ -1,0 +1,88 @@
+using ErgApp.Application.Tests.Fakes;
+using ErgApp.Application.Workouts;
+using ErgApp.Domain.Machines;
+using ErgApp.Domain.Measures;
+using ErgApp.Domain.Results;
+using ErgApp.Domain.Workouts;
+
+using Microsoft.Extensions.Time.Testing;
+
+namespace ErgApp.Application.Tests.Workouts;
+
+public sealed class WorkoutRunnerTests
+{
+    private static readonly DateTimeOffset s_start = new(2026, 11, 24, 17, 0, 0, TimeSpan.Zero);
+
+    private readonly FakeTimeProvider _clock = new(s_start);
+
+    [Fact]
+    public async Task RunAsync_WithSingleSegment_ReturnsItsResult()
+    {
+        WorkoutSegment row = Segment(MachineType.RowErg, 500);
+        WorkoutPlan plan = new("Remo", [row], TransitionTiming.Included);
+        FakeErgConnection rowErg = new(MachineType.RowErg, _clock);
+        rowErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)));
+
+        CompletedWorkout workout = await new WorkoutRunner(_clock).RunAsync(plan, [rowErg], CancellationToken.None);
+
+        SegmentResult result = Assert.Single(workout.Results);
+        Assert.Equal(row, result.Segment);
+        Assert.Equal(s_start, result.StartedAt);
+        Assert.Equal(s_start.AddMinutes(2), result.FinishedAt);
+    }
+
+    [Fact]
+    public async Task RunAsync_ProgramsEverySegmentOnItsMachine()
+    {
+        WorkoutPlan plan = new("Ski y remo", [Segment(MachineType.SkiErg, 500), Segment(MachineType.RowErg, 1000)], TransitionTiming.Included);
+        FakeErgConnection skiErg = new(MachineType.SkiErg, _clock);
+        FakeErgConnection rowErg = new(MachineType.RowErg, _clock);
+        skiErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)));
+        rowErg.WillComplete(Measurement(1000, TimeSpan.FromMinutes(4)));
+
+        await new WorkoutRunner(_clock).RunAsync(plan, [skiErg, rowErg], CancellationToken.None);
+
+        Assert.Equal([plan.Segments[0].Target], skiErg.ProgrammedTargets);
+        Assert.Equal([plan.Segments[1].Target], rowErg.ProgrammedTargets);
+    }
+
+    [Fact]
+    public async Task RunAsync_MeasuresTheTransitionBetweenMachines()
+    {
+        WorkoutPlan plan = new("Ski y remo", [Segment(MachineType.SkiErg, 500), Segment(MachineType.RowErg, 500)], TransitionTiming.Included);
+        FakeErgConnection skiErg = new(MachineType.SkiErg, _clock);
+        FakeErgConnection rowErg = new(MachineType.RowErg, _clock);
+        skiErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)));
+        rowErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)), restBefore: TimeSpan.FromSeconds(20));
+
+        CompletedWorkout workout = await new WorkoutRunner(_clock).RunAsync(plan, [skiErg, rowErg], CancellationToken.None);
+
+        Assert.Equal(TimeSpan.FromSeconds(20), workout.TransitionTime);
+        Assert.Equal(TimeSpan.FromMinutes(4) + TimeSpan.FromSeconds(20), workout.TotalTime);
+    }
+
+    [Fact]
+    public async Task RunAsync_WhenTheMonitorReportsMoreTimeThanTheClock_NeverOverlapsSegments()
+    {
+        WorkoutPlan plan = new("Remo y bici", [Segment(MachineType.RowErg, 500), Segment(MachineType.BikeErg, 1000)], TransitionTiming.Included);
+        FakeErgConnection rowErg = new(MachineType.RowErg, _clock);
+        FakeErgConnection bikeErg = new(MachineType.BikeErg, _clock);
+        rowErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)));
+        bikeErg.WillComplete(Measurement(1000, TimeSpan.FromMinutes(2)), restBefore: TimeSpan.FromMilliseconds(-300));
+
+        CompletedWorkout workout = await new WorkoutRunner(_clock).RunAsync(plan, [rowErg, bikeErg], CancellationToken.None);
+
+        Assert.Equal(workout.Results[0].FinishedAt, workout.Results[1].StartedAt);
+        Assert.Equal(TimeSpan.Zero, workout.TransitionTime);
+    }
+
+    private static WorkoutSegment Segment(MachineType machine, int meters)
+    {
+        return new WorkoutSegment(machine, new DistanceTarget(Distance.FromMeters(meters)));
+    }
+
+    private static SegmentMeasurement Measurement(int meters, TimeSpan elapsedTime)
+    {
+        return new SegmentMeasurement(Distance.FromMeters(meters), elapsedTime, meters / 20, 28, 200, null);
+    }
+}

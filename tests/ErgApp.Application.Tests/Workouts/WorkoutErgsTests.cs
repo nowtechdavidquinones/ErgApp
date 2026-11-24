@@ -25,8 +25,8 @@ public sealed class WorkoutErgsTests
         FakeErgConnection[] connections =
         [
             new(MachineType.SkiErg),
-            new(MachineType.RowErg, "430000001"),
-            new(MachineType.RowErg, "430000002"),
+            new(MachineType.RowErg, serialNumber: "430000001"),
+            new(MachineType.RowErg, serialNumber: "430000002"),
         ];
 
         Assert.Throws<ArgumentException>(() => new WorkoutErgs(s_skiAndRow, connections));
