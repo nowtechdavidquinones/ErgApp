@@ -74,6 +74,66 @@ public sealed partial class Pm5ErgConnectionTests
     }
 
     [Fact]
+    public async Task WhenTheSegmentEndsWhileDisconnected_ClosesItWithTheLastStatusOfTheMonitor()
+    {
+        Pm5Characteristics newLink = NewLink();
+        ReadReturns(newLink.AdditionalStatus2, Pm5Payloads.AdditionalStatus2(averagePowerWatts: 290, totalCalories: 31));
+        ReadReturns(newLink.AdditionalStatus, Pm5Payloads.AdditionalStatus(strokeRate: 29, heartRate: 165, machineType: 0));
+        ReadReturns(newLink.GeneralStatus, Pm5Payloads.GeneralStatus(elapsedHundredths: 10250, distanceTenths: 5000, workoutState: (byte)Pm5WorkoutState.WorkoutEnd));
+        _reconnect = _ => Task.FromResult(newLink);
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+        await connection.ProgramSegmentAsync(s_fiveHundredMeters, CancellationToken.None);
+        Task<SegmentMeasurement> waiting = connection.WaitForSegmentMeasurementAsync(CancellationToken.None);
+
+        LoseTheDevice();
+
+        SegmentMeasurement measurement = await waiting.WaitAsync(s_wait);
+        Assert.Equal(Distance.FromMeters(500), measurement.Distance);
+        Assert.Equal(TimeSpan.FromSeconds(102.5), measurement.ElapsedTime);
+        Assert.Equal(31, measurement.Calories);
+        Assert.Equal(290, measurement.AverageWatts);
+    }
+
+    [Fact]
+    public async Task WhenTheSegmentIsStillGoingAfterReconnecting_WaitsForItsSummary()
+    {
+        Pm5Characteristics newLink = NewLink();
+        ReadReturns(newLink.AdditionalStatus2, Pm5Payloads.AdditionalStatus2(averagePowerWatts: 290, totalCalories: 15));
+        ReadReturns(newLink.AdditionalStatus, Pm5Payloads.AdditionalStatus(strokeRate: 29, heartRate: 165, machineType: 0));
+        ReadReturns(newLink.GeneralStatus, Pm5Payloads.GeneralStatus(elapsedHundredths: 5000, distanceTenths: 2400));
+        _reconnect = _ => Task.FromResult(newLink);
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+        await connection.ProgramSegmentAsync(s_fiveHundredMeters, CancellationToken.None);
+        Task reconnected = StateReachedAsync(connection, ErgConnectionState.Connected);
+        Task<SegmentMeasurement> waiting = connection.WaitForSegmentMeasurementAsync(CancellationToken.None);
+
+        LoseTheDevice();
+        await reconnected.WaitAsync(s_wait);
+        Assert.False(waiting.IsCompleted);
+        Notify(newLink.EndOfWorkoutSummary, Pm5Payloads.EndOfWorkoutSummary(elapsedHundredths: 10140, distanceTenths: 5000, averageStrokeRate: 30));
+
+        SegmentMeasurement measurement = await waiting.WaitAsync(s_wait);
+        Assert.Equal(TimeSpan.FromSeconds(101.4), measurement.ElapsedTime);
+    }
+
+    [Fact]
+    public async Task WhenNoSegmentIsProgrammed_ReconnectingDoesNotInventAMeasurement()
+    {
+        Pm5Characteristics newLink = NewLink();
+        ReadReturns(newLink.GeneralStatus, Pm5Payloads.GeneralStatus(elapsedHundredths: 10250, distanceTenths: 5000, workoutState: (byte)Pm5WorkoutState.WorkoutEnd));
+        _reconnect = _ => Task.FromResult(newLink);
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+        Task reconnected = StateReachedAsync(connection, ErgConnectionState.Connected);
+        Task<SegmentMeasurement> waiting = connection.WaitForSegmentMeasurementAsync(CancellationToken.None);
+
+        LoseTheDevice();
+        await reconnected.WaitAsync(s_wait);
+
+        Assert.False(waiting.IsCompleted);
+        await newLink.GeneralStatus.DidNotReceive().ReadAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task ProgramSegmentAsync_WhileReconnecting_WritesToTheNewLinkOnceItIsBack()
     {
         Pm5Characteristics newLink = NewLink();
@@ -144,6 +204,11 @@ public sealed partial class Pm5ErgConnectionTests
             Characteristic(Pm5Uuids.AdditionalStrokeData),
             Characteristic(Pm5Uuids.EndOfWorkoutSummary),
             Characteristic(Pm5Uuids.ControlReceive));
+    }
+
+    private static void ReadReturns(ICharacteristic characteristic, byte[] payload)
+    {
+        characteristic.ReadAsync(Arg.Any<CancellationToken>()).Returns((payload, 0));
     }
 
     private static Task StateReachedAsync(Pm5ErgConnection connection, ErgConnectionState expected)

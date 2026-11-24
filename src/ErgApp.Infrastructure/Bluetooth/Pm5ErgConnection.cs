@@ -40,6 +40,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
     private Pm5GeneralStatus? _latestGeneralStatus;
     private Pm5AdditionalStatus? _latestAdditionalStatus;
     private Pm5AdditionalStatus2? _latestAdditionalStatus2;
+    private bool _hasSegmentInProgress;
     private int _isDisposed;
 
     internal Pm5ErgConnection(
@@ -88,6 +89,10 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         byte[] frame = Pm5SegmentProgram.For(target);
         Pm5Characteristics characteristics = await WaitUntilConnectedAsync(cancellationToken);
         await characteristics.ControlReceive.WriteAsync(frame, cancellationToken);
+        lock (_messagesLock)
+        {
+            _hasSegmentInProgress = true;
+        }
     }
 
     public async Task<SegmentMeasurement> WaitForSegmentMeasurementAsync(CancellationToken cancellationToken)
@@ -110,6 +115,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         SegmentMeasurement? partial;
         lock (_messagesLock)
         {
+            _hasSegmentInProgress = false;
             partial = MeasureSegmentSoFar();
         }
 
@@ -284,6 +290,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         try
         {
             await SubscribeAsync(characteristics, cancellationToken);
+            await RecoverSegmentAsync(characteristics, cancellationToken);
             lock (_stateLock)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -297,6 +304,46 @@ public sealed partial class Pm5ErgConnection : IErgConnection
             Unsubscribe(characteristics);
             throw;
         }
+    }
+
+    private async Task RecoverSegmentAsync(Pm5Characteristics characteristics, CancellationToken cancellationToken)
+    {
+        lock (_messagesLock)
+        {
+            if (!_hasSegmentInProgress)
+            {
+                return;
+            }
+        }
+
+        (byte[] additionalStatus2, _) = await characteristics.AdditionalStatus2.ReadAsync(cancellationToken);
+        (byte[] additionalStatus, _) = await characteristics.AdditionalStatus.ReadAsync(cancellationToken);
+        (byte[] generalStatus, _) = await characteristics.GeneralStatus.ReadAsync(cancellationToken);
+        Pm5AdditionalStatus2 latestAdditionalStatus2 = Pm5AdditionalStatus2.Parse(additionalStatus2);
+        Pm5AdditionalStatus latestAdditionalStatus = Pm5AdditionalStatus.Parse(additionalStatus);
+        Pm5GeneralStatus latestGeneralStatus = Pm5GeneralStatus.Parse(generalStatus);
+
+        lock (_messagesLock)
+        {
+            _latestAdditionalStatus2 = latestAdditionalStatus2;
+            _measurementBuilder.Apply(latestAdditionalStatus2);
+            _latestAdditionalStatus = latestAdditionalStatus;
+            _latestGeneralStatus = latestGeneralStatus;
+            if (!_hasSegmentInProgress || !HasFinished(latestGeneralStatus.WorkoutState) || MeasureSegmentSoFar() is not SegmentMeasurement finished)
+            {
+                return;
+            }
+
+            _hasSegmentInProgress = false;
+            _measurements.Writer.TryWrite(finished);
+        }
+
+        LogSegmentFinishedWhileDisconnected(_logger, SerialNumber);
+    }
+
+    private static bool HasFinished(Pm5WorkoutState workoutState)
+    {
+        return workoutState is Pm5WorkoutState.WorkoutEnd or Pm5WorkoutState.Terminate or Pm5WorkoutState.WorkoutLogged;
     }
 
     private void GiveUp()
@@ -328,6 +375,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         {
             if (characteristicId == Pm5Uuids.EndOfWorkoutSummary)
             {
+                _hasSegmentInProgress = false;
                 _measurements.Writer.TryWrite(_measurementBuilder.Complete(Pm5EndOfWorkoutSummary.Parse(payload)));
                 return;
             }
@@ -413,6 +461,9 @@ public sealed partial class Pm5ErgConnection : IErgConnection
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Reconnected to PM5 {SerialNumber} at attempt {Attempt}.")]
     private static partial void LogReconnected(ILogger logger, string serialNumber, int attempt);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "PM5 {SerialNumber} finished its segment while disconnected; closed it with its last status.")]
+    private static partial void LogSegmentFinishedWhileDisconnected(ILogger logger, string serialNumber);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Gave up reconnecting to PM5 {SerialNumber}.")]
     private static partial void LogReconnectionAbandoned(ILogger logger, string serialNumber);
