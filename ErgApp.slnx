@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ErgApp.Application/ErgApp.Application.csproj" />
+    <Project Path="src/ErgApp.Concept2/ErgApp.Concept2.csproj" />
+    <Project Path="src/ErgApp.Contracts/ErgApp.Contracts.csproj" />
+    <Project Path="src/ErgApp.Domain/ErgApp.Domain.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ErgApp.Application.Tests/ErgApp.Application.Tests.csproj" />
+    <Project Path="tests/ErgApp.Concept2.Tests/ErgApp.Concept2.Tests.csproj" />
+    <Project Path="tests/ErgApp.Domain.Tests/ErgApp.Domain.Tests.csproj" />
+  </Folder>
+</Solution>
