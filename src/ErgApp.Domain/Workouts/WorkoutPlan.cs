@@ -38,5 +38,5 @@ public sealed class WorkoutPlan
 
     public TransitionTiming TransitionTiming { get; }
 
-    public IReadOnlyList<MachineType> RequiredMachines => [.. Segments.Select(segment => segment.Machine).Distinct()];
+    public IReadOnlyList<MachineType> RequiredMachines => [.. Segments.Select(segment => segment.Machine).OfType<MachineType>().Distinct()];
 }

@@ -45,7 +45,7 @@ public sealed class WorkoutRunner(TimeProvider timeProvider)
 
         foreach (WorkoutSegment segment in plan.Segments)
         {
-            IErgConnection erg = ergs.For(segment.Machine);
+            IErgConnection erg = ergs.For(segment.Machine ?? throw new NotSupportedException("Manual segments cannot be run yet."));
             SegmentMeasurement measurement = await erg.WaitForSegmentMeasurementAsync(cancellationToken);
             results.Add(CreateResult(segment, measurement, results.LastOrDefault()));
             await ProgramNextSegmentAsync(erg, upcomingSegments, cancellationToken);

@@ -21,9 +21,11 @@ public sealed record SegmentResult
 
     public SegmentMeasurement Measurement { get; }
 
-    public MachineType Machine => Segment.Machine;
+    public MachineType? Machine => Segment.Machine;
 
     public DateTimeOffset FinishedAt => StartedAt + Measurement.ElapsedTime;
 
-    public Pace? AveragePace => Pace.Calculate(Measurement.Distance, Measurement.ElapsedTime, Machine.PaceReferenceDistance());
+    public Pace? AveragePace => Machine is MachineType machine
+        ? Pace.Calculate(Measurement.Distance, Measurement.ElapsedTime, machine.PaceReferenceDistance())
+        : null;
 }

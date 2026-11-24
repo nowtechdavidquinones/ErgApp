@@ -23,7 +23,14 @@ public static class WorkoutFormat
             _ => segment.Target.ToString(),
         };
 
-        return $"{segment.Machine} · {target}";
+        string activity = segment.Activity switch
+        {
+            ErgActivity erg => erg.Machine.ToString(),
+            ManualActivity manual => manual.Name,
+            _ => segment.Activity.ToString(),
+        };
+
+        return $"{activity} · {target}";
     }
 
     public static string Pace(Pace? pace)

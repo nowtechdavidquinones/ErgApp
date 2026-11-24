@@ -218,7 +218,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         }
 
         Assignments.Clear();
-        foreach (MachineType machine in _segments.Select(segment => segment.Machine).Distinct())
+        foreach (MachineType machine in _segments.Select(segment => segment.Machine).OfType<MachineType>().Distinct())
         {
             MachineAssignmentViewModel assignment = new(machine, FoundErgs)
             {

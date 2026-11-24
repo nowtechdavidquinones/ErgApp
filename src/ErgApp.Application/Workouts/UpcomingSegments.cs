@@ -12,7 +12,8 @@ internal sealed class UpcomingSegments
     public UpcomingSegments(WorkoutPlan plan)
     {
         _segmentsByMachine = plan.Segments
-            .GroupBy(segment => segment.Machine)
+            .Where(segment => segment.Machine is not null)
+            .GroupBy(segment => segment.Machine!.Value)
             .ToDictionary(group => group.Key, group => new Queue<WorkoutSegment>(group));
     }
 
