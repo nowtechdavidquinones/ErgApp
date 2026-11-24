@@ -1,13 +1,15 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using ErgApp.App.Settings;
+
+using Microsoft.Extensions.DependencyInjection;
 
 namespace ErgApp.App;
 
 public partial class App : Microsoft.Maui.Controls.Application
 {
-	public App()
+	public App(IThemeSettings themeSettings)
 	{
 		InitializeComponent();
-		UserAppTheme = AppTheme.Dark;
+		UserAppTheme = themeSettings.Current;
 	}
 
 	protected override Window CreateWindow(IActivationState? activationState)
