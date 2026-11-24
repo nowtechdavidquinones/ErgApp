@@ -1,3 +1,4 @@
+using ErgApp.App.Bluetooth;
 using ErgApp.Application.Ergs;
 using ErgApp.Infrastructure.Bluetooth;
 
@@ -10,7 +11,9 @@ public static class BluetoothServiceCollectionExtensions
 {
     public static IServiceCollection AddErgBluetooth(this IServiceCollection services)
     {
-        services.AddSingleton<IAdapter>(_ => CrossBluetoothLE.Current.Adapter);
+        services.AddSingleton<IBluetoothLE>(_ => CrossBluetoothLE.Current);
+        services.AddSingleton<IAdapter>(provider => provider.GetRequiredService<IBluetoothLE>().Adapter);
+        services.AddSingleton<IBluetoothReadiness, BluetoothReadiness>();
         services.AddSingleton(Pm5ReconnectionOptions.Default);
         services.AddSingleton<IErgScanner, Pm5ErgScanner>();
         services.AddSingleton<IErgConnector, Pm5ErgConnector>();

@@ -3,7 +3,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-using ErgApp.App.Composition;
+using ErgApp.App.Bluetooth;
 using ErgApp.Application.Ergs;
 
 namespace ErgApp.App.ErgTest;
@@ -13,11 +13,13 @@ public sealed partial class ErgTestViewModel : ObservableObject
     private static readonly TimeSpan s_scanDuration = TimeSpan.FromSeconds(15);
 
     private readonly IErgScanner _scanner;
+    private readonly IBluetoothReadiness _bluetoothReadiness;
     private readonly IErgConnector _connector;
 
-    public ErgTestViewModel(IErgScanner scanner, IErgConnector connector)
+    public ErgTestViewModel(IErgScanner scanner, IErgConnector connector, IBluetoothReadiness bluetoothReadiness)
     {
         _scanner = scanner;
+        _bluetoothReadiness = bluetoothReadiness;
         _connector = connector;
         Status = "Pulsa «Buscar» para encontrar los PM5 cercanos.";
     }
@@ -54,9 +56,10 @@ public sealed partial class ErgTestViewModel : ObservableObject
     [RelayCommand]
     private async Task ScanAsync()
     {
-        if (!await BluetoothAccess.RequestAsync())
+        string? bluetoothProblem = await _bluetoothReadiness.FindProblemAsync();
+        if (bluetoothProblem is not null)
         {
-            Status = "Sin el permiso de «Dispositivos cercanos» no se pueden buscar PM5. Actívalo en los ajustes de la app.";
+            Status = bluetoothProblem;
             return;
         }
 
