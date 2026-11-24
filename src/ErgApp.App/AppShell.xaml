@@ -4,6 +4,7 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:ergtest="clr-namespace:ErgApp.App.ErgTest"
+    xmlns:history="clr-namespace:ErgApp.App.History"
     xmlns:settings="clr-namespace:ErgApp.App.Settings"
     xmlns:workout="clr-namespace:ErgApp.App.Workout"
     Title="Thre3ways">
@@ -13,6 +14,10 @@
             Title="Entreno"
             ContentTemplate="{DataTemplate workout:WorkoutPage}"
             Route="WorkoutPage" />
+        <ShellContent
+            Title="Historial"
+            ContentTemplate="{DataTemplate history:HistoryPage}"
+            Route="HistoryPage" />
         <ShellContent
             Title="Prueba PM5"
             ContentTemplate="{DataTemplate ergtest:ErgTestPage}"

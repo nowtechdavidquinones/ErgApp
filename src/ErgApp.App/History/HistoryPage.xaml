@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:history="clr-namespace:ErgApp.App.History"
+             x:Class="ErgApp.App.History.HistoryPage"
+             x:DataType="history:HistoryViewModel"
+             Shell.NavBarIsVisible="False"
+             Title="Historial">
+
+    <Grid Padding="20,24,20,0" RowSpacing="14" RowDefinitions="Auto,Auto,Auto,*">
+        <Image Grid.Row="0" Source="{AppThemeBinding Light=thre3ways_symbol_dark.png, Dark=thre3ways_symbol.png}" HeightRequest="28" HorizontalOptions="Start" />
+        <Label Grid.Row="1" Text="Historial" Style="{StaticResource ScreenTitle}" />
+        <Label Grid.Row="2" Text="{Binding Status}" Style="{StaticResource Hint}" />
+
+        <CollectionView Grid.Row="3" ItemsSource="{Binding Items}" SelectionMode="None">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="history:HistoryItemViewModel">
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ToggleCommand}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Grid.Column="0" Text="{Binding Summary.Kicker}" Style="{StaticResource Kicker}" />
+                                <Label Grid.Column="1" Text="{Binding Date}" Style="{StaticResource Hint}" />
+                            </Grid>
+                            <Label Text="{Binding Summary.Headline}" Style="{StaticResource Figure}" FontSize="40" />
+                            <Label Text="{Binding Machines}" FontFamily="BarlowCondensedExtraBold" FontSize="16" />
+                            <Label Text="{Binding Summary.Detail}" Style="{StaticResource Hint}" />
+                            <VerticalStackLayout Spacing="4" IsVisible="{Binding IsExpanded}" Margin="0,8,0,0">
+                                <Label Text="Por máquina" Style="{StaticResource SectionTitle}" />
+                                <VerticalStackLayout Spacing="4" BindableLayout.ItemsSource="{Binding Summary.Machines}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <Label Text="{Binding .}" />
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                                <Label Text="Tramos" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
+                                <VerticalStackLayout Spacing="4" BindableLayout.ItemsSource="{Binding Summary.Segments}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <Label Text="{Binding .}" Style="{StaticResource Hint}" />
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

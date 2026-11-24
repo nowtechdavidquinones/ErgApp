@@ -1,5 +1,6 @@
 ﻿using ErgApp.App.Composition;
 using ErgApp.App.ErgTest;
+using ErgApp.App.History;
 using ErgApp.App.Settings;
 using ErgApp.App.Workout;
 
@@ -28,6 +29,8 @@ public static class MauiProgram
         builder.Services.AddTransient<ErgTestPage>();
         builder.Services.AddTransient<WorkoutViewModel>();
         builder.Services.AddTransient<WorkoutPage>();
+        builder.Services.AddTransient<HistoryViewModel>();
+        builder.Services.AddTransient<HistoryPage>();
         builder.Services.AddSingleton(Preferences.Default);
         builder.Services.AddSingleton<IThemeSettings, ThemeSettings>();
         builder.Services.AddTransient<SettingsViewModel>();
