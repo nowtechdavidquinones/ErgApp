@@ -9,6 +9,7 @@ using ErgApp.Infrastructure.Bluetooth;
 
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
+using Microsoft.Extensions.Time.Testing;
 
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
@@ -18,7 +19,7 @@ using Plugin.BLE.Abstractions.EventArgs;
 
 namespace ErgApp.Infrastructure.Tests.Bluetooth;
 
-public sealed class Pm5ErgConnectionTests
+public sealed partial class Pm5ErgConnectionTests
 {
     private readonly IAdapter _adapter = Substitute.For<IAdapter>();
     private readonly IDevice _device = Substitute.For<IDevice>();
@@ -29,6 +30,9 @@ public sealed class Pm5ErgConnectionTests
     private readonly ICharacteristic _summary = Characteristic(Pm5Uuids.EndOfWorkoutSummary);
     private readonly ICharacteristic _control = Characteristic(Pm5Uuids.ControlReceive);
     private readonly FakeLogger _logger = new();
+    private readonly FakeTimeProvider _time = new();
+    private Pm5ReconnectionOptions _reconnectionOptions = new(maxAttempts: 1, attemptTimeout: TimeSpan.FromSeconds(10), delayBetweenAttempts: TimeSpan.FromSeconds(2));
+    private Func<CancellationToken, Task<Pm5Characteristics>> _reconnect = _ => throw new InvalidOperationException("The PM5 is out of range.");
 
     [Fact]
     public async Task StartAsync_SubscribesToEveryStatusMessage()
@@ -117,11 +121,11 @@ public sealed class Pm5ErgConnectionTests
     }
 
     [Fact]
-    public async Task WhenTheDeviceIsLost_TheSamplesEndWithConnectionLost()
+    public async Task WhenTheDeviceIsLostAndDoesNotComeBack_TheSamplesEndWithConnectionLost()
     {
         await using Pm5ErgConnection connection = await StartConnectionAsync();
 
-        _adapter.DeviceConnectionLost += Raise.EventWith(_adapter, new DeviceErrorEventArgs { Device = _device });
+        LoseTheDevice();
 
         ErgConnectionLostException exception = await Assert.ThrowsAsync<ErgConnectionLostException>(() => ReadAllSamplesAsync(connection));
         Assert.Equal("430000001", exception.SerialNumber);
@@ -192,12 +196,12 @@ public sealed class Pm5ErgConnectionTests
     }
 
     [Fact]
-    public async Task WaitForSegmentMeasurementAsync_WhenTheDeviceIsLost_ThrowsConnectionLost()
+    public async Task WaitForSegmentMeasurementAsync_WhenTheDeviceIsLostAndDoesNotComeBack_ThrowsConnectionLost()
     {
         await using Pm5ErgConnection connection = await StartConnectionAsync();
         Task<SegmentMeasurement> waiting = connection.WaitForSegmentMeasurementAsync(CancellationToken.None);
 
-        _adapter.DeviceConnectionLost += Raise.EventWith(_adapter, new DeviceErrorEventArgs { Device = _device });
+        LoseTheDevice();
 
         await Assert.ThrowsAsync<ErgConnectionLostException>(() => waiting.WaitAsync(TimeSpan.FromSeconds(5)));
     }
@@ -241,9 +245,15 @@ public sealed class Pm5ErgConnectionTests
             "430000001",
             MachineType.RowErg,
             new Pm5Characteristics(_generalStatus, _additionalStatus, _additionalStatus2, _strokeData, _summary, _control),
+            new Pm5Reconnection(token => _reconnect(token), _reconnectionOptions, _time),
             _logger);
         await connection.StartAsync(CancellationToken.None);
         return connection;
+    }
+
+    private void LoseTheDevice()
+    {
+        _adapter.DeviceConnectionLost += Raise.EventWith(_adapter, new DeviceErrorEventArgs { Device = _device });
     }
 
     private static async Task<ErgSample> FirstSampleAsync(Pm5ErgConnection connection)

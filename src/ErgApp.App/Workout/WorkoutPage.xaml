@@ -81,6 +81,7 @@
             <Label Text="3. Entrenar" FontSize="20" FontAttributes="Bold" />
             <Button Text="Empezar el entreno" Command="{Binding StartCommand}" IsVisible="{Binding IsNotRunning}" />
             <Button Text="Cancelar" Command="{Binding StartCancelCommand}" IsVisible="{Binding IsRunning}" />
+            <Label Text="{Binding ConnectionNotice}" FontSize="16" FontAttributes="Bold" TextColor="DarkOrange" />
             <Label Text="{Binding ProgressText}" FontSize="22" FontAttributes="Bold" />
             <Label Text="{Binding LastResultText}" FontSize="16" />
             <Label Text="{Binding SummaryText}" FontSize="16" />

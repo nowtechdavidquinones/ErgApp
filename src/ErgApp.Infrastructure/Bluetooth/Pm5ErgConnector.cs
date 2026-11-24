@@ -9,7 +9,11 @@ using Plugin.BLE.Abstractions.Contracts;
 
 namespace ErgApp.Infrastructure.Bluetooth;
 
-public sealed partial class Pm5ErgConnector(IAdapter adapter, ILoggerFactory loggerFactory) : IErgConnector
+public sealed partial class Pm5ErgConnector(
+    IAdapter adapter,
+    Pm5ReconnectionOptions reconnectionOptions,
+    TimeProvider timeProvider,
+    ILoggerFactory loggerFactory) : IErgConnector
 {
     private readonly ILogger _logger = loggerFactory.CreateLogger<Pm5ErgConnector>();
 
@@ -47,34 +51,18 @@ public sealed partial class Pm5ErgConnector(IAdapter adapter, ILoggerFactory log
 
     private async Task<Pm5ErgConnection> PrepareConnectionAsync(IDevice device, string serialNumber, CancellationToken cancellationToken)
     {
-        IService rowingService = await RequiredServiceAsync(device, Pm5Uuids.RowingService, serialNumber, cancellationToken);
-        IService controlService = await RequiredServiceAsync(device, Pm5Uuids.ControlService, serialNumber, cancellationToken);
-
-        Pm5Characteristics characteristics = new(
-            await RequiredCharacteristicAsync(rowingService, Pm5Uuids.GeneralStatus, serialNumber, cancellationToken),
-            await RequiredCharacteristicAsync(rowingService, Pm5Uuids.AdditionalStatus, serialNumber, cancellationToken),
-            await RequiredCharacteristicAsync(rowingService, Pm5Uuids.AdditionalStatus2, serialNumber, cancellationToken),
-            await RequiredCharacteristicAsync(rowingService, Pm5Uuids.AdditionalStrokeData, serialNumber, cancellationToken),
-            await RequiredCharacteristicAsync(rowingService, Pm5Uuids.EndOfWorkoutSummary, serialNumber, cancellationToken),
-            await RequiredCharacteristicAsync(controlService, Pm5Uuids.ControlReceive, serialNumber, cancellationToken));
-        ICharacteristic sampleRate = await RequiredCharacteristicAsync(rowingService, Pm5Uuids.SampleRate, serialNumber, cancellationToken);
-
-        await sampleRate.WriteAsync([(byte)Pm5SampleRate.EveryQuarterSecond], cancellationToken);
+        Pm5Characteristics characteristics = await Pm5DeviceSetup.PrepareAsync(device, serialNumber, cancellationToken);
         MachineType machine = await ReadMachineTypeAsync(characteristics.AdditionalStatus, serialNumber, cancellationToken);
 
-        return new Pm5ErgConnection(adapter, device, serialNumber, machine, characteristics, loggerFactory.CreateLogger<Pm5ErgConnection>());
+        Pm5Reconnection reconnection = new(token => ReconnectAsync(device, serialNumber, token), reconnectionOptions, timeProvider);
+
+        return new Pm5ErgConnection(adapter, device, serialNumber, machine, characteristics, reconnection, loggerFactory.CreateLogger<Pm5ErgConnection>());
     }
 
-    private static async Task<IService> RequiredServiceAsync(IDevice device, Guid id, string serialNumber, CancellationToken cancellationToken)
+    private async Task<Pm5Characteristics> ReconnectAsync(IDevice device, string serialNumber, CancellationToken cancellationToken)
     {
-        return await device.GetServiceAsync(id, cancellationToken)
-            ?? throw new Pm5ProtocolException($"PM5 {serialNumber} does not offer the service {id}.");
-    }
-
-    private static async Task<ICharacteristic> RequiredCharacteristicAsync(IService service, Guid id, string serialNumber, CancellationToken cancellationToken)
-    {
-        return await service.GetCharacteristicAsync(id, cancellationToken)
-            ?? throw new Pm5ProtocolException($"PM5 {serialNumber} does not offer the characteristic {id}.");
+        await adapter.ConnectToDeviceAsync(device, default(ConnectParameters), cancellationToken);
+        return await Pm5DeviceSetup.PrepareAsync(device, serialNumber, cancellationToken);
     }
 
     private static async Task<MachineType> ReadMachineTypeAsync(ICharacteristic additionalStatus, string serialNumber, CancellationToken cancellationToken)

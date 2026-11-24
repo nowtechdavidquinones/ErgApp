@@ -1,0 +1,38 @@
+using ErgApp.Concept2.Bluetooth;
+
+using Plugin.BLE.Abstractions.Contracts;
+
+namespace ErgApp.Infrastructure.Bluetooth;
+
+internal static class Pm5DeviceSetup
+{
+    public static async Task<Pm5Characteristics> PrepareAsync(IDevice device, string serialNumber, CancellationToken cancellationToken)
+    {
+        IService rowingService = await RequiredServiceAsync(device, Pm5Uuids.RowingService, serialNumber, cancellationToken);
+        IService controlService = await RequiredServiceAsync(device, Pm5Uuids.ControlService, serialNumber, cancellationToken);
+
+        Pm5Characteristics characteristics = new(
+            await RequiredCharacteristicAsync(rowingService, Pm5Uuids.GeneralStatus, serialNumber, cancellationToken),
+            await RequiredCharacteristicAsync(rowingService, Pm5Uuids.AdditionalStatus, serialNumber, cancellationToken),
+            await RequiredCharacteristicAsync(rowingService, Pm5Uuids.AdditionalStatus2, serialNumber, cancellationToken),
+            await RequiredCharacteristicAsync(rowingService, Pm5Uuids.AdditionalStrokeData, serialNumber, cancellationToken),
+            await RequiredCharacteristicAsync(rowingService, Pm5Uuids.EndOfWorkoutSummary, serialNumber, cancellationToken),
+            await RequiredCharacteristicAsync(controlService, Pm5Uuids.ControlReceive, serialNumber, cancellationToken));
+        ICharacteristic sampleRate = await RequiredCharacteristicAsync(rowingService, Pm5Uuids.SampleRate, serialNumber, cancellationToken);
+
+        await sampleRate.WriteAsync([(byte)Pm5SampleRate.EveryQuarterSecond], cancellationToken);
+        return characteristics;
+    }
+
+    private static async Task<IService> RequiredServiceAsync(IDevice device, Guid id, string serialNumber, CancellationToken cancellationToken)
+    {
+        return await device.GetServiceAsync(id, cancellationToken)
+            ?? throw new Pm5ProtocolException($"PM5 {serialNumber} does not offer the service {id}.");
+    }
+
+    private static async Task<ICharacteristic> RequiredCharacteristicAsync(IService service, Guid id, string serialNumber, CancellationToken cancellationToken)
+    {
+        return await service.GetCharacteristicAsync(id, cancellationToken)
+            ?? throw new Pm5ProtocolException($"PM5 {serialNumber} does not offer the characteristic {id}.");
+    }
+}

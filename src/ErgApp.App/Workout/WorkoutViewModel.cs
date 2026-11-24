@@ -21,6 +21,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
     private readonly IErgScanner _scanner;
     private readonly RunWorkout _runWorkout;
     private readonly Dictionary<MachineType, DiscoveredErg> _chosenErgs = [];
+    private readonly SortedSet<string> _reconnectingErgs = [];
 
     public WorkoutViewModel(IErgScanner scanner, RunWorkout runWorkout)
     {
@@ -32,6 +33,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         ProgressText = string.Empty;
         LastResultText = string.Empty;
         SummaryText = string.Empty;
+        ConnectionNotice = string.Empty;
     }
 
     public WorkoutEditorViewModel Editor { get; }
@@ -56,6 +58,9 @@ public sealed partial class WorkoutViewModel : ObservableObject
 
     [ObservableProperty]
     public partial string SummaryText { get; set; }
+
+    [ObservableProperty]
+    public partial string ConnectionNotice { get; set; }
 
     public bool IsNotRunning => !IsRunning;
 
@@ -98,14 +103,17 @@ public sealed partial class WorkoutViewModel : ObservableObject
         WorkoutPlan plan = Editor.Plan!;
         Dictionary<MachineType, DiscoveredErg> selectedErgs = Assignments.ToDictionary(assignment => assignment.Machine, assignment => assignment.SelectedErg!);
         Progress<WorkoutProgress> progress = new(ShowProgress);
+        Progress<ErgConnectionChange> connectionChanges = new(ShowConnectionChange);
 
         IsRunning = true;
         LastResultText = string.Empty;
         SummaryText = string.Empty;
+        ConnectionNotice = string.Empty;
+        _reconnectingErgs.Clear();
         Status = "Conectando con las máquinas…";
         try
         {
-            CompletedWorkout workout = await _runWorkout.ExecuteAsync(plan, selectedErgs, progress, cancellationToken);
+            CompletedWorkout workout = await _runWorkout.ExecuteAsync(plan, selectedErgs, progress, connectionChanges, cancellationToken);
             Status = "¡Entreno terminado y guardado!";
             ProgressText = string.Empty;
             SummaryText = WorkoutFormat.Summary(workout);
@@ -129,6 +137,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         finally
         {
             IsRunning = false;
+            ConnectionNotice = string.Empty;
         }
     }
 
@@ -182,5 +191,22 @@ public sealed partial class WorkoutViewModel : ObservableObject
             PlannedSegment next => $"Vuelta {next.Round}, tramo {next.Position}: {WorkoutFormat.Segment(next.Segment)}",
         };
         LastResultText = progress.LastResult is SegmentResult result ? $"Último: {WorkoutFormat.Result(result)}" : string.Empty;
+    }
+
+    private void ShowConnectionChange(ErgConnectionChange change)
+    {
+        string erg = $"{change.Machine} {change.SerialNumber}";
+        if (change.State == ErgConnectionState.Reconnecting)
+        {
+            _reconnectingErgs.Add(erg);
+        }
+        else
+        {
+            _reconnectingErgs.Remove(erg);
+        }
+
+        ConnectionNotice = _reconnectingErgs.Count > 0
+            ? $"Reconectando con {string.Join(", ", _reconnectingErgs)}… Sigue: el monitor guarda el tramo."
+            : change.State == ErgConnectionState.Connected ? $"{erg} reconectada." : string.Empty;
     }
 }
