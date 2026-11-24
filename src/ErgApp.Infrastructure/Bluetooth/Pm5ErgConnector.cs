@@ -9,7 +9,11 @@ using Plugin.BLE.Abstractions.Contracts;
 
 namespace ErgApp.Infrastructure.Bluetooth;
 
-public sealed partial class Pm5ErgConnector(IAdapter adapter, ILoggerFactory loggerFactory) : IErgConnector
+public sealed partial class Pm5ErgConnector(
+    IAdapter adapter,
+    Pm5ReconnectionOptions reconnectionOptions,
+    TimeProvider timeProvider,
+    ILoggerFactory loggerFactory) : IErgConnector
 {
     private readonly ILogger _logger = loggerFactory.CreateLogger<Pm5ErgConnector>();
 
@@ -50,7 +54,15 @@ public sealed partial class Pm5ErgConnector(IAdapter adapter, ILoggerFactory log
         Pm5Characteristics characteristics = await Pm5DeviceSetup.PrepareAsync(device, serialNumber, cancellationToken);
         MachineType machine = await ReadMachineTypeAsync(characteristics.AdditionalStatus, serialNumber, cancellationToken);
 
-        return new Pm5ErgConnection(adapter, device, serialNumber, machine, characteristics, loggerFactory.CreateLogger<Pm5ErgConnection>());
+        Pm5Reconnection reconnection = new(token => ReconnectAsync(device, serialNumber, token), reconnectionOptions, timeProvider);
+
+        return new Pm5ErgConnection(adapter, device, serialNumber, machine, characteristics, reconnection, loggerFactory.CreateLogger<Pm5ErgConnection>());
+    }
+
+    private async Task<Pm5Characteristics> ReconnectAsync(IDevice device, string serialNumber, CancellationToken cancellationToken)
+    {
+        await adapter.ConnectToDeviceAsync(device, default(ConnectParameters), cancellationToken);
+        return await Pm5DeviceSetup.PrepareAsync(device, serialNumber, cancellationToken);
     }
 
     private static async Task<MachineType> ReadMachineTypeAsync(ICharacteristic additionalStatus, string serialNumber, CancellationToken cancellationToken)

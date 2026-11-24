@@ -117,7 +117,7 @@ public sealed class Pm5ErgConnectorTests
 
     private Pm5ErgConnector Connector()
     {
-        return new Pm5ErgConnector(_adapter, NullLoggerFactory.Instance);
+        return new Pm5ErgConnector(_adapter, Pm5ReconnectionOptions.Default, TimeProvider.System, NullLoggerFactory.Instance);
     }
 
     private void MachineReportsType(Pm5ErgMachineType machineType)
