@@ -1,0 +1,80 @@
+using ErgApp.Application.Ergs;
+using ErgApp.Concept2.Bluetooth;
+using ErgApp.Domain.Measures;
+using ErgApp.Infrastructure.Bluetooth;
+
+namespace ErgApp.Infrastructure.Tests.Bluetooth;
+
+public sealed class Pm5LiveSampleBuilderTests
+{
+    private static readonly Pm5GeneralStatus s_generalStatus = new(
+        TimeSpan.FromSeconds(95.5),
+        412.7,
+        Pm5WorkoutState.WorkoutRow,
+        Pm5RowingState.Active,
+        Pm5StrokeState.Recovery,
+        TotalWorkDistanceMeters: 0,
+        DragFactor: 120);
+
+    private static readonly Pm5AdditionalStatus s_additionalStatus = new(
+        TimeSpan.FromSeconds(95.5),
+        SpeedMetersPerSecond: 4.2,
+        StrokeRate: 27,
+        HeartRate: 148,
+        CurrentPace: TimeSpan.FromSeconds(119),
+        AveragePace: TimeSpan.FromSeconds(121),
+        RestDistanceMeters: 0,
+        RestTime: TimeSpan.Zero,
+        Pm5ErgMachineType.StaticD);
+
+    private static readonly Pm5AdditionalStrokeData s_strokeData = new(TimeSpan.FromSeconds(95.5), StrokePowerWatts: 215, StrokeCount: 41);
+
+    [Fact]
+    public void Apply_BeforeTheGeneralStatus_HasNoSample()
+    {
+        Pm5LiveSampleBuilder builder = new();
+
+        Assert.Null(builder.Apply(s_additionalStatus));
+        Assert.Null(builder.Apply(s_strokeData));
+    }
+
+    [Fact]
+    public void Apply_WithOnlyTheGeneralStatus_HasTimeAndDistance()
+    {
+        ErgSample? sample = new Pm5LiveSampleBuilder().Apply(s_generalStatus);
+
+        Assert.NotNull(sample);
+        Assert.Equal(TimeSpan.FromSeconds(95.5), sample.ElapsedTime);
+        Assert.Equal(Distance.FromMeters(412), sample.Distance);
+        Assert.Equal(0, sample.StrokeRate);
+        Assert.Equal(0, sample.Watts);
+        Assert.Null(sample.HeartRate);
+    }
+
+    [Fact]
+    public void Apply_CombinesTheLatestOfEveryMessage()
+    {
+        Pm5LiveSampleBuilder builder = new();
+        builder.Apply(s_additionalStatus);
+        builder.Apply(s_strokeData);
+
+        ErgSample? sample = builder.Apply(s_generalStatus);
+
+        Assert.NotNull(sample);
+        Assert.Equal(27, sample.StrokeRate);
+        Assert.Equal(215, sample.Watts);
+        Assert.Equal(148, sample.HeartRate);
+    }
+
+    [Fact]
+    public void Apply_ANewerMessage_ReplacesTheOlderOne()
+    {
+        Pm5LiveSampleBuilder builder = new();
+        builder.Apply(s_generalStatus);
+        builder.Apply(s_strokeData);
+
+        ErgSample? sample = builder.Apply(s_strokeData with { StrokePowerWatts = 260 });
+
+        Assert.Equal(260, sample?.Watts);
+    }
+}
