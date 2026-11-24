@@ -82,6 +82,8 @@ sleep 30
 shot 13-entrenando-remo
 sleep 30
 shot 14-resumen
+tap "Historial"
+shot 15-historial
 
 tap "Ajustes"
 tap "Claro"
