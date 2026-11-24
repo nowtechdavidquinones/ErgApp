@@ -60,8 +60,8 @@ public sealed class CompletedWorkout
         get
         {
             int completedSegments = Results.Count(result => !result.IsPartial);
-            Distance partialDistance = Results[^1].IsPartial ? Results[^1].Measurement.Distance : Distance.Zero;
-            return new WorkoutScore(IsFinished, TotalTime, completedSegments, partialDistance, Plan.OneRound.Count);
+            SegmentWork partialWork = Results[^1].IsPartial ? SegmentWork.Of(Results[^1]) : SegmentWork.None;
+            return new WorkoutScore(IsFinished, TotalTime, completedSegments, partialWork, Plan.OneRound.Count);
         }
     }
 

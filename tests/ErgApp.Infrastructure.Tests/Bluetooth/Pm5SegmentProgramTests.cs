@@ -24,6 +24,14 @@ public sealed class Pm5SegmentProgramTests
     }
 
     [Fact]
+    public void For_ACaloriesTarget_ProgramsThoseCaloriesAsASingleSplit()
+    {
+        byte[] frame = Pm5SegmentProgram.For(new CaloriesTarget(20));
+
+        Assert.Equal(Pm5WorkoutProgram.FixedCalories(20, 20), frame);
+    }
+
+    [Fact]
     public void For_AnUnsupportedTarget_Throws()
     {
         Assert.Throws<NotSupportedException>(() => Pm5SegmentProgram.For(new UnsupportedTarget()));

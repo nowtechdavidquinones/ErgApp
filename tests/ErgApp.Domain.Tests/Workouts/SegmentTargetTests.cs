@@ -25,6 +25,22 @@ public sealed class SegmentTargetTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new TimeTarget(TimeSpan.FromSeconds(seconds)));
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void CaloriesTarget_WithNonPositiveCalories_Throws(int calories)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new CaloriesTarget(calories));
+    }
+
+    [Fact]
+    public void CaloriesTarget_KeepsCalories()
+    {
+        CaloriesTarget target = new(200);
+
+        Assert.Equal(200, target.Calories);
+    }
+
     [Fact]
     public void TimeTarget_KeepsDuration()
     {

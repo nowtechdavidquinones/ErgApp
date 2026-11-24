@@ -20,7 +20,7 @@ public sealed class CompletedWorkoutRoundsTests
         CompletedWorkout workout = Completed(plan, Results(s_ski, s_run, s_row, s_ski, s_run, s_row));
 
         Assert.True(workout.IsFinished);
-        Assert.Equal(new WorkoutScore(true, workout.TotalTime, 6, Distance.Zero, 6), workout.Score);
+        Assert.Equal(new WorkoutScore(true, workout.TotalTime, 6, SegmentWork.None, 6), workout.Score);
     }
 
     [Fact]
@@ -41,7 +41,7 @@ public sealed class CompletedWorkoutRoundsTests
 
         Assert.False(workout.IsFinished);
         Assert.Equal(3, workout.Score.CompletedSegments);
-        Assert.Equal(Distance.FromMeters(320), workout.Score.PartialDistance);
+        Assert.Equal(new SegmentWork(320, WorkUnit.Meters), workout.Score.PartialWork);
     }
 
     [Fact]
@@ -55,7 +55,7 @@ public sealed class CompletedWorkoutRoundsTests
         Assert.False(workout.IsFinished);
         Assert.Equal(2, workout.Score.CompletedRounds);
         Assert.Equal(2, workout.Score.CompletedSegmentsInRound);
-        Assert.Equal(Distance.FromMeters(210), workout.Score.PartialDistance);
+        Assert.Equal(new SegmentWork(210, WorkUnit.Meters), workout.Score.PartialWork);
     }
 
     [Fact]
@@ -100,15 +100,32 @@ public sealed class CompletedWorkoutRoundsTests
     [Fact]
     public void BestFirst_PutsFinishersFirstByTimeThenTheMostWork()
     {
-        WorkoutScore fast = new(true, TimeSpan.FromMinutes(10), 6, Distance.Zero, 3);
-        WorkoutScore slow = new(true, TimeSpan.FromMinutes(12), 6, Distance.Zero, 3);
-        WorkoutScore cappedFar = new(false, TimeSpan.FromMinutes(15), 5, Distance.FromMeters(300), 3);
-        WorkoutScore cappedNear = new(false, TimeSpan.FromMinutes(15), 5, Distance.FromMeters(100), 3);
-        WorkoutScore cappedEarly = new(false, TimeSpan.FromMinutes(15), 4, Distance.FromMeters(450), 3);
+        WorkoutScore fast = new(true, TimeSpan.FromMinutes(10), 6, SegmentWork.None, 3);
+        WorkoutScore slow = new(true, TimeSpan.FromMinutes(12), 6, SegmentWork.None, 3);
+        WorkoutScore cappedFar = new(false, TimeSpan.FromMinutes(15), 5, Meters(300), 3);
+        WorkoutScore cappedNear = new(false, TimeSpan.FromMinutes(15), 5, Meters(100), 3);
+        WorkoutScore cappedEarly = new(false, TimeSpan.FromMinutes(15), 4, Meters(450), 3);
 
         WorkoutScore[] ranking = [.. new[] { cappedEarly, slow, cappedNear, fast, cappedFar }.Order(WorkoutScore.BestFirst)];
 
         Assert.Equal([fast, slow, cappedFar, cappedNear, cappedEarly], ranking);
+    }
+
+    [Fact]
+    public void Amrap_CutInACaloriesSegment_CountsThePartialCalories()
+    {
+        WorkoutSegment bikeCalories = new(MachineType.BikeErg, new CaloriesTarget(20));
+        WorkoutPlan plan = new(WorkoutPlanId.New(), "Box", [new WorkoutBlock([s_ski, bikeCalories], 1)], new AmrapScoring(TimeSpan.FromMinutes(10)));
+        SegmentResult partialBike = new(bikeCalories, s_start.AddMinutes(3), new SegmentMeasurement(Distance.FromMeters(600), TimeSpan.FromMinutes(1), 12, 70, 250, null), isPartial: true);
+
+        CompletedWorkout workout = Completed(plan, [Result(s_ski, s_start), partialBike]);
+
+        Assert.Equal(new SegmentWork(12, WorkUnit.Calories), workout.Score.PartialWork);
+    }
+
+    private static SegmentWork Meters(int meters)
+    {
+        return new SegmentWork(meters, WorkUnit.Meters);
     }
 
     private static WorkoutPlan Plan(WorkoutScoring scoring, int rounds)

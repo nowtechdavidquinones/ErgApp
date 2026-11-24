@@ -35,6 +35,10 @@
                     <Entry Grid.Column="0" Text="{Binding Editor.SecondsText}" Keyboard="Numeric" Placeholder="Segundos" />
                     <Button Grid.Column="1" Text="Añadir segundos" Command="{Binding Editor.AddTimeSegmentCommand}" />
                 </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding Editor.IsMachineSelected}">
+                    <Entry Grid.Column="0" Text="{Binding Editor.CaloriesText}" Keyboard="Numeric" Placeholder="Calorías" />
+                    <Button Grid.Column="1" Text="Añadir calorías" Command="{Binding Editor.AddCaloriesSegmentCommand}" />
+                </Grid>
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
                     <Label Grid.Column="0" Text="Vueltas del bloque" VerticalOptions="Center" />
                     <Entry Grid.Column="1" Text="{Binding Editor.RoundsText}" Keyboard="Numeric" />

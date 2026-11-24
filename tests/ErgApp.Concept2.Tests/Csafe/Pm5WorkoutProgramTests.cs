@@ -28,6 +28,27 @@ public sealed class Pm5WorkoutProgramTests
         Assert.Equal(officialExample, Pm5WorkoutProgram.FixedTime(TimeSpan.FromMinutes(20), TimeSpan.FromMinutes(4)));
     }
 
+    [Fact]
+    public void FixedCalories_MatchesTheOfficialExampleFrame()
+    {
+        byte[] officialExample =
+        [
+            0xF1, 0x76, 0x18, 0x01, 0x01, 0x0A, 0x03, 0x05, 0x40, 0x00, 0x00, 0x00, 0x64,
+            0x05, 0x05, 0x40, 0x00, 0x00, 0x00, 0x14, 0x14, 0x01, 0x01, 0x13, 0x02, 0x01, 0x01, 0x17, 0xF2,
+        ];
+
+        Assert.Equal(officialExample, Pm5WorkoutProgram.FixedCalories(calories: 100, splitCalories: 20));
+    }
+
+    [Theory]
+    [InlineData(0, 10)]
+    [InlineData(50, 0)]
+    [InlineData(50, 60)]
+    public void FixedCalories_WithInvalidValues_Throws(int calories, int splitCalories)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => Pm5WorkoutProgram.FixedCalories(calories, splitCalories));
+    }
+
     [Theory]
     [InlineData(0, 100)]
     [InlineData(500, 0)]

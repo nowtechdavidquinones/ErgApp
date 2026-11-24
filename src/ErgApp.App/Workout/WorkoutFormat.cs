@@ -20,6 +20,7 @@ public static class WorkoutFormat
         {
             DistanceTarget distance => $"{distance.Distance.Meters} m",
             TimeTarget time => Time(time.Duration),
+            CaloriesTarget calories => $"{calories.Calories} cal",
             _ => segment.Target.ToString(),
         };
 
@@ -58,7 +59,12 @@ public static class WorkoutFormat
         string work = workout.Plan.IsAmrap
             ? $"{score.CompletedRounds} vuelta(s) + {score.CompletedSegmentsInRound} tramo(s)"
             : $"{score.CompletedSegments} tramo(s)";
-        return $"Resultado: {work} + {score.PartialDistance.Meters} m";
+        return $"Resultado: {work} + {Work(score.PartialWork)}";
+    }
+
+    public static string Work(SegmentWork work)
+    {
+        return work.Unit == WorkUnit.Calories ? $"{work.Amount} cal" : $"{work.Amount} m";
     }
 
     public static string Summary(CompletedWorkout workout)

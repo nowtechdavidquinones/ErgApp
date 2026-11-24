@@ -21,6 +21,20 @@ public sealed class WorkoutSegmentTests
     }
 
     [Fact]
+    public void Constructor_WithAManualActivityAndCalories_Throws()
+    {
+        Assert.Throws<ArgumentException>(() => new WorkoutSegment(new ManualActivity("Correr"), new CaloriesTarget(20)));
+    }
+
+    [Fact]
+    public void Constructor_WithAMachineAndCalories_KeepsTheTarget()
+    {
+        WorkoutSegment segment = new(MachineType.BikeErg, new CaloriesTarget(20));
+
+        Assert.Equal(new CaloriesTarget(20), segment.Target);
+    }
+
+    [Fact]
     public void Constructor_KeepsMachineAndTarget()
     {
         WorkoutSegment segment = new(MachineType.SkiErg, s_fiveHundredMeters);
