@@ -1,0 +1,128 @@
+using System.Runtime.CompilerServices;
+
+using ErgApp.Application.Ergs;
+using ErgApp.Domain.Machines;
+using ErgApp.Domain.Results;
+using ErgApp.Domain.Workouts;
+
+using Microsoft.Extensions.Time.Testing;
+
+namespace ErgApp.Application.Tests.Fakes;
+
+internal sealed class FakeErgConnection(
+    MachineType machine,
+    FakeTimeProvider? clock = null,
+    string serialNumber = "430000001",
+    List<string>? activityLog = null) : IErgConnection
+{
+    private readonly FakeTimeProvider _clock = clock ?? new FakeTimeProvider();
+    private readonly List<string> _activityLog = activityLog ?? [];
+    private readonly List<SegmentTarget> _programmedTargets = [];
+    private readonly Queue<ScriptedSegment> _scriptedSegments = new();
+    private readonly TaskCompletionSource _waitingForever = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private int _pendingSegments;
+    private bool _reconnectDuringNextSegment;
+
+    public string SerialNumber { get; } = serialNumber;
+
+    public MachineType Machine { get; } = machine;
+
+    public ErgConnectionState State { get; private set; } = ErgConnectionState.Connected;
+
+    public IReadOnlyList<SegmentTarget> ProgrammedTargets => _programmedTargets;
+
+    public bool IsDisposed { get; private set; }
+
+    public event EventHandler<ErgConnectionState>? StateChanged;
+
+    public Task WaitingForever => _waitingForever.Task;
+
+    public void WillComplete(SegmentMeasurement measurement, TimeSpan restBefore = default)
+    {
+        _scriptedSegments.Enqueue(new ScriptedSegment(measurement, restBefore));
+    }
+
+    public void WillNeverFinish()
+    {
+        _scriptedSegments.Enqueue(new ScriptedSegment(null, TimeSpan.Zero));
+    }
+
+    public void WillLoseConnection()
+    {
+        _scriptedSegments.Enqueue(new ScriptedSegment(null, TimeSpan.Zero, LosesConnection: true));
+    }
+
+    public void WillReconnectDuringNextSegment()
+    {
+        _reconnectDuringNextSegment = true;
+    }
+
+    public Task ProgramSegmentAsync(SegmentTarget target, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        _programmedTargets.Add(target);
+        _pendingSegments++;
+        _activityLog.Add($"{Machine} programmed");
+        return Task.CompletedTask;
+    }
+
+    public async IAsyncEnumerable<ErgSample> ReadSamplesAsync([EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        await Task.Delay(Timeout.Infinite, cancellationToken);
+        yield break;
+    }
+
+    public async Task<SegmentMeasurement> WaitForSegmentMeasurementAsync(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (_pendingSegments == 0)
+        {
+            throw new InvalidOperationException($"{Machine} was asked for a result without a programmed segment.");
+        }
+
+        if (!_scriptedSegments.TryDequeue(out ScriptedSegment? scripted))
+        {
+            throw new InvalidOperationException($"{Machine} has no scripted segment left.");
+        }
+
+        if (scripted.LosesConnection)
+        {
+            ChangeState(ErgConnectionState.Disconnected);
+            throw new ErgConnectionLostException(Machine, SerialNumber);
+        }
+
+        if (scripted.Measurement is null)
+        {
+            _waitingForever.TrySetResult();
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+        }
+
+        if (_reconnectDuringNextSegment)
+        {
+            _reconnectDuringNextSegment = false;
+            ChangeState(ErgConnectionState.Reconnecting);
+            _activityLog.Add($"{Machine} reconnecting");
+            ChangeState(ErgConnectionState.Connected);
+        }
+
+        _pendingSegments--;
+        _clock.Advance(scripted.RestBefore + scripted.Measurement!.ElapsedTime);
+        _activityLog.Add($"{Machine} finished");
+        return scripted.Measurement;
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        IsDisposed = true;
+        ChangeState(ErgConnectionState.Disconnected);
+        return ValueTask.CompletedTask;
+    }
+
+    private void ChangeState(ErgConnectionState state)
+    {
+        State = state;
+        StateChanged?.Invoke(this, state);
+    }
+
+    private sealed record ScriptedSegment(SegmentMeasurement? Measurement, TimeSpan RestBefore, bool LosesConnection = false);
+}
