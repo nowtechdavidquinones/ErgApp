@@ -124,7 +124,11 @@ public sealed partial class WorkoutViewModel : ObservableObject
         }
         catch (WorkoutInterruptedException exception)
         {
-            Status = $"Se ha perdido {exception.ConnectionLost.Machine} {exception.ConnectionLost.SerialNumber}. Hiciste {exception.CompletedResults.Count} de {exception.Plan.Segments.Count} tramos.";
+            string lost = $"Se ha perdido {exception.ConnectionLost.Machine} {exception.ConnectionLost.SerialNumber}.";
+            Status = exception.IncompleteWorkout is CompletedWorkout incomplete
+                ? $"{lost} Guardado como incompleto: hiciste {incomplete.Results.Count} de {exception.Plan.Segments.Count} tramos."
+                : $"{lost} No llegaste a terminar ningún tramo, así que no se ha guardado nada.";
+            SummaryText = exception.IncompleteWorkout is CompletedWorkout done ? WorkoutFormat.Summary(done) : string.Empty;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
