@@ -10,14 +10,12 @@ public sealed class WorkoutRunner(TimeProvider timeProvider)
     public async Task<CompletedWorkout> RunAsync(WorkoutPlan plan, IEnumerable<IErgConnection> connections, CancellationToken cancellationToken)
     {
         WorkoutErgs ergs = new(plan, connections);
-        Dictionary<MachineType, Queue<WorkoutSegment>> upcomingSegmentsByMachine = plan.Segments
-            .GroupBy(segment => segment.Machine)
-            .ToDictionary(group => group.Key, group => new Queue<WorkoutSegment>(group));
+        UpcomingSegments upcomingSegments = new(plan);
         List<SegmentResult> results = new(plan.Segments.Count);
 
         foreach (MachineType machine in plan.RequiredMachines)
         {
-            await ProgramNextSegmentAsync(ergs.For(machine), upcomingSegmentsByMachine[machine], cancellationToken);
+            await ProgramNextSegmentAsync(ergs.For(machine), upcomingSegments, cancellationToken);
         }
 
         foreach (WorkoutSegment segment in plan.Segments)
@@ -25,15 +23,15 @@ public sealed class WorkoutRunner(TimeProvider timeProvider)
             IErgConnection erg = ergs.For(segment.Machine);
             SegmentMeasurement measurement = await erg.WaitForSegmentMeasurementAsync(cancellationToken);
             results.Add(CreateResult(segment, measurement, results.LastOrDefault()));
-            await ProgramNextSegmentAsync(erg, upcomingSegmentsByMachine[segment.Machine], cancellationToken);
+            await ProgramNextSegmentAsync(erg, upcomingSegments, cancellationToken);
         }
 
         return new CompletedWorkout(CompletedWorkoutId.New(), plan, results);
     }
 
-    private static async Task ProgramNextSegmentAsync(IErgConnection erg, Queue<WorkoutSegment> upcomingSegments, CancellationToken cancellationToken)
+    private static async Task ProgramNextSegmentAsync(IErgConnection erg, UpcomingSegments upcomingSegments, CancellationToken cancellationToken)
     {
-        if (upcomingSegments.TryDequeue(out WorkoutSegment? nextSegment))
+        if (upcomingSegments.TryTakeNext(erg.Machine, out WorkoutSegment? nextSegment))
         {
             await erg.ProgramSegmentAsync(nextSegment.Target, cancellationToken);
         }
