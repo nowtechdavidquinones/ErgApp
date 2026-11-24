@@ -19,6 +19,7 @@ public static class MauiProgram
             });
 
         builder.Services.AddErgBluetooth();
+        builder.Services.AddErgWorkouts();
         builder.Services.AddTransient<ErgTestViewModel>();
         builder.Services.AddTransient<ErgTestPage>();
 
