@@ -6,85 +6,97 @@
              xmlns:system="clr-namespace:System;assembly=System.Runtime"
              x:Class="ErgApp.App.Workout.WorkoutPage"
              x:DataType="workout:WorkoutViewModel"
+             Shell.NavBarIsVisible="False"
              Title="Entreno">
 
     <ScrollView>
-        <VerticalStackLayout Padding="16" Spacing="12">
+        <VerticalStackLayout Padding="20,24,20,32" Spacing="16">
 
-            <Label Text="{Binding Status}" FontSize="16" />
+            <Image Source="{AppThemeBinding Light=thre3ways_symbol_dark.png, Dark=thre3ways_symbol.png}" HeightRequest="28" HorizontalOptions="Start" />
+            <Label Text="Entreno" Style="{StaticResource ScreenTitle}" />
+            <Label Text="{Binding Status}" Style="{StaticResource Hint}" />
 
-            <Label Text="1. Entreno" FontSize="20" FontAttributes="Bold" />
-            <VerticalStackLayout Spacing="8" IsEnabled="{Binding IsNotRunning}">
-                <Picker Title="Tipo" ItemsSource="{Binding Editor.ScoringOptions}" SelectedIndex="{Binding Editor.SelectedScoringIndex}" />
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                    <Entry Grid.Column="0" Text="{Binding Editor.TimeCapMinutesText}" Keyboard="Numeric" Placeholder="Tiempo límite en minutos (opcional por tiempo)" />
-                    <Label Grid.Column="1" Text="min" VerticalOptions="Center" />
-                </Grid>
-                <HorizontalStackLayout Spacing="8" IsVisible="{Binding Editor.IsForTime}">
-                    <Switch IsToggled="{Binding Editor.CountTransitions}" />
-                    <Label Text="Contar las transiciones en el tiempo total" VerticalOptions="Center" />
-                </HorizontalStackLayout>
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10" IsEnabled="{Binding IsNotRunning}">
+                    <Label Text="1 · Entreno" Style="{StaticResource Kicker}" />
+                    <Picker Title="Tipo" ItemsSource="{Binding Editor.ScoringOptions}" SelectedIndex="{Binding Editor.SelectedScoringIndex}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Entry Grid.Column="0" Text="{Binding Editor.TimeCapMinutesText}" Keyboard="Numeric" Placeholder="Tiempo límite (opcional por tiempo)" />
+                        <Label Grid.Column="1" Text="min" VerticalOptions="Center" Style="{StaticResource Hint}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" IsVisible="{Binding Editor.IsForTime}">
+                        <Switch Grid.Column="0" IsToggled="{Binding Editor.CountTransitions}" />
+                        <Label Grid.Column="1" Text="Contar las transiciones en el tiempo total" VerticalOptions="Center" />
+                    </Grid>
 
-                <Picker Title="Actividad" ItemsSource="{Binding Editor.ActivityOptions}" SelectedIndex="{Binding Editor.SelectedActivityIndex}" />
-                <Entry Text="{Binding Editor.ManualName}" Placeholder="Nombre (correr, burpees…)" IsVisible="{Binding Editor.IsManualSelected}" />
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                    <Entry Grid.Column="0" Text="{Binding Editor.MetersText}" Keyboard="Numeric" Placeholder="Metros" />
-                    <Button Grid.Column="1" Text="Añadir metros" Command="{Binding Editor.AddDistanceSegmentCommand}" />
-                </Grid>
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                    <Entry Grid.Column="0" Text="{Binding Editor.SecondsText}" Keyboard="Numeric" Placeholder="Segundos" />
-                    <Button Grid.Column="1" Text="Añadir segundos" Command="{Binding Editor.AddTimeSegmentCommand}" />
-                </Grid>
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding Editor.IsMachineSelected}">
-                    <Entry Grid.Column="0" Text="{Binding Editor.CaloriesText}" Keyboard="Numeric" Placeholder="Calorías" />
-                    <Button Grid.Column="1" Text="Añadir calorías" Command="{Binding Editor.AddCaloriesSegmentCommand}" />
-                </Grid>
-                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                    <Label Grid.Column="0" Text="Vueltas del bloque" VerticalOptions="Center" />
-                    <Entry Grid.Column="1" Text="{Binding Editor.RoundsText}" Keyboard="Numeric" />
-                    <Button Grid.Column="2" Text="Cerrar bloque" Command="{Binding Editor.CloseBlockCommand}" />
-                </Grid>
+                    <Label Text="Añadir tramo" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
+                    <Picker Title="Actividad" ItemsSource="{Binding Editor.ActivityOptions}" SelectedIndex="{Binding Editor.SelectedActivityIndex}" />
+                    <Entry Text="{Binding Editor.ManualName}" Placeholder="Nombre (correr, burpees…)" IsVisible="{Binding Editor.IsManualSelected}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Entry Grid.Column="0" Text="{Binding Editor.MetersText}" Keyboard="Numeric" Placeholder="Metros" />
+                        <Button Grid.Column="1" Text="+ Metros" Style="{StaticResource SecondaryButton}" Command="{Binding Editor.AddDistanceSegmentCommand}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Entry Grid.Column="0" Text="{Binding Editor.SecondsText}" Keyboard="Numeric" Placeholder="Segundos" />
+                        <Button Grid.Column="1" Text="+ Segundos" Style="{StaticResource SecondaryButton}" Command="{Binding Editor.AddTimeSegmentCommand}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding Editor.IsMachineSelected}">
+                        <Entry Grid.Column="0" Text="{Binding Editor.CaloriesText}" Keyboard="Numeric" Placeholder="Calorías" />
+                        <Button Grid.Column="1" Text="+ Calorías" Style="{StaticResource SecondaryButton}" Command="{Binding Editor.AddCaloriesSegmentCommand}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                        <Label Grid.Column="0" Text="Vueltas" VerticalOptions="Center" />
+                        <Entry Grid.Column="1" Text="{Binding Editor.RoundsText}" Keyboard="Numeric" />
+                        <Button Grid.Column="2" Text="Cerrar bloque" Style="{StaticResource SecondaryButton}" Command="{Binding Editor.CloseBlockCommand}" />
+                    </Grid>
 
-                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Editor.Lines}">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="system:String">
-                            <Label Text="{Binding .}" FontSize="16" />
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
+                    <VerticalStackLayout Spacing="6" Margin="0,8,0,0" BindableLayout.ItemsSource="{Binding Editor.Lines}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="system:String">
+                                <Label Text="{Binding .}" FontFamily="BarlowSemiBold" FontSize="16" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Label Text="{Binding Editor.Problem}" Style="{StaticResource Alert}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button Grid.Column="0" Text="Quitar el último" Style="{StaticResource SecondaryButton}" Command="{Binding Editor.RemoveLastSegmentCommand}" />
+                        <Button Grid.Column="1" Text="Empezar de cero" Style="{StaticResource SecondaryButton}" Command="{Binding Editor.ClearCommand}" />
+                    </Grid>
                 </VerticalStackLayout>
-                <Label Text="{Binding Editor.Problem}" FontSize="14" TextColor="OrangeRed" />
-                <HorizontalStackLayout Spacing="8">
-                    <Button Text="Quitar el último" Command="{Binding Editor.RemoveLastSegmentCommand}" />
-                    <Button Text="Empezar de cero" Command="{Binding Editor.ClearCommand}" />
-                </HorizontalStackLayout>
-            </VerticalStackLayout>
+            </Border>
 
-            <Label Text="2. Máquinas" FontSize="20" FontAttributes="Bold" />
-            <VerticalStackLayout Spacing="8" IsEnabled="{Binding IsNotRunning}">
-                <Button Text="Buscar PM5" Command="{Binding ScanCommand}" />
-                <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Assignments}">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="workout:MachineAssignmentViewModel">
-                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                                <Label Grid.Column="0" Text="{Binding Machine}" VerticalOptions="Center" FontAttributes="Bold" />
-                                <Picker Grid.Column="1"
-                                        Title="Elige un PM5"
-                                        ItemsSource="{Binding AvailableErgs}"
-                                        ItemDisplayBinding="{Binding SerialNumber, x:DataType=ergs:DiscoveredErg}"
-                                        SelectedItem="{Binding SelectedErg}" />
-                            </Grid>
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10" IsEnabled="{Binding IsNotRunning}">
+                    <Label Text="2 · Máquinas" Style="{StaticResource Kicker}" />
+                    <Button Text="Buscar PM5" Command="{Binding ScanCommand}" />
+                    <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Assignments}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="workout:MachineAssignmentViewModel">
+                                <Grid ColumnDefinitions="90,*" ColumnSpacing="8">
+                                    <Label Grid.Column="0" Text="{Binding Machine}" VerticalOptions="Center" FontFamily="BarlowCondensedExtraBold" FontSize="18" />
+                                    <Picker Grid.Column="1"
+                                            Title="Elige un PM5"
+                                            ItemsSource="{Binding AvailableErgs}"
+                                            ItemDisplayBinding="{Binding SerialNumber, x:DataType=ergs:DiscoveredErg}"
+                                            SelectedItem="{Binding SelectedErg}" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
-            </VerticalStackLayout>
+            </Border>
 
-            <Label Text="3. Entrenar" FontSize="20" FontAttributes="Bold" />
-            <Button Text="Empezar el entreno" Command="{Binding StartCommand}" IsVisible="{Binding IsNotRunning}" />
-            <Button Text="Cancelar" Command="{Binding StartCancelCommand}" IsVisible="{Binding IsRunning}" />
-            <Label Text="{Binding ConnectionNotice}" FontSize="16" FontAttributes="Bold" TextColor="DarkOrange" />
-            <Label Text="{Binding ProgressText}" FontSize="22" FontAttributes="Bold" />
-            <Label Text="{Binding LastResultText}" FontSize="16" />
-            <Label Text="{Binding SummaryText}" FontSize="16" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="3 · Entrenar" Style="{StaticResource Kicker}" />
+                    <Button Text="Empezar" Style="{StaticResource ActionButton}" Command="{Binding StartCommand}" IsVisible="{Binding IsNotRunning}" />
+                    <Button Text="Cancelar" Style="{StaticResource SecondaryButton}" Command="{Binding StartCancelCommand}" IsVisible="{Binding IsRunning}" />
+                    <Label Text="{Binding ConnectionNotice}" Style="{StaticResource Alert}" />
+                    <Label Text="{Binding ProgressText}" Style="{StaticResource Figure}" />
+                    <Label Text="{Binding LastResultText}" />
+                    <Label Text="{Binding SummaryText}" />
+                </VerticalStackLayout>
+            </Border>
 
         </VerticalStackLayout>
     </ScrollView>
