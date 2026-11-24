@@ -60,6 +60,49 @@ public sealed class WorkoutPreparerTests
             () => Preparer().ConnectAsync(s_skiAndRow, Selection(s_rowDevice, s_rowDevice), CancellationToken.None));
     }
 
+    [Fact]
+    public async Task ConnectAsync_WhenAnErgFails_ClosesTheOpenedOnesAndReportsTheFailure()
+    {
+        await using FakeErgConnection ski = new(MachineType.SkiErg, serialNumber: s_skiDevice.SerialNumber);
+        TimeoutException cause = new();
+        _connector.WillConnect(s_skiDevice, ski);
+        _connector.WillFail(s_rowDevice, cause);
+
+        WorkoutPreparationException exception = await Assert.ThrowsAsync<WorkoutPreparationException>(
+            () => Preparer().ConnectAsync(s_skiAndRow, Selection(s_skiDevice, s_rowDevice), CancellationToken.None));
+
+        Assert.True(ski.IsDisposed);
+        ErgConnectionFailure failure = Assert.Single(exception.Failures);
+        Assert.Equal(new ErgConnectionFailure(MachineType.RowErg, s_rowDevice, cause), failure);
+        Assert.Contains(s_rowDevice.SerialNumber, exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ConnectAsync_WhenEveryErgFails_ReportsThemAll()
+    {
+        _connector.WillFail(s_skiDevice, new TimeoutException());
+        _connector.WillFail(s_rowDevice, new TimeoutException());
+
+        WorkoutPreparationException exception = await Assert.ThrowsAsync<WorkoutPreparationException>(
+            () => Preparer().ConnectAsync(s_skiAndRow, Selection(s_skiDevice, s_rowDevice), CancellationToken.None));
+
+        Assert.Equal([MachineType.SkiErg, MachineType.RowErg], exception.Failures.Select(failure => failure.Machine));
+    }
+
+    [Fact]
+    public async Task ConnectAsync_WhenCancelled_ClosesTheOpenedOnesAndStops()
+    {
+        await using FakeErgConnection ski = new(MachineType.SkiErg, serialNumber: s_skiDevice.SerialNumber);
+        using CancellationTokenSource cancellation = new();
+        _connector.WillConnect(s_skiDevice, ski);
+        _connector.WillBeCancelledWhileConnecting(s_rowDevice, cancellation);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => Preparer().ConnectAsync(s_skiAndRow, Selection(s_skiDevice, s_rowDevice), cancellation.Token));
+
+        Assert.True(ski.IsDisposed);
+    }
+
     private WorkoutPreparer Preparer()
     {
         return new WorkoutPreparer(_connector, NullLogger<WorkoutPreparer>.Instance);

@@ -17,6 +17,15 @@ internal sealed class FakeErgConnector : IErgConnector
         Outcomes(erg).Enqueue(() => throw failure);
     }
 
+    public void WillBeCancelledWhileConnecting(DiscoveredErg erg, CancellationTokenSource cancellation)
+    {
+        Outcomes(erg).Enqueue(() =>
+        {
+            cancellation.Cancel();
+            throw new OperationCanceledException(cancellation.Token);
+        });
+    }
+
     public int AttemptsFor(DiscoveredErg erg)
     {
         return _attemptsByDevice.GetValueOrDefault(erg.DeviceId);

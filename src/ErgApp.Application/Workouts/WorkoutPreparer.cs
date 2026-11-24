@@ -16,10 +16,32 @@ public sealed class WorkoutPreparer(IErgConnector connector, ILogger<WorkoutPrep
         ArgumentNullException.ThrowIfNull(plan);
         EnsureSelectionMatchesPlan(plan, selectedErgs);
 
-        IErgConnection[] connections = await Task.WhenAll(
-            plan.RequiredMachines.Select(machine => connector.ConnectAsync(selectedErgs[machine], cancellationToken)));
+        ConnectionAttempt[] attempts = await Task.WhenAll(
+            plan.RequiredMachines.Select(machine => AttemptAsync(machine, selectedErgs[machine], cancellationToken)));
 
-        return new ConnectedErgs(connections, logger);
+        ConnectedErgs connectedErgs = new(attempts.Select(attempt => attempt.Connection).OfType<IErgConnection>(), logger);
+        ErgConnectionFailure[] failures = [.. attempts.Select(attempt => attempt.Failure).OfType<ErgConnectionFailure>()];
+        if (failures.Length == 0)
+        {
+            return connectedErgs;
+        }
+
+        await connectedErgs.DisposeAsync();
+        cancellationToken.ThrowIfCancellationRequested();
+        throw new WorkoutPreparationException(failures);
+    }
+
+    private async Task<ConnectionAttempt> AttemptAsync(MachineType machine, DiscoveredErg erg, CancellationToken cancellationToken)
+    {
+        try
+        {
+            IErgConnection connection = await connector.ConnectAsync(erg, cancellationToken);
+            return new ConnectionAttempt(connection, null);
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            return new ConnectionAttempt(null, new ErgConnectionFailure(machine, erg, exception));
+        }
     }
 
     private static void EnsureSelectionMatchesPlan(WorkoutPlan plan, IReadOnlyDictionary<MachineType, DiscoveredErg> selectedErgs)
@@ -48,4 +70,6 @@ public sealed class WorkoutPreparer(IErgConnector connector, ILogger<WorkoutPrep
             throw new ArgumentException("The same erg cannot be used for two machines.", nameof(selectedErgs));
         }
     }
+
+    private sealed record ConnectionAttempt(IErgConnection? Connection, ErgConnectionFailure? Failure);
 }
