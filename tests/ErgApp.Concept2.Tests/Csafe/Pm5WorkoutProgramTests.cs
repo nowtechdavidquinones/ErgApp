@@ -48,4 +48,12 @@ public sealed class Pm5WorkoutProgramTests
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => Pm5WorkoutProgram.FixedTime(TimeSpan.Zero, TimeSpan.FromSeconds(30)));
     }
+
+    [Fact]
+    public void Terminate_SetsTheWorkoutScreenToTerminate()
+    {
+        byte[] expected = [0xF1, 0x76, 0x04, 0x13, 0x02, 0x01, 0x02, 0x76 ^ 0x04 ^ 0x13 ^ 0x02 ^ 0x01 ^ 0x02, 0xF2];
+
+        Assert.Equal(expected, Pm5WorkoutProgram.Terminate());
+    }
 }

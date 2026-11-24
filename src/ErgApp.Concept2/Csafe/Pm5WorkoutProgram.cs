@@ -18,6 +18,7 @@ public static class Pm5WorkoutProgram
     private const byte ProgrammingModeEnabled = 1;
     private const byte WorkoutScreen = 1;
     private const byte PrepareToRowWorkout = 1;
+    private const byte TerminateWorkoutScreen = 2;
 
     public static byte[] FixedDistance(int meters, int splitMeters)
     {
@@ -35,6 +36,11 @@ public static class Pm5WorkoutProgram
         ArgumentOutOfRangeException.ThrowIfGreaterThan(split, duration);
 
         return Build(FixedTimeWithSplits, TimeDuration, ToHundredthsOfSecond(duration), ToHundredthsOfSecond(split));
+    }
+
+    public static byte[] Terminate()
+    {
+        return CsafeFrame.Build([SetPmConfigurationCommand, 4, SetScreenStateCommand, 2, WorkoutScreen, TerminateWorkoutScreen]);
     }
 
     private static byte[] Build(byte workoutType, byte durationType, uint duration, uint split)
