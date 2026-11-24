@@ -38,6 +38,11 @@
                                 <Label Text="{Binding Watts}" FontSize="18" />
                                 <Label Text="{Binding HeartRate}" FontSize="18" />
                             </HorizontalStackLayout>
+                            <HorizontalStackLayout Spacing="8">
+                                <Button Text="Tramo 500 m" Command="{Binding ProgramFiveHundredMetersCommand}" />
+                                <Button Text="Tramo 1 min" Command="{Binding ProgramOneMinuteCommand}" />
+                            </HorizontalStackLayout>
+                            <Label Text="{Binding SegmentStatus}" FontSize="14" />
                             <Button Text="Desconectar" Command="{Binding DisconnectCommand}" />
                         </VerticalStackLayout>
                     </Border>
