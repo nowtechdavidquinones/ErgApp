@@ -10,7 +10,9 @@ public static class WorkoutServiceCollectionExtensions
     {
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton(ErgConnectionRetryOptions.Default);
-        services.AddSingleton<ICompletedWorkoutRepository, InMemoryCompletedWorkoutRepository>();
+        services.AddSingleton(new SqliteDatabaseOptions(Path.Combine(FileSystem.AppDataDirectory, "ergapp.db")));
+        services.AddSingleton<SqliteDatabase>();
+        services.AddSingleton<ICompletedWorkoutRepository, SqliteCompletedWorkoutRepository>();
         services.AddTransient<WorkoutPreparer>();
         services.AddTransient<WorkoutRunner>();
         services.AddTransient<RunWorkout>();
