@@ -9,9 +9,14 @@ using Microsoft.Extensions.Time.Testing;
 
 namespace ErgApp.Application.Tests.Fakes;
 
-internal sealed class FakeErgConnection(MachineType machine, FakeTimeProvider? clock = null, string serialNumber = "430000001") : IErgConnection
+internal sealed class FakeErgConnection(
+    MachineType machine,
+    FakeTimeProvider? clock = null,
+    string serialNumber = "430000001",
+    List<string>? activityLog = null) : IErgConnection
 {
     private readonly FakeTimeProvider _clock = clock ?? new FakeTimeProvider();
+    private readonly List<string> _activityLog = activityLog ?? [];
     private readonly List<SegmentTarget> _programmedTargets = [];
     private readonly Queue<ScriptedSegment> _scriptedSegments = new();
     private int _pendingSegments;
@@ -38,6 +43,7 @@ internal sealed class FakeErgConnection(MachineType machine, FakeTimeProvider? c
         cancellationToken.ThrowIfCancellationRequested();
         _programmedTargets.Add(target);
         _pendingSegments++;
+        _activityLog.Add($"{Machine} programmed");
         return Task.CompletedTask;
     }
 
@@ -62,6 +68,7 @@ internal sealed class FakeErgConnection(MachineType machine, FakeTimeProvider? c
 
         _pendingSegments--;
         _clock.Advance(scripted.RestBefore + scripted.Measurement.ElapsedTime);
+        _activityLog.Add($"{Machine} finished");
         return Task.FromResult(scripted.Measurement);
     }
 

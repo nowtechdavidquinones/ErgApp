@@ -76,6 +76,52 @@ public sealed class WorkoutRunnerTests
         Assert.Equal(TimeSpan.Zero, workout.TransitionTime);
     }
 
+    [Fact]
+    public async Task RunAsync_PreparesEachMachineWithItsNextSegmentAsSoonAsItIsFree()
+    {
+        WorkoutSegment ski = Segment(MachineType.SkiErg, 500);
+        WorkoutSegment row = Segment(MachineType.RowErg, 500);
+        WorkoutPlan plan = new("Vueltas", [ski, row, ski, row], TransitionTiming.Included);
+        List<string> activity = [];
+        FakeErgConnection skiErg = new(MachineType.SkiErg, _clock, activityLog: activity);
+        FakeErgConnection rowErg = new(MachineType.RowErg, _clock, activityLog: activity);
+        skiErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)));
+        skiErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)), restBefore: TimeSpan.FromSeconds(15));
+        rowErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)), restBefore: TimeSpan.FromSeconds(15));
+        rowErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)), restBefore: TimeSpan.FromSeconds(15));
+
+        await new WorkoutRunner(_clock).RunAsync(plan, [skiErg, rowErg], CancellationToken.None);
+
+        Assert.Equal(
+            [
+                "SkiErg programmed",
+                "RowErg programmed",
+                "SkiErg finished",
+                "SkiErg programmed",
+                "RowErg finished",
+                "RowErg programmed",
+                "SkiErg finished",
+                "RowErg finished",
+            ],
+            activity);
+    }
+
+    [Fact]
+    public async Task RunAsync_WithConsecutiveSegmentsOnTheSameMachine_ProgramsThemOneAfterAnother()
+    {
+        WorkoutSegment row = Segment(MachineType.RowErg, 500);
+        WorkoutPlan plan = new("Doble remo", [row, row], TransitionTiming.Excluded);
+        List<string> activity = [];
+        FakeErgConnection rowErg = new(MachineType.RowErg, _clock, activityLog: activity);
+        rowErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)));
+        rowErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)), restBefore: TimeSpan.FromSeconds(30));
+
+        CompletedWorkout workout = await new WorkoutRunner(_clock).RunAsync(plan, [rowErg], CancellationToken.None);
+
+        Assert.Equal(["RowErg programmed", "RowErg finished", "RowErg programmed", "RowErg finished"], activity);
+        Assert.Equal(TimeSpan.FromMinutes(4), workout.TotalTime);
+    }
+
     private static WorkoutSegment Segment(MachineType machine, int meters)
     {
         return new WorkoutSegment(machine, new DistanceTarget(Distance.FromMeters(meters)));
