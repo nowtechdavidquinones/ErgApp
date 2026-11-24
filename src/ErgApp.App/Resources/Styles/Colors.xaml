@@ -4,14 +4,14 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
     <Color x:Key="Thre3Red">#E10600</Color>
-    <Color x:Key="Thre3RedDim">#4A0A08</Color>
     <Color x:Key="Thre3Black">#0B0B0C</Color>
-    <Color x:Key="Graphite">#1F1F22</Color>
-    <Color x:Key="GraphiteLight">#2A2A2E</Color>
-    <Color x:Key="Steel">#8E8E95</Color>
     <Color x:Key="White">#FFFFFF</Color>
-    <Color x:Key="Success">#3DDC84</Color>
 
-    <SolidColorBrush x:Key="Thre3RedBrush" Color="{StaticResource Thre3Red}" />
-    <SolidColorBrush x:Key="GraphiteBrush" Color="{StaticResource Graphite}" />
+    <Color x:Key="DarkCard">#1F1F22</Color>
+    <Color x:Key="DarkCardBorder">#2A2A2E</Color>
+    <Color x:Key="DarkSecondaryText">#8E8E95</Color>
+
+    <Color x:Key="LightCard">#F2F2F4</Color>
+    <Color x:Key="LightCardBorder">#E4E4E8</Color>
+    <Color x:Key="LightSecondaryText">#5E5E66</Color>
 </ResourceDictionary>
