@@ -56,6 +56,8 @@ type_amount() { tap "$1"; adb shell input keyevent KEYCODE_MOVE_END; for _ in 1 
 tap "Ajustes"
 shot 07-ajustes
 tap "class:android.widget.Switch"
+shot 07b-simuladas-activadas
+adb logcat -d -t 300 > "$out/log-after-switch.txt" || true
 tap "Entreno"
 tap "Empezar de cero"
 adb shell input swipe 540 700 540 2000 300
@@ -95,3 +97,4 @@ shot 10-prueba-pm5-claro
 
 adb logcat -d -b crash > "$out/crash-log.txt" || true
 adb logcat -d -s AndroidRuntime:E DOTNET:E mono-rt:E monodroid:E > "$out/error-log.txt" || true
+adb logcat -d -t 2000 > "$out/full-log.txt" || true
