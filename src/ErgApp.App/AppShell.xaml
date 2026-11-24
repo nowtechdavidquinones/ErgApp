@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:ergtest="clr-namespace:ErgApp.App.ErgTest"
     xmlns:workout="clr-namespace:ErgApp.App.Workout"
-    Title="ErgApp">
+    Title="Thre3ways">
 
     <TabBar>
         <ShellContent
