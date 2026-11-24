@@ -5,7 +5,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-using ErgApp.App.Composition;
+using ErgApp.App.Bluetooth;
 using ErgApp.Application.Ergs;
 using ErgApp.Application.Workouts;
 using ErgApp.Domain.Machines;
@@ -20,13 +20,15 @@ public sealed partial class WorkoutViewModel : ObservableObject
     private static readonly TimeSpan s_scanDuration = TimeSpan.FromSeconds(15);
 
     private readonly IErgScanner _scanner;
+    private readonly IBluetoothReadiness _bluetoothReadiness;
     private readonly RunWorkout _runWorkout;
     private readonly Dictionary<MachineType, DiscoveredErg> _chosenErgs = [];
     private readonly SortedSet<string> _reconnectingErgs = [];
 
-    public WorkoutViewModel(IErgScanner scanner, RunWorkout runWorkout)
+    public WorkoutViewModel(IErgScanner scanner, RunWorkout runWorkout, IBluetoothReadiness bluetoothReadiness)
     {
         _scanner = scanner;
+        _bluetoothReadiness = bluetoothReadiness;
         _runWorkout = runWorkout;
         Editor = new WorkoutEditorViewModel();
         Editor.PlanChanged += OnPlanChanged;
@@ -68,9 +70,10 @@ public sealed partial class WorkoutViewModel : ObservableObject
     [RelayCommand]
     private async Task ScanAsync()
     {
-        if (!await BluetoothAccess.RequestAsync())
+        string? bluetoothProblem = await _bluetoothReadiness.FindProblemAsync();
+        if (bluetoothProblem is not null)
         {
-            Status = "Sin el permiso de «Dispositivos cercanos» no se pueden buscar PM5. Actívalo en los ajustes de la app.";
+            Status = bluetoothProblem;
             return;
         }
 
