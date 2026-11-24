@@ -8,6 +8,11 @@ public sealed record WorkoutSegment
     {
         ArgumentNullException.ThrowIfNull(activity);
         ArgumentNullException.ThrowIfNull(target);
+        if (activity is ManualActivity && target is CaloriesTarget)
+        {
+            throw new ArgumentException("Only a machine can measure calories, so a manual activity cannot have a calories target.", nameof(target));
+        }
+
         Activity = activity;
         Target = target;
     }
