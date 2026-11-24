@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:workout="clr-namespace:ErgApp.App.Workout"
+             xmlns:ergs="clr-namespace:ErgApp.Application.Ergs;assembly=ErgApp.Application"
+             xmlns:system="clr-namespace:System;assembly=System.Runtime"
+             x:Class="ErgApp.App.Workout.WorkoutPage"
+             x:DataType="workout:WorkoutViewModel"
+             Title="Entreno">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+
+            <Label Text="{Binding Status}" FontSize="16" />
+
+            <Label Text="1. Tramos" FontSize="20" FontAttributes="Bold" />
+            <VerticalStackLayout Spacing="8" IsEnabled="{Binding IsNotRunning}">
+                <Picker Title="Máquina" ItemsSource="{Binding MachineOptions}" SelectedIndex="{Binding SelectedMachineIndex}" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Entry Grid.Column="0" Text="{Binding MetersText}" Keyboard="Numeric" Placeholder="Metros" />
+                    <Button Grid.Column="1" Text="Añadir metros" Command="{Binding AddDistanceSegmentCommand}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Entry Grid.Column="0" Text="{Binding SecondsText}" Keyboard="Numeric" Placeholder="Segundos" />
+                    <Button Grid.Column="1" Text="Añadir segundos" Command="{Binding AddTimeSegmentCommand}" />
+                </Grid>
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding SegmentDescriptions}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="system:String">
+                            <Label Text="{Binding .}" FontSize="16" />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+                <Button Text="Quitar el último tramo" Command="{Binding RemoveLastSegmentCommand}" />
+                <HorizontalStackLayout Spacing="8">
+                    <Switch IsToggled="{Binding CountTransitions}" />
+                    <Label Text="Contar las transiciones en el tiempo total" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+
+            <Label Text="2. Máquinas" FontSize="20" FontAttributes="Bold" />
+            <VerticalStackLayout Spacing="8" IsEnabled="{Binding IsNotRunning}">
+                <Button Text="Buscar PM5" Command="{Binding ScanCommand}" />
+                <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Assignments}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="workout:MachineAssignmentViewModel">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <Label Grid.Column="0" Text="{Binding Machine}" VerticalOptions="Center" FontAttributes="Bold" />
+                                <Picker Grid.Column="1"
+                                        Title="Elige un PM5"
+                                        ItemsSource="{Binding AvailableErgs}"
+                                        ItemDisplayBinding="{Binding SerialNumber, x:DataType=ergs:DiscoveredErg}"
+                                        SelectedItem="{Binding SelectedErg}" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+
+            <Label Text="3. Entrenar" FontSize="20" FontAttributes="Bold" />
+            <Button Text="Empezar el entreno" Command="{Binding StartCommand}" IsVisible="{Binding IsNotRunning}" />
+            <Button Text="Cancelar" Command="{Binding StartCancelCommand}" IsVisible="{Binding IsRunning}" />
+            <Label Text="{Binding ProgressText}" FontSize="22" FontAttributes="Bold" />
+            <Label Text="{Binding LastResultText}" FontSize="16" />
+            <Label Text="{Binding SummaryText}" FontSize="16" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
