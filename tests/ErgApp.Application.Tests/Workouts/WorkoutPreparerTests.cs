@@ -6,6 +6,7 @@ using ErgApp.Domain.Measures;
 using ErgApp.Domain.Workouts;
 
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Time.Testing;
 
 namespace ErgApp.Application.Tests.Workouts;
 
@@ -19,7 +20,10 @@ public sealed class WorkoutPreparerTests
     private static readonly DiscoveredErg s_skiDevice = new("device-ski", "430000001");
     private static readonly DiscoveredErg s_rowDevice = new("device-row", "430000002");
 
+    private static readonly ErgConnectionRetryOptions s_threeQuickAttempts = new(maxAttempts: 3, delayBetweenAttempts: TimeSpan.Zero);
+
     private readonly FakeErgConnector _connector = new();
+    private readonly FakeTimeProvider _clock = new();
 
     [Fact]
     public async Task ConnectAsync_ConnectsEverySelectedErg()
@@ -121,9 +125,80 @@ public sealed class WorkoutPreparerTests
         Assert.Equal(MachineType.SkiErg, mismatch.Actual);
     }
 
+    [Fact]
+    public async Task ConnectAsync_WhenAnErgFailsOnce_RetriesAndConnects()
+    {
+        await using FakeErgConnection ski = new(MachineType.SkiErg, serialNumber: s_skiDevice.SerialNumber);
+        await using FakeErgConnection row = new(MachineType.RowErg, serialNumber: s_rowDevice.SerialNumber);
+        _connector.WillConnect(s_skiDevice, ski);
+        _connector.WillFail(s_rowDevice, new TimeoutException());
+        _connector.WillConnect(s_rowDevice, row);
+
+        await using ConnectedErgs ergs = await Preparer(s_threeQuickAttempts).ConnectAsync(s_skiAndRow, Selection(s_skiDevice, s_rowDevice), CancellationToken.None);
+
+        Assert.Equal([ski, row], ergs.Connections);
+        Assert.Equal(2, _connector.AttemptsFor(s_rowDevice));
+    }
+
+    [Fact]
+    public async Task ConnectAsync_WhenAnErgKeepsFailing_GivesUpAfterTheLastAttempt()
+    {
+        await using FakeErgConnection ski = new(MachineType.SkiErg, serialNumber: s_skiDevice.SerialNumber);
+        TimeoutException lastCause = new();
+        _connector.WillConnect(s_skiDevice, ski);
+        _connector.WillFail(s_rowDevice, new TimeoutException());
+        _connector.WillFail(s_rowDevice, new TimeoutException());
+        _connector.WillFail(s_rowDevice, lastCause);
+
+        WorkoutPreparationException exception = await Assert.ThrowsAsync<WorkoutPreparationException>(
+            () => Preparer(s_threeQuickAttempts).ConnectAsync(s_skiAndRow, Selection(s_skiDevice, s_rowDevice), CancellationToken.None));
+
+        Assert.Same(lastCause, Assert.Single(exception.Failures).Cause);
+        Assert.Equal(3, _connector.AttemptsFor(s_rowDevice));
+        Assert.True(ski.IsDisposed);
+    }
+
+    [Fact]
+    public async Task ConnectAsync_WaitsBetweenAttempts()
+    {
+        await using FakeErgConnection ski = new(MachineType.SkiErg, serialNumber: s_skiDevice.SerialNumber);
+        await using FakeErgConnection row = new(MachineType.RowErg, serialNumber: s_rowDevice.SerialNumber);
+        _connector.WillConnect(s_skiDevice, ski);
+        _connector.WillFail(s_rowDevice, new TimeoutException());
+        _connector.WillConnect(s_rowDevice, row);
+        ErgConnectionRetryOptions slowRetries = new(maxAttempts: 2, delayBetweenAttempts: TimeSpan.FromSeconds(5));
+
+        Task<ConnectedErgs> preparation = Preparer(slowRetries).ConnectAsync(s_skiAndRow, Selection(s_skiDevice, s_rowDevice), CancellationToken.None);
+
+        Assert.False(preparation.IsCompleted);
+        Assert.Equal(1, _connector.AttemptsFor(s_rowDevice));
+        _clock.Advance(TimeSpan.FromSeconds(5));
+        await using ConnectedErgs ergs = await preparation;
+        Assert.Equal(2, _connector.AttemptsFor(s_rowDevice));
+    }
+
+    [Fact]
+    public async Task ConnectAsync_WhenTheErgIsAnotherMachine_DoesNotRetry()
+    {
+        await using FakeErgConnection ski = new(MachineType.SkiErg, serialNumber: s_skiDevice.SerialNumber);
+        await using FakeErgConnection skiPickedAsRow = new(MachineType.SkiErg, serialNumber: s_rowDevice.SerialNumber);
+        _connector.WillConnect(s_skiDevice, ski);
+        _connector.WillConnect(s_rowDevice, skiPickedAsRow);
+
+        await Assert.ThrowsAsync<WorkoutPreparationException>(
+            () => Preparer(s_threeQuickAttempts).ConnectAsync(s_skiAndRow, Selection(s_skiDevice, s_rowDevice), CancellationToken.None));
+
+        Assert.Equal(1, _connector.AttemptsFor(s_rowDevice));
+    }
+
     private WorkoutPreparer Preparer()
     {
-        return new WorkoutPreparer(_connector, NullLogger<WorkoutPreparer>.Instance);
+        return Preparer(new ErgConnectionRetryOptions(maxAttempts: 1, delayBetweenAttempts: TimeSpan.Zero));
+    }
+
+    private WorkoutPreparer Preparer(ErgConnectionRetryOptions retryOptions)
+    {
+        return new WorkoutPreparer(_connector, retryOptions, _clock, NullLogger<WorkoutPreparer>.Instance);
     }
 
     private static Dictionary<MachineType, DiscoveredErg> Selection(DiscoveredErg ski, DiscoveredErg row)
