@@ -15,8 +15,10 @@ public static class MauiProgram
             .UseMauiApp<App>()
             .ConfigureFonts(fonts =>
             {
-                fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-                fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+                fonts.AddFont("Barlow-Regular.ttf", "BarlowRegular");
+                fonts.AddFont("Barlow-SemiBold.ttf", "BarlowSemiBold");
+                fonts.AddFont("BarlowCondensed-ExtraBold.ttf", "BarlowCondensedExtraBold");
+                fonts.AddFont("BarlowCondensed-BlackItalic.ttf", "BarlowCondensedBlackItalic");
             });
 
         builder.Services.AddErgBluetooth();
