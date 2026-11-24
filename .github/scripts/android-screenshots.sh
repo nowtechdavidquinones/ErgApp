@@ -41,3 +41,12 @@ tap "Prueba PM5"
 shot 05-prueba-pm5
 tap "Buscar"
 shot 06-permiso-bluetooth
+
+tap "Ajustes"
+shot 07-ajustes
+tap "Claro"
+shot 08-ajustes-claro
+tap "Entreno"
+shot 09-entreno-claro
+tap "Prueba PM5"
+shot 10-prueba-pm5-claro
