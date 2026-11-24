@@ -14,43 +14,46 @@ public sealed class WorkoutErgsTests
         TransitionTiming.Included);
 
     [Fact]
-    public void Constructor_WithMissingMachine_Throws()
+    public async Task Constructor_WithMissingMachine_Throws()
     {
-        Assert.Throws<ArgumentException>(() => new WorkoutErgs(s_skiAndRow, [new FakeErgConnection(MachineType.SkiErg)]));
+        await using FakeErgConnection ski = new(MachineType.SkiErg);
+
+        Assert.Throws<ArgumentException>(() => new WorkoutErgs(s_skiAndRow, [ski]));
     }
 
     [Fact]
-    public void Constructor_WithTwoConnectionsForTheSameMachine_Throws()
+    public async Task Constructor_WithTwoConnectionsForTheSameMachine_Throws()
     {
-        FakeErgConnection[] connections =
-        [
-            new(MachineType.SkiErg),
-            new(MachineType.RowErg, serialNumber: "430000001"),
-            new(MachineType.RowErg, serialNumber: "430000002"),
-        ];
+        await using FakeErgConnection ski = new(MachineType.SkiErg);
+        await using FakeErgConnection firstRow = new(MachineType.RowErg, serialNumber: "430000001");
+        await using FakeErgConnection secondRow = new(MachineType.RowErg, serialNumber: "430000002");
 
-        Assert.Throws<ArgumentException>(() => new WorkoutErgs(s_skiAndRow, connections));
+        Assert.Throws<ArgumentException>(() => new WorkoutErgs(s_skiAndRow, [ski, firstRow, secondRow]));
     }
 
     [Fact]
-    public void Constructor_WithMachineTheWorkoutDoesNotUse_Throws()
+    public async Task Constructor_WithMachineTheWorkoutDoesNotUse_Throws()
     {
-        FakeErgConnection[] connections = [new(MachineType.SkiErg), new(MachineType.RowErg), new(MachineType.BikeErg)];
+        await using FakeErgConnection ski = new(MachineType.SkiErg);
+        await using FakeErgConnection row = new(MachineType.RowErg);
+        await using FakeErgConnection bike = new(MachineType.BikeErg);
 
-        Assert.Throws<ArgumentException>(() => new WorkoutErgs(s_skiAndRow, connections));
+        Assert.Throws<ArgumentException>(() => new WorkoutErgs(s_skiAndRow, [ski, row, bike]));
     }
 
     [Fact]
-    public void Constructor_WithNullConnection_Throws()
+    public async Task Constructor_WithNullConnection_Throws()
     {
-        Assert.Throws<ArgumentException>(() => new WorkoutErgs(s_skiAndRow, [new FakeErgConnection(MachineType.SkiErg), null!]));
+        await using FakeErgConnection ski = new(MachineType.SkiErg);
+
+        Assert.Throws<ArgumentException>(() => new WorkoutErgs(s_skiAndRow, [ski, null!]));
     }
 
     [Fact]
-    public void For_ReturnsTheConnectionOfEachMachine()
+    public async Task For_ReturnsTheConnectionOfEachMachine()
     {
-        FakeErgConnection ski = new(MachineType.SkiErg);
-        FakeErgConnection row = new(MachineType.RowErg);
+        await using FakeErgConnection ski = new(MachineType.SkiErg);
+        await using FakeErgConnection row = new(MachineType.RowErg);
 
         WorkoutErgs ergs = new(s_skiAndRow, [row, ski]);
 
@@ -59,9 +62,11 @@ public sealed class WorkoutErgsTests
     }
 
     [Fact]
-    public void For_WithMachineOutsideTheWorkout_Throws()
+    public async Task For_WithMachineOutsideTheWorkout_Throws()
     {
-        WorkoutErgs ergs = new(s_skiAndRow, [new FakeErgConnection(MachineType.SkiErg), new FakeErgConnection(MachineType.RowErg)]);
+        await using FakeErgConnection ski = new(MachineType.SkiErg);
+        await using FakeErgConnection row = new(MachineType.RowErg);
+        WorkoutErgs ergs = new(s_skiAndRow, [ski, row]);
 
         Assert.Throws<ArgumentOutOfRangeException>(() => ergs.For(MachineType.BikeErg));
     }
