@@ -4,6 +4,9 @@ namespace ErgApp.Concept2.Bluetooth;
 
 public static class Pm5Uuids
 {
+    public static readonly Guid ControlService = For(0x0020);
+    public static readonly Guid ControlReceive = For(0x0021);
+    public static readonly Guid ControlTransmit = For(0x0022);
     public static readonly Guid RowingService = For(0x0030);
     public static readonly Guid GeneralStatus = For(0x0031);
     public static readonly Guid AdditionalStatus = For(0x0032);

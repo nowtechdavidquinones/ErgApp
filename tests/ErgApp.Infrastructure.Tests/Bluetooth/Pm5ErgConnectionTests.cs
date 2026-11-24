@@ -1,7 +1,9 @@
 using ErgApp.Application.Ergs;
 using ErgApp.Concept2.Bluetooth;
+using ErgApp.Concept2.Csafe;
 using ErgApp.Domain.Machines;
 using ErgApp.Domain.Measures;
+using ErgApp.Domain.Results;
 using ErgApp.Domain.Workouts;
 using ErgApp.Infrastructure.Bluetooth;
 
@@ -22,7 +24,10 @@ public sealed class Pm5ErgConnectionTests
     private readonly IDevice _device = Substitute.For<IDevice>();
     private readonly ICharacteristic _generalStatus = Characteristic(Pm5Uuids.GeneralStatus);
     private readonly ICharacteristic _additionalStatus = Characteristic(Pm5Uuids.AdditionalStatus);
+    private readonly ICharacteristic _additionalStatus2 = Characteristic(Pm5Uuids.AdditionalStatus2);
     private readonly ICharacteristic _strokeData = Characteristic(Pm5Uuids.AdditionalStrokeData);
+    private readonly ICharacteristic _summary = Characteristic(Pm5Uuids.EndOfWorkoutSummary);
+    private readonly ICharacteristic _control = Characteristic(Pm5Uuids.ControlReceive);
     private readonly FakeLogger _logger = new();
 
     [Fact]
@@ -32,7 +37,10 @@ public sealed class Pm5ErgConnectionTests
 
         await _generalStatus.Received(1).StartUpdatesAsync(Arg.Any<CancellationToken>());
         await _additionalStatus.Received(1).StartUpdatesAsync(Arg.Any<CancellationToken>());
+        await _additionalStatus2.Received(1).StartUpdatesAsync(Arg.Any<CancellationToken>());
         await _strokeData.Received(1).StartUpdatesAsync(Arg.Any<CancellationToken>());
+        await _summary.Received(1).StartUpdatesAsync(Arg.Any<CancellationToken>());
+        await _control.DidNotReceive().StartUpdatesAsync(Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -146,12 +154,52 @@ public sealed class Pm5ErgConnectionTests
     }
 
     [Fact]
-    public async Task ProgramSegmentAsync_IsNotAvailableYet()
+    public async Task ProgramSegmentAsync_WritesTheSegmentProgramToTheControl()
     {
         await using Pm5ErgConnection connection = await StartConnectionAsync();
 
-        await Assert.ThrowsAsync<NotSupportedException>(
+        await connection.ProgramSegmentAsync(new DistanceTarget(Distance.FromMeters(500)), CancellationToken.None);
+
+        byte[] expectedFrame = Pm5WorkoutProgram.FixedDistance(500, 500);
+        await _control.Received(1).WriteAsync(Arg.Is<byte[]>(frame => frame.SequenceEqual(expectedFrame)), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ProgramSegmentAsync_AfterClosing_Throws()
+    {
+        Pm5ErgConnection connection = await StartConnectionAsync();
+        await connection.DisposeAsync();
+
+        await Assert.ThrowsAsync<ObjectDisposedException>(
             () => connection.ProgramSegmentAsync(new DistanceTarget(Distance.FromMeters(500)), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task WaitForSegmentMeasurementAsync_ReturnsTheMeasurementWhenTheSummaryArrives()
+    {
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+        Task<SegmentMeasurement> waiting = connection.WaitForSegmentMeasurementAsync(CancellationToken.None);
+
+        Notify(_additionalStatus2, Pm5Payloads.AdditionalStatus2(averagePowerWatts: 310, totalCalories: 28));
+        Notify(_summary, Pm5Payloads.EndOfWorkoutSummary(elapsedHundredths: 10140, distanceTenths: 5000, averageStrokeRate: 30));
+
+        SegmentMeasurement measurement = await waiting.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal(Distance.FromMeters(500), measurement.Distance);
+        Assert.Equal(TimeSpan.FromSeconds(101.4), measurement.ElapsedTime);
+        Assert.Equal(30, measurement.AverageStrokeRate);
+        Assert.Equal(310, measurement.AverageWatts);
+        Assert.Equal(28, measurement.Calories);
+    }
+
+    [Fact]
+    public async Task WaitForSegmentMeasurementAsync_WhenTheDeviceIsLost_ThrowsConnectionLost()
+    {
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+        Task<SegmentMeasurement> waiting = connection.WaitForSegmentMeasurementAsync(CancellationToken.None);
+
+        _adapter.DeviceConnectionLost += Raise.EventWith(_adapter, new DeviceErrorEventArgs { Device = _device });
+
+        await Assert.ThrowsAsync<ErgConnectionLostException>(() => waiting.WaitAsync(TimeSpan.FromSeconds(5)));
     }
 
     private async Task<Pm5ErgConnection> StartConnectionAsync()
@@ -161,7 +209,7 @@ public sealed class Pm5ErgConnectionTests
             _device,
             "430000001",
             MachineType.RowErg,
-            new Pm5RowingCharacteristics(_generalStatus, _additionalStatus, _strokeData),
+            new Pm5Characteristics(_generalStatus, _additionalStatus, _additionalStatus2, _strokeData, _summary, _control),
             _logger);
         await connection.StartAsync(CancellationToken.None);
         return connection;

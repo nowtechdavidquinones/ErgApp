@@ -45,6 +45,38 @@ internal static class Pm5Payloads
         ];
     }
 
+    public static byte[] AdditionalStatus2(ushort averagePowerWatts, ushort totalCalories)
+    {
+        return
+        [
+            0x00, 0x00, 0x00,
+            0x00,
+            (byte)averagePowerWatts, (byte)(averagePowerWatts >> 8),
+            (byte)totalCalories, (byte)(totalCalories >> 8),
+            0x00, 0x00,
+            0x00, 0x00,
+            0x00, 0x00,
+            0x00, 0x00, 0x00,
+            0x00, 0x00, 0x00,
+        ];
+    }
+
+    public static byte[] EndOfWorkoutSummary(int elapsedHundredths, int distanceTenths, byte averageStrokeRate)
+    {
+        return
+        [
+            0x00, 0x00, 0x00, 0x00,
+            .. ThreeBytes(elapsedHundredths),
+            .. ThreeBytes(distanceTenths),
+            averageStrokeRate,
+            0x00, 0x00, 0x00, 0x00,
+            0x78,
+            0x00,
+            0x01,
+            0x00, 0x00,
+        ];
+    }
+
     private static byte[] ThreeBytes(int value)
     {
         return [(byte)value, (byte)(value >> 8), (byte)(value >> 16)];
