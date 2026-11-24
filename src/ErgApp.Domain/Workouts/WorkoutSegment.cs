@@ -4,19 +4,24 @@ namespace ErgApp.Domain.Workouts;
 
 public sealed record WorkoutSegment
 {
-    public WorkoutSegment(MachineType machine, SegmentTarget target)
+    public WorkoutSegment(SegmentActivity activity, SegmentTarget target)
     {
-        if (!Enum.IsDefined(machine))
-        {
-            throw new ArgumentOutOfRangeException(nameof(machine), machine, "Unknown machine type.");
-        }
-
+        ArgumentNullException.ThrowIfNull(activity);
         ArgumentNullException.ThrowIfNull(target);
-        Machine = machine;
+        Activity = activity;
         Target = target;
     }
 
-    public MachineType Machine { get; }
+    public WorkoutSegment(MachineType machine, SegmentTarget target)
+        : this(new ErgActivity(machine), target)
+    {
+    }
+
+    public SegmentActivity Activity { get; }
 
     public SegmentTarget Target { get; }
+
+    public MachineType? Machine => (Activity as ErgActivity)?.Machine;
+
+    public bool IsManual => Activity is ManualActivity;
 }

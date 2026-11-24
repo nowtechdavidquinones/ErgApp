@@ -202,6 +202,37 @@ public sealed class Pm5ErgConnectionTests
         await Assert.ThrowsAsync<ErgConnectionLostException>(() => waiting.WaitAsync(TimeSpan.FromSeconds(5)));
     }
 
+    [Fact]
+    public async Task TerminateSegmentAsync_MidSegment_ReturnsWhatWasDoneAndTerminates()
+    {
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+        Notify(_additionalStatus, Pm5Payloads.AdditionalStatus(strokeRate: 31, heartRate: 160, machineType: 0));
+        Notify(_additionalStatus2, Pm5Payloads.AdditionalStatus2(averagePowerWatts: 280, totalCalories: 12));
+        Notify(_generalStatus, Pm5Payloads.GeneralStatus(elapsedHundredths: 6000, distanceTenths: 2507));
+
+        SegmentMeasurement? partial = await connection.TerminateSegmentAsync(CancellationToken.None);
+
+        Assert.NotNull(partial);
+        Assert.Equal(Distance.FromMeters(250), partial.Distance);
+        Assert.Equal(TimeSpan.FromSeconds(60), partial.ElapsedTime);
+        Assert.Equal(12, partial.Calories);
+        Assert.Equal(280, partial.AverageWatts);
+        byte[] terminateFrame = Pm5WorkoutProgram.Terminate();
+        await _control.Received(1).WriteAsync(Arg.Is<byte[]>(frame => frame.SequenceEqual(terminateFrame)), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task TerminateSegmentAsync_BeforeStarting_ReturnsNothingButStillTerminates()
+    {
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+        Notify(_generalStatus, Pm5Payloads.GeneralStatus(elapsedHundredths: 0, distanceTenths: 0, workoutState: (byte)Pm5WorkoutState.WaitToBegin));
+
+        SegmentMeasurement? partial = await connection.TerminateSegmentAsync(CancellationToken.None);
+
+        Assert.Null(partial);
+        await _control.Received(1).WriteAsync(Arg.Any<byte[]>(), Arg.Any<CancellationToken>());
+    }
+
     private async Task<Pm5ErgConnection> StartConnectionAsync()
     {
         Pm5ErgConnection connection = new(

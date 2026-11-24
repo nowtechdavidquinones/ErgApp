@@ -138,8 +138,8 @@ public sealed class WorkoutRunnerTests
 
         Assert.Collection(
             progress.Reports,
-            start => Assert.Equal(new WorkoutProgress(0, 2, null, ski), start),
-            afterSki => Assert.Equal(new WorkoutProgress(1, 2, workout.Results[0], row), afterSki),
+            start => Assert.Equal(new WorkoutProgress(0, 2, null, plan.OneRound[0]), start),
+            afterSki => Assert.Equal(new WorkoutProgress(1, 2, workout.Results[0], plan.OneRound[1]), afterSki),
             finished =>
             {
                 Assert.Equal(new WorkoutProgress(2, 2, workout.Results[1], null), finished);

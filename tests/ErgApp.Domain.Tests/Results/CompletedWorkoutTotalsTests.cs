@@ -62,6 +62,29 @@ public sealed class CompletedWorkoutTotalsTests
         Assert.Equal(75, workout.TotalCalories);
     }
 
+    [Fact]
+    public void ClockStartedAt_CountsTheTimeBeforeTheFirstStrokeAsTransition()
+    {
+        WorkoutPlan plan = new("Ski y remo", [s_ski, s_row], TransitionTiming.Included);
+        SegmentResult ski = new(s_ski, s_start, new SegmentMeasurement(Distance.FromMeters(500), TimeSpan.FromMinutes(2), 25, 32, 210, null));
+        SegmentResult row = new(s_row, ski.FinishedAt, new SegmentMeasurement(Distance.FromMeters(1000), TimeSpan.FromMinutes(4), 50, 26, 190, null));
+
+        CompletedWorkout workout = new(CompletedWorkoutId.New(), plan, [ski, row], clockStartedAt: s_start.AddSeconds(-10));
+
+        Assert.Equal(s_start.AddSeconds(-10), workout.StartedAt);
+        Assert.Equal(TimeSpan.FromSeconds(10), workout.TransitionTime);
+        Assert.Equal(TimeSpan.FromMinutes(6) + TimeSpan.FromSeconds(10), workout.TotalTime);
+    }
+
+    [Fact]
+    public void ClockStartedAt_AfterTheFirstSegment_Throws()
+    {
+        WorkoutPlan plan = new("Ski", [s_ski], TransitionTiming.Included);
+        SegmentResult ski = new(s_ski, s_start, new SegmentMeasurement(Distance.FromMeters(500), TimeSpan.FromMinutes(2), 25, 32, 210, null));
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => new CompletedWorkout(CompletedWorkoutId.New(), plan, [ski], clockStartedAt: s_start.AddSeconds(1)));
+    }
+
     private static CompletedWorkout SkiThenRowWithTwentySecondTransition(TransitionTiming transitionTiming)
     {
         WorkoutPlan plan = new("Ski y remo", [s_ski, s_row], transitionTiming);

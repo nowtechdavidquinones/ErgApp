@@ -2,7 +2,9 @@ using System.Threading.Channels;
 
 using ErgApp.Application.Ergs;
 using ErgApp.Concept2.Bluetooth;
+using ErgApp.Concept2.Csafe;
 using ErgApp.Domain.Machines;
+using ErgApp.Domain.Measures;
 using ErgApp.Domain.Results;
 using ErgApp.Domain.Workouts;
 
@@ -29,6 +31,9 @@ public sealed partial class Pm5ErgConnection : IErgConnection
     private readonly Channel<SegmentMeasurement> _measurements = Channel.CreateUnbounded<SegmentMeasurement>(
         new UnboundedChannelOptions { SingleReader = true });
 
+    private Pm5GeneralStatus? _latestGeneralStatus;
+    private Pm5AdditionalStatus? _latestAdditionalStatus;
+    private Pm5AdditionalStatus2? _latestAdditionalStatus2;
     private int _isDisposed;
 
     internal Pm5ErgConnection(
@@ -78,6 +83,14 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         }
 
         throw new ObjectDisposedException(nameof(Pm5ErgConnection));
+    }
+
+    public async Task<SegmentMeasurement?> TerminateSegmentAsync(CancellationToken cancellationToken)
+    {
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _isDisposed) == 1, this);
+        SegmentMeasurement? partial = MeasureSegmentSoFar();
+        await _characteristics.ControlReceive.WriteAsync(Pm5WorkoutProgram.Terminate(), cancellationToken);
+        return partial;
     }
 
     public async ValueTask DisposeAsync()
@@ -147,7 +160,8 @@ public sealed partial class Pm5ErgConnection : IErgConnection
 
             if (characteristicId == Pm5Uuids.AdditionalStatus2)
             {
-                _measurementBuilder.Apply(Pm5AdditionalStatus2.Parse(payload));
+                _latestAdditionalStatus2 = Pm5AdditionalStatus2.Parse(payload);
+                _measurementBuilder.Apply(_latestAdditionalStatus2);
                 return;
             }
 
@@ -163,12 +177,14 @@ public sealed partial class Pm5ErgConnection : IErgConnection
     {
         if (characteristicId == Pm5Uuids.GeneralStatus)
         {
-            return _sampleBuilder.Apply(Pm5GeneralStatus.Parse(payload));
+            _latestGeneralStatus = Pm5GeneralStatus.Parse(payload);
+            return _sampleBuilder.Apply(_latestGeneralStatus);
         }
 
         if (characteristicId == Pm5Uuids.AdditionalStatus)
         {
-            return _sampleBuilder.Apply(Pm5AdditionalStatus.Parse(payload));
+            _latestAdditionalStatus = Pm5AdditionalStatus.Parse(payload);
+            return _sampleBuilder.Apply(_latestAdditionalStatus);
         }
 
         if (characteristicId == Pm5Uuids.AdditionalStrokeData)
@@ -177,6 +193,27 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         }
 
         return null;
+    }
+
+    private SegmentMeasurement? MeasureSegmentSoFar()
+    {
+        lock (_messagesLock)
+        {
+            if (_latestGeneralStatus is null
+                || _latestGeneralStatus.WorkoutState == Pm5WorkoutState.WaitToBegin
+                || _latestGeneralStatus.ElapsedTime <= TimeSpan.Zero)
+            {
+                return null;
+            }
+
+            return new SegmentMeasurement(
+                Distance.FromMeters((int)Math.Floor(_latestGeneralStatus.DistanceMeters)),
+                _latestGeneralStatus.ElapsedTime,
+                _latestAdditionalStatus2?.TotalCalories ?? 0,
+                _latestAdditionalStatus?.StrokeRate ?? 0,
+                _latestAdditionalStatus2?.AveragePowerWatts ?? 0,
+                _latestAdditionalStatus?.HeartRate);
+        }
     }
 
     private async Task RunSafelyAsync(Func<Task> action, string step)

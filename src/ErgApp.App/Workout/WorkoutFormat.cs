@@ -23,7 +23,14 @@ public static class WorkoutFormat
             _ => segment.Target.ToString(),
         };
 
-        return $"{segment.Machine} · {target}";
+        string activity = segment.Activity switch
+        {
+            ErgActivity erg => erg.Machine.ToString(),
+            ManualActivity manual => manual.Name,
+            _ => segment.Activity.ToString(),
+        };
+
+        return $"{activity} · {target}";
     }
 
     public static string Pace(Pace? pace)
@@ -34,7 +41,24 @@ public static class WorkoutFormat
     public static string Result(SegmentResult result)
     {
         SegmentMeasurement measurement = result.Measurement;
-        return $"{Segment(result.Segment)}: {measurement.Distance.Meters} m en {Time(measurement.ElapsedTime)} · {Pace(result.AveragePace)} · {measurement.AverageStrokeRate} spm · {measurement.AverageWatts} W";
+        string partial = result.IsPartial ? " (cortado)" : string.Empty;
+        return result.Segment.IsManual
+            ? $"{Segment(result.Segment)}: {Time(measurement.ElapsedTime)}{partial}"
+            : $"{Segment(result.Segment)}: {measurement.Distance.Meters} m en {Time(measurement.ElapsedTime)} · {Pace(result.AveragePace)} · {measurement.AverageStrokeRate} spm · {measurement.AverageWatts} W{partial}";
+    }
+
+    public static string Score(CompletedWorkout workout)
+    {
+        WorkoutScore score = workout.Score;
+        if (score.IsFinished)
+        {
+            return $"Tiempo: {Time(score.Time)}";
+        }
+
+        string work = workout.Plan.IsAmrap
+            ? $"{score.CompletedRounds} vuelta(s) + {score.CompletedSegmentsInRound} tramo(s)"
+            : $"{score.CompletedSegments} tramo(s)";
+        return $"Resultado: {work} + {score.PartialDistance.Meters} m";
     }
 
     public static string Summary(CompletedWorkout workout)
@@ -45,6 +69,7 @@ public static class WorkoutFormat
         return string.Join(
             Environment.NewLine,
             [
+                Score(workout),
                 $"Tiempo total: {Time(workout.TotalTime)}",
                 $"Trabajando: {Time(workout.ActiveTime)} · Transiciones: {Time(workout.TransitionTime)}",
                 $"Distancia: {workout.TotalDistance.Meters} m · Calorías: {workout.TotalCalories}",

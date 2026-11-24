@@ -5,9 +5,9 @@ namespace ErgApp.Application.Workouts;
 
 public sealed record WorkoutProgress(
     int CompletedSegments,
-    int TotalSegments,
+    int? TotalSegments,
     SegmentResult? LastResult,
-    WorkoutSegment? NextSegment)
+    PlannedSegment? Next)
 {
-    public bool IsFinished => CompletedSegments == TotalSegments;
+    public bool IsFinished => Next is null;
 }

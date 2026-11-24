@@ -15,4 +15,6 @@ public interface IErgConnection : IErgConnectionStatus, IAsyncDisposable
     IAsyncEnumerable<ErgSample> ReadSamplesAsync(CancellationToken cancellationToken);
 
     Task<SegmentMeasurement> WaitForSegmentMeasurementAsync(CancellationToken cancellationToken);
+
+    Task<SegmentMeasurement?> TerminateSegmentAsync(CancellationToken cancellationToken);
 }

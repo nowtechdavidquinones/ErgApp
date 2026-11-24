@@ -19,6 +19,7 @@ internal sealed class FakeErgConnection(
     private readonly List<string> _activityLog = activityLog ?? [];
     private readonly List<SegmentTarget> _programmedTargets = [];
     private readonly Queue<ScriptedSegment> _scriptedSegments = new();
+    private readonly Queue<SegmentMeasurement?> _terminations = new();
     private readonly TaskCompletionSource _waitingForever = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private int _pendingSegments;
     private bool _reconnectDuringNextSegment;
@@ -51,6 +52,22 @@ internal sealed class FakeErgConnection(
     public void WillLoseConnection()
     {
         _scriptedSegments.Enqueue(new ScriptedSegment(null, TimeSpan.Zero, LosesConnection: true));
+    }
+
+    public void WhenTerminatedWillReport(SegmentMeasurement? partial)
+    {
+        _terminations.Enqueue(partial);
+    }
+
+    public Task<SegmentMeasurement?> TerminateSegmentAsync(CancellationToken cancellationToken)
+    {
+        _activityLog.Add($"{Machine} terminated");
+        if (_pendingSegments > 0)
+        {
+            _pendingSegments--;
+        }
+
+        return Task.FromResult(_terminations.TryDequeue(out SegmentMeasurement? partial) ? partial : null);
     }
 
     public void WillReconnectDuringNextSegment()

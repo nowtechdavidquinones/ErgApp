@@ -20,40 +20,25 @@ public sealed partial class WorkoutViewModel : ObservableObject
 
     private readonly IErgScanner _scanner;
     private readonly RunWorkout _runWorkout;
-    private readonly List<WorkoutSegment> _segments = [];
+    private readonly Dictionary<MachineType, DiscoveredErg> _chosenErgs = [];
 
     public WorkoutViewModel(IErgScanner scanner, RunWorkout runWorkout)
     {
         _scanner = scanner;
         _runWorkout = runWorkout;
-        MetersText = "500";
-        SecondsText = "60";
-        CountTransitions = true;
-        Status = "Añade los tramos del entreno.";
+        Editor = new WorkoutEditorViewModel();
+        Editor.PlanChanged += OnPlanChanged;
+        Status = "Prepara el entreno y elige las máquinas.";
         ProgressText = string.Empty;
         LastResultText = string.Empty;
         SummaryText = string.Empty;
     }
 
-    public IReadOnlyList<MachineType> MachineOptions { get; } = Enum.GetValues<MachineType>();
-
-    public ObservableCollection<string> SegmentDescriptions { get; } = [];
+    public WorkoutEditorViewModel Editor { get; }
 
     public ObservableCollection<DiscoveredErg> FoundErgs { get; } = [];
 
     public ObservableCollection<MachineAssignmentViewModel> Assignments { get; } = [];
-
-    [ObservableProperty]
-    public partial int SelectedMachineIndex { get; set; }
-
-    [ObservableProperty]
-    public partial string MetersText { get; set; }
-
-    [ObservableProperty]
-    public partial string SecondsText { get; set; }
-
-    [ObservableProperty]
-    public partial bool CountTransitions { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsNotRunning))]
@@ -73,44 +58,6 @@ public sealed partial class WorkoutViewModel : ObservableObject
     public partial string SummaryText { get; set; }
 
     public bool IsNotRunning => !IsRunning;
-
-    private MachineType SelectedMachine => MachineOptions[Math.Clamp(SelectedMachineIndex, 0, MachineOptions.Count - 1)];
-
-    [RelayCommand]
-    private void AddDistanceSegment()
-    {
-        if (!int.TryParse(MetersText, NumberStyles.Integer, CultureInfo.CurrentCulture, out int meters) || meters <= 0)
-        {
-            Status = "Escribe una distancia en metros mayor que cero.";
-            return;
-        }
-
-        AddSegment(new WorkoutSegment(SelectedMachine, new DistanceTarget(Distance.FromMeters(meters))));
-    }
-
-    [RelayCommand]
-    private void AddTimeSegment()
-    {
-        if (!int.TryParse(SecondsText, NumberStyles.Integer, CultureInfo.CurrentCulture, out int seconds) || seconds <= 0)
-        {
-            Status = "Escribe un tiempo en segundos mayor que cero.";
-            return;
-        }
-
-        AddSegment(new WorkoutSegment(SelectedMachine, new TimeTarget(TimeSpan.FromSeconds(seconds))));
-    }
-
-    [RelayCommand]
-    private void RemoveLastSegment()
-    {
-        if (_segments.Count == 0)
-        {
-            return;
-        }
-
-        _segments.RemoveAt(_segments.Count - 1);
-        RefreshSegments();
-    }
 
     [RelayCommand]
     private async Task ScanAsync()
@@ -148,7 +95,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanStart), IncludeCancelCommand = true)]
     private async Task StartAsync(CancellationToken cancellationToken)
     {
-        WorkoutPlan plan = new("Entreno de prueba", _segments, CountTransitions ? TransitionTiming.Included : TransitionTiming.Excluded);
+        WorkoutPlan plan = Editor.Plan!;
         Dictionary<MachineType, DiscoveredErg> selectedErgs = Assignments.ToDictionary(assignment => assignment.Machine, assignment => assignment.SelectedErg!);
         Progress<WorkoutProgress> progress = new(ShowProgress);
 
@@ -187,42 +134,28 @@ public sealed partial class WorkoutViewModel : ObservableObject
 
     private bool CanStart()
     {
-        return !IsRunning && _segments.Count > 0 && Assignments.All(assignment => assignment.SelectedErg is not null);
+        return !IsRunning && Editor.Plan is not null && Assignments.All(assignment => assignment.SelectedErg is not null);
     }
 
-    private void AddSegment(WorkoutSegment segment)
+    private void OnPlanChanged(object? sender, EventArgs args)
     {
-        _segments.Add(segment);
-        RefreshSegments();
-        Status = $"{_segments.Count} tramo(s) en el entreno.";
-    }
-
-    private void RefreshSegments()
-    {
-        SegmentDescriptions.Clear();
-        for (int index = 0; index < _segments.Count; index++)
-        {
-            SegmentDescriptions.Add($"{index + 1}. {WorkoutFormat.Segment(_segments[index])}");
-        }
-
         RefreshAssignments();
         StartCommand.NotifyCanExecuteChanged();
     }
 
     private void RefreshAssignments()
     {
-        Dictionary<MachineType, DiscoveredErg?> previousSelection = Assignments.ToDictionary(assignment => assignment.Machine, assignment => assignment.SelectedErg);
         foreach (MachineAssignmentViewModel assignment in Assignments)
         {
             assignment.PropertyChanged -= OnAssignmentChanged;
         }
 
         Assignments.Clear();
-        foreach (MachineType machine in _segments.Select(segment => segment.Machine).Distinct())
+        foreach (MachineType machine in Editor.Plan?.RequiredMachines ?? [])
         {
             MachineAssignmentViewModel assignment = new(machine, FoundErgs)
             {
-                SelectedErg = previousSelection.GetValueOrDefault(machine),
+                SelectedErg = _chosenErgs.GetValueOrDefault(machine),
             };
             assignment.PropertyChanged += OnAssignmentChanged;
             Assignments.Add(assignment);
@@ -231,15 +164,23 @@ public sealed partial class WorkoutViewModel : ObservableObject
 
     private void OnAssignmentChanged(object? sender, PropertyChangedEventArgs args)
     {
+        if (sender is MachineAssignmentViewModel { SelectedErg: DiscoveredErg erg } assignment)
+        {
+            _chosenErgs[assignment.Machine] = erg;
+        }
+
         StartCommand.NotifyCanExecuteChanged();
     }
 
     private void ShowProgress(WorkoutProgress progress)
     {
         Status = progress.IsFinished ? "Guardando…" : "¡Entrenando!";
-        ProgressText = progress.NextSegment is WorkoutSegment next
-            ? $"Tramo {progress.CompletedSegments + 1} de {progress.TotalSegments}: {WorkoutFormat.Segment(next)}"
-            : $"Tramos completados: {progress.CompletedSegments} de {progress.TotalSegments}";
+        ProgressText = progress.Next switch
+        {
+            null => $"Tramos completados: {progress.CompletedSegments}",
+            PlannedSegment next when progress.TotalSegments is int total => $"Tramo {next.Position} de {total} (vuelta {next.Round}): {WorkoutFormat.Segment(next.Segment)}",
+            PlannedSegment next => $"Vuelta {next.Round}, tramo {next.Position}: {WorkoutFormat.Segment(next.Segment)}",
+        };
         LastResultText = progress.LastResult is SegmentResult result ? $"Último: {WorkoutFormat.Result(result)}" : string.Empty;
     }
 }
