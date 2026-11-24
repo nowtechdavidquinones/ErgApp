@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Globalization;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -14,49 +13,42 @@ public sealed partial class ErgTestViewModel : ObservableObject
 
     private readonly IErgScanner _scanner;
     private readonly IErgConnector _connector;
-    private IErgConnection? _connection;
 
     public ErgTestViewModel(IErgScanner scanner, IErgConnector connector)
     {
         _scanner = scanner;
         _connector = connector;
         Status = "Pulsa «Buscar» para encontrar los PM5 cercanos.";
-        ConnectedErg = string.Empty;
-        ElapsedTime = "--:--.-";
-        Distance = "-- m";
-        StrokeRate = "-- spm";
-        Watts = "-- W";
-        HeartRate = "-- ppm";
     }
 
     public ObservableCollection<DiscoveredErg> FoundErgs { get; } = [];
+
+    public ObservableCollection<ConnectedErgViewModel> ConnectedErgs { get; } = [];
 
     [ObservableProperty]
     public partial string Status { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsDisconnected))]
-    public partial bool IsConnected { get; set; }
+    public partial DiscoveredErg? SelectedErg { get; set; }
 
-    [ObservableProperty]
-    public partial string ConnectedErg { get; set; }
+    public async Task DisconnectAllAsync()
+    {
+        foreach (ConnectedErgViewModel connectedErg in ConnectedErgs.ToList())
+        {
+            await connectedErg.DisconnectAsync();
+        }
+    }
 
-    [ObservableProperty]
-    public partial string ElapsedTime { get; set; }
+    partial void OnSelectedErgChanged(DiscoveredErg? value)
+    {
+        if (value is null)
+        {
+            return;
+        }
 
-    [ObservableProperty]
-    public partial string Distance { get; set; }
-
-    [ObservableProperty]
-    public partial string StrokeRate { get; set; }
-
-    [ObservableProperty]
-    public partial string Watts { get; set; }
-
-    [ObservableProperty]
-    public partial string HeartRate { get; set; }
-
-    public bool IsDisconnected => !IsConnected;
+        SelectedErg = null;
+        _ = ConnectAsync(value);
+    }
 
     [RelayCommand]
     private async Task ScanAsync()
@@ -88,70 +80,38 @@ public sealed partial class ErgTestViewModel : ObservableObject
 
         Status = FoundErgs.Count == 0
             ? "No se ha encontrado ningún PM5. Comprueba que está encendido y cerca."
-            : "Toca un PM5 para conectarte.";
+            : "Toca los PM5 a los que te quieras conectar.";
     }
 
-    [RelayCommand]
-    private async Task ConnectAsync(DiscoveredErg? erg)
+    private async Task ConnectAsync(DiscoveredErg erg)
     {
-        if (erg is null || IsConnected)
+        if (ConnectedErgs.Any(connectedErg => connectedErg.SerialNumber == erg.SerialNumber))
         {
+            Status = $"Ya estás conectado a {erg.SerialNumber}.";
             return;
         }
 
         Status = $"Conectando con {erg.SerialNumber}…";
+        IErgConnection connection;
         try
         {
-            _connection = await _connector.ConnectAsync(erg, CancellationToken.None);
+            connection = await _connector.ConnectAsync(erg, CancellationToken.None);
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
-            Status = $"No se ha podido conectar: {exception.Message}";
+            Status = $"No se ha podido conectar con {erg.SerialNumber}: {exception.Message}";
             return;
         }
 
-        ConnectedErg = $"{_connection.Machine} · {_connection.SerialNumber}";
-        IsConnected = true;
-        Status = "Conectado. ¡Dale!";
-        _ = ShowSamplesAsync(_connection);
+        ConnectedErgViewModel connectedErg = new(connection, OnErgClosed);
+        ConnectedErgs.Add(connectedErg);
+        connectedErg.StartShowingSamples();
+        Status = $"{ConnectedErgs.Count} máquina(s) conectada(s).";
     }
 
-    [RelayCommand]
-    public async Task DisconnectAsync()
+    private void OnErgClosed(ConnectedErgViewModel connectedErg, string reason)
     {
-        if (_connection is not null)
-        {
-            await _connection.DisposeAsync();
-            _connection = null;
-        }
-
-        IsConnected = false;
-        ConnectedErg = string.Empty;
-        Status = "Desconectado.";
-    }
-
-    private async Task ShowSamplesAsync(IErgConnection connection)
-    {
-        try
-        {
-            await foreach (ErgSample sample in connection.ReadSamplesAsync(CancellationToken.None))
-            {
-                ElapsedTime = sample.ElapsedTime.ToString(@"mm\:ss\.f", CultureInfo.InvariantCulture);
-                Distance = $"{sample.Distance.Meters} m";
-                StrokeRate = $"{sample.StrokeRate} spm";
-                Watts = $"{sample.Watts} W";
-                HeartRate = sample.HeartRate is int heartRate ? $"{heartRate} ppm" : "-- ppm";
-            }
-        }
-        catch (ErgConnectionLostException)
-        {
-            await DisconnectAsync();
-            Status = "Se ha perdido la conexión con el PM5.";
-        }
-        catch (Exception exception) when (exception is not OutOfMemoryException)
-        {
-            await DisconnectAsync();
-            Status = $"Error leyendo los datos: {exception.Message}";
-        }
+        ConnectedErgs.Remove(connectedErg);
+        Status = reason;
     }
 }
