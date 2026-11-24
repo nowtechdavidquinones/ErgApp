@@ -15,7 +15,6 @@ public sealed partial class ErgTestViewModel : ObservableObject
     private readonly IErgScanner _scanner;
     private readonly IErgConnector _connector;
     private IErgConnection? _connection;
-    private CancellationTokenSource? _readingSamples;
 
     public ErgTestViewModel(IErgScanner scanner, IErgConnector connector)
     {
@@ -114,20 +113,12 @@ public sealed partial class ErgTestViewModel : ObservableObject
         ConnectedErg = $"{_connection.Machine} · {_connection.SerialNumber}";
         IsConnected = true;
         Status = "Conectado. ¡Dale!";
-        _readingSamples = new CancellationTokenSource();
-        _ = ShowSamplesAsync(_connection, _readingSamples.Token);
+        _ = ShowSamplesAsync(_connection);
     }
 
     [RelayCommand]
     public async Task DisconnectAsync()
     {
-        if (_readingSamples is not null)
-        {
-            await _readingSamples.CancelAsync();
-            _readingSamples.Dispose();
-            _readingSamples = null;
-        }
-
         if (_connection is not null)
         {
             await _connection.DisposeAsync();
@@ -139,11 +130,11 @@ public sealed partial class ErgTestViewModel : ObservableObject
         Status = "Desconectado.";
     }
 
-    private async Task ShowSamplesAsync(IErgConnection connection, CancellationToken cancellationToken)
+    private async Task ShowSamplesAsync(IErgConnection connection)
     {
         try
         {
-            await foreach (ErgSample sample in connection.ReadSamplesAsync(cancellationToken))
+            await foreach (ErgSample sample in connection.ReadSamplesAsync(CancellationToken.None))
             {
                 ElapsedTime = sample.ElapsedTime.ToString(@"mm\:ss\.f", CultureInfo.InvariantCulture);
                 Distance = $"{sample.Distance.Meters} m";
@@ -152,13 +143,15 @@ public sealed partial class ErgTestViewModel : ObservableObject
                 HeartRate = sample.HeartRate is int heartRate ? $"{heartRate} ppm" : "-- ppm";
             }
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-        }
         catch (ErgConnectionLostException)
         {
             await DisconnectAsync();
             Status = "Se ha perdido la conexión con el PM5.";
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            await DisconnectAsync();
+            Status = $"Error leyendo los datos: {exception.Message}";
         }
     }
 }
