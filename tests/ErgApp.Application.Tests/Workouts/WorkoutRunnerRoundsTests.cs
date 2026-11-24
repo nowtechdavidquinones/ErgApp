@@ -81,7 +81,7 @@ public sealed class WorkoutRunnerRoundsTests
         Assert.Equal(s_start.AddMinutes(10), workout.Results[^1].FinishedAt);
         Assert.Equal(2, workout.Score.CompletedRounds);
         Assert.Equal(0, workout.Score.CompletedSegmentsInRound);
-        Assert.Equal(Distance.FromMeters(300), workout.Score.PartialDistance);
+        Assert.Equal(new SegmentWork(300, WorkUnit.Meters), workout.Score.PartialWork);
         Assert.Equal(["SkiErg terminated", "RowErg terminated"], _activity.Where(entry => entry.EndsWith("terminated", StringComparison.Ordinal)));
     }
 
