@@ -48,11 +48,16 @@ public sealed class Pm5ErgScanner(IAdapter adapter) : IErgScanner
         }
     }
 
+    private static bool IsPm5(IDevice device)
+    {
+        return Pm5AdvertisedName.TryReadSerialNumber(device.Name, out _);
+    }
+
     private async Task ScanUntilFinishedAsync(ChannelWriter<DiscoveredErg> writer, CancellationToken cancellationToken)
     {
         try
         {
-            await adapter.StartScanningForDevicesAsync([Pm5Uuids.RowingService], deviceFilter: null, allowDuplicatesKey: false, cancellationToken);
+            await adapter.StartScanningForDevicesAsync(serviceUuids: null, IsPm5, allowDuplicatesKey: false, cancellationToken);
             writer.TryComplete();
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)

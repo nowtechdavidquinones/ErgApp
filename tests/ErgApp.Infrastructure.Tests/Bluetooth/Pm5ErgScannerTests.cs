@@ -39,17 +39,31 @@ public sealed class Pm5ErgScannerTests
     }
 
     [Fact]
-    public async Task ScanAsync_FiltersByTheRowingService()
+    public async Task ScanAsync_DoesNotFilterByServiceBecauseThePm5OnlyAdvertisesItsDiscoveryService()
     {
         ScanWillFind();
 
         await ScanAllAsync();
 
         await _adapter.Received(1).StartScanningForDevicesAsync(
-            Arg.Is<Guid[]>(services => services.SequenceEqual(new[] { Pm5Uuids.RowingService })),
+            Arg.Is<Guid[]?>(services => services == null || services.Length == 0),
             Arg.Any<Func<IDevice, bool>>(),
             Arg.Any<bool>(),
             Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ScanAsync_LetsThroughOnlyDevicesNamedLikeAPm5()
+    {
+        Func<IDevice, bool>? deviceFilter = null;
+        _adapter.StartScanningForDevicesAsync(Arg.Any<Guid[]>(), Arg.Do<Func<IDevice, bool>>(filter => deviceFilter = filter), Arg.Any<bool>(), Arg.Any<CancellationToken>())
+            .Returns(Task.CompletedTask);
+
+        await ScanAllAsync();
+
+        Assert.NotNull(deviceFilter);
+        Assert.True(deviceFilter(Device("PM5 430000001 Row")));
+        Assert.False(deviceFilter(Device("Galaxy Buds")));
     }
 
     [Fact]
