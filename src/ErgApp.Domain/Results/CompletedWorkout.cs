@@ -48,6 +48,11 @@ public sealed class CompletedWorkout
 
     public int TotalCalories => Results.Sum(result => result.Measurement.Calories);
 
+    public IReadOnlyList<MachineSummary> SummarizeByMachine()
+    {
+        return [.. Plan.RequiredMachines.Select(machine => MachineSummary.From(machine, Results.Where(result => result.Machine == machine)))];
+    }
+
     private static void EnsureEverySegmentHasItsResult(WorkoutPlan plan, ImmutableArray<SegmentResult> results)
     {
         if (results.Length != plan.Segments.Count)
