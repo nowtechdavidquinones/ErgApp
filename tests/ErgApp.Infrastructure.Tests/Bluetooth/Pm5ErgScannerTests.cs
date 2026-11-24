@@ -1,9 +1,12 @@
+using System.Text;
+
 using ErgApp.Application.Ergs;
 using ErgApp.Concept2.Bluetooth;
 using ErgApp.Infrastructure.Bluetooth;
 
 using NSubstitute;
 
+using Plugin.BLE.Abstractions;
 using Plugin.BLE.Abstractions.Contracts;
 using Plugin.BLE.Abstractions.EventArgs;
 
@@ -50,6 +53,28 @@ public sealed class Pm5ErgScannerTests
             Arg.Any<Func<IDevice, bool>>(),
             Arg.Any<bool>(),
             Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ScanAsync_ListensContinuouslyInsteadOfSavingBattery()
+    {
+        ScanWillFind();
+
+        await ScanAllAsync();
+
+        _adapter.Received().ScanMode = ScanMode.LowLatency;
+    }
+
+    [Fact]
+    public async Task ScanAsync_WhenTheNameOnlyComesInTheAdvertisement_StillFindsThePm5()
+    {
+        IDevice device = Device(null);
+        device.AdvertisementRecords.Returns([new AdvertisementRecord(AdvertisementRecordType.CompleteLocalName, Encoding.UTF8.GetBytes("PM5 430000002 Row"))]);
+        ScanWillFind(device);
+
+        List<DiscoveredErg> found = await ScanAllAsync();
+
+        Assert.Equal("430000002", Assert.Single(found).SerialNumber);
     }
 
     [Fact]
@@ -126,7 +151,7 @@ public sealed class Pm5ErgScannerTests
         _adapter.DeviceDiscovered += Raise.EventWith(_adapter, new DeviceEventArgs { Device = device });
     }
 
-    private static IDevice Device(string name)
+    private static IDevice Device(string? name)
     {
         IDevice device = Substitute.For<IDevice>();
         device.Id.Returns(Guid.NewGuid());

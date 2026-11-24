@@ -5,6 +5,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using ErgApp.App.Composition;
 using ErgApp.Application.Ergs;
 using ErgApp.Application.Workouts;
 using ErgApp.Domain.Machines;
@@ -67,9 +68,9 @@ public sealed partial class WorkoutViewModel : ObservableObject
     [RelayCommand]
     private async Task ScanAsync()
     {
-        if (await Permissions.RequestAsync<Permissions.Bluetooth>() != PermissionStatus.Granted)
+        if (!await BluetoothAccess.RequestAsync())
         {
-            Status = "Sin permiso de Bluetooth no se pueden buscar PM5.";
+            Status = "Sin el permiso de «Dispositivos cercanos» no se pueden buscar PM5. Actívalo en los ajustes de la app.";
             return;
         }
 
@@ -93,7 +94,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         }
 
         Status = FoundErgs.Count == 0
-            ? "No se ha encontrado ningún PM5. Comprueba que están encendidos y cerca."
+            ? "No se ha encontrado ningún PM5. Comprueba que están despiertos, que no están conectados a otro móvil y que el Bluetooth (y en Android antiguos, la ubicación) está activado."
             : "Elige qué PM5 usar para cada máquina.";
     }
 

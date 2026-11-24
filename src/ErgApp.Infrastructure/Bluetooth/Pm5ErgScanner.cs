@@ -12,6 +12,8 @@ namespace ErgApp.Infrastructure.Bluetooth;
 
 public sealed class Pm5ErgScanner(IAdapter adapter) : IErgScanner
 {
+    private const int ScanTimeoutMilliseconds = 15_000;
+
     public async IAsyncEnumerable<DiscoveredErg> ScanAsync([EnumeratorCancellation] CancellationToken cancellationToken)
     {
         Channel<DiscoveredErg> discoveredErgs = Channel.CreateUnbounded<DiscoveredErg>(new UnboundedChannelOptions { SingleReader = true });
@@ -20,13 +22,15 @@ public sealed class Pm5ErgScanner(IAdapter adapter) : IErgScanner
         void OnDeviceDiscovered(object? sender, DeviceEventArgs args)
         {
             if (args.Device is not null
-                && Pm5AdvertisedName.TryReadSerialNumber(args.Device.Name, out string? serialNumber)
+                && Pm5AdvertisedName.TryReadSerialNumber(AdvertisedDeviceName.Of(args.Device), out string? serialNumber)
                 && seenDevices.TryAdd(args.Device.Id, 0))
             {
                 discoveredErgs.Writer.TryWrite(new DiscoveredErg(args.Device.Id.ToString(), serialNumber));
             }
         }
 
+        adapter.ScanMode = ScanMode.LowLatency;
+        adapter.ScanTimeout = ScanTimeoutMilliseconds;
         adapter.DeviceDiscovered += OnDeviceDiscovered;
         try
         {
@@ -50,7 +54,7 @@ public sealed class Pm5ErgScanner(IAdapter adapter) : IErgScanner
 
     private static bool IsPm5(IDevice device)
     {
-        return Pm5AdvertisedName.TryReadSerialNumber(device.Name, out _);
+        return Pm5AdvertisedName.TryReadSerialNumber(AdvertisedDeviceName.Of(device), out _);
     }
 
     private async Task ScanUntilFinishedAsync(ChannelWriter<DiscoveredErg> writer, CancellationToken cancellationToken)
