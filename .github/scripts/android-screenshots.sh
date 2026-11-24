@@ -53,6 +53,8 @@ shot 06-permiso-bluetooth
 
 type_amount() { tap "$1"; adb shell input keyevent KEYCODE_MOVE_END; for _ in 1 2 3 4 5; do adb shell input keyevent KEYCODE_DEL; done; adb shell input text "$2"; adb shell input keyevent KEYCODE_BACK; }
 
+tap "Entreno"
+shot 06b-vuelta-a-entreno-sin-simular
 tap "Ajustes"
 shot 07-ajustes
 tap "class:android.widget.Switch"
@@ -62,6 +64,7 @@ shot 07c-cinco-segundos-despues
 adb exec-out uiautomator dump /dev/tty > "$out/before-entreno.xml"
 python3 .github/scripts/tap_text.py "Entreno" > "$out/tap-entreno.txt" 2>&1
 shot 07d-tras-pulsar-entreno
+adb logcat -d -t 600 > "$out/after-entreno.txt" || true
 tap "Empezar de cero"
 adb shell input swipe 540 700 540 2000 300
 tap "+ Tramo"
