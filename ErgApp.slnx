@@ -11,5 +11,6 @@
     <Project Path="tests/ErgApp.Application.Tests/ErgApp.Application.Tests.csproj" />
     <Project Path="tests/ErgApp.Concept2.Tests/ErgApp.Concept2.Tests.csproj" />
     <Project Path="tests/ErgApp.Domain.Tests/ErgApp.Domain.Tests.csproj" />
+    <Project Path="tests/ErgApp.Infrastructure.Tests/ErgApp.Infrastructure.Tests.csproj" />
   </Folder>
 </Solution>
