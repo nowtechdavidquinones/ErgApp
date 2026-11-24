@@ -1,0 +1,19 @@
+using System.Globalization;
+
+namespace ErgApp.Concept2.Bluetooth;
+
+public static class Pm5Uuids
+{
+    public static readonly Guid RowingService = For(0x0030);
+    public static readonly Guid GeneralStatus = For(0x0031);
+    public static readonly Guid AdditionalStatus = For(0x0032);
+    public static readonly Guid AdditionalStatus2 = For(0x0033);
+    public static readonly Guid SampleRate = For(0x0034);
+    public static readonly Guid StrokeData = For(0x0035);
+    public static readonly Guid EndOfWorkoutSummary = For(0x0039);
+
+    public static Guid For(ushort shortId)
+    {
+        return Guid.Parse(string.Create(CultureInfo.InvariantCulture, $"CE06{shortId:X4}-43E5-11E4-916C-0800200C9A66"));
+    }
+}
