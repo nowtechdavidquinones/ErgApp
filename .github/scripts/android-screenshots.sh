@@ -51,22 +51,17 @@ shot 05-prueba-pm5
 tap "Buscar"
 shot 06-permiso-bluetooth
 
-type_amount() { tap "$1"; adb shell input keyevent KEYCODE_MOVE_END; for _ in 1 2 3 4 5; do adb shell input keyevent KEYCODE_DEL; done; adb shell input text "$2"; adb shell input keyevent KEYCODE_BACK; }
+hide_keyboard() { if adb shell dumpsys input_method | grep -q "mInputShown=true"; then adb shell input keyevent KEYCODE_BACK; sleep 1; fi; }
+scroll_to_top() { for _ in 1 2 3 4; do adb shell input swipe 540 700 540 2000 300; done; }
+type_amount() { tap "$1"; adb shell input keyevent KEYCODE_MOVE_END; for _ in 1 2 3 4 5; do adb shell input keyevent KEYCODE_DEL; done; adb shell input text "$2"; hide_keyboard; }
 
-tap "Entreno"
-shot 06b-vuelta-a-entreno-sin-simular
 tap "Ajustes"
 shot 07-ajustes
 tap "class:android.widget.Switch"
 shot 07b-simuladas-activadas
-sleep 5
-shot 07c-cinco-segundos-despues
-adb exec-out uiautomator dump /dev/tty > "$out/before-entreno.xml"
-python3 .github/scripts/tap_text.py "Entreno" > "$out/tap-entreno.txt" 2>&1
-shot 07d-tras-pulsar-entreno
-adb logcat -d -t 600 > "$out/after-entreno.txt" || true
+tap "Entreno"
 tap "Empezar de cero"
-adb shell input swipe 540 700 540 2000 300
+scroll_to_top
 tap "+ Tramo"
 tap "Ski"
 type_amount "500" "100"
