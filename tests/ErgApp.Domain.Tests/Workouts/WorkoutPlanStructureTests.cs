@@ -44,6 +44,31 @@ public sealed class WorkoutPlanStructureTests
     }
 
     [Fact]
+    public void SegmentAt_Amrap_FindsAnyPositionWithItsRound()
+    {
+        WorkoutPlan plan = Plan([new WorkoutBlock([s_ski, s_run, s_row], rounds: 1)], new AmrapScoring(TimeSpan.FromMinutes(20)));
+
+        Assert.Equal(new PlannedSegment(Position: 38, Block: 1, Round: 13, s_run), plan.SegmentAt(38));
+    }
+
+    [Fact]
+    public void SegmentAt_ForTime_PastTheEnd_IsNothing()
+    {
+        WorkoutPlan plan = Plan([new WorkoutBlock([s_ski, s_row], rounds: 1)], s_forTime);
+
+        Assert.Equal(s_row, plan.SegmentAt(2)?.Segment);
+        Assert.Null(plan.SegmentAt(3));
+    }
+
+    [Fact]
+    public void SegmentAt_WithANonPositivePosition_Throws()
+    {
+        WorkoutPlan plan = Plan([new WorkoutBlock([s_ski], rounds: 1)], s_forTime);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => plan.SegmentAt(0));
+    }
+
+    [Fact]
     public void Constructor_ForTimeEndingWithAManualSegment_Throws()
     {
         Assert.Throws<ArgumentException>(() => Plan([new WorkoutBlock([s_row, s_run], rounds: 1)], s_forTime));

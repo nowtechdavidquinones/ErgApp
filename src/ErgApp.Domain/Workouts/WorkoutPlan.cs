@@ -61,23 +61,23 @@ public sealed class WorkoutPlan
 
     public IEnumerable<PlannedSegment> Sequence()
     {
+        for (int position = 1; SegmentAt(position) is PlannedSegment planned; position++)
+        {
+            yield return planned;
+        }
+    }
+
+    public PlannedSegment? SegmentAt(int position)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(position);
         if (!IsAmrap)
         {
-            foreach (PlannedSegment planned in OneRound)
-            {
-                yield return planned;
-            }
-
-            yield break;
+            return position <= OneRound.Count ? OneRound[position - 1] : null;
         }
 
-        for (int round = 1, position = 1; ; round++)
-        {
-            foreach (PlannedSegment planned in OneRound)
-            {
-                yield return planned with { Position = position++, Round = round };
-            }
-        }
+        int indexInRound = (position - 1) % OneRound.Count;
+        int round = ((position - 1) / OneRound.Count) + 1;
+        return OneRound[indexInRound] with { Position = position, Round = round };
     }
 
     private static ImmutableArray<PlannedSegment> Expand(ImmutableArray<WorkoutBlock> blocks)
