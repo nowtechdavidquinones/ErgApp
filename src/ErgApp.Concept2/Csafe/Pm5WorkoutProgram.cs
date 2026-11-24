@@ -13,7 +13,9 @@ public static class Pm5WorkoutProgram
 
     private const byte FixedDistanceWithSplits = 3;
     private const byte FixedTimeWithSplits = 5;
+    private const byte FixedCaloriesWithSplits = 10;
     private const byte TimeDuration = 0x00;
+    private const byte CaloriesDuration = 0x40;
     private const byte DistanceDuration = 0x80;
     private const byte ProgrammingModeEnabled = 1;
     private const byte WorkoutScreen = 1;
@@ -36,6 +38,15 @@ public static class Pm5WorkoutProgram
         ArgumentOutOfRangeException.ThrowIfGreaterThan(split, duration);
 
         return Build(FixedTimeWithSplits, TimeDuration, ToHundredthsOfSecond(duration), ToHundredthsOfSecond(split));
+    }
+
+    public static byte[] FixedCalories(int calories, int splitCalories)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(calories);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(splitCalories);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(splitCalories, calories);
+
+        return Build(FixedCaloriesWithSplits, CaloriesDuration, (uint)calories, (uint)splitCalories);
     }
 
     public static byte[] Terminate()
