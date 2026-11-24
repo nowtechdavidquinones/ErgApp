@@ -10,6 +10,7 @@ public static class Pm5Uuids
     public static readonly Guid AdditionalStatus2 = For(0x0033);
     public static readonly Guid SampleRate = For(0x0034);
     public static readonly Guid StrokeData = For(0x0035);
+    public static readonly Guid AdditionalStrokeData = For(0x0036);
     public static readonly Guid EndOfWorkoutSummary = For(0x0039);
 
     public static Guid For(ushort shortId)

@@ -1,0 +1,205 @@
+using ErgApp.Application.Ergs;
+using ErgApp.Concept2.Bluetooth;
+using ErgApp.Domain.Machines;
+using ErgApp.Domain.Measures;
+using ErgApp.Domain.Workouts;
+using ErgApp.Infrastructure.Bluetooth;
+
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Testing;
+
+using NSubstitute;
+using NSubstitute.ExceptionExtensions;
+
+using Plugin.BLE.Abstractions.Contracts;
+using Plugin.BLE.Abstractions.EventArgs;
+
+namespace ErgApp.Infrastructure.Tests.Bluetooth;
+
+public sealed class Pm5ErgConnectionTests
+{
+    private readonly IAdapter _adapter = Substitute.For<IAdapter>();
+    private readonly IDevice _device = Substitute.For<IDevice>();
+    private readonly ICharacteristic _generalStatus = Characteristic(Pm5Uuids.GeneralStatus);
+    private readonly ICharacteristic _additionalStatus = Characteristic(Pm5Uuids.AdditionalStatus);
+    private readonly ICharacteristic _strokeData = Characteristic(Pm5Uuids.AdditionalStrokeData);
+    private readonly FakeLogger _logger = new();
+
+    [Fact]
+    public async Task StartAsync_SubscribesToEveryStatusMessage()
+    {
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+
+        await _generalStatus.Received(1).StartUpdatesAsync(Arg.Any<CancellationToken>());
+        await _additionalStatus.Received(1).StartUpdatesAsync(Arg.Any<CancellationToken>());
+        await _strokeData.Received(1).StartUpdatesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ReadSamplesAsync_CombinesTheLatestMessages()
+    {
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+
+        Notify(_additionalStatus, Pm5Payloads.AdditionalStatus(strokeRate: 26, heartRate: 140, machineType: 0));
+        Notify(_strokeData, Pm5Payloads.AdditionalStrokeData(strokePowerWatts: 205));
+        Notify(_generalStatus, Pm5Payloads.GeneralStatus(elapsedHundredths: 6000, distanceTenths: 2505));
+
+        ErgSample sample = await FirstSampleAsync(connection);
+        Assert.Equal(TimeSpan.FromSeconds(60), sample.ElapsedTime);
+        Assert.Equal(Distance.FromMeters(250), sample.Distance);
+        Assert.Equal(26, sample.StrokeRate);
+        Assert.Equal(205, sample.Watts);
+        Assert.Equal(140, sample.HeartRate);
+    }
+
+    [Fact]
+    public async Task ReadSamplesAsync_IgnoresAndLogsAMalformedMessage()
+    {
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+
+        Notify(_generalStatus, [0x01, 0x02]);
+        Notify(_generalStatus, Pm5Payloads.GeneralStatus(elapsedHundredths: 1000, distanceTenths: 400));
+
+        ErgSample sample = await FirstSampleAsync(connection);
+        Assert.Equal(TimeSpan.FromSeconds(10), sample.ElapsedTime);
+        FakeLogRecord record = Assert.Single(_logger.Collector.GetSnapshot());
+        Assert.Equal(LogLevel.Warning, record.Level);
+    }
+
+    [Fact]
+    public async Task DisposeAsync_StopsUpdatesDisconnectsAndEndsTheSamples()
+    {
+        Pm5ErgConnection connection = await StartConnectionAsync();
+        List<ErgConnectionState> states = [];
+        connection.StateChanged += (_, state) => states.Add(state);
+
+        await connection.DisposeAsync();
+
+        await _generalStatus.Received(1).StopUpdatesAsync(Arg.Any<CancellationToken>());
+        await _additionalStatus.Received(1).StopUpdatesAsync(Arg.Any<CancellationToken>());
+        await _strokeData.Received(1).StopUpdatesAsync(Arg.Any<CancellationToken>());
+        await _adapter.Received(1).DisconnectDeviceAsync(_device, Arg.Any<CancellationToken>());
+        _generalStatus.Received(1).ValueUpdated -= Arg.Any<EventHandler<CharacteristicUpdatedEventArgs>>();
+        Assert.Equal(ErgConnectionState.Disconnected, connection.State);
+        Assert.Equal([ErgConnectionState.Disconnected], states);
+        Assert.Empty(await ReadAllSamplesAsync(connection));
+    }
+
+    [Fact]
+    public async Task DisposeAsync_WhenAStepFails_StillDisconnects()
+    {
+        Pm5ErgConnection connection = await StartConnectionAsync();
+        _generalStatus.StopUpdatesAsync(Arg.Any<CancellationToken>()).ThrowsAsync(new InvalidOperationException("Link lost."));
+
+        await connection.DisposeAsync();
+
+        await _adapter.Received(1).DisconnectDeviceAsync(_device, Arg.Any<CancellationToken>());
+        Assert.Single(_logger.Collector.GetSnapshot());
+    }
+
+    [Fact]
+    public async Task DisposeAsync_CalledTwice_DisconnectsOnce()
+    {
+        Pm5ErgConnection connection = await StartConnectionAsync();
+
+        await connection.DisposeAsync();
+        await connection.DisposeAsync();
+
+        await _adapter.Received(1).DisconnectDeviceAsync(_device, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task WhenTheDeviceIsLost_TheSamplesEndWithConnectionLost()
+    {
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+
+        _adapter.DeviceConnectionLost += Raise.EventWith(_adapter, new DeviceErrorEventArgs { Device = _device });
+
+        ErgConnectionLostException exception = await Assert.ThrowsAsync<ErgConnectionLostException>(() => ReadAllSamplesAsync(connection));
+        Assert.Equal("430000001", exception.SerialNumber);
+        Assert.Equal(ErgConnectionState.Disconnected, connection.State);
+    }
+
+    [Fact]
+    public async Task WhenAnotherDeviceIsLost_KeepsReceivingSamples()
+    {
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+        IDevice otherDevice = Substitute.For<IDevice>();
+        otherDevice.Id.Returns(Guid.NewGuid());
+        _device.Id.Returns(Guid.NewGuid());
+
+        _adapter.DeviceConnectionLost += Raise.EventWith(_adapter, new DeviceErrorEventArgs { Device = otherDevice });
+        Notify(_generalStatus, Pm5Payloads.GeneralStatus(elapsedHundredths: 1000, distanceTenths: 400));
+
+        Assert.Equal(ErgConnectionState.Connected, connection.State);
+        Assert.Equal(TimeSpan.FromSeconds(10), (await FirstSampleAsync(connection)).ElapsedTime);
+    }
+
+    [Fact]
+    public async Task DisposeAsync_StopsListeningForLostConnections()
+    {
+        Pm5ErgConnection connection = await StartConnectionAsync();
+
+        await connection.DisposeAsync();
+
+        _adapter.Received(1).DeviceConnectionLost -= Arg.Any<EventHandler<DeviceErrorEventArgs>>();
+    }
+
+    [Fact]
+    public async Task ProgramSegmentAsync_IsNotAvailableYet()
+    {
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+
+        await Assert.ThrowsAsync<NotSupportedException>(
+            () => connection.ProgramSegmentAsync(new DistanceTarget(Distance.FromMeters(500)), CancellationToken.None));
+    }
+
+    private async Task<Pm5ErgConnection> StartConnectionAsync()
+    {
+        Pm5ErgConnection connection = new(
+            _adapter,
+            _device,
+            "430000001",
+            MachineType.RowErg,
+            new Pm5RowingCharacteristics(_generalStatus, _additionalStatus, _strokeData),
+            _logger);
+        await connection.StartAsync(CancellationToken.None);
+        return connection;
+    }
+
+    private static async Task<ErgSample> FirstSampleAsync(Pm5ErgConnection connection)
+    {
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(5));
+        await foreach (ErgSample sample in connection.ReadSamplesAsync(timeout.Token))
+        {
+            return sample;
+        }
+
+        throw new InvalidOperationException("The connection produced no sample.");
+    }
+
+    private static async Task<List<ErgSample>> ReadAllSamplesAsync(Pm5ErgConnection connection)
+    {
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(5));
+        List<ErgSample> samples = [];
+        await foreach (ErgSample sample in connection.ReadSamplesAsync(timeout.Token))
+        {
+            samples.Add(sample);
+        }
+
+        return samples;
+    }
+
+    private static void Notify(ICharacteristic characteristic, byte[] payload)
+    {
+        characteristic.Value.Returns(payload);
+        characteristic.ValueUpdated += Raise.EventWith(characteristic, new CharacteristicUpdatedEventArgs(characteristic));
+    }
+
+    private static ICharacteristic Characteristic(Guid id)
+    {
+        ICharacteristic characteristic = Substitute.For<ICharacteristic>();
+        characteristic.Id.Returns(id);
+        return characteristic;
+    }
+}
