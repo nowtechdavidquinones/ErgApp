@@ -7,8 +7,8 @@ package="com.companyname.ergapp.app"
 mkdir -p "$out"
 
 dismiss_system_dialogs() { python3 .github/scripts/tap_text.py "Wait" >/dev/null 2>&1 || true; }
-shot() { sleep 2; dismiss_system_dialogs; adb exec-out screencap -p > "$out/$1.png"; }
-tap() { dismiss_system_dialogs; python3 .github/scripts/tap_text.py "$1" || adb exec-out uiautomator dump /dev/tty > "$out/ui-missing-$(echo "$1" | tr -c 'A-Za-z0-9' '_').xml"; sleep 1; }
+shot() { sleep 2; dismiss_system_dialogs; adb exec-out screencap -p > "$out/$1.png"; echo "$1 pid=$(adb shell pidof "$package")" >> "$out/steps.txt"; }
+tap() { echo "tap $1 pid=$(adb shell pidof "$package")" >> "$out/steps.txt"; dismiss_system_dialogs; python3 .github/scripts/tap_text.py "$1" || adb exec-out uiautomator dump /dev/tty > "$out/ui-missing-$(echo "$1" | tr -c 'A-Za-z0-9' '_').xml"; sleep 1; }
 scroll_down() { adb shell input swipe 540 1900 540 700 400; }
 
 adb shell cmd uimode night yes
@@ -51,11 +51,50 @@ shot 05-prueba-pm5
 tap "Buscar"
 shot 06-permiso-bluetooth
 
+hide_keyboard() { if adb shell dumpsys input_method | grep -q "mInputShown=true"; then adb shell input keyevent KEYCODE_BACK; sleep 1; fi; }
+scroll_to_top() { for _ in 1 2 3 4; do adb shell input swipe 540 700 540 2000 300; done; }
+type_amount() { tap "$1"; adb shell input keyevent KEYCODE_MOVE_END; for _ in 1 2 3 4 5; do adb shell input keyevent KEYCODE_DEL; done; adb shell input text "$2"; hide_keyboard; }
+
 tap "Ajustes"
 shot 07-ajustes
+tap "class:android.widget.Switch"
+shot 07b-simuladas-activadas
+tap "Entreno"
+tap "Empezar de cero"
+scroll_to_top
+tap "+ Tramo"
+tap "Ski"
+type_amount "500" "100"
+tap "Añadir"
+tap "+ Tramo"
+tap "Remo"
+type_amount "500" "100"
+tap "Añadir"
+scroll_down
+tap "Buscar PM5"
+sleep 3
+tap "Elige un PM5"
+tap "SIM-SKI"
+tap "Elige un PM5"
+tap "SIM-ROW"
+shot 11-listo-para-empezar
+tap "Empezar"
+sleep 12
+shot 12-entrenando-ski
+sleep 30
+shot 13-entrenando-remo
+sleep 30
+shot 14-resumen
+tap "Historial"
+shot 15-historial
+
+tap "Ajustes"
 tap "Claro"
 shot 08-ajustes-claro
 tap "Entreno"
 shot 09-entreno-claro
 tap "Prueba PM5"
 shot 10-prueba-pm5-claro
+
+adb logcat -d -b crash > "$out/crash-log.txt" || true
+adb logcat -d -s AndroidRuntime:E DOTNET:E mono-rt:E monodroid:E > "$out/error-log.txt" || true

@@ -201,7 +201,8 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
         string scoring = plan.Scoring is AmrapScoring amrap
             ? $"AMRAP {amrap.Duration.TotalMinutes:0} min"
             : plan.Scoring.TimeCap is TimeSpan cap ? $"Por tiempo · límite {cap.TotalMinutes:0} min" : "Por tiempo";
-        string segments = plan.IsAmrap ? $"{plan.OneRound.Count} tramos por vuelta" : $"{plan.Segments.Count} tramos";
+        int count = plan.OneRound.Count;
+        string segments = $"{count} {(count == 1 ? "tramo" : "tramos")}{(plan.IsAmrap ? " por vuelta" : string.Empty)}";
         string machines = string.Join(", ", plan.RequiredMachines);
         return $"{scoring} · {segments} · {machines}";
     }

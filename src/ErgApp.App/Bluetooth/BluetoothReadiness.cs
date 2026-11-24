@@ -1,11 +1,18 @@
+using ErgApp.Infrastructure.Simulation;
+
 using Plugin.BLE.Abstractions.Contracts;
 
 namespace ErgApp.App.Bluetooth;
 
-public sealed class BluetoothReadiness(IBluetoothLE bluetooth) : IBluetoothReadiness
+public sealed class BluetoothReadiness(IBluetoothLE bluetooth, ISimulationSwitch simulation) : IBluetoothReadiness
 {
     public async Task<string?> FindProblemAsync()
     {
+        if (simulation.IsSimulating)
+        {
+            return null;
+        }
+
         if (!await IsPermissionGrantedAsync())
         {
             return "Sin permiso de Bluetooth no se pueden buscar PM5. Actívalo en los ajustes de la app (Dispositivos cercanos, o Ubicación en Android antiguos).";

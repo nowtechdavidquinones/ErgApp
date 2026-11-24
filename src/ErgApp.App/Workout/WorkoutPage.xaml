@@ -16,7 +16,85 @@
             <Label Text="Entreno" Style="{StaticResource ScreenTitle}" />
             <Label Text="{Binding Status}" Style="{StaticResource Hint}" />
 
-            <Border Style="{StaticResource Card}">
+            <VerticalStackLayout Spacing="14" IsVisible="{Binding IsRunning}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Grid.Column="0" Text="● En directo" Style="{StaticResource Kicker}" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="{Binding Live.TotalTime}" Style="{StaticResource Figure}" FontSize="30" />
+                </Grid>
+                <Label Text="{Binding Live.Counter}" Style="{StaticResource SectionTitle}" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Label Grid.Column="0" Text="{Binding Live.CurrentActivity}" Style="{StaticResource ScreenTitle}" VerticalOptions="End" />
+                    <Label Grid.Column="1" Text="{Binding Live.CurrentTarget}" Style="{StaticResource Figure}" FontSize="34" VerticalOptions="End" />
+                </Grid>
+                <Label Text="{Binding ConnectionNotice}" Style="{StaticResource Alert}" />
+                <VerticalStackLayout Spacing="0">
+                    <Label Text="{Binding Live.PaceLabel}" Style="{StaticResource SectionTitle}" FontSize="12" />
+                    <Label Text="{Binding Live.Pace}" Style="{StaticResource BigFigure}" FontSize="96" IsVisible="{Binding Live.IsOnMachine}" />
+                </VerticalStackLayout>
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10" IsVisible="{Binding Live.IsOnMachine}">
+                    <Grid Grid.Row="0" Grid.Column="0">
+                    <Border Style="{StaticResource Card}" Padding="14,12">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Tiempo del tramo" Style="{StaticResource SectionTitle}" FontSize="12" />
+                            <Label Text="{Binding Live.SegmentTime}" Style="{StaticResource Figure}" FontSize="34" />
+                        </VerticalStackLayout>
+                    </Border>
+                    </Grid>
+                    <Grid Grid.Row="0" Grid.Column="1">
+                    <Border Style="{StaticResource Card}" Padding="14,12">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Metros" Style="{StaticResource SectionTitle}" FontSize="12" />
+                            <Label Text="{Binding Live.Meters}" Style="{StaticResource Figure}" FontSize="34" />
+                        </VerticalStackLayout>
+                    </Border>
+                    </Grid>
+                    <Grid Grid.Row="1" Grid.Column="0">
+                    <Border Style="{StaticResource Card}" Padding="14,12">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Vatios" Style="{StaticResource SectionTitle}" FontSize="12" />
+                            <Label Text="{Binding Live.Watts}" Style="{StaticResource Figure}" FontSize="34" />
+                        </VerticalStackLayout>
+                    </Border>
+                    </Grid>
+                    <Grid Grid.Row="1" Grid.Column="1">
+                    <Border Style="{StaticResource Card}" Padding="14,12">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Paladas / min" Style="{StaticResource SectionTitle}" FontSize="12" />
+                            <Label Text="{Binding Live.StrokeRate}" Style="{StaticResource Figure}" FontSize="34" />
+                        </VerticalStackLayout>
+                    </Border>
+                    </Grid>
+                </Grid>
+                <Label Text="{Binding Live.NextSegment}" FontFamily="BarlowSemiBold" FontSize="18" />
+                <Label Text="{Binding LastResultText}" Style="{StaticResource Hint}" />
+                <Button Text="Cancelar entreno" Style="{StaticResource SecondaryButton}" Command="{Binding StartCancelCommand}" />
+            </VerticalStackLayout>
+
+            <Border Style="{StaticResource Card}" IsVisible="{Binding Summary.HasResult}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding Summary.Kicker}" Style="{StaticResource Kicker}" />
+                    <Label Text="{Binding Summary.Headline}" Style="{StaticResource BigFigure}" />
+                    <Label Text="{Binding Summary.Detail}" FontFamily="BarlowSemiBold" />
+                    <Label Text="Por máquina" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
+                    <VerticalStackLayout Spacing="4" BindableLayout.ItemsSource="{Binding Summary.Machines}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Label Text="{Binding .}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Label Text="Tramos" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
+                    <VerticalStackLayout Spacing="4" BindableLayout.ItemsSource="{Binding Summary.Segments}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Label Text="{Binding .}" Style="{StaticResource Hint}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}" IsVisible="{Binding IsNotRunning}">
                 <VerticalStackLayout Spacing="12" IsEnabled="{Binding IsNotRunning}">
                     <Label Text="1 · Entreno" Style="{StaticResource Kicker}" />
 
@@ -140,7 +218,7 @@
                 </VerticalStackLayout>
             </Border>
 
-            <Border Style="{StaticResource Card}">
+            <Border Style="{StaticResource Card}" IsVisible="{Binding IsNotRunning}">
                 <VerticalStackLayout Spacing="10" IsEnabled="{Binding IsNotRunning}">
                     <Label Text="2 · Máquinas" Style="{StaticResource Kicker}" />
                     <Button Text="Buscar PM5" Command="{Binding ScanCommand}" />
@@ -161,15 +239,10 @@
                 </VerticalStackLayout>
             </Border>
 
-            <Border Style="{StaticResource Card}">
+            <Border Style="{StaticResource Card}" IsVisible="{Binding IsNotRunning}">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="3 · Entrenar" Style="{StaticResource Kicker}" />
-                    <Button Text="Empezar" Style="{StaticResource ActionButton}" Command="{Binding StartCommand}" IsVisible="{Binding IsNotRunning}" />
-                    <Button Text="Cancelar" Style="{StaticResource SecondaryButton}" Command="{Binding StartCancelCommand}" IsVisible="{Binding IsRunning}" />
-                    <Label Text="{Binding ConnectionNotice}" Style="{StaticResource Alert}" />
-                    <Label Text="{Binding ProgressText}" Style="{StaticResource Figure}" />
-                    <Label Text="{Binding LastResultText}" />
-                    <Label Text="{Binding SummaryText}" />
+                    <Button Text="Empezar" Style="{StaticResource ActionButton}" Command="{Binding StartCommand}" />
                 </VerticalStackLayout>
             </Border>
 
