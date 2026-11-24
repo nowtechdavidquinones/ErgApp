@@ -51,8 +51,39 @@ shot 05-prueba-pm5
 tap "Buscar"
 shot 06-permiso-bluetooth
 
+type_amount() { tap "$1"; adb shell input keyevent KEYCODE_MOVE_END; for _ in 1 2 3 4 5; do adb shell input keyevent KEYCODE_DEL; done; adb shell input text "$2"; adb shell input keyevent KEYCODE_BACK; }
+
 tap "Ajustes"
 shot 07-ajustes
+tap "class:android.widget.Switch"
+tap "Entreno"
+tap "Empezar de cero"
+adb shell input swipe 540 700 540 2000 300
+tap "+ Tramo"
+tap "Ski"
+type_amount "500" "100"
+tap "Añadir"
+tap "+ Tramo"
+tap "Remo"
+type_amount "500" "100"
+tap "Añadir"
+scroll_down
+tap "Buscar PM5"
+sleep 3
+tap "Elige un PM5"
+tap "SIM-SKI"
+tap "Elige un PM5"
+tap "SIM-ROW"
+shot 11-listo-para-empezar
+tap "Empezar"
+sleep 12
+shot 12-entrenando-ski
+sleep 30
+shot 13-entrenando-remo
+sleep 30
+shot 14-resumen
+
+tap "Ajustes"
 tap "Claro"
 shot 08-ajustes-claro
 tap "Entreno"

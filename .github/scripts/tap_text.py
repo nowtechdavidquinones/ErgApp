@@ -13,10 +13,14 @@ def labels(node):
 
 
 target = sys.argv[1]
+by_class = target.startswith("class:")
 adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
 nodes = list(ElementTree.fromstring(adb("exec-out", "cat", "/sdcard/ui.xml")).iter("node"))
-exact = [node for node in nodes if target.lower() in (label.lower() for label in labels(node))]
-partial = [node for node in nodes if any(target.lower() in label.lower() for label in labels(node))]
+if by_class:
+    exact = [node for node in nodes if node.get("class") == target.removeprefix("class:")]
+else:
+    exact = [node for node in nodes if target.lower() in (label.lower() for label in labels(node))]
+partial = [] if by_class else [node for node in nodes if any(target.lower() in label.lower() for label in labels(node))]
 found = exact or partial
 if not found:
     print(f"Not on screen: {target}")
