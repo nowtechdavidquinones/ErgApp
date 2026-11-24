@@ -1,0 +1,65 @@
+using System.Buffers.Binary;
+
+namespace ErgApp.Concept2.Csafe;
+
+public static class Pm5WorkoutProgram
+{
+    private const byte SetPmConfigurationCommand = 0x76;
+    private const byte SetWorkoutTypeCommand = 0x01;
+    private const byte SetWorkoutDurationCommand = 0x03;
+    private const byte SetSplitDurationCommand = 0x05;
+    private const byte SetScreenStateCommand = 0x13;
+    private const byte ConfigureWorkoutCommand = 0x14;
+
+    private const byte FixedDistanceWithSplits = 3;
+    private const byte FixedTimeWithSplits = 5;
+    private const byte TimeDuration = 0x00;
+    private const byte DistanceDuration = 0x80;
+    private const byte ProgrammingModeEnabled = 1;
+    private const byte WorkoutScreen = 1;
+    private const byte PrepareToRowWorkout = 1;
+
+    public static byte[] FixedDistance(int meters, int splitMeters)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(meters);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(splitMeters);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(splitMeters, meters);
+
+        return Build(FixedDistanceWithSplits, DistanceDuration, (uint)meters, (uint)splitMeters);
+    }
+
+    public static byte[] FixedTime(TimeSpan duration, TimeSpan split)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(duration, TimeSpan.Zero);
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(split, TimeSpan.Zero);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(split, duration);
+
+        return Build(FixedTimeWithSplits, TimeDuration, ToHundredthsOfSecond(duration), ToHundredthsOfSecond(split));
+    }
+
+    private static byte[] Build(byte workoutType, byte durationType, uint duration, uint split)
+    {
+        List<byte> commands =
+        [
+            SetWorkoutTypeCommand, 1, workoutType,
+            .. DurationCommand(SetWorkoutDurationCommand, durationType, duration),
+            .. DurationCommand(SetSplitDurationCommand, durationType, split),
+            ConfigureWorkoutCommand, 1, ProgrammingModeEnabled,
+            SetScreenStateCommand, 2, WorkoutScreen, PrepareToRowWorkout,
+        ];
+
+        return CsafeFrame.Build([SetPmConfigurationCommand, (byte)commands.Count, .. commands]);
+    }
+
+    private static byte[] DurationCommand(byte command, byte durationType, uint value)
+    {
+        byte[] bytes = [command, 5, durationType, 0, 0, 0, 0];
+        BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(3), value);
+        return bytes;
+    }
+
+    private static uint ToHundredthsOfSecond(TimeSpan time)
+    {
+        return checked((uint)Math.Round(time.TotalMilliseconds / 10, MidpointRounding.AwayFromZero));
+    }
+}
