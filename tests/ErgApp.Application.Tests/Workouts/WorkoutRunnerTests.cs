@@ -20,7 +20,7 @@ public sealed class WorkoutRunnerTests
     {
         WorkoutSegment row = Segment(MachineType.RowErg, 500);
         WorkoutPlan plan = new("Remo", [row], TransitionTiming.Included);
-        FakeErgConnection rowErg = new(MachineType.RowErg, _clock);
+        await using FakeErgConnection rowErg = new(MachineType.RowErg, _clock);
         rowErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)));
 
         CompletedWorkout workout = await new WorkoutRunner(_clock).RunAsync(plan, [rowErg], progress: null, CancellationToken.None);
@@ -35,8 +35,8 @@ public sealed class WorkoutRunnerTests
     public async Task RunAsync_ProgramsEverySegmentOnItsMachine()
     {
         WorkoutPlan plan = new("Ski y remo", [Segment(MachineType.SkiErg, 500), Segment(MachineType.RowErg, 1000)], TransitionTiming.Included);
-        FakeErgConnection skiErg = new(MachineType.SkiErg, _clock);
-        FakeErgConnection rowErg = new(MachineType.RowErg, _clock);
+        await using FakeErgConnection skiErg = new(MachineType.SkiErg, _clock);
+        await using FakeErgConnection rowErg = new(MachineType.RowErg, _clock);
         skiErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)));
         rowErg.WillComplete(Measurement(1000, TimeSpan.FromMinutes(4)));
 
@@ -50,8 +50,8 @@ public sealed class WorkoutRunnerTests
     public async Task RunAsync_MeasuresTheTransitionBetweenMachines()
     {
         WorkoutPlan plan = new("Ski y remo", [Segment(MachineType.SkiErg, 500), Segment(MachineType.RowErg, 500)], TransitionTiming.Included);
-        FakeErgConnection skiErg = new(MachineType.SkiErg, _clock);
-        FakeErgConnection rowErg = new(MachineType.RowErg, _clock);
+        await using FakeErgConnection skiErg = new(MachineType.SkiErg, _clock);
+        await using FakeErgConnection rowErg = new(MachineType.RowErg, _clock);
         skiErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)));
         rowErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)), restBefore: TimeSpan.FromSeconds(20));
 
@@ -65,8 +65,8 @@ public sealed class WorkoutRunnerTests
     public async Task RunAsync_WhenTheMonitorReportsMoreTimeThanTheClock_NeverOverlapsSegments()
     {
         WorkoutPlan plan = new("Remo y bici", [Segment(MachineType.RowErg, 500), Segment(MachineType.BikeErg, 1000)], TransitionTiming.Included);
-        FakeErgConnection rowErg = new(MachineType.RowErg, _clock);
-        FakeErgConnection bikeErg = new(MachineType.BikeErg, _clock);
+        await using FakeErgConnection rowErg = new(MachineType.RowErg, _clock);
+        await using FakeErgConnection bikeErg = new(MachineType.BikeErg, _clock);
         rowErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)));
         bikeErg.WillComplete(Measurement(1000, TimeSpan.FromMinutes(2)), restBefore: TimeSpan.FromMilliseconds(-300));
 
@@ -83,8 +83,8 @@ public sealed class WorkoutRunnerTests
         WorkoutSegment row = Segment(MachineType.RowErg, 500);
         WorkoutPlan plan = new("Vueltas", [ski, row, ski, row], TransitionTiming.Included);
         List<string> activity = [];
-        FakeErgConnection skiErg = new(MachineType.SkiErg, _clock, activityLog: activity);
-        FakeErgConnection rowErg = new(MachineType.RowErg, _clock, activityLog: activity);
+        await using FakeErgConnection skiErg = new(MachineType.SkiErg, _clock, activityLog: activity);
+        await using FakeErgConnection rowErg = new(MachineType.RowErg, _clock, activityLog: activity);
         skiErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)));
         skiErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)), restBefore: TimeSpan.FromSeconds(15));
         rowErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)), restBefore: TimeSpan.FromSeconds(15));
@@ -112,7 +112,7 @@ public sealed class WorkoutRunnerTests
         WorkoutSegment row = Segment(MachineType.RowErg, 500);
         WorkoutPlan plan = new("Doble remo", [row, row], TransitionTiming.Excluded);
         List<string> activity = [];
-        FakeErgConnection rowErg = new(MachineType.RowErg, _clock, activityLog: activity);
+        await using FakeErgConnection rowErg = new(MachineType.RowErg, _clock, activityLog: activity);
         rowErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)));
         rowErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)), restBefore: TimeSpan.FromSeconds(30));
 
@@ -128,8 +128,8 @@ public sealed class WorkoutRunnerTests
         WorkoutSegment ski = Segment(MachineType.SkiErg, 500);
         WorkoutSegment row = Segment(MachineType.RowErg, 1000);
         WorkoutPlan plan = new("Ski y remo", [ski, row], TransitionTiming.Included);
-        FakeErgConnection skiErg = new(MachineType.SkiErg, _clock);
-        FakeErgConnection rowErg = new(MachineType.RowErg, _clock);
+        await using FakeErgConnection skiErg = new(MachineType.SkiErg, _clock);
+        await using FakeErgConnection rowErg = new(MachineType.RowErg, _clock);
         skiErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)));
         rowErg.WillComplete(Measurement(1000, TimeSpan.FromMinutes(4)));
         RecordingProgress<WorkoutProgress> progress = new();
@@ -152,8 +152,8 @@ public sealed class WorkoutRunnerTests
     {
         WorkoutPlan plan = new("Ski y remo", [Segment(MachineType.SkiErg, 500), Segment(MachineType.RowErg, 500)], TransitionTiming.Included);
         List<string> activity = [];
-        FakeErgConnection skiErg = new(MachineType.SkiErg, _clock, activityLog: activity);
-        FakeErgConnection rowErg = new(MachineType.RowErg, _clock, activityLog: activity);
+        await using FakeErgConnection skiErg = new(MachineType.SkiErg, _clock, activityLog: activity);
+        await using FakeErgConnection rowErg = new(MachineType.RowErg, _clock, activityLog: activity);
         skiErg.WillReconnectDuringNextSegment();
         skiErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)));
         rowErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)));
@@ -172,8 +172,8 @@ public sealed class WorkoutRunnerTests
             "Vueltas",
             [Segment(MachineType.SkiErg, 500), Segment(MachineType.RowErg, 500), Segment(MachineType.SkiErg, 500)],
             TransitionTiming.Included);
-        FakeErgConnection skiErg = new(MachineType.SkiErg, _clock);
-        FakeErgConnection rowErg = new(MachineType.RowErg, _clock, serialNumber: "430000077");
+        await using FakeErgConnection skiErg = new(MachineType.SkiErg, _clock);
+        await using FakeErgConnection rowErg = new(MachineType.RowErg, _clock, serialNumber: "430000077");
         skiErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)));
         rowErg.WillLoseConnection();
 
@@ -191,8 +191,8 @@ public sealed class WorkoutRunnerTests
     public async Task RunAsync_WhenCancelledMidWorkout_StopsWithoutResult()
     {
         WorkoutPlan plan = new("Ski y remo", [Segment(MachineType.SkiErg, 500), Segment(MachineType.RowErg, 500)], TransitionTiming.Included);
-        FakeErgConnection skiErg = new(MachineType.SkiErg, _clock);
-        FakeErgConnection rowErg = new(MachineType.RowErg, _clock);
+        await using FakeErgConnection skiErg = new(MachineType.SkiErg, _clock);
+        await using FakeErgConnection rowErg = new(MachineType.RowErg, _clock);
         skiErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)));
         rowErg.WillNeverFinish();
         using CancellationTokenSource cancellation = new();
@@ -208,7 +208,7 @@ public sealed class WorkoutRunnerTests
     public async Task RunAsync_WhenAlreadyCancelled_DoesNotProgramAnyMachine()
     {
         WorkoutPlan plan = new("Remo", [Segment(MachineType.RowErg, 500)], TransitionTiming.Included);
-        FakeErgConnection rowErg = new(MachineType.RowErg, _clock);
+        await using FakeErgConnection rowErg = new(MachineType.RowErg, _clock);
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
             () => new WorkoutRunner(_clock).RunAsync(plan, [rowErg], progress: null, new CancellationToken(canceled: true)));
