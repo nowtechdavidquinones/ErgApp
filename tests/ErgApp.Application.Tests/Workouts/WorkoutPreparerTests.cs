@@ -103,6 +103,24 @@ public sealed class WorkoutPreparerTests
         Assert.True(ski.IsDisposed);
     }
 
+    [Fact]
+    public async Task ConnectAsync_WhenTheErgIsAnotherMachine_ClosesItAndReportsTheMismatch()
+    {
+        await using FakeErgConnection ski = new(MachineType.SkiErg, serialNumber: s_skiDevice.SerialNumber);
+        await using FakeErgConnection skiPickedAsRow = new(MachineType.SkiErg, serialNumber: s_rowDevice.SerialNumber);
+        _connector.WillConnect(s_skiDevice, ski);
+        _connector.WillConnect(s_rowDevice, skiPickedAsRow);
+
+        WorkoutPreparationException exception = await Assert.ThrowsAsync<WorkoutPreparationException>(
+            () => Preparer().ConnectAsync(s_skiAndRow, Selection(s_skiDevice, s_rowDevice), CancellationToken.None));
+
+        Assert.True(skiPickedAsRow.IsDisposed);
+        Assert.True(ski.IsDisposed);
+        ErgMachineMismatchException mismatch = Assert.IsType<ErgMachineMismatchException>(Assert.Single(exception.Failures).Cause);
+        Assert.Equal(MachineType.RowErg, mismatch.Expected);
+        Assert.Equal(MachineType.SkiErg, mismatch.Actual);
+    }
+
     private WorkoutPreparer Preparer()
     {
         return new WorkoutPreparer(_connector, NullLogger<WorkoutPreparer>.Instance);

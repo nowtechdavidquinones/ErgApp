@@ -36,7 +36,14 @@ public sealed class WorkoutPreparer(IErgConnector connector, ILogger<WorkoutPrep
         try
         {
             IErgConnection connection = await connector.ConnectAsync(erg, cancellationToken);
-            return new ConnectionAttempt(connection, null);
+            if (connection.Machine == machine)
+            {
+                return new ConnectionAttempt(connection, null);
+            }
+
+            await using ConnectedErgs mismatchedErg = new([connection], logger);
+            ErgMachineMismatchException mismatch = new(machine, connection.Machine, connection.SerialNumber);
+            return new ConnectionAttempt(null, new ErgConnectionFailure(machine, erg, mismatch));
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
