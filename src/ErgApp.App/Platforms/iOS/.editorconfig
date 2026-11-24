@@ -1,0 +1,4 @@
+[*.cs]
+
+# iOS impone los nombres AppDelegate y SceneDelegate
+dotnet_diagnostic.CA1711.severity = none

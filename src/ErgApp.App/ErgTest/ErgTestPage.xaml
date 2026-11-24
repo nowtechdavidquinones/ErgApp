@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:ergtest="clr-namespace:ErgApp.App.ErgTest"
+             xmlns:ergs="clr-namespace:ErgApp.Application.Ergs;assembly=ErgApp.Application"
+             x:Class="ErgApp.App.ErgTest.ErgTestPage"
+             x:DataType="ergtest:ErgTestViewModel"
+             Title="Prueba PM5">
+
+    <Grid Padding="16" RowSpacing="16" RowDefinitions="Auto,Auto,*">
+
+        <Label Grid.Row="0" Text="{Binding Status}" FontSize="16" />
+
+        <VerticalStackLayout Grid.Row="1" Spacing="12" IsVisible="{Binding IsDisconnected}">
+            <Button Text="Buscar PM5" Command="{Binding ScanCommand}" />
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="2"
+                        x:Name="ErgList"
+                        IsVisible="{Binding IsDisconnected}"
+                        ItemsSource="{Binding FoundErgs}"
+                        SelectionMode="Single"
+                        SelectionChangedCommand="{Binding ConnectCommand}"
+                        SelectionChangedCommandParameter="{Binding SelectedItem, Source={x:Reference ErgList}, x:DataType=CollectionView}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="ergs:DiscoveredErg">
+                    <Label Padding="0,12" FontSize="18" Text="{Binding SerialNumber, StringFormat='PM5 {0}'}" />
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <VerticalStackLayout Grid.Row="1" Grid.RowSpan="2" Spacing="12" IsVisible="{Binding IsConnected}">
+            <Label Text="{Binding ConnectedErg}" FontSize="18" FontAttributes="Bold" />
+            <Label Text="{Binding ElapsedTime}" FontSize="56" FontAttributes="Bold" />
+            <Label Text="{Binding Distance}" FontSize="32" />
+            <Label Text="{Binding StrokeRate}" FontSize="24" />
+            <Label Text="{Binding Watts}" FontSize="24" />
+            <Label Text="{Binding HeartRate}" FontSize="24" />
+            <Button Text="Desconectar" Command="{Binding DisconnectCommand}" />
+        </VerticalStackLayout>
+
+    </Grid>
+</ContentPage>

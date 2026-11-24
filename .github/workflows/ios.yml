@@ -1,0 +1,35 @@
+name: iOS
+
+on:
+  push:
+    paths:
+      - "src/**"
+      - "global.json"
+      - "Directory.Build.props"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Show the selected Xcode
+        run: xcodebuild -version
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Install the iOS workload
+        run: dotnet workload install maui-ios
+
+      - name: Build the app for the iOS simulator
+        run: dotnet build src/ErgApp.App/ErgApp.App.csproj -p:AppPlatform=ios --configuration Debug
