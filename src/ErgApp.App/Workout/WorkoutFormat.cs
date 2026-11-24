@@ -40,6 +40,11 @@ public static class WorkoutFormat
         };
     }
 
+    public static string PaceTime(Pace? pace)
+    {
+        return pace is Pace value ? Time(value.Time) : "--";
+    }
+
     public static string Pace(Pace? pace)
     {
         return pace is Pace value ? $"{Time(value.Time)}/{value.ReferenceDistance.Meters} m" : "--";
