@@ -18,7 +18,7 @@ public sealed class CompletedWorkout
         ArgumentNullException.ThrowIfNull(results);
 
         ImmutableArray<SegmentResult> orderedResults = [.. results];
-        EnsureEverySegmentHasItsResult(plan, orderedResults);
+        EnsureResultsFollowThePlan(plan, orderedResults);
         EnsureResultsDoNotOverlap(orderedResults);
 
         Id = id;
@@ -48,24 +48,63 @@ public sealed class CompletedWorkout
 
     public int TotalCalories => Results.Sum(result => result.Measurement.Calories);
 
-    public IReadOnlyList<MachineSummary> SummarizeByMachine()
+    public bool IsFinished => !Plan.IsAmrap && Results.Count == Plan.OneRound.Count && !Results[^1].IsPartial;
+
+    public WorkoutScore Score
     {
-        return [.. Plan.RequiredMachines.Select(machine => MachineSummary.From(machine, Results.Where(result => result.Machine == machine)))];
+        get
+        {
+            int completedSegments = Results.Count(result => !result.IsPartial);
+            Distance partialDistance = Results[^1].IsPartial ? Results[^1].Measurement.Distance : Distance.Zero;
+            return new WorkoutScore(IsFinished, TotalTime, completedSegments, partialDistance, Plan.OneRound.Count);
+        }
     }
 
-    private static void EnsureEverySegmentHasItsResult(WorkoutPlan plan, ImmutableArray<SegmentResult> results)
+    public IReadOnlyList<MachineSummary> SummarizeByMachine()
     {
-        if (results.Length != plan.Segments.Count)
+        return
+        [
+            .. Plan.RequiredMachines
+                .Where(machine => Results.Any(result => result.Machine == machine))
+                .Select(machine => MachineSummary.From(machine, Results.Where(result => result.Machine == machine))),
+        ];
+    }
+
+    private static void EnsureResultsFollowThePlan(WorkoutPlan plan, ImmutableArray<SegmentResult> results)
+    {
+        if (results.IsEmpty)
         {
-            throw new ArgumentException("A completed workout needs exactly one result per planned segment.", nameof(results));
+            throw new ArgumentException("A completed workout needs at least one result.", nameof(results));
+        }
+
+        if (results.Any(result => result is null))
+        {
+            throw new ArgumentException("A completed workout cannot contain empty results.", nameof(results));
+        }
+
+        WorkoutSegment[] expectedSegments = [.. plan.Sequence().Take(results.Length + 1).Select(planned => planned.Segment)];
+        if (expectedSegments.Length < results.Length)
+        {
+            throw new ArgumentException("A completed workout has more results than its plan has segments.", nameof(results));
         }
 
         for (int index = 0; index < results.Length; index++)
         {
-            if (results[index] is null || results[index].Segment != plan.Segments[index])
+            if (results[index].Segment != expectedSegments[index])
             {
                 throw new ArgumentException($"The result at position {index} does not match its planned segment.", nameof(results));
             }
+        }
+
+        if (results.Take(results.Length - 1).Any(result => result.IsPartial))
+        {
+            throw new ArgumentException("Only the last result of a workout can be partial.", nameof(results));
+        }
+
+        bool endedEarly = results[^1].IsPartial || results.Length < plan.OneRound.Count;
+        if (endedEarly && plan.Scoring.TimeCap is null)
+        {
+            throw new ArgumentException("Only a workout with a time cap can end before its last segment.", nameof(results));
         }
     }
 

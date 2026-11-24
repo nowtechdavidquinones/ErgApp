@@ -6,13 +6,14 @@ namespace ErgApp.Domain.Results;
 
 public sealed record SegmentResult
 {
-    public SegmentResult(WorkoutSegment segment, DateTimeOffset startedAt, SegmentMeasurement measurement)
+    public SegmentResult(WorkoutSegment segment, DateTimeOffset startedAt, SegmentMeasurement measurement, bool isPartial = false)
     {
         ArgumentNullException.ThrowIfNull(segment);
         ArgumentNullException.ThrowIfNull(measurement);
         Segment = segment;
         StartedAt = startedAt;
         Measurement = measurement;
+        IsPartial = isPartial;
     }
 
     public WorkoutSegment Segment { get; }
@@ -20,6 +21,8 @@ public sealed record SegmentResult
     public DateTimeOffset StartedAt { get; }
 
     public SegmentMeasurement Measurement { get; }
+
+    public bool IsPartial { get; }
 
     public MachineType? Machine => Segment.Machine;
 

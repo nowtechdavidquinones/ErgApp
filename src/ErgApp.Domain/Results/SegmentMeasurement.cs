@@ -40,4 +40,9 @@ public sealed record SegmentMeasurement
     public int AverageWatts { get; }
 
     public int? AverageHeartRate { get; }
+
+    public static SegmentMeasurement ForManualActivity(TimeSpan elapsedTime)
+    {
+        return new SegmentMeasurement(Distance.Zero, elapsedTime, calories: 0, averageStrokeRate: 0, averageWatts: 0, averageHeartRate: null);
+    }
 }
