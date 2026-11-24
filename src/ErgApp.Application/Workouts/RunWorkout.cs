@@ -11,16 +11,17 @@ public sealed class RunWorkout(WorkoutPreparer preparer, WorkoutRunner runner, I
     public async Task<CompletedWorkout> ExecuteAsync(
         WorkoutPlan plan,
         IReadOnlyDictionary<MachineType, DiscoveredErg> selectedErgs,
-        IProgress<WorkoutProgress>? progress,
-        IProgress<ErgConnectionChange>? connectionChanges,
+        WorkoutObservers observers,
         CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(observers);
         await using ConnectedErgs ergs = await preparer.ConnectAsync(plan, selectedErgs, cancellationToken);
-        using IDisposable reporting = ErgConnectionReporter.Start(ergs.Connections, connectionChanges);
+        using IDisposable connectionReporting = ErgConnectionReporter.Start(ergs.Connections, observers.ConnectionChanges);
+        await using IAsyncDisposable sampleReporting = ErgSampleReporter.Start(ergs.Connections, observers.LiveSamples);
         CompletedWorkout workout;
         try
         {
-            workout = await runner.RunAsync(plan, ergs.Connections, progress, cancellationToken);
+            workout = await runner.RunAsync(plan, ergs.Connections, observers.Progress, cancellationToken);
         }
         catch (WorkoutInterruptedException interruption) when (interruption.IncompleteWorkout is not null)
         {

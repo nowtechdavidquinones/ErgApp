@@ -117,7 +117,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         Status = "Conectando con las máquinas…";
         try
         {
-            CompletedWorkout workout = await _runWorkout.ExecuteAsync(plan, selectedErgs, progress, connectionChanges, cancellationToken);
+            CompletedWorkout workout = await _runWorkout.ExecuteAsync(plan, selectedErgs, new WorkoutObservers(progress, connectionChanges), cancellationToken);
             Status = "¡Entreno terminado y guardado!";
             ProgressText = string.Empty;
             SummaryText = WorkoutFormat.Summary(workout);

@@ -117,7 +117,7 @@ public sealed class RunWorkoutTests
         ConnectBoth(ski, row);
         RecordingProgress<ErgConnectionChange> changes = new();
 
-        await Execute(CancellationToken.None, changes);
+        await Execute(CancellationToken.None, new WorkoutObservers(ConnectionChanges: changes));
 
         Assert.Equal(
             [
@@ -128,7 +128,24 @@ public sealed class RunWorkoutTests
         Assert.True(ski.IsDisposed);
     }
 
-    private Task<CompletedWorkout> Execute(CancellationToken cancellationToken, IProgress<ErgConnectionChange>? connectionChanges = null)
+    [Fact]
+    public async Task ExecuteAsync_PassesOnTheLiveSamplesOfEveryMachine()
+    {
+        await using FakeErgConnection ski = new(MachineType.SkiErg, _clock, s_skiDevice.SerialNumber);
+        await using FakeErgConnection row = new(MachineType.RowErg, _clock, s_rowDevice.SerialNumber);
+        ErgSample skiSample = new(TimeSpan.FromSeconds(12), Distance.FromMeters(48), 30, 210, null);
+        ski.WillSendSample(skiSample);
+        ski.WillComplete(Measurement());
+        row.WillComplete(Measurement());
+        ConnectBoth(ski, row);
+        RecordingProgress<ErgLiveSample> samples = new();
+
+        await Execute(CancellationToken.None, new WorkoutObservers(LiveSamples: samples));
+
+        Assert.Contains(new ErgLiveSample(MachineType.SkiErg, s_skiDevice.SerialNumber, skiSample), samples.Reports);
+    }
+
+    private Task<CompletedWorkout> Execute(CancellationToken cancellationToken, WorkoutObservers? observers = null)
     {
         WorkoutPreparer preparer = new(_connector, ErgConnectionRetryOptions.Default, _clock, NullLogger<WorkoutPreparer>.Instance);
         RunWorkout runWorkout = new(preparer, new WorkoutRunner(_clock), _repository);
@@ -138,7 +155,7 @@ public sealed class RunWorkoutTests
             [MachineType.RowErg] = s_rowDevice,
         };
 
-        return runWorkout.ExecuteAsync(s_skiAndRow, selection, progress: null, connectionChanges, cancellationToken);
+        return runWorkout.ExecuteAsync(s_skiAndRow, selection, observers ?? WorkoutObservers.None, cancellationToken);
     }
 
     private void ConnectBoth(FakeErgConnection ski, FakeErgConnection row)

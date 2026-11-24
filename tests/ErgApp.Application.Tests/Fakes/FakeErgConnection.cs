@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Threading.Channels;
 
 using ErgApp.Application.Ergs;
 using ErgApp.Domain.Machines;
@@ -21,6 +22,7 @@ internal sealed class FakeErgConnection(
     private readonly Queue<ScriptedSegment> _scriptedSegments = new();
     private readonly Queue<SegmentMeasurement?> _terminations = new();
     private readonly TaskCompletionSource _waitingForever = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly Channel<ErgSample> _samples = Channel.CreateUnbounded<ErgSample>();
     private int _pendingSegments;
     private bool _reconnectDuringNextSegment;
     private bool _failToClose;
@@ -84,10 +86,14 @@ internal sealed class FakeErgConnection(
         return Task.CompletedTask;
     }
 
-    public async IAsyncEnumerable<ErgSample> ReadSamplesAsync([EnumeratorCancellation] CancellationToken cancellationToken)
+    public void WillSendSample(ErgSample sample)
     {
-        await Task.Delay(Timeout.Infinite, cancellationToken);
-        yield break;
+        _samples.Writer.TryWrite(sample);
+    }
+
+    public IAsyncEnumerable<ErgSample> ReadSamplesAsync(CancellationToken cancellationToken)
+    {
+        return _samples.Reader.ReadAllAsync(cancellationToken);
     }
 
     public async Task<SegmentMeasurement> WaitForSegmentMeasurementAsync(CancellationToken cancellationToken)
