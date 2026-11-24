@@ -21,15 +21,23 @@ public sealed class Pm5ErgConnectorTests
     private readonly IAdapter _adapter = Substitute.For<IAdapter>();
     private readonly IDevice _device = Substitute.For<IDevice>();
     private readonly IService _rowingService = Substitute.For<IService>();
+    private readonly IService _controlService = Substitute.For<IService>();
     private readonly ICharacteristic _generalStatus = Substitute.For<ICharacteristic>();
     private readonly ICharacteristic _additionalStatus = Substitute.For<ICharacteristic>();
     private readonly ICharacteristic _strokeData = Substitute.For<ICharacteristic>();
     private readonly ICharacteristic _sampleRate = Substitute.For<ICharacteristic>();
+    private readonly ICharacteristic _additionalStatus2 = Substitute.For<ICharacteristic>();
+    private readonly ICharacteristic _summary = Substitute.For<ICharacteristic>();
+    private readonly ICharacteristic _control = Substitute.For<ICharacteristic>();
 
     public Pm5ErgConnectorTests()
     {
         _adapter.ConnectToKnownDeviceAsync(s_deviceId, Arg.Any<ConnectParameters>(), Arg.Any<CancellationToken>()).Returns(_device);
         _device.GetServiceAsync(Pm5Uuids.RowingService, Arg.Any<CancellationToken>()).Returns(_rowingService);
+        _device.GetServiceAsync(Pm5Uuids.ControlService, Arg.Any<CancellationToken>()).Returns(_controlService);
+        _rowingService.GetCharacteristicAsync(Pm5Uuids.AdditionalStatus2, Arg.Any<CancellationToken>()).Returns(_additionalStatus2);
+        _rowingService.GetCharacteristicAsync(Pm5Uuids.EndOfWorkoutSummary, Arg.Any<CancellationToken>()).Returns(_summary);
+        _controlService.GetCharacteristicAsync(Pm5Uuids.ControlReceive, Arg.Any<CancellationToken>()).Returns(_control);
         _rowingService.GetCharacteristicAsync(Pm5Uuids.GeneralStatus, Arg.Any<CancellationToken>()).Returns(_generalStatus);
         _rowingService.GetCharacteristicAsync(Pm5Uuids.AdditionalStatus, Arg.Any<CancellationToken>()).Returns(_additionalStatus);
         _rowingService.GetCharacteristicAsync(Pm5Uuids.AdditionalStrokeData, Arg.Any<CancellationToken>()).Returns(_strokeData);
@@ -62,6 +70,16 @@ public sealed class Pm5ErgConnectorTests
     public async Task ConnectAsync_WithoutTheRowingService_DisconnectsAndThrows()
     {
         _device.GetServiceAsync(Pm5Uuids.RowingService, Arg.Any<CancellationToken>()).Returns((IService?)null);
+
+        await Assert.ThrowsAsync<Pm5ProtocolException>(() => Connector().ConnectAsync(s_erg, CancellationToken.None));
+
+        await _adapter.Received(1).DisconnectDeviceAsync(_device, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ConnectAsync_WithoutTheControlService_DisconnectsAndThrows()
+    {
+        _device.GetServiceAsync(Pm5Uuids.ControlService, Arg.Any<CancellationToken>()).Returns((IService?)null);
 
         await Assert.ThrowsAsync<Pm5ProtocolException>(() => Connector().ConnectAsync(s_erg, CancellationToken.None));
 

@@ -19,7 +19,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
 
     private readonly IAdapter _adapter;
     private readonly IDevice _device;
-    private readonly Pm5RowingCharacteristics _characteristics;
+    private readonly Pm5Characteristics _characteristics;
     private readonly ILogger _logger;
     private readonly Pm5LiveSampleBuilder _sampleBuilder = new();
     private readonly Lock _sampleBuilderLock = new();
@@ -33,7 +33,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         IDevice device,
         string serialNumber,
         MachineType machine,
-        Pm5RowingCharacteristics characteristics,
+        Pm5Characteristics characteristics,
         ILogger logger)
     {
         _adapter = adapter;
@@ -75,7 +75,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         }
 
         _adapter.DeviceConnectionLost -= OnDeviceConnectionLost;
-        foreach (ICharacteristic characteristic in _characteristics.All)
+        foreach (ICharacteristic characteristic in _characteristics.Notifying)
         {
             characteristic.ValueUpdated -= OnValueUpdated;
             await RunSafelyAsync(() => characteristic.StopUpdatesAsync(CancellationToken.None), "stop updates");
@@ -89,7 +89,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
     internal async Task StartAsync(CancellationToken cancellationToken)
     {
         _adapter.DeviceConnectionLost += OnDeviceConnectionLost;
-        foreach (ICharacteristic characteristic in _characteristics.All)
+        foreach (ICharacteristic characteristic in _characteristics.Notifying)
         {
             characteristic.ValueUpdated += OnValueUpdated;
             await characteristic.StartUpdatesAsync(cancellationToken);

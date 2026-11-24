@@ -47,19 +47,28 @@ public sealed partial class Pm5ErgConnector(IAdapter adapter, ILoggerFactory log
 
     private async Task<Pm5ErgConnection> PrepareConnectionAsync(IDevice device, string serialNumber, CancellationToken cancellationToken)
     {
-        IService service = await device.GetServiceAsync(Pm5Uuids.RowingService, cancellationToken)
-            ?? throw new Pm5ProtocolException($"PM5 {serialNumber} does not offer the rowing service.");
+        IService rowingService = await RequiredServiceAsync(device, Pm5Uuids.RowingService, serialNumber, cancellationToken);
+        IService controlService = await RequiredServiceAsync(device, Pm5Uuids.ControlService, serialNumber, cancellationToken);
 
-        Pm5RowingCharacteristics characteristics = new(
-            await RequiredCharacteristicAsync(service, Pm5Uuids.GeneralStatus, serialNumber, cancellationToken),
-            await RequiredCharacteristicAsync(service, Pm5Uuids.AdditionalStatus, serialNumber, cancellationToken),
-            await RequiredCharacteristicAsync(service, Pm5Uuids.AdditionalStrokeData, serialNumber, cancellationToken));
-        ICharacteristic sampleRate = await RequiredCharacteristicAsync(service, Pm5Uuids.SampleRate, serialNumber, cancellationToken);
+        Pm5Characteristics characteristics = new(
+            await RequiredCharacteristicAsync(rowingService, Pm5Uuids.GeneralStatus, serialNumber, cancellationToken),
+            await RequiredCharacteristicAsync(rowingService, Pm5Uuids.AdditionalStatus, serialNumber, cancellationToken),
+            await RequiredCharacteristicAsync(rowingService, Pm5Uuids.AdditionalStatus2, serialNumber, cancellationToken),
+            await RequiredCharacteristicAsync(rowingService, Pm5Uuids.AdditionalStrokeData, serialNumber, cancellationToken),
+            await RequiredCharacteristicAsync(rowingService, Pm5Uuids.EndOfWorkoutSummary, serialNumber, cancellationToken),
+            await RequiredCharacteristicAsync(controlService, Pm5Uuids.ControlReceive, serialNumber, cancellationToken));
+        ICharacteristic sampleRate = await RequiredCharacteristicAsync(rowingService, Pm5Uuids.SampleRate, serialNumber, cancellationToken);
 
         await sampleRate.WriteAsync([(byte)Pm5SampleRate.EveryQuarterSecond], cancellationToken);
         MachineType machine = await ReadMachineTypeAsync(characteristics.AdditionalStatus, serialNumber, cancellationToken);
 
         return new Pm5ErgConnection(adapter, device, serialNumber, machine, characteristics, loggerFactory.CreateLogger<Pm5ErgConnection>());
+    }
+
+    private static async Task<IService> RequiredServiceAsync(IDevice device, Guid id, string serialNumber, CancellationToken cancellationToken)
+    {
+        return await device.GetServiceAsync(id, cancellationToken)
+            ?? throw new Pm5ProtocolException($"PM5 {serialNumber} does not offer the service {id}.");
     }
 
     private static async Task<ICharacteristic> RequiredCharacteristicAsync(IService service, Guid id, string serialNumber, CancellationToken cancellationToken)

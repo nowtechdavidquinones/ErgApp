@@ -22,7 +22,10 @@ public sealed class Pm5ErgConnectionTests
     private readonly IDevice _device = Substitute.For<IDevice>();
     private readonly ICharacteristic _generalStatus = Characteristic(Pm5Uuids.GeneralStatus);
     private readonly ICharacteristic _additionalStatus = Characteristic(Pm5Uuids.AdditionalStatus);
+    private readonly ICharacteristic _additionalStatus2 = Characteristic(Pm5Uuids.AdditionalStatus2);
     private readonly ICharacteristic _strokeData = Characteristic(Pm5Uuids.AdditionalStrokeData);
+    private readonly ICharacteristic _summary = Characteristic(Pm5Uuids.EndOfWorkoutSummary);
+    private readonly ICharacteristic _control = Characteristic(Pm5Uuids.ControlReceive);
     private readonly FakeLogger _logger = new();
 
     [Fact]
@@ -32,7 +35,10 @@ public sealed class Pm5ErgConnectionTests
 
         await _generalStatus.Received(1).StartUpdatesAsync(Arg.Any<CancellationToken>());
         await _additionalStatus.Received(1).StartUpdatesAsync(Arg.Any<CancellationToken>());
+        await _additionalStatus2.Received(1).StartUpdatesAsync(Arg.Any<CancellationToken>());
         await _strokeData.Received(1).StartUpdatesAsync(Arg.Any<CancellationToken>());
+        await _summary.Received(1).StartUpdatesAsync(Arg.Any<CancellationToken>());
+        await _control.DidNotReceive().StartUpdatesAsync(Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -161,7 +167,7 @@ public sealed class Pm5ErgConnectionTests
             _device,
             "430000001",
             MachineType.RowErg,
-            new Pm5RowingCharacteristics(_generalStatus, _additionalStatus, _strokeData),
+            new Pm5Characteristics(_generalStatus, _additionalStatus, _additionalStatus2, _strokeData, _summary, _control),
             _logger);
         await connection.StartAsync(CancellationToken.None);
         return connection;
