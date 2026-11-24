@@ -1,4 +1,5 @@
 ﻿using ErgApp.App.Composition;
+using ErgApp.App.ErgTest;
 
 using Microsoft.Extensions.Logging;
 
@@ -18,6 +19,8 @@ public static class MauiProgram
             });
 
         builder.Services.AddErgBluetooth();
+        builder.Services.AddTransient<ErgTestViewModel>();
+        builder.Services.AddTransient<ErgTestPage>();
 
 #if DEBUG
         builder.Logging.AddDebug();

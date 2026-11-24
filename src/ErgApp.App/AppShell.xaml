@@ -3,12 +3,12 @@
     x:Class="ErgApp.App.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:ErgApp.App"
+    xmlns:ergtest="clr-namespace:ErgApp.App.ErgTest"
     Title="ErgApp">
 
     <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+        Title="Prueba PM5"
+        ContentTemplate="{DataTemplate ergtest:ErgTestPage}"
+        Route="ErgTestPage" />
 
 </Shell>
