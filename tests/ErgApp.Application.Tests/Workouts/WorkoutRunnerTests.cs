@@ -148,6 +148,24 @@ public sealed class WorkoutRunnerTests
     }
 
     [Fact]
+    public async Task RunAsync_WhenAMachineReconnectsDuringASegment_KeepsGoing()
+    {
+        WorkoutPlan plan = new("Ski y remo", [Segment(MachineType.SkiErg, 500), Segment(MachineType.RowErg, 500)], TransitionTiming.Included);
+        List<string> activity = [];
+        FakeErgConnection skiErg = new(MachineType.SkiErg, _clock, activityLog: activity);
+        FakeErgConnection rowErg = new(MachineType.RowErg, _clock, activityLog: activity);
+        skiErg.WillReconnectDuringNextSegment();
+        skiErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)));
+        rowErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)));
+
+        CompletedWorkout workout = await new WorkoutRunner(_clock).RunAsync(plan, [skiErg, rowErg], progress: null, CancellationToken.None);
+
+        Assert.Contains("SkiErg reconnecting", activity);
+        Assert.Equal(2, workout.Results.Count);
+        Assert.Equal(Distance.FromMeters(500), workout.Results[0].Measurement.Distance);
+    }
+
+    [Fact]
     public async Task RunAsync_WhenCancelledMidWorkout_StopsWithoutResult()
     {
         WorkoutPlan plan = new("Ski y remo", [Segment(MachineType.SkiErg, 500), Segment(MachineType.RowErg, 500)], TransitionTiming.Included);

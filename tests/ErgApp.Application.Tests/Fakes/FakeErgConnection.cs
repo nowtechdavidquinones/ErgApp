@@ -21,6 +21,7 @@ internal sealed class FakeErgConnection(
     private readonly Queue<ScriptedSegment> _scriptedSegments = new();
     private readonly TaskCompletionSource _waitingForever = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private int _pendingSegments;
+    private bool _reconnectDuringNextSegment;
 
     public string SerialNumber { get; } = serialNumber;
 
@@ -44,6 +45,11 @@ internal sealed class FakeErgConnection(
     public void WillNeverFinish()
     {
         _scriptedSegments.Enqueue(new ScriptedSegment(null, TimeSpan.Zero));
+    }
+
+    public void WillReconnectDuringNextSegment()
+    {
+        _reconnectDuringNextSegment = true;
     }
 
     public Task ProgramSegmentAsync(SegmentTarget target, CancellationToken cancellationToken)
@@ -78,6 +84,14 @@ internal sealed class FakeErgConnection(
         {
             _waitingForever.TrySetResult();
             await Task.Delay(Timeout.Infinite, cancellationToken);
+        }
+
+        if (_reconnectDuringNextSegment)
+        {
+            _reconnectDuringNextSegment = false;
+            ChangeState(ErgConnectionState.Reconnecting);
+            _activityLog.Add($"{Machine} reconnecting");
+            ChangeState(ErgConnectionState.Connected);
         }
 
         _pendingSegments--;
