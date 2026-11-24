@@ -106,7 +106,13 @@ public sealed partial class WorkoutViewModel : ObservableObject
         Dictionary<MachineType, DiscoveredErg> selectedErgs = Assignments.ToDictionary(assignment => assignment.Machine, assignment => assignment.SelectedErg!);
         Progress<WorkoutProgress> progress = new(ShowProgress);
         Progress<ErgConnectionChange> connectionChanges = new(ShowConnectionChange);
-        Progress<ErgLiveSample> liveSamples = new(Live.ShowSample);
+        Progress<ErgLiveSample> liveSamples = new(sample =>
+        {
+            if (IsRunning)
+            {
+                Live.ShowSample(sample);
+            }
+        });
         using CancellationTokenSource clock = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 
         Summary.Clear();
@@ -117,20 +123,21 @@ public sealed partial class WorkoutViewModel : ObservableObject
         ConnectionNotice = string.Empty;
         _reconnectingErgs.Clear();
         Status = "Conectando con las máquinas…";
+        string outcome;
         try
         {
             CompletedWorkout workout = await _runWorkout.ExecuteAsync(plan, selectedErgs, new WorkoutObservers(progress, connectionChanges, liveSamples), cancellationToken);
-            Status = "¡Entreno terminado y guardado!";
-                Summary.Show(workout);
+            outcome = "¡Entreno terminado y guardado!";
+            Summary.Show(workout);
         }
         catch (WorkoutPreparationException exception)
         {
-            Status = $"No se han podido conectar: {string.Join(", ", exception.Failures.Select(failure => $"{failure.Machine} {failure.Erg.SerialNumber}"))}. Revisa esas máquinas o elige otras.";
+            outcome = $"No se han podido conectar: {string.Join(", ", exception.Failures.Select(failure => $"{failure.Machine} {failure.Erg.SerialNumber}"))}. Revisa esas máquinas o elige otras.";
         }
         catch (WorkoutInterruptedException exception)
         {
             string lost = $"Se ha perdido {exception.ConnectionLost.Machine} {exception.ConnectionLost.SerialNumber}.";
-            Status = exception.IncompleteWorkout is CompletedWorkout incomplete
+            outcome = exception.IncompleteWorkout is CompletedWorkout incomplete
                 ? $"{lost} Guardado como incompleto: hiciste {incomplete.Results.Count} de {exception.Plan.Segments.Count} tramos."
                 : $"{lost} No llegaste a terminar ningún tramo, así que no se ha guardado nada.";
             if (exception.IncompleteWorkout is CompletedWorkout done)
@@ -140,11 +147,11 @@ public sealed partial class WorkoutViewModel : ObservableObject
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            Status = "Entreno cancelado.";
+            outcome = "Entreno cancelado.";
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
-            Status = $"El entreno ha fallado: {exception.Message}";
+            outcome = $"El entreno ha fallado: {exception.Message}";
         }
         finally
         {
@@ -154,6 +161,8 @@ public sealed partial class WorkoutViewModel : ObservableObject
             Live.Clear();
             ConnectionNotice = string.Empty;
         }
+
+        Status = outcome;
     }
 
     private async Task TickAsync(CancellationToken cancellationToken)
@@ -213,6 +222,11 @@ public sealed partial class WorkoutViewModel : ObservableObject
 
     private void ShowProgress(WorkoutProgress progress)
     {
+        if (!IsRunning)
+        {
+            return;
+        }
+
         Live.ShowProgress(progress, _timeProvider.GetUtcNow());
         Status = progress.IsFinished ? "Guardando…" : "¡Entrenando!";
         LastResultText = progress.LastResult is SegmentResult result ? $"Último: {WorkoutFormat.Result(result)}" : string.Empty;
