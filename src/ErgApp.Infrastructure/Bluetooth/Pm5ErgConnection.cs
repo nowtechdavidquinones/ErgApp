@@ -22,9 +22,12 @@ public sealed partial class Pm5ErgConnection : IErgConnection
     private readonly Pm5Characteristics _characteristics;
     private readonly ILogger _logger;
     private readonly Pm5LiveSampleBuilder _sampleBuilder = new();
-    private readonly Lock _sampleBuilderLock = new();
+    private readonly Pm5SegmentMeasurementBuilder _measurementBuilder = new();
+    private readonly Lock _messagesLock = new();
     private readonly Channel<ErgSample> _samples = Channel.CreateBounded<ErgSample>(
         new BoundedChannelOptions(BufferedSamples) { FullMode = BoundedChannelFullMode.DropOldest, SingleReader = true });
+    private readonly Channel<SegmentMeasurement> _measurements = Channel.CreateUnbounded<SegmentMeasurement>(
+        new UnboundedChannelOptions { SingleReader = true });
 
     private int _isDisposed;
 
@@ -57,14 +60,24 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         return _samples.Reader.ReadAllAsync(cancellationToken);
     }
 
-    public Task ProgramSegmentAsync(SegmentTarget target, CancellationToken cancellationToken)
+    public async Task ProgramSegmentAsync(SegmentTarget target, CancellationToken cancellationToken)
     {
-        throw new NotSupportedException("Programming segments on the PM5 needs the CSAFE commands, which are not implemented yet.");
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _isDisposed) == 1, this);
+        byte[] frame = Pm5SegmentProgram.For(target);
+        await _characteristics.ControlReceive.WriteAsync(frame, cancellationToken);
     }
 
-    public Task<SegmentMeasurement> WaitForSegmentMeasurementAsync(CancellationToken cancellationToken)
+    public async Task<SegmentMeasurement> WaitForSegmentMeasurementAsync(CancellationToken cancellationToken)
     {
-        throw new NotSupportedException("Segment measurements from the PM5 need the CSAFE commands, which are not implemented yet.");
+        while (await _measurements.Reader.WaitToReadAsync(cancellationToken))
+        {
+            if (_measurements.Reader.TryRead(out SegmentMeasurement? measurement))
+            {
+                return measurement;
+            }
+        }
+
+        throw new ObjectDisposedException(nameof(Pm5ErgConnection));
     }
 
     public async ValueTask DisposeAsync()
@@ -83,6 +96,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
 
         await RunSafelyAsync(() => _adapter.DisconnectDeviceAsync(_device, CancellationToken.None), "disconnect");
         _samples.Writer.TryComplete();
+        _measurements.Writer.TryComplete();
         ChangeState(ErgConnectionState.Disconnected);
     }
 
@@ -100,11 +114,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
     {
         try
         {
-            ErgSample? sample = BuildSample(args.Characteristic);
-            if (sample is not null)
-            {
-                _samples.Writer.TryWrite(sample);
-            }
+            HandleMessage(args.Characteristic.Id, args.Characteristic.Value ?? []);
         }
         catch (Pm5ProtocolException exception)
         {
@@ -120,31 +130,53 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         }
 
         ChangeState(ErgConnectionState.Disconnected);
-        _samples.Writer.TryComplete(new ErgConnectionLostException(Machine, SerialNumber));
+        ErgConnectionLostException connectionLost = new(Machine, SerialNumber);
+        _samples.Writer.TryComplete(connectionLost);
+        _measurements.Writer.TryComplete(connectionLost);
     }
 
-    private ErgSample? BuildSample(ICharacteristic characteristic)
+    private void HandleMessage(Guid characteristicId, byte[] payload)
     {
-        byte[] payload = characteristic.Value ?? [];
-        lock (_sampleBuilderLock)
+        lock (_messagesLock)
         {
-            if (characteristic.Id == Pm5Uuids.GeneralStatus)
+            if (characteristicId == Pm5Uuids.EndOfWorkoutSummary)
             {
-                return _sampleBuilder.Apply(Pm5GeneralStatus.Parse(payload));
+                _measurements.Writer.TryWrite(_measurementBuilder.Complete(Pm5EndOfWorkoutSummary.Parse(payload)));
+                return;
             }
 
-            if (characteristic.Id == Pm5Uuids.AdditionalStatus)
+            if (characteristicId == Pm5Uuids.AdditionalStatus2)
             {
-                return _sampleBuilder.Apply(Pm5AdditionalStatus.Parse(payload));
+                _measurementBuilder.Apply(Pm5AdditionalStatus2.Parse(payload));
+                return;
             }
 
-            if (characteristic.Id == Pm5Uuids.AdditionalStrokeData)
+            ErgSample? sample = BuildSample(characteristicId, payload);
+            if (sample is not null)
             {
-                return _sampleBuilder.Apply(Pm5AdditionalStrokeData.Parse(payload));
+                _samples.Writer.TryWrite(sample);
             }
-
-            return null;
         }
+    }
+
+    private ErgSample? BuildSample(Guid characteristicId, byte[] payload)
+    {
+        if (characteristicId == Pm5Uuids.GeneralStatus)
+        {
+            return _sampleBuilder.Apply(Pm5GeneralStatus.Parse(payload));
+        }
+
+        if (characteristicId == Pm5Uuids.AdditionalStatus)
+        {
+            return _sampleBuilder.Apply(Pm5AdditionalStatus.Parse(payload));
+        }
+
+        if (characteristicId == Pm5Uuids.AdditionalStrokeData)
+        {
+            return _sampleBuilder.Apply(Pm5AdditionalStrokeData.Parse(payload));
+        }
+
+        return null;
     }
 
     private async Task RunSafelyAsync(Func<Task> action, string step)
