@@ -55,8 +55,8 @@ public sealed class SegmentActivityTests
     public void RequiredMachines_IgnoresManualSegments()
     {
         WorkoutPlan plan = new(
-            "Remo y correr",
-            [new WorkoutSegment(MachineType.RowErg, new DistanceTarget(Distance.FromMeters(500))), new WorkoutSegment(new ManualActivity("Correr"), new DistanceTarget(Distance.FromMeters(500)))],
+            "Correr y remo",
+            [new WorkoutSegment(new ManualActivity("Correr"), new DistanceTarget(Distance.FromMeters(500))), new WorkoutSegment(MachineType.RowErg, new DistanceTarget(Distance.FromMeters(500)))],
             TransitionTiming.Included);
 
         Assert.Equal([MachineType.RowErg], plan.RequiredMachines);
