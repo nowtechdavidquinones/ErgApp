@@ -37,4 +37,5 @@ if not found:
     sys.exit(1)
 
 left, top, right, bottom = bounds(found[0])
+print(f"Tapping {target} at {found[0].get('class')} {found[0].get('bounds')} text={found[0].get('text')!r} desc={found[0].get('content-desc')!r}")
 adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))

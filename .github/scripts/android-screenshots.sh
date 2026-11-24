@@ -59,7 +59,9 @@ tap "class:android.widget.Switch"
 shot 07b-simuladas-activadas
 sleep 5
 shot 07c-cinco-segundos-despues
-tap "Entreno"
+adb exec-out uiautomator dump /dev/tty > "$out/before-entreno.xml"
+python3 .github/scripts/tap_text.py "Entreno" > "$out/tap-entreno.txt" 2>&1
+shot 07d-tras-pulsar-entreno
 tap "Empezar de cero"
 adb shell input swipe 540 700 540 2000 300
 tap "+ Tramo"
