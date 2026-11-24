@@ -55,7 +55,7 @@ public sealed class RunWorkoutTests
     }
 
     [Fact]
-    public async Task ExecuteAsync_WhenAMachineIsLost_ClosesTheConnectionsAndSavesNothing()
+    public async Task ExecuteAsync_WhenAMachineIsLost_ClosesTheConnectionsAndSavesWhatWasDoneAsIncomplete()
     {
         await using FakeErgConnection ski = new(MachineType.SkiErg, _clock, s_skiDevice.SerialNumber);
         await using FakeErgConnection row = new(MachineType.RowErg, _clock, s_rowDevice.SerialNumber);
@@ -63,9 +63,26 @@ public sealed class RunWorkoutTests
         row.WillLoseConnection();
         ConnectBoth(ski, row);
 
-        await Assert.ThrowsAsync<WorkoutInterruptedException>(() => Execute(CancellationToken.None));
+        WorkoutInterruptedException interruption = await Assert.ThrowsAsync<WorkoutInterruptedException>(() => Execute(CancellationToken.None));
 
         Assert.True(ski.IsDisposed);
+        CompletedWorkout saved = Assert.Single(_repository.Saved);
+        Assert.Same(interruption.IncompleteWorkout, saved);
+        Assert.True(saved.IsInterrupted);
+        Assert.Single(saved.Results);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_WhenTheFirstMachineIsLostBeforeFinishingAnything_SavesNothing()
+    {
+        await using FakeErgConnection ski = new(MachineType.SkiErg, _clock, s_skiDevice.SerialNumber);
+        await using FakeErgConnection row = new(MachineType.RowErg, _clock, s_rowDevice.SerialNumber);
+        ski.WillLoseConnection();
+        ConnectBoth(ski, row);
+
+        WorkoutInterruptedException interruption = await Assert.ThrowsAsync<WorkoutInterruptedException>(() => Execute(CancellationToken.None));
+
+        Assert.Null(interruption.IncompleteWorkout);
         Assert.Empty(_repository.Saved);
     }
 

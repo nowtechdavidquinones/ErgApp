@@ -67,6 +67,37 @@ public sealed class CompletedWorkoutRoundsTests
     }
 
     [Fact]
+    public void ForTime_EndingBeforeTheLastSegmentWithoutATimeCap_Throws()
+    {
+        WorkoutPlan plan = Plan(new ForTimeScoring(TransitionTiming.Included), rounds: 1);
+
+        Assert.Throws<ArgumentException>(() => Completed(plan, Results(s_ski, s_run)));
+    }
+
+    [Fact]
+    public void Interrupted_KeepsWhatWasDoneAndIsNeverFinished()
+    {
+        WorkoutPlan plan = Plan(new ForTimeScoring(TransitionTiming.Included), rounds: 1);
+
+        CompletedWorkout workout = new(CompletedWorkoutId.New(), plan, Results(s_ski, s_run), isInterrupted: true);
+
+        Assert.True(workout.IsInterrupted);
+        Assert.False(workout.IsFinished);
+        Assert.Equal(2, workout.Score.CompletedSegments);
+        Assert.Equal(Distance.FromMeters(500), workout.TotalDistance);
+    }
+
+    [Fact]
+    public void Interrupted_AfterEverySegment_IsStillNotFinished()
+    {
+        WorkoutPlan plan = Plan(new ForTimeScoring(TransitionTiming.Included), rounds: 1);
+
+        CompletedWorkout workout = new(CompletedWorkoutId.New(), plan, Results(s_ski, s_run, s_row), isInterrupted: true);
+
+        Assert.False(workout.IsFinished);
+    }
+
+    [Fact]
     public void APartialResult_BeforeTheLast_Throws()
     {
         WorkoutPlan plan = Plan(new AmrapScoring(TimeSpan.FromMinutes(20)), rounds: 1);

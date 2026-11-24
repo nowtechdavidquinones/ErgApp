@@ -28,6 +28,26 @@ public sealed class CompletedWorkoutSerializerTests
         Assert.Equal(original.Score, restored.Score);
     }
 
+    [Fact]
+    public void Deserialize_AnInterruptedWorkout_StaysInterrupted()
+    {
+        CompletedWorkout original = StoredWorkouts.InterruptedAfterTwoSegments(s_evening);
+
+        CompletedWorkout restored = CompletedWorkoutSerializer.Deserialize(CompletedWorkoutSerializer.Serialize(original));
+
+        AssertSameWorkout(original, restored);
+        Assert.True(restored.IsInterrupted);
+    }
+
+    [Fact]
+    public void Deserialize_AWorkoutStoredBeforeInterruptionsExisted_IsNotInterrupted()
+    {
+        string json = CompletedWorkoutSerializer.Serialize(StoredWorkouts.ForTime(s_evening)).Replace(",\"isInterrupted\":false", string.Empty, StringComparison.Ordinal);
+
+        Assert.DoesNotContain("isInterrupted", json, StringComparison.Ordinal);
+        Assert.False(CompletedWorkoutSerializer.Deserialize(json).IsInterrupted);
+    }
+
     [Theory]
     [InlineData("not json")]
     [InlineData("null")]

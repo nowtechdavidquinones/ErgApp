@@ -7,7 +7,12 @@ namespace ErgApp.Domain.Results;
 
 public sealed class CompletedWorkout
 {
-    public CompletedWorkout(CompletedWorkoutId id, WorkoutPlan plan, IEnumerable<SegmentResult> results, DateTimeOffset? clockStartedAt = null)
+    public CompletedWorkout(
+        CompletedWorkoutId id,
+        WorkoutPlan plan,
+        IEnumerable<SegmentResult> results,
+        DateTimeOffset? clockStartedAt = null,
+        bool isInterrupted = false)
     {
         if (id == default)
         {
@@ -18,7 +23,7 @@ public sealed class CompletedWorkout
         ArgumentNullException.ThrowIfNull(results);
 
         ImmutableArray<SegmentResult> orderedResults = [.. results];
-        EnsureResultsFollowThePlan(plan, orderedResults);
+        EnsureResultsFollowThePlan(plan, orderedResults, isInterrupted);
         EnsureResultsDoNotOverlap(orderedResults);
         if (clockStartedAt > orderedResults[0].StartedAt)
         {
@@ -28,6 +33,7 @@ public sealed class CompletedWorkout
         Id = id;
         Plan = plan;
         Results = orderedResults;
+        IsInterrupted = isInterrupted;
         StartedAt = clockStartedAt ?? orderedResults[0].StartedAt;
     }
 
@@ -38,6 +44,8 @@ public sealed class CompletedWorkout
     public IReadOnlyList<SegmentResult> Results { get; }
 
     public DateTimeOffset StartedAt { get; }
+
+    public bool IsInterrupted { get; }
 
     public DateTimeOffset FinishedAt => Results[^1].FinishedAt;
 
@@ -53,7 +61,7 @@ public sealed class CompletedWorkout
 
     public int TotalCalories => Results.Sum(result => result.Measurement.Calories);
 
-    public bool IsFinished => !Plan.IsAmrap && Results.Count == Plan.OneRound.Count && !Results[^1].IsPartial;
+    public bool IsFinished => !IsInterrupted && !Plan.IsAmrap && Results.Count == Plan.OneRound.Count && !Results[^1].IsPartial;
 
     public WorkoutScore Score
     {
@@ -75,7 +83,7 @@ public sealed class CompletedWorkout
         ];
     }
 
-    private static void EnsureResultsFollowThePlan(WorkoutPlan plan, ImmutableArray<SegmentResult> results)
+    private static void EnsureResultsFollowThePlan(WorkoutPlan plan, ImmutableArray<SegmentResult> results, bool isInterrupted)
     {
         if (results.IsEmpty)
         {
@@ -107,9 +115,9 @@ public sealed class CompletedWorkout
         }
 
         bool endedEarly = results[^1].IsPartial || results.Length < plan.OneRound.Count;
-        if (endedEarly && plan.Scoring.TimeCap is null)
+        if (endedEarly && plan.Scoring.TimeCap is null && !isInterrupted)
         {
-            throw new ArgumentException("Only a workout with a time cap can end before its last segment.", nameof(results));
+            throw new ArgumentException("Only a workout with a time cap or an interrupted one can end before its last segment.", nameof(results));
         }
     }
 

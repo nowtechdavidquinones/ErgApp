@@ -51,6 +51,11 @@ public static class WorkoutFormat
     public static string Score(CompletedWorkout workout)
     {
         WorkoutScore score = workout.Score;
+        if (workout.IsInterrupted)
+        {
+            return $"Incompleto (se perdió una máquina): {score.CompletedSegments} tramo(s)";
+        }
+
         if (score.IsFinished)
         {
             return $"Tiempo: {Time(score.Time)}";

@@ -6,18 +6,20 @@ namespace ErgApp.Application.Workouts;
 
 public sealed class WorkoutInterruptedException : Exception
 {
-    public WorkoutInterruptedException(WorkoutPlan plan, IReadOnlyList<SegmentResult> completedResults, ErgConnectionLostException connectionLost)
-        : base(BuildMessage(plan, completedResults), connectionLost)
+    public WorkoutInterruptedException(WorkoutPlan plan, CompletedWorkout? incompleteWorkout, ErgConnectionLostException connectionLost)
+        : base(BuildMessage(plan, incompleteWorkout?.Results ?? []), connectionLost)
     {
         ArgumentNullException.ThrowIfNull(connectionLost);
         Plan = plan;
-        CompletedResults = completedResults;
+        IncompleteWorkout = incompleteWorkout;
         ConnectionLost = connectionLost;
     }
 
     public WorkoutPlan Plan { get; }
 
-    public IReadOnlyList<SegmentResult> CompletedResults { get; }
+    public CompletedWorkout? IncompleteWorkout { get; }
+
+    public IReadOnlyList<SegmentResult> CompletedResults => IncompleteWorkout?.Results ?? [];
 
     public ErgConnectionLostException ConnectionLost { get; }
 

@@ -185,6 +185,7 @@ public sealed class WorkoutRunnerTests
         Assert.Same(plan, interruption.Plan);
         Assert.Equal(MachineType.RowErg, interruption.ConnectionLost.Machine);
         Assert.Equal("430000077", interruption.ConnectionLost.SerialNumber);
+        Assert.True(interruption.IncompleteWorkout?.IsInterrupted);
     }
 
     [Fact]

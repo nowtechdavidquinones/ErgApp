@@ -30,7 +30,13 @@ internal static class StoredWorkouts
         return Completed(plan, clockStartedAt, segments: 6, cutLast: true);
     }
 
-    private static CompletedWorkout Completed(WorkoutPlan plan, DateTimeOffset clockStartedAt, int segments, bool cutLast)
+    public static CompletedWorkout InterruptedAfterTwoSegments(DateTimeOffset clockStartedAt)
+    {
+        WorkoutPlan plan = new(WorkoutPlanId.New(), "Cortado", [new WorkoutBlock([s_ski, s_run, s_bike], rounds: 1)], new ForTimeScoring(TransitionTiming.Included));
+        return Completed(plan, clockStartedAt, segments: 2, cutLast: false, isInterrupted: true);
+    }
+
+    private static CompletedWorkout Completed(WorkoutPlan plan, DateTimeOffset clockStartedAt, int segments, bool cutLast, bool isInterrupted = false)
     {
         DateTimeOffset startedAt = clockStartedAt.AddSeconds(5);
         List<SegmentResult> results = [];
@@ -44,6 +50,6 @@ internal static class StoredWorkouts
             startedAt = startedAt.AddMinutes(2);
         }
 
-        return new CompletedWorkout(CompletedWorkoutId.New(), plan, results, clockStartedAt);
+        return new CompletedWorkout(CompletedWorkoutId.New(), plan, results, clockStartedAt, isInterrupted);
     }
 }

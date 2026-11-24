@@ -5,4 +5,5 @@ internal sealed record CompletedWorkoutDocument(
     Guid Id,
     DateTimeOffset StartedAt,
     WorkoutPlanDocument Plan,
-    IReadOnlyList<SegmentResultDocument> Results);
+    IReadOnlyList<SegmentResultDocument> Results,
+    bool IsInterrupted = false);
