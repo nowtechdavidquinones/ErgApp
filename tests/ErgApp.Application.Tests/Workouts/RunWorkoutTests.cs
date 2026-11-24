@@ -1,0 +1,115 @@
+using ErgApp.Application.Ergs;
+using ErgApp.Application.Tests.Fakes;
+using ErgApp.Application.Workouts;
+using ErgApp.Domain.Machines;
+using ErgApp.Domain.Measures;
+using ErgApp.Domain.Results;
+using ErgApp.Domain.Workouts;
+
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Time.Testing;
+
+namespace ErgApp.Application.Tests.Workouts;
+
+public sealed class RunWorkoutTests
+{
+    private static readonly DiscoveredErg s_skiDevice = new("device-ski", "430000001");
+    private static readonly DiscoveredErg s_rowDevice = new("device-row", "430000002");
+    private static readonly WorkoutPlan s_skiAndRow = new(
+        "Ski y remo",
+        [new WorkoutSegment(MachineType.SkiErg, new DistanceTarget(Distance.FromMeters(500))), new WorkoutSegment(MachineType.RowErg, new DistanceTarget(Distance.FromMeters(500)))],
+        TransitionTiming.Included);
+
+    private readonly FakeTimeProvider _clock = new(new DateTimeOffset(2026, 11, 24, 17, 0, 0, TimeSpan.Zero));
+    private readonly FakeErgConnector _connector = new();
+    private readonly FakeCompletedWorkoutRepository _repository = new();
+
+    [Fact]
+    public async Task ExecuteAsync_RunsSavesAndReturnsTheWorkout()
+    {
+        await using FakeErgConnection ski = new(MachineType.SkiErg, _clock, s_skiDevice.SerialNumber);
+        await using FakeErgConnection row = new(MachineType.RowErg, _clock, s_rowDevice.SerialNumber);
+        ski.WillComplete(Measurement());
+        row.WillComplete(Measurement(), restBefore: TimeSpan.FromSeconds(20));
+        ConnectBoth(ski, row);
+
+        CompletedWorkout workout = await Execute(CancellationToken.None);
+
+        Assert.Same(workout, Assert.Single(_repository.Saved));
+        Assert.Equal(TimeSpan.FromSeconds(20), workout.TransitionTime);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_ClosesEveryConnectionWhenItFinishes()
+    {
+        await using FakeErgConnection ski = new(MachineType.SkiErg, _clock, s_skiDevice.SerialNumber);
+        await using FakeErgConnection row = new(MachineType.RowErg, _clock, s_rowDevice.SerialNumber);
+        ski.WillComplete(Measurement());
+        row.WillComplete(Measurement());
+        ConnectBoth(ski, row);
+
+        await Execute(CancellationToken.None);
+
+        Assert.True(ski.IsDisposed);
+        Assert.True(row.IsDisposed);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_WhenAMachineIsLost_ClosesTheConnectionsAndSavesNothing()
+    {
+        await using FakeErgConnection ski = new(MachineType.SkiErg, _clock, s_skiDevice.SerialNumber);
+        await using FakeErgConnection row = new(MachineType.RowErg, _clock, s_rowDevice.SerialNumber);
+        ski.WillComplete(Measurement());
+        row.WillLoseConnection();
+        ConnectBoth(ski, row);
+
+        await Assert.ThrowsAsync<WorkoutInterruptedException>(() => Execute(CancellationToken.None));
+
+        Assert.True(ski.IsDisposed);
+        Assert.Empty(_repository.Saved);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_WhenCancelled_ClosesTheConnectionsAndSavesNothing()
+    {
+        await using FakeErgConnection ski = new(MachineType.SkiErg, _clock, s_skiDevice.SerialNumber);
+        await using FakeErgConnection row = new(MachineType.RowErg, _clock, s_rowDevice.SerialNumber);
+        ski.WillComplete(Measurement());
+        row.WillNeverFinish();
+        ConnectBoth(ski, row);
+        using CancellationTokenSource cancellation = new();
+
+        Task<CompletedWorkout> running = Execute(cancellation.Token);
+        await row.WaitingForever;
+        await cancellation.CancelAsync();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => running);
+        Assert.True(ski.IsDisposed);
+        Assert.True(row.IsDisposed);
+        Assert.Empty(_repository.Saved);
+    }
+
+    private Task<CompletedWorkout> Execute(CancellationToken cancellationToken)
+    {
+        WorkoutPreparer preparer = new(_connector, ErgConnectionRetryOptions.Default, _clock, NullLogger<WorkoutPreparer>.Instance);
+        RunWorkout runWorkout = new(preparer, new WorkoutRunner(_clock), _repository);
+        Dictionary<MachineType, DiscoveredErg> selection = new()
+        {
+            [MachineType.SkiErg] = s_skiDevice,
+            [MachineType.RowErg] = s_rowDevice,
+        };
+
+        return runWorkout.ExecuteAsync(s_skiAndRow, selection, progress: null, cancellationToken);
+    }
+
+    private void ConnectBoth(FakeErgConnection ski, FakeErgConnection row)
+    {
+        _connector.WillConnect(s_skiDevice, ski);
+        _connector.WillConnect(s_rowDevice, row);
+    }
+
+    private static SegmentMeasurement Measurement()
+    {
+        return new SegmentMeasurement(Distance.FromMeters(500), TimeSpan.FromMinutes(2), 25, 28, 200, null);
+    }
+}

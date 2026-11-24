@@ -1,5 +1,6 @@
 ﻿using ErgApp.App.Composition;
 using ErgApp.App.ErgTest;
+using ErgApp.App.Workout;
 
 using Microsoft.Extensions.Logging;
 
@@ -19,8 +20,11 @@ public static class MauiProgram
             });
 
         builder.Services.AddErgBluetooth();
+        builder.Services.AddErgWorkouts();
         builder.Services.AddTransient<ErgTestViewModel>();
         builder.Services.AddTransient<ErgTestPage>();
+        builder.Services.AddTransient<WorkoutViewModel>();
+        builder.Services.AddTransient<WorkoutPage>();
 
 #if DEBUG
         builder.Logging.AddDebug();

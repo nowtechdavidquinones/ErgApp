@@ -4,11 +4,18 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:ergtest="clr-namespace:ErgApp.App.ErgTest"
+    xmlns:workout="clr-namespace:ErgApp.App.Workout"
     Title="ErgApp">
 
-    <ShellContent
-        Title="Prueba PM5"
-        ContentTemplate="{DataTemplate ergtest:ErgTestPage}"
-        Route="ErgTestPage" />
+    <TabBar>
+        <ShellContent
+            Title="Entreno"
+            ContentTemplate="{DataTemplate workout:WorkoutPage}"
+            Route="WorkoutPage" />
+        <ShellContent
+            Title="Prueba PM5"
+            ContentTemplate="{DataTemplate ergtest:ErgTestPage}"
+            Route="ErgTestPage" />
+    </TabBar>
 
 </Shell>
