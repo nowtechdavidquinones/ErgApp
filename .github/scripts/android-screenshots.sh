@@ -92,3 +92,6 @@ tap "Entreno"
 shot 09-entreno-claro
 tap "Prueba PM5"
 shot 10-prueba-pm5-claro
+
+adb logcat -d -b crash > "$out/crash-log.txt" || true
+adb logcat -d -s AndroidRuntime:E DOTNET:E mono-rt:E monodroid:E > "$out/error-log.txt" || true
