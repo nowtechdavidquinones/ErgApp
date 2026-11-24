@@ -31,4 +31,4 @@ jobs:
         run: dotnet workload install maui-ios
 
       - name: Build the app for the iOS simulator
-        run: dotnet build src/ErgApp.App/ErgApp.App.csproj -p:TargetFrameworks=net10.0-ios --configuration Debug
+        run: dotnet build src/ErgApp.App/ErgApp.App.csproj -p:AppPlatform=ios --configuration Debug
