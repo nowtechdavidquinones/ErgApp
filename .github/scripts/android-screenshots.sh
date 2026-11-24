@@ -12,17 +12,24 @@ scroll_down() { adb shell input swipe 540 1900 540 700 400; }
 choose_activity() { tap "$1"; tap "$2"; }
 
 adb install -r "$apk"
+adb shell input keyevent KEYCODE_HOME
+sleep 3
+adb shell input swipe 540 2000 540 500 300
+shot 00-icono-en-el-movil
+
 adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1
+sleep 1
+adb exec-out screencap -p > "$out/00-pantalla-de-inicio.png"
 sleep 20
 shot 01-entreno
 
-tap "Añadir metros"
+tap "+ Metros"
 choose_activity "RowErg" "SkiErg"
-tap "Añadir calorías"
+tap "+ Calorías"
 choose_activity "SkiErg" "Manual"
-tap "Añadir metros"
+tap "+ Metros"
 choose_activity "Manual" "BikeErg"
-tap "Añadir metros"
+tap "+ Metros"
 shot 02-entreno-con-tramos
 
 scroll_down
