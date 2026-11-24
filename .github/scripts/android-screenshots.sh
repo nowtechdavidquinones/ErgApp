@@ -6,11 +6,13 @@ out="$2"
 package="com.companyname.ergapp.app"
 mkdir -p "$out"
 
-shot() { sleep 2; adb exec-out screencap -p > "$out/$1.png"; }
-tap() { python3 .github/scripts/tap_text.py "$1" || adb exec-out uiautomator dump /dev/tty > "$out/ui-missing-$(echo "$1" | tr -c 'A-Za-z0-9' '_').xml"; sleep 1; }
+dismiss_system_dialogs() { python3 .github/scripts/tap_text.py "Wait" >/dev/null 2>&1 || true; }
+shot() { sleep 2; dismiss_system_dialogs; adb exec-out screencap -p > "$out/$1.png"; }
+tap() { dismiss_system_dialogs; python3 .github/scripts/tap_text.py "$1" || adb exec-out uiautomator dump /dev/tty > "$out/ui-missing-$(echo "$1" | tr -c 'A-Za-z0-9' '_').xml"; sleep 1; }
 scroll_down() { adb shell input swipe 540 1900 540 700 400; }
 choose_activity() { tap "$1"; tap "$2"; }
 
+adb shell cmd uimode night yes
 adb install -r "$apk"
 adb shell input keyevent KEYCODE_HOME
 sleep 3
