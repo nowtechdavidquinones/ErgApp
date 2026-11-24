@@ -237,9 +237,12 @@ public sealed partial class WorkoutViewModel : ObservableObject
     private void ShowProgress(WorkoutProgress progress)
     {
         Status = progress.IsFinished ? "Guardando…" : "¡Entrenando!";
-        ProgressText = progress.NextSegment is WorkoutSegment next
-            ? $"Tramo {progress.CompletedSegments + 1} de {progress.TotalSegments}: {WorkoutFormat.Segment(next)}"
-            : $"Tramos completados: {progress.CompletedSegments} de {progress.TotalSegments}";
+        ProgressText = progress.Next switch
+        {
+            null => $"Tramos completados: {progress.CompletedSegments}",
+            PlannedSegment next when progress.TotalSegments is int total => $"Tramo {next.Position} de {total} (vuelta {next.Round}): {WorkoutFormat.Segment(next.Segment)}",
+            PlannedSegment next => $"Vuelta {next.Round}, tramo {next.Position}: {WorkoutFormat.Segment(next.Segment)}",
+        };
         LastResultText = progress.LastResult is SegmentResult result ? $"Último: {WorkoutFormat.Result(result)}" : string.Empty;
     }
 }
