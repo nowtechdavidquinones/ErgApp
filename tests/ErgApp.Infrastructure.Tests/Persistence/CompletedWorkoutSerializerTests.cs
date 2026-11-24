@@ -1,0 +1,76 @@
+using ErgApp.Domain.Results;
+using ErgApp.Infrastructure.Persistence.Documents;
+
+namespace ErgApp.Infrastructure.Tests.Persistence;
+
+public sealed class CompletedWorkoutSerializerTests
+{
+    private static readonly DateTimeOffset s_evening = new(2026, 11, 24, 19, 30, 0, TimeSpan.FromHours(1));
+
+    [Fact]
+    public void Deserialize_AForTimeWorkoutWithRoundsManualAndCalories_GivesTheSameWorkoutBack()
+    {
+        CompletedWorkout original = StoredWorkouts.ForTime(s_evening);
+
+        CompletedWorkout restored = CompletedWorkoutSerializer.Deserialize(CompletedWorkoutSerializer.Serialize(original));
+
+        AssertSameWorkout(original, restored);
+    }
+
+    [Fact]
+    public void Deserialize_AnAmrapCutInACaloriesSegment_KeepsItsScore()
+    {
+        CompletedWorkout original = StoredWorkouts.AmrapCutInTheBike(s_evening);
+
+        CompletedWorkout restored = CompletedWorkoutSerializer.Deserialize(CompletedWorkoutSerializer.Serialize(original));
+
+        AssertSameWorkout(original, restored);
+        Assert.Equal(original.Score, restored.Score);
+    }
+
+    [Theory]
+    [InlineData("not json")]
+    [InlineData("null")]
+    [InlineData("{}")]
+    [InlineData("""{"version":1}""")]
+    public void Deserialize_SomethingThatIsNotAWorkout_Throws(string json)
+    {
+        Assert.Throws<InvalidWorkoutDocumentException>(() => CompletedWorkoutSerializer.Deserialize(json));
+    }
+
+    [Fact]
+    public void Deserialize_AnUnknownVersion_Throws()
+    {
+        string json = CompletedWorkoutSerializer.Serialize(StoredWorkouts.ForTime(s_evening)).Replace("\"version\":1", "\"version\":2", StringComparison.Ordinal);
+
+        Assert.Throws<InvalidWorkoutDocumentException>(() => CompletedWorkoutSerializer.Deserialize(json));
+    }
+
+    [Fact]
+    public void Deserialize_ASegmentWithTwoTargets_Throws()
+    {
+        string json = CompletedWorkoutSerializer.Serialize(StoredWorkouts.ForTime(s_evening)).Replace("\"calories\":20", "\"calories\":20,\"meters\":100", StringComparison.Ordinal);
+
+        Assert.Throws<InvalidWorkoutDocumentException>(() => CompletedWorkoutSerializer.Deserialize(json));
+    }
+
+    [Fact]
+    public void Deserialize_ResultsThatBreakTheDomainRules_Throws()
+    {
+        string json = CompletedWorkoutSerializer.Serialize(StoredWorkouts.ForTime(s_evening)).Replace("\"averageWatts\":245", "\"averageWatts\":-1", StringComparison.Ordinal);
+
+        Assert.Throws<InvalidWorkoutDocumentException>(() => CompletedWorkoutSerializer.Deserialize(json));
+    }
+
+    private static void AssertSameWorkout(CompletedWorkout expected, CompletedWorkout actual)
+    {
+        Assert.Equal(expected.Id, actual.Id);
+        Assert.Equal(expected.StartedAt, actual.StartedAt);
+        Assert.Equal(expected.Plan.Id, actual.Plan.Id);
+        Assert.Equal(expected.Plan.Name, actual.Plan.Name);
+        Assert.Equal(expected.Plan.Scoring, actual.Plan.Scoring);
+        Assert.Equal(expected.Plan.Blocks.Select(block => block.Rounds), actual.Plan.Blocks.Select(block => block.Rounds));
+        Assert.Equal(expected.Plan.OneRound, actual.Plan.OneRound);
+        Assert.Equal(expected.Results, actual.Results);
+    }
+}
