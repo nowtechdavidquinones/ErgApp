@@ -153,6 +153,32 @@ public sealed partial class Pm5ErgConnectionTests
     }
 
     [Fact]
+    public async Task ProgramSegmentAsync_WhenTheLinkDropsDuringTheWrite_SendsItAgainAfterReconnecting()
+    {
+        Pm5Characteristics newLink = NewLink();
+        _reconnect = _ => Task.FromResult(newLink);
+        _control.WriteAsync(Arg.Any<byte[]>(), Arg.Any<CancellationToken>()).Returns<Task<int>>(_ =>
+        {
+            LoseTheDevice();
+            throw new InvalidOperationException("Write failed: link lost.");
+        });
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+
+        await connection.ProgramSegmentAsync(s_fiveHundredMeters, CancellationToken.None).WaitAsync(s_wait);
+
+        await newLink.ControlReceive.Received(1).WriteAsync(Arg.Any<byte[]>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ProgramSegmentAsync_WhenTheWriteFailsWithTheLinkUp_Throws()
+    {
+        _control.WriteAsync(Arg.Any<byte[]>(), Arg.Any<CancellationToken>()).Returns<Task<int>>(_ => throw new InvalidOperationException("Rejected."));
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => connection.ProgramSegmentAsync(s_fiveHundredMeters, CancellationToken.None));
+    }
+
+    [Fact]
     public async Task ProgramSegmentAsync_WhenTheLinkDoesNotComeBack_ThrowsConnectionLost()
     {
         TaskCompletionSource<Pm5Characteristics> linkBack = new(TaskCreationOptions.RunContinuationsAsynchronously);

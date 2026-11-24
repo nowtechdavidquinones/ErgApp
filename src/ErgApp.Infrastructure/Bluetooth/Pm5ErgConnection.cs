@@ -87,8 +87,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
     {
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _isDisposed) == 1, this);
         byte[] frame = Pm5SegmentProgram.For(target);
-        Pm5Characteristics characteristics = await WaitUntilConnectedAsync(cancellationToken);
-        await characteristics.ControlReceive.WriteAsync(frame, cancellationToken);
+        await WriteControlAsync(frame, cancellationToken);
         lock (_messagesLock)
         {
             _hasSegmentInProgress = true;
@@ -111,7 +110,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
     public async Task<SegmentMeasurement?> TerminateSegmentAsync(CancellationToken cancellationToken)
     {
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _isDisposed) == 1, this);
-        Pm5Characteristics characteristics = await WaitUntilConnectedAsync(cancellationToken);
+        await WaitUntilConnectedAsync(cancellationToken);
         SegmentMeasurement? partial;
         lock (_messagesLock)
         {
@@ -119,7 +118,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
             partial = MeasureSegmentSoFar();
         }
 
-        await characteristics.ControlReceive.WriteAsync(Pm5WorkoutProgram.Terminate(), cancellationToken);
+        await WriteControlAsync(Pm5WorkoutProgram.Terminate(), cancellationToken);
         return partial;
     }
 
@@ -204,6 +203,23 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         lock (_stateLock)
         {
             return _characteristics;
+        }
+    }
+
+    private async Task WriteControlAsync(byte[] frame, CancellationToken cancellationToken)
+    {
+        while (true)
+        {
+            Pm5Characteristics characteristics = await WaitUntilConnectedAsync(cancellationToken);
+            try
+            {
+                await characteristics.ControlReceive.WriteAsync(frame, cancellationToken);
+                return;
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException && State == ErgConnectionState.Reconnecting)
+            {
+                LogWriteInterrupted(_logger, SerialNumber, exception);
+            }
         }
     }
 
@@ -464,6 +480,9 @@ public sealed partial class Pm5ErgConnection : IErgConnection
 
     [LoggerMessage(Level = LogLevel.Information, Message = "PM5 {SerialNumber} finished its segment while disconnected; closed it with its last status.")]
     private static partial void LogSegmentFinishedWhileDisconnected(ILogger logger, string serialNumber);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "A command to PM5 {SerialNumber} was cut by a lost link; it will be sent again after reconnecting.")]
+    private static partial void LogWriteInterrupted(ILogger logger, string serialNumber, Exception exception);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Gave up reconnecting to PM5 {SerialNumber}.")]
     private static partial void LogReconnectionAbandoned(ILogger logger, string serialNumber);
