@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:settings="clr-namespace:ErgApp.App.Settings"
+             x:Class="ErgApp.App.Settings.SettingsPage"
+             x:DataType="settings:SettingsViewModel"
+             Shell.NavBarIsVisible="False"
+             Title="Ajustes">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,24,20,32" Spacing="16">
+
+            <Image Source="{AppThemeBinding Light=thre3ways_symbol_dark.png, Dark=thre3ways_symbol.png}" HeightRequest="28" HorizontalOptions="Start" />
+            <Label Text="Ajustes" Style="{StaticResource ScreenTitle}" />
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Aspecto" Style="{StaticResource Kicker}" />
+                    <RadioButton GroupName="theme" Content="Según el sistema" IsChecked="{Binding IsSystemTheme}" />
+                    <RadioButton GroupName="theme" Content="Oscuro" IsChecked="{Binding IsDarkTheme}" />
+                    <RadioButton GroupName="theme" Content="Claro" IsChecked="{Binding IsLightTheme}" />
+                    <Label Text="«Según el sistema» sigue el modo claro u oscuro del móvil." Style="{StaticResource Hint}" Margin="0,8,0,0" />
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,5 +1,6 @@
 ﻿using ErgApp.App.Composition;
 using ErgApp.App.ErgTest;
+using ErgApp.App.Settings;
 using ErgApp.App.Workout;
 
 using Microsoft.Extensions.Logging;
@@ -15,8 +16,10 @@ public static class MauiProgram
             .UseMauiApp<App>()
             .ConfigureFonts(fonts =>
             {
-                fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-                fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+                fonts.AddFont("Barlow-Regular.ttf", "BarlowRegular");
+                fonts.AddFont("Barlow-SemiBold.ttf", "BarlowSemiBold");
+                fonts.AddFont("BarlowCondensed-ExtraBold.ttf", "BarlowCondensedExtraBold");
+                fonts.AddFont("BarlowCondensed-BlackItalic.ttf", "BarlowCondensedBlackItalic");
             });
 
         builder.Services.AddErgBluetooth();
@@ -25,6 +28,10 @@ public static class MauiProgram
         builder.Services.AddTransient<ErgTestPage>();
         builder.Services.AddTransient<WorkoutViewModel>();
         builder.Services.AddTransient<WorkoutPage>();
+        builder.Services.AddSingleton(Preferences.Default);
+        builder.Services.AddSingleton<IThemeSettings, ThemeSettings>();
+        builder.Services.AddTransient<SettingsViewModel>();
+        builder.Services.AddTransient<SettingsPage>();
 
 #if DEBUG
         builder.Logging.AddDebug();
