@@ -70,5 +70,15 @@
 	  <ProjectReference Include="..\ErgApp.Infrastructure\ErgApp.Infrastructure.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<EmbeddedResource Update="Resources\Strings\AppResources.resx">
+			<StronglyTypedFileName>$(IntermediateOutputPath)AppResources.Designer.cs</StronglyTypedFileName>
+			<StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+			<StronglyTypedNamespace>ErgApp.App.Resources.Strings</StronglyTypedNamespace>
+			<StronglyTypedClassName>AppResources</StronglyTypedClassName>
+			<PublicClass>true</PublicClass>
+		</EmbeddedResource>
+	</ItemGroup>
+
 </Project>
 

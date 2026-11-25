@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TabHome" xml:space="preserve"><value>Home</value></data>
+  <data name="TabTrain" xml:space="preserve"><value>Train</value></data>
+  <data name="TabHistory" xml:space="preserve"><value>History</value></data>
+  <data name="TabSettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="GreetingMorning" xml:space="preserve"><value>Good morning</value></data>
+  <data name="GreetingAfternoon" xml:space="preserve"><value>Good afternoon</value></data>
+  <data name="GreetingEvening" xml:space="preserve"><value>Good evening</value></data>
+  <data name="HomeWodTitle" xml:space="preserve"><value>Today's WOD</value></data>
+  <data name="HomeWodPending" xml:space="preserve"><value>Your box's workout of the day will show up here once challenges arrive.</value></data>
+  <data name="HomeCreateWorkout" xml:space="preserve"><value>Create workout</value></data>
+  <data name="HomeTemplates" xml:space="preserve"><value>Templates</value></data>
+  <data name="HomeThisWeek" xml:space="preserve"><value>This week</value></data>
+  <data name="HomeWorkouts" xml:space="preserve"><value>Workouts</value></data>
+  <data name="Meters" xml:space="preserve"><value>Meters</value></data>
+  <data name="Time" xml:space="preserve"><value>Time</value></data>
+  <data name="HomeLastWorkout" xml:space="preserve"><value>Last workout</value></data>
+  <data name="Template2000RowName" xml:space="preserve"><value>2000 m row</value></data>
+  <data name="Template2000RowDescription" xml:space="preserve"><value>The classic test: 2 km of rowing, all out.</value></data>
+  <data name="TemplateThreeMachinesName" xml:space="preserve"><value>Three machines</value></data>
+  <data name="TemplateThreeMachinesDescription" xml:space="preserve"><value>2 rounds: 500 ski, 500 row and 1000 bike.</value></data>
+  <data name="TemplateAmrapName" xml:space="preserve"><value>AMRAP 12</value></data>
+  <data name="TemplateAmrapDescription" xml:space="preserve"><value>12 min: 15 cal bike, 250 m row and 15 cal ski.</value></data>
+  <data name="TemplateRunRowName" xml:space="preserve"><value>Run and row</value></data>
+  <data name="TemplateRunRowDescription" xml:space="preserve"><value>3 rounds: 400 m run and 500 m row.</value></data>
+  <data name="ActivityRow" xml:space="preserve"><value>Row</value></data>
+  <data name="ActivitySki" xml:space="preserve"><value>Ski</value></data>
+  <data name="ActivityBike" xml:space="preserve"><value>Bike</value></data>
+  <data name="ActivityRun" xml:space="preserve"><value>Run</value></data>
+  <data name="ActivityOther" xml:space="preserve"><value>Other</value></data>
+  <data name="TargetMeters" xml:space="preserve"><value>Meters</value></data>
+  <data name="TargetTime" xml:space="preserve"><value>Time</value></data>
+  <data name="TargetCalories" xml:space="preserve"><value>Calories</value></data>
+  <data name="AmountTimePlaceholder" xml:space="preserve"><value>Minutes or m:ss (2:00)</value></data>
+  <data name="ProblemOtherActivity" xml:space="preserve"><value>Type what the activity is (burpees, jump rope…).</value></data>
+  <data name="ProblemTime" xml:space="preserve"><value>Type the time in minutes (2) or m:ss (1:30).</value></data>
+  <data name="ProblemCalories" xml:space="preserve"><value>Type a number of calories above zero.</value></data>
+  <data name="ProblemMeters" xml:space="preserve"><value>Type a number of meters above zero.</value></data>
+  <data name="TrainTitle" xml:space="preserve"><value>Train</value></data>
+  <data name="TrainStepOne" xml:space="preserve"><value>Step 1 of 2 · The workout</value></data>
+  <data name="ScoringForTime" xml:space="preserve"><value>For time</value></data>
+  <data name="ScoringAmrap" xml:space="preserve"><value>AMRAP</value></data>
+  <data name="MinutesShort" xml:space="preserve"><value>min</value></data>
+  <data name="CountTransitions" xml:space="preserve"><value>Count machine changes in the total time</value></data>
+  <data name="TimeCapAmrap" xml:space="preserve"><value>AMRAP length</value></data>
+  <data name="TimeCapOptional" xml:space="preserve"><value>Time cap (optional)</value></data>
+  <data name="BlockTitle" xml:space="preserve"><value>Block {0}</value></data>
+  <data name="OneRound" xml:space="preserve"><value>1 round</value></data>
+  <data name="Rounds" xml:space="preserve"><value>{0} rounds</value></data>
+  <data name="NoSegmentsYet" xml:space="preserve"><value>No segments yet.</value></data>
+  <data name="AddSegment" xml:space="preserve"><value>+ Segment</value></data>
+  <data name="Activity" xml:space="preserve"><value>Activity</value></data>
+  <data name="OtherActivityPlaceholder" xml:space="preserve"><value>Which activity? (burpees, jump rope…)</value></data>
+  <data name="Target" xml:space="preserve"><value>Target</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Add" xml:space="preserve"><value>Add</value></data>
+  <data name="AddBlock" xml:space="preserve"><value>+ Add block</value></data>
+  <data name="StartOver" xml:space="preserve"><value>Start over</value></data>
+  <data name="NextMachines" xml:space="preserve"><value>Next: machines</value></data>
+  <data name="EmptyPlanHint" xml:space="preserve"><value>Add the first segment with «+ Segment».</value></data>
+  <data name="PlanInvalid" xml:space="preserve"><value>The workout isn't valid yet: {0}</value></data>
+  <data name="PlanDefaultName" xml:space="preserve"><value>Workout</value></data>
+  <data name="NeedsMachineSegment" xml:space="preserve"><value>Add at least one segment on a machine.</value></data>
+  <data name="ForTimeEndsManual" xml:space="preserve"><value>A for-time workout can't end with a segment off the machines: finish on a machine.</value></data>
+  <data name="ManualFollowedByManual" xml:space="preserve"><value>A segment off the machines must be followed by a machine, so the app knows when it ends.</value></data>
+  <data name="TimeCapNotNumber" xml:space="preserve"><value>The time must be a number of minutes above zero.</value></data>
+  <data name="AmrapNeedsMinutes" xml:space="preserve"><value>Type how many minutes the AMRAP lasts.</value></data>
+  <data name="OverviewAmrap" xml:space="preserve"><value>AMRAP {0} min</value></data>
+  <data name="OverviewForTimeCap" xml:space="preserve"><value>For time · cap {0} min</value></data>
+  <data name="OverviewForTime" xml:space="preserve"><value>For time</value></data>
+  <data name="OneSegment" xml:space="preserve"><value>1 segment</value></data>
+  <data name="Segments" xml:space="preserve"><value>{0} segments</value></data>
+  <data name="PerRound" xml:space="preserve"><value> per round</value></data>
+  <data name="MachinesTitle" xml:space="preserve"><value>Machines</value></data>
+  <data name="MachinesStepTwo" xml:space="preserve"><value>Step 2 of 2 · The machines</value></data>
+  <data name="SearchPm5" xml:space="preserve"><value>Search PM5</value></data>
+  <data name="ChoosePm5" xml:space="preserve"><value>Choose a PM5</value></data>
+  <data name="Start" xml:space="preserve"><value>Start</value></data>
+  <data name="MachinesInitialStatus" xml:space="preserve"><value>Search for the PM5s and pick one for each machine.</value></data>
+  <data name="Searching" xml:space="preserve"><value>Searching for PM5…</value></data>
+  <data name="SearchFailed" xml:space="preserve"><value>The search failed: {0}</value></data>
+  <data name="NoPm5Found" xml:space="preserve"><value>No PM5 found. Make sure they're awake, not connected to another phone, and that Bluetooth (and location on older Androids) is on.</value></data>
+  <data name="ChoosePm5PerMachine" xml:space="preserve"><value>Pick which PM5 to use for each machine.</value></data>
+  <data name="ConnectingMachines" xml:space="preserve"><value>Connecting to the machines…</value></data>
+  <data name="WorkoutSaved" xml:space="preserve"><value>Workout finished and saved!</value></data>
+  <data name="CouldNotConnect" xml:space="preserve"><value>Couldn't connect: {0}. Check those machines or pick others.</value></data>
+  <data name="MachineLost" xml:space="preserve"><value>{0} {1} was lost.</value></data>
+  <data name="SavedIncomplete" xml:space="preserve"><value>{0} Saved as incomplete: you did {1} of {2} segments.</value></data>
+  <data name="NothingSaved" xml:space="preserve"><value>{0} You didn't finish any segment, so nothing was saved.</value></data>
+  <data name="WorkoutCancelled" xml:space="preserve"><value>Workout cancelled.</value></data>
+  <data name="WorkoutFailed" xml:space="preserve"><value>The workout failed: {0}</value></data>
+  <data name="Saving" xml:space="preserve"><value>Saving…</value></data>
+  <data name="Training" xml:space="preserve"><value>Training!</value></data>
+  <data name="LastResult" xml:space="preserve"><value>Last: {0}</value></data>
+  <data name="Reconnecting" xml:space="preserve"><value>Reconnecting to {0}… Keep going: the monitor keeps the segment.</value></data>
+  <data name="Reconnected" xml:space="preserve"><value>{0} reconnected.</value></data>
+  <data name="LiveTitle" xml:space="preserve"><value>Live</value></data>
+  <data name="LiveBadge" xml:space="preserve"><value>● Live</value></data>
+  <data name="SegmentTime" xml:space="preserve"><value>Segment time</value></data>
+  <data name="Watts" xml:space="preserve"><value>Watts</value></data>
+  <data name="StrokeRate" xml:space="preserve"><value>Strokes / min</value></data>
+  <data name="CancelWorkout" xml:space="preserve"><value>Cancel workout</value></data>
+  <data name="CounterAmrap" xml:space="preserve"><value>Round {0} · segment {1} of {2}</value></data>
+  <data name="CounterForTime" xml:space="preserve"><value>Segment {0} of {1}</value></data>
+  <data name="AveragePace" xml:space="preserve"><value>Average pace /{0} m</value></data>
+  <data name="ManualSegmentHint" xml:space="preserve"><value>Off the machines: the segment ends when the next one starts</value></data>
+  <data name="NextSegment" xml:space="preserve"><value>Next: {0}</value></data>
+  <data name="LastSegment" xml:space="preserve"><value>Last segment</value></data>
+  <data name="SummaryTitle" xml:space="preserve"><value>Summary</value></data>
+  <data name="ByMachine" xml:space="preserve"><value>By machine</value></data>
+  <data name="SegmentsTitle" xml:space="preserve"><value>Segments</value></data>
+  <data name="TrainAgain" xml:space="preserve"><value>Train again</value></data>
+  <data name="Done" xml:space="preserve"><value>Done</value></data>
+  <data name="WorkoutIncomplete" xml:space="preserve"><value>Incomplete workout</value></data>
+  <data name="WorkoutCompleted" xml:space="preserve"><value>Workout completed</value></data>
+  <data name="TimeCapReached" xml:space="preserve"><value>Time cap reached</value></data>
+  <data name="HeadlineAmrap" xml:space="preserve"><value>{0} rounds + {1}</value></data>
+  <data name="HeadlineSegments" xml:space="preserve"><value>{0} segments</value></data>
+  <data name="DetailTotal" xml:space="preserve"><value>Total {0}</value></data>
+  <data name="DetailTransitions" xml:space="preserve"><value>changes {0}</value></data>
+  <data name="DetailCutSegment" xml:space="preserve"><value>+ {0} of the cut segment · {1}</value></data>
+  <data name="CutSuffix" xml:space="preserve"><value> (cut)</value></data>
+  <data name="ResultLine" xml:space="preserve"><value>{0}: {1} m in {2} · {3} · {4} spm · {5} W</value></data>
+  <data name="HistoryTitle" xml:space="preserve"><value>History</value></data>
+  <data name="HistoryEmpty" xml:space="preserve"><value>No saved workouts yet. Once you finish one, it will show up here.</value></data>
+  <data name="HistoryCount" xml:space="preserve"><value>{0} saved workout(s).</value></data>
+  <data name="HistoryLoadFailed" xml:space="preserve"><value>The workouts couldn't be read: {0}</value></data>
+  <data name="SettingsTitle" xml:space="preserve"><value>Settings</value></data>
+  <data name="Appearance" xml:space="preserve"><value>Appearance</value></data>
+  <data name="ThemeSystem" xml:space="preserve"><value>Same as the phone</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Dark</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Light</value></data>
+  <data name="ThemeHint" xml:space="preserve"><value>«Same as the phone» follows the phone's light or dark mode.</value></data>
+  <data name="Language" xml:space="preserve"><value>Language</value></data>
+  <data name="LanguageSystem" xml:space="preserve"><value>Same as the phone</value></data>
+  <data name="LanguageHint" xml:space="preserve"><value>With «Same as the phone», the app uses the phone's language, or English if it isn't one of these.</value></data>
+  <data name="Testing" xml:space="preserve"><value>Testing</value></data>
+  <data name="SimulatedMachines" xml:space="preserve"><value>Simulated machines</value></data>
+  <data name="SimulatedMachinesHint" xml:space="preserve"><value>When searching for PM5s, a fake rower, ski and bike appear and do the segments on their own. Handy to try the app without machines.</value></data>
+  <data name="TestPm5" xml:space="preserve"><value>Try a PM5</value></data>
+  <data name="TestPm5Hint" xml:space="preserve"><value>Connect a monitor and watch its live data, without creating a workout.</value></data>
+  <data name="ErgTestTitle" xml:space="preserve"><value>Try a PM5</value></data>
+  <data name="Segment500" xml:space="preserve"><value>500 m segment</value></data>
+  <data name="Segment1Min" xml:space="preserve"><value>1 min segment</value></data>
+  <data name="Disconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="ErgTestInitialStatus" xml:space="preserve"><value>Tap «Search» to find nearby PM5s.</value></data>
+  <data name="NoPm5FoundSingle" xml:space="preserve"><value>No PM5 found. Make sure it's awake, not connected to another phone, and that Bluetooth (and location on older Androids) is on.</value></data>
+  <data name="TapPm5ToConnect" xml:space="preserve"><value>Tap the PM5s you want to connect to.</value></data>
+  <data name="AlreadyConnected" xml:space="preserve"><value>You're already connected to {0}.</value></data>
+  <data name="ConnectingTo" xml:space="preserve"><value>Connecting to {0}…</value></data>
+  <data name="CouldNotConnectTo" xml:space="preserve"><value>Couldn't connect to {0}: {1}</value></data>
+  <data name="MachinesConnected" xml:space="preserve"><value>{0} machine(s) connected.</value></data>
+  <data name="NoSegmentProgrammed" xml:space="preserve"><value>No segment programmed.</value></data>
+  <data name="Disconnected" xml:space="preserve"><value>{0} disconnected.</value></data>
+  <data name="SegmentReady" xml:space="preserve"><value>{0} segment ready: start whenever you like!</value></data>
+  <data name="SegmentFailed" xml:space="preserve"><value>The segment failed: {0}</value></data>
+  <data name="OneMinute" xml:space="preserve"><value>1 minute</value></data>
+  <data name="ErgTestResult" xml:space="preserve"><value>Result: {0} m in {1} · {2} spm · {3} W · {4} cal</value></data>
+  <data name="ConnectionLostWith" xml:space="preserve"><value>Lost the connection with {0}.</value></data>
+  <data name="ErrorReading" xml:space="preserve"><value>Error reading {0}: {1}</value></data>
+  <data name="BluetoothNoPermission" xml:space="preserve"><value>Without Bluetooth permission the app can't search for PM5s. Turn it on in the app settings (Nearby devices, or Location on older Androids).</value></data>
+  <data name="BluetoothOff" xml:space="preserve"><value>Turn on the phone's Bluetooth to search for PM5s.</value></data>
+  <data name="BluetoothUnavailable" xml:space="preserve"><value>This phone has no Bluetooth Low Energy.</value></data>
+  <data name="LocationOff" xml:space="preserve"><value>On this Android version, the phone's location must be on for the Bluetooth search to find anything.</value></data>
+  <data name="DateFormat" xml:space="preserve"><value>dddd d MMM · HH:mm</value></data>
+</root>
