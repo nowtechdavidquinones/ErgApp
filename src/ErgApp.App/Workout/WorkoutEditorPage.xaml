@@ -133,6 +133,17 @@
 
                         <Button Text="{x:Static strings:AppResources.AddBlock}" Style="{StaticResource SecondaryButton}" Command="{Binding Editor.AddBlockCommand}" IsVisible="{Binding Editor.IsForTime}" />
                         <Label Text="{Binding Editor.Overview}" FontFamily="BarlowSemiBold" />
+                        <VerticalStackLayout Spacing="6" IsVisible="{Binding Editor.HasSteps}">
+                            <Label Text="{x:Static strings:AppResources.StepsTitle}" Style="{StaticResource Kicker}" />
+                            <VerticalStackLayout Spacing="4" BindableLayout.ItemsSource="{Binding Editor.Steps}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <Label Text="{Binding .}" FontSize="16" />
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                            <Label Text="{x:Static strings:AppResources.AmrapRepeat}" Style="{StaticResource Hint}" IsVisible="{Binding Editor.ShowsAmrapRepeat}" />
+                        </VerticalStackLayout>
                         <Label Text="{Binding Editor.Problem}" Style="{StaticResource Alert}" />
                         <Button Text="{x:Static strings:AppResources.StartOver}" Style="{StaticResource SecondaryButton}" Command="{Binding Editor.ClearCommand}" />
                     </VerticalStackLayout>
