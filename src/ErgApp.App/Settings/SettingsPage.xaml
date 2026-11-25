@@ -51,6 +51,13 @@
                 </VerticalStackLayout>
             </Border>
 
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{x:Static strings:AppResources.About}" Style="{StaticResource Kicker}" />
+                    <Label Text="{Binding VersionText}" FontFamily="BarlowSemiBold" FontSize="17" />
+                </VerticalStackLayout>
+            </Border>
+
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

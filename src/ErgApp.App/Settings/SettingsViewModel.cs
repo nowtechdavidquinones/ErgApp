@@ -13,8 +13,10 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly INavigator _navigator;
     private readonly ILanguageSettings _languageSettings;
 
-    public SettingsViewModel(IThemeSettings themeSettings, ISimulationSettings simulationSettings, INavigator navigator, ILanguageSettings languageSettings)
+    public SettingsViewModel(IThemeSettings themeSettings, ISimulationSettings simulationSettings, INavigator navigator, ILanguageSettings languageSettings, IAppInfo appInfo)
     {
+        ArgumentNullException.ThrowIfNull(appInfo);
+        VersionText = Localized.Format(AppResources.AppVersion, appInfo.VersionString, appInfo.BuildString);
         _navigator = navigator;
         _languageSettings = languageSettings;
         string? selectedLanguage = languageSettings.Selected;
@@ -33,6 +35,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     public IReadOnlyList<LanguageOptionViewModel> Languages { get; }
+
+    public string VersionText { get; }
 
     [ObservableProperty]
     public partial bool IsSystemTheme { get; set; }

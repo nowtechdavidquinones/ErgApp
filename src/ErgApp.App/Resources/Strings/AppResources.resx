@@ -128,7 +128,8 @@
   <data name="ResultLine" xml:space="preserve"><value>{0}: {1} m in {2} · {3} · {4} spm · {5} W</value></data>
   <data name="HistoryTitle" xml:space="preserve"><value>History</value></data>
   <data name="HistoryEmpty" xml:space="preserve"><value>No saved workouts yet. Once you finish one, it will show up here.</value></data>
-  <data name="HistoryCount" xml:space="preserve"><value>{0} saved workout(s).</value></data>
+  <data name="HistoryCountOne" xml:space="preserve"><value>1 saved workout.</value></data>
+  <data name="HistoryCount" xml:space="preserve"><value>{0} saved workouts.</value></data>
   <data name="HistoryLoadFailed" xml:space="preserve"><value>The workouts couldn't be read: {0}</value></data>
   <data name="SettingsTitle" xml:space="preserve"><value>Settings</value></data>
   <data name="Appearance" xml:space="preserve"><value>Appearance</value></data>
@@ -154,7 +155,8 @@
   <data name="AlreadyConnected" xml:space="preserve"><value>You're already connected to {0}.</value></data>
   <data name="ConnectingTo" xml:space="preserve"><value>Connecting to {0}…</value></data>
   <data name="CouldNotConnectTo" xml:space="preserve"><value>Couldn't connect to {0}: {1}</value></data>
-  <data name="MachinesConnected" xml:space="preserve"><value>{0} machine(s) connected.</value></data>
+  <data name="MachinesConnectedOne" xml:space="preserve"><value>1 machine connected.</value></data>
+  <data name="MachinesConnected" xml:space="preserve"><value>{0} machines connected.</value></data>
   <data name="NoSegmentProgrammed" xml:space="preserve"><value>No segment programmed.</value></data>
   <data name="Disconnected" xml:space="preserve"><value>{0} disconnected.</value></data>
   <data name="SegmentReady" xml:space="preserve"><value>{0} segment ready: start whenever you like!</value></data>
@@ -168,4 +170,6 @@
   <data name="BluetoothUnavailable" xml:space="preserve"><value>This phone has no Bluetooth Low Energy.</value></data>
   <data name="LocationOff" xml:space="preserve"><value>On this Android version, the phone's location must be on for the Bluetooth search to find anything.</value></data>
   <data name="DateFormat" xml:space="preserve"><value>dddd d MMM · HH:mm</value></data>
+  <data name="About" xml:space="preserve"><value>About</value></data>
+  <data name="AppVersion" xml:space="preserve"><value>Version {0} (build {1})</value></data>
 </root>

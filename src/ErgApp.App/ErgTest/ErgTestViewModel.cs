@@ -111,7 +111,7 @@ public sealed partial class ErgTestViewModel : ObservableObject
         ConnectedErgViewModel connectedErg = new(connection, OnErgClosed);
         ConnectedErgs.Add(connectedErg);
         connectedErg.StartShowingSamples();
-        Status = Localized.Format(AppResources.MachinesConnected, ConnectedErgs.Count);
+        Status = ConnectedErgs.Count == 1 ? AppResources.MachinesConnectedOne : Localized.Format(AppResources.MachinesConnected, ConnectedErgs.Count);
     }
 
     private void OnErgClosed(ConnectedErgViewModel connectedErg, string reason)
