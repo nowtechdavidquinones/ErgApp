@@ -15,7 +15,7 @@ hide_keyboard() { if adb shell dumpsys input_method | grep -q "mInputShown=true"
 type_amount() { tap "$1"; adb shell input keyevent KEYCODE_MOVE_END; for _ in 1 2 3 4 5; do adb shell input keyevent KEYCODE_DEL; done; adb shell input text "$2"; hide_keyboard; }
 tap_or_scroll() { dismiss_system_dialogs; python3 .github/scripts/tap_text.py "$1" >> "$out/taps.txt" 2>&1 || { scroll_down; tap "$1"; }; sleep 1; }
 choose_language() { tap "$1"; tap_or_scroll "$2"; sleep 3; }
-add_segment() { tap "+ Tramo"; tap "$1"; type_amount "500" "$2"; tap "Añadir"; }
+add_segment() { tap "+ Tramo"; tap "$1"; type_amount "500" "$2"; tap_or_scroll "Añadir"; scroll_to_top; }
 
 adb shell cmd uimode night yes
 adb install -r "$apk"
@@ -40,7 +40,7 @@ tap "Tres máquinas"
 shot 02-entrenar-plantilla
 tap "+ Tramo"
 shot 03-nuevo-tramo
-tap "Cancelar"
+tap_or_scroll "Cancelar"
 
 tap "Ajustes"
 shot 04-ajustes
