@@ -61,7 +61,7 @@ public sealed partial class WorkoutPreparer(
         {
             try
             {
-                return await connector.ConnectAsync(erg, cancellationToken);
+                return await connector.ConnectAsync(erg, machine, cancellationToken);
             }
             catch (Exception exception) when (attempt < retryOptions.MaxAttempts && !cancellationToken.IsCancellationRequested)
             {

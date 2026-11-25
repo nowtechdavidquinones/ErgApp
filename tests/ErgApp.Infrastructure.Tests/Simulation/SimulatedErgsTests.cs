@@ -36,7 +36,7 @@ public sealed class SimulatedErgsTests
     {
         SimulatedErgConnector connector = new(_time);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => connector.ConnectAsync(new DiscoveredErg("device", "430000001"), CancellationToken.None));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => connector.ConnectAsync(new DiscoveredErg("device", "430000001"), null, CancellationToken.None));
     }
 
     [Fact]
@@ -114,7 +114,7 @@ public sealed class SimulatedErgsTests
 
     private Task<IErgConnection> ConnectAsync(string serialNumber)
     {
-        return new SimulatedErgConnector(_time).ConnectAsync(SimulatedErgs.All.Single(erg => erg.SerialNumber == serialNumber), CancellationToken.None);
+        return new SimulatedErgConnector(_time).ConnectAsync(SimulatedErgs.All.Single(erg => erg.SerialNumber == serialNumber), null, CancellationToken.None);
     }
 
     private async Task AdvanceTimeUntilAsync(Task done)

@@ -42,13 +42,14 @@ public sealed class Pm5ErgConnectorTests
         _rowingService.GetCharacteristicAsync(Pm5Uuids.AdditionalStatus, Arg.Any<CancellationToken>()).Returns(_additionalStatus);
         _rowingService.GetCharacteristicAsync(Pm5Uuids.AdditionalStrokeData, Arg.Any<CancellationToken>()).Returns(_strokeData);
         _rowingService.GetCharacteristicAsync(Pm5Uuids.SampleRate, Arg.Any<CancellationToken>()).Returns(_sampleRate);
+        _additionalStatus.CanRead.Returns(true);
         MachineReportsType(Pm5ErgMachineType.StaticSki);
     }
 
     [Fact]
     public async Task ConnectAsync_ReturnsAConnectionForTheReportedMachine()
     {
-        await using IErgConnection connection = await Connector().ConnectAsync(s_erg, CancellationToken.None);
+        await using IErgConnection connection = await Connector().ConnectAsync(s_erg, null, CancellationToken.None);
 
         Assert.Equal(MachineType.SkiErg, connection.Machine);
         Assert.Equal("430000001", connection.SerialNumber);
@@ -58,7 +59,7 @@ public sealed class Pm5ErgConnectorTests
     [Fact]
     public async Task ConnectAsync_AsksForDataEveryQuarterSecondAndSubscribes()
     {
-        await using IErgConnection connection = await Connector().ConnectAsync(s_erg, CancellationToken.None);
+        await using IErgConnection connection = await Connector().ConnectAsync(s_erg, null, CancellationToken.None);
 
         await _sampleRate.Received(1).WriteAsync(
             Arg.Is<byte[]>(value => value.SequenceEqual(new[] { (byte)Pm5SampleRate.EveryQuarterSecond })),
@@ -71,7 +72,7 @@ public sealed class Pm5ErgConnectorTests
     {
         _device.GetServiceAsync(Pm5Uuids.RowingService, Arg.Any<CancellationToken>()).Returns((IService?)null);
 
-        await Assert.ThrowsAsync<Pm5ProtocolException>(() => Connector().ConnectAsync(s_erg, CancellationToken.None));
+        await Assert.ThrowsAsync<Pm5ProtocolException>(() => Connector().ConnectAsync(s_erg, null, CancellationToken.None));
 
         await _adapter.Received(1).DisconnectDeviceAsync(_device, Arg.Any<CancellationToken>());
     }
@@ -81,7 +82,7 @@ public sealed class Pm5ErgConnectorTests
     {
         _device.GetServiceAsync(Pm5Uuids.ControlService, Arg.Any<CancellationToken>()).Returns((IService?)null);
 
-        await Assert.ThrowsAsync<Pm5ProtocolException>(() => Connector().ConnectAsync(s_erg, CancellationToken.None));
+        await Assert.ThrowsAsync<Pm5ProtocolException>(() => Connector().ConnectAsync(s_erg, null, CancellationToken.None));
 
         await _adapter.Received(1).DisconnectDeviceAsync(_device, Arg.Any<CancellationToken>());
     }
@@ -91,7 +92,47 @@ public sealed class Pm5ErgConnectorTests
     {
         MachineReportsType((Pm5ErgMachineType)250);
 
-        await Assert.ThrowsAsync<Pm5ProtocolException>(() => Connector().ConnectAsync(s_erg, CancellationToken.None));
+        await Assert.ThrowsAsync<Pm5ProtocolException>(() => Connector().ConnectAsync(s_erg, null, CancellationToken.None));
+
+        await _adapter.Received(1).DisconnectDeviceAsync(_device, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ConnectAsync_WhenThePm5StatusCannotBeRead_TakesTheMachineItWasChosenFor()
+    {
+        _additionalStatus.CanRead.Returns(false);
+
+        await using IErgConnection connection = await Connector().ConnectAsync(s_erg, MachineType.BikeErg, CancellationToken.None);
+
+        Assert.Equal(MachineType.BikeErg, connection.Machine);
+        await _additionalStatus.DidNotReceive().ReadAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ConnectAsync_WhenThePm5StatusHasNoMachineType_TakesTheMachineItWasChosenFor()
+    {
+        _additionalStatus.ReadAsync(Arg.Any<CancellationToken>())
+            .Returns((Pm5Payloads.AdditionalStatus(strokeRate: 0, heartRate: 255, machineType: 0)[..16], 0));
+
+        await using IErgConnection connection = await Connector().ConnectAsync(s_erg, MachineType.RowErg, CancellationToken.None);
+
+        Assert.Equal(MachineType.RowErg, connection.Machine);
+    }
+
+    [Fact]
+    public async Task ConnectAsync_WhenThePm5SaysItsMachine_KeepsWhatThePm5SaysOverTheChoice()
+    {
+        await using IErgConnection connection = await Connector().ConnectAsync(s_erg, MachineType.RowErg, CancellationToken.None);
+
+        Assert.Equal(MachineType.SkiErg, connection.Machine);
+    }
+
+    [Fact]
+    public async Task ConnectAsync_WithoutMachineTypeAndWithoutAChoice_DisconnectsAndThrows()
+    {
+        _additionalStatus.CanRead.Returns(false);
+
+        await Assert.ThrowsAsync<Pm5ProtocolException>(() => Connector().ConnectAsync(s_erg, null, CancellationToken.None));
 
         await _adapter.Received(1).DisconnectDeviceAsync(_device, Arg.Any<CancellationToken>());
     }
@@ -101,7 +142,7 @@ public sealed class Pm5ErgConnectorTests
     {
         _strokeData.StartUpdatesAsync(Arg.Any<CancellationToken>()).ThrowsAsync(new InvalidOperationException("Notify failed."));
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => Connector().ConnectAsync(s_erg, CancellationToken.None));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Connector().ConnectAsync(s_erg, null, CancellationToken.None));
 
         await _adapter.Received(1).DisconnectDeviceAsync(_device, Arg.Any<CancellationToken>());
         await _generalStatus.Received(1).StopUpdatesAsync(Arg.Any<CancellationToken>());
@@ -110,7 +151,7 @@ public sealed class Pm5ErgConnectorTests
     [Fact]
     public async Task ConnectAsync_WithAnInvalidDeviceId_ThrowsWithoutConnecting()
     {
-        await Assert.ThrowsAsync<ArgumentException>(() => Connector().ConnectAsync(new DiscoveredErg("not-a-guid", "430000001"), CancellationToken.None));
+        await Assert.ThrowsAsync<ArgumentException>(() => Connector().ConnectAsync(new DiscoveredErg("not-a-guid", "430000001"), null, CancellationToken.None));
 
         await _adapter.DidNotReceive().ConnectToKnownDeviceAsync(Arg.Any<Guid>(), Arg.Any<ConnectParameters>(), Arg.Any<CancellationToken>());
     }

@@ -300,6 +300,7 @@ public sealed partial class Pm5ErgConnectionTests
     {
         ICharacteristic characteristic = Substitute.For<ICharacteristic>();
         characteristic.Id.Returns(id);
+        characteristic.CanRead.Returns(true);
         return characteristic;
     }
 }
