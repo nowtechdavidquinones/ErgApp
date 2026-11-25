@@ -13,6 +13,8 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
 {
     private const string EmptyPlanHint = "Añade el primer tramo con «+ Tramo».";
 
+    private bool _isLoading;
+
     public WorkoutEditorViewModel()
     {
         TimeCapMinutesText = string.Empty;
@@ -50,6 +52,32 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
 
     [ObservableProperty]
     public partial string Overview { get; private set; }
+
+    public void Load(WorkoutPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        _isLoading = true;
+        try
+        {
+            Blocks.Clear();
+            foreach (WorkoutBlock block in plan.Blocks)
+            {
+                BlockEditorViewModel editor = new(this);
+                editor.Fill(block.Segments, block.Rounds);
+                Blocks.Add(editor);
+            }
+
+            IsAmrap = plan.IsAmrap;
+            TimeCapMinutesText = plan.Scoring.TimeCap is TimeSpan cap ? cap.TotalMinutes.ToString("0", CultureInfo.CurrentCulture) : string.Empty;
+            CountTransitions = plan.TransitionTiming == TransitionTiming.Included;
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+
+        Rebuild();
+    }
 
     void IBlockHost.OnBlockChanged() => Rebuild();
 
@@ -117,6 +145,11 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
 
     private void Rebuild()
     {
+        if (_isLoading)
+        {
+            return;
+        }
+
         for (int index = 0; index < Blocks.Count; index++)
         {
             Blocks[index].Number = index + 1;
