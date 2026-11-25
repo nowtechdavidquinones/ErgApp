@@ -128,7 +128,8 @@
   <data name="ResultLine" xml:space="preserve"><value>{0}: {1} m en {2} · {3} · {4} spm · {5} W</value></data>
   <data name="HistoryTitle" xml:space="preserve"><value>Historial</value></data>
   <data name="HistoryEmpty" xml:space="preserve"><value>Aún no hay entrenos guardados. Cuando acabes uno, aparecerá aquí.</value></data>
-  <data name="HistoryCount" xml:space="preserve"><value>{0} entreno(s) guardado(s).</value></data>
+  <data name="HistoryCountOne" xml:space="preserve"><value>1 entreno guardado.</value></data>
+  <data name="HistoryCount" xml:space="preserve"><value>{0} entrenos guardados.</value></data>
   <data name="HistoryLoadFailed" xml:space="preserve"><value>No se han podido leer los entrenos: {0}</value></data>
   <data name="SettingsTitle" xml:space="preserve"><value>Ajustes</value></data>
   <data name="Appearance" xml:space="preserve"><value>Aspecto</value></data>
@@ -154,7 +155,8 @@
   <data name="AlreadyConnected" xml:space="preserve"><value>Ya estás conectado a {0}.</value></data>
   <data name="ConnectingTo" xml:space="preserve"><value>Conectando con {0}…</value></data>
   <data name="CouldNotConnectTo" xml:space="preserve"><value>No se ha podido conectar con {0}: {1}</value></data>
-  <data name="MachinesConnected" xml:space="preserve"><value>{0} máquina(s) conectada(s).</value></data>
+  <data name="MachinesConnectedOne" xml:space="preserve"><value>1 máquina conectada.</value></data>
+  <data name="MachinesConnected" xml:space="preserve"><value>{0} máquinas conectadas.</value></data>
   <data name="NoSegmentProgrammed" xml:space="preserve"><value>Sin tramo programado.</value></data>
   <data name="Disconnected" xml:space="preserve"><value>{0} desconectado.</value></data>
   <data name="SegmentReady" xml:space="preserve"><value>Tramo de {0} listo: ¡empieza cuando quieras!</value></data>
@@ -168,4 +170,6 @@
   <data name="BluetoothUnavailable" xml:space="preserve"><value>Este móvil no tiene Bluetooth de bajo consumo.</value></data>
   <data name="LocationOff" xml:space="preserve"><value>En esta versión de Android hay que activar la ubicación del móvil para que la búsqueda Bluetooth encuentre algo.</value></data>
   <data name="DateFormat" xml:space="preserve"><value>dddd d MMM · HH:mm</value></data>
+  <data name="About" xml:space="preserve"><value>Acerca de</value></data>
+  <data name="AppVersion" xml:space="preserve"><value>Versión {0} (compilación {1})</value></data>
 </root>

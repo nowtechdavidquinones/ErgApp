@@ -32,6 +32,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<INavigator, ShellNavigator>();
         builder.Services.AddSingleton(Vibration.Default);
         builder.Services.AddSingleton(DeviceDisplay.Current);
+        builder.Services.AddSingleton(AppInfo.Current);
         builder.Services.AddSingleton<IWorkoutFeedback, DeviceWorkoutFeedback>();
         builder.Services.AddSingleton<WorkoutViewModel>();
         builder.Services.AddTransient<WorkoutEditorPage>();
