@@ -31,6 +31,8 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
 
     public SegmentComposerViewModel Composer { get; } = new();
 
+    public ObservableCollection<string> Steps { get; } = [];
+
     public WorkoutPlan? Plan { get; private set; }
 
     [ObservableProperty]
@@ -38,6 +40,10 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
     public partial bool IsAmrap { get; private set; }
 
     public bool IsForTime => !IsAmrap;
+
+    public bool HasSteps => Steps.Count > 0;
+
+    public bool ShowsAmrapRepeat => IsAmrap && HasSteps;
 
     public string TimeCapPlaceholder => IsAmrap ? AppResources.TimeCapAmrap : AppResources.TimeCapOptional;
 
@@ -173,6 +179,17 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
         }
 
         Overview = Plan is null ? string.Empty : Describe(Plan);
+        Steps.Clear();
+        foreach (PlannedSegment planned in Plan?.OneRound ?? [])
+        {
+            string segment = WorkoutFormat.Segment(planned.Segment);
+            int rounds = Plan!.Blocks[planned.Block - 1].Rounds;
+            string step = rounds > 1 ? Localized.Format(AppResources.StepRound, segment, planned.Round, rounds) : segment;
+            Steps.Add(Localized.Format(AppResources.StepLine, planned.Position, step));
+        }
+
+        OnPropertyChanged(nameof(HasSteps));
+        OnPropertyChanged(nameof(ShowsAmrapRepeat));
         PlanChanged?.Invoke(this, EventArgs.Empty);
     }
 

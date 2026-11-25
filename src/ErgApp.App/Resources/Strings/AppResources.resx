@@ -172,4 +172,8 @@
   <data name="DateFormat" xml:space="preserve"><value>dddd d MMM · HH:mm</value></data>
   <data name="About" xml:space="preserve"><value>About</value></data>
   <data name="AppVersion" xml:space="preserve"><value>Version {0} (build {1})</value></data>
+  <data name="StepsTitle" xml:space="preserve"><value>Order</value></data>
+  <data name="StepLine" xml:space="preserve"><value>{0}. {1}</value></data>
+  <data name="AmrapRepeat" xml:space="preserve"><value>Then back to 1, again and again until the time is up.</value></data>
+  <data name="StepRound" xml:space="preserve"><value>{0} · round {1} of {2}</value></data>
 </root>

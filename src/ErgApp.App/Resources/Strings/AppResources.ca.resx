@@ -172,4 +172,8 @@
   <data name="DateFormat" xml:space="preserve"><value>dddd d MMM · HH:mm</value></data>
   <data name="About" xml:space="preserve"><value>Quant a</value></data>
   <data name="AppVersion" xml:space="preserve"><value>Versió {0} (compilació {1})</value></data>
+  <data name="StepsTitle" xml:space="preserve"><value>Ordre</value></data>
+  <data name="StepLine" xml:space="preserve"><value>{0}. {1}</value></data>
+  <data name="AmrapRepeat" xml:space="preserve"><value>I tornar a l'1, una vegada i una altra fins que s'acabi el temps.</value></data>
+  <data name="StepRound" xml:space="preserve"><value>{0} · volta {1} de {2}</value></data>
 </root>
