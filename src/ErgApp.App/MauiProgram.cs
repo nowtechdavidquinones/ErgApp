@@ -44,6 +44,7 @@ public static class MauiProgram
         builder.Services.AddTransient<HistoryPage>();
         builder.Services.AddSingleton(Preferences.Default);
         builder.Services.AddSingleton<IThemeSettings, ThemeSettings>();
+        builder.Services.AddSingleton<ILanguageSettings, LanguageSettings>();
         builder.Services.AddTransient<SettingsViewModel>();
         builder.Services.AddTransient<SettingsPage>();
 

@@ -6,8 +6,9 @@ namespace ErgApp.App;
 
 public partial class App : Microsoft.Maui.Controls.Application
 {
-	public App(IThemeSettings themeSettings)
+	public App(IThemeSettings themeSettings, ILanguageSettings languageSettings)
 	{
+		languageSettings.ApplySaved();
 		InitializeComponent();
 		UserAppTheme = themeSettings.Current;
 	}
