@@ -68,6 +68,19 @@ public sealed class DiagnosticLogTests : IDisposable
     }
 
     [Fact]
+    public void RecentLines_AfterTheAppIsOpenedAgain_StillShowsWhatWasWrittenBefore()
+    {
+        using (DiagnosticLog before = new(new DiagnosticLogOptions(LogPath), _timeProvider))
+        {
+            before.Write(LogLevel.Information, "Test", "before closing", null);
+        }
+
+        using DiagnosticLog after = new(new DiagnosticLogOptions(LogPath), _timeProvider);
+
+        Assert.EndsWith("before closing", Assert.Single(after.RecentLines()), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Clear_AfterWriting_EmptiesTheLinesAndTheFiles()
     {
         using DiagnosticLog log = new(new DiagnosticLogOptions(LogPath), _timeProvider);
