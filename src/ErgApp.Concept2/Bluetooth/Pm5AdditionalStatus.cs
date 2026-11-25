@@ -9,14 +9,14 @@ public sealed record Pm5AdditionalStatus(
     TimeSpan AveragePace,
     int RestDistanceMeters,
     TimeSpan RestTime,
-    Pm5ErgMachineType MachineType)
+    Pm5ErgMachineType? MachineType)
 {
-    private const int MessageLength = 17;
+    private const int MessageLengthWithoutMachineType = 16;
     private const byte InvalidHeartRate = 255;
 
     public static Pm5AdditionalStatus Parse(ReadOnlySpan<byte> payload)
     {
-        Pm5PayloadReader reader = new(payload, MessageLength, "Additional status");
+        Pm5PayloadReader reader = new(payload, MessageLengthWithoutMachineType, "Additional status");
         TimeSpan elapsedTime = Pm5Units.FromHundredthsOfSecond(reader.ReadUInt24());
         double speedMetersPerSecond = reader.ReadUInt16() / 1000.0;
         int strokeRate = reader.ReadByte();
@@ -25,7 +25,7 @@ public sealed record Pm5AdditionalStatus(
         TimeSpan averagePace = Pm5Units.FromHundredthsOfSecond(reader.ReadUInt16());
         int restDistanceMeters = reader.ReadUInt16();
         TimeSpan restTime = Pm5Units.FromHundredthsOfSecond(reader.ReadUInt24());
-        Pm5ErgMachineType machineType = (Pm5ErgMachineType)reader.ReadByte();
+        Pm5ErgMachineType? machineType = payload.Length > MessageLengthWithoutMachineType ? (Pm5ErgMachineType)reader.ReadByte() : null;
 
         return new Pm5AdditionalStatus(
             elapsedTime,
