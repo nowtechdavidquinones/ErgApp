@@ -147,8 +147,7 @@ public sealed partial class Pm5ErgConnectionTests
         linkBack.SetResult(newLink);
         await programming.WaitAsync(s_wait);
 
-        byte[] expectedFrame = Pm5WorkoutProgram.FixedDistance(500, 500);
-        await newLink.ControlReceive.Received(1).WriteAsync(Arg.Is<byte[]>(frame => frame.SequenceEqual(expectedFrame)), Arg.Any<CancellationToken>());
+        Pm5Writes.AssertSentAsPiecesOfAtMostTwentyBytes(newLink.ControlReceive, Pm5WorkoutProgram.FixedDistance(500, 500));
         await _control.DidNotReceive().WriteAsync(Arg.Any<byte[]>(), Arg.Any<CancellationToken>());
     }
 
@@ -166,7 +165,7 @@ public sealed partial class Pm5ErgConnectionTests
 
         await connection.ProgramSegmentAsync(s_fiveHundredMeters, CancellationToken.None).WaitAsync(s_wait);
 
-        await newLink.ControlReceive.Received(1).WriteAsync(Arg.Any<byte[]>(), Arg.Any<CancellationToken>());
+        Pm5Writes.AssertSentAsPiecesOfAtMostTwentyBytes(newLink.ControlReceive, Pm5WorkoutProgram.FixedDistance(500, 500));
     }
 
     [Fact]

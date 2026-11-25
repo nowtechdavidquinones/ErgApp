@@ -1,6 +1,7 @@
 namespace ErgApp.Concept2.Bluetooth;
 
 public sealed record Pm5EndOfWorkoutSummary(
+    int LogEntry,
     TimeSpan ElapsedTime,
     double DistanceMeters,
     int AverageStrokeRate,
@@ -17,7 +18,7 @@ public sealed record Pm5EndOfWorkoutSummary(
     public static Pm5EndOfWorkoutSummary Parse(ReadOnlySpan<byte> payload)
     {
         Pm5PayloadReader reader = new(payload, MessageLength, "End of workout summary");
-        reader.Skip(4);
+        int logEntry = (int)((uint)reader.ReadUInt16() << 16 | reader.ReadUInt16());
         TimeSpan elapsedTime = Pm5Units.FromHundredthsOfSecond(reader.ReadUInt24());
         double distanceMeters = Pm5Units.MetersFromTenths(reader.ReadUInt24());
         int averageStrokeRate = reader.ReadByte();
@@ -31,6 +32,7 @@ public sealed record Pm5EndOfWorkoutSummary(
         TimeSpan averagePace = Pm5Units.FromTenthsOfSecond(reader.ReadUInt16());
 
         return new Pm5EndOfWorkoutSummary(
+            logEntry,
             elapsedTime,
             distanceMeters,
             averageStrokeRate,

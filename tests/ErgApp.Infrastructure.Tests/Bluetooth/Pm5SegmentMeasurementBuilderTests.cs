@@ -8,6 +8,7 @@ namespace ErgApp.Infrastructure.Tests.Bluetooth;
 public sealed class Pm5SegmentMeasurementBuilderTests
 {
     private static readonly Pm5EndOfWorkoutSummary s_summary = new(
+        LogEntry: 1,
         ElapsedTime: TimeSpan.FromSeconds(101.4),
         DistanceMeters: 500.6,
         AverageStrokeRate: 29,
