@@ -34,13 +34,23 @@ public sealed class Pm5AdditionalStatusTests
         byte[] payload = Payload(heartRate: 255);
         payload[16] = (byte)Pm5ErgMachineType.StaticSki;
 
-        Assert.Equal(Pm5MachineFamily.SkiErg, Pm5AdditionalStatus.Parse(payload).MachineType.Family());
+        Assert.Equal(Pm5MachineFamily.SkiErg, Pm5AdditionalStatus.Parse(payload).MachineType?.Family());
+    }
+
+    [Fact]
+    public void Parse_FromAPm5ThatSendsSixteenBytes_ReadsEverythingButTheMachineType()
+    {
+        Pm5AdditionalStatus status = Pm5AdditionalStatus.Parse(Payload(heartRate: 152).AsSpan(0, 16));
+
+        Assert.Equal(28, status.StrokeRate);
+        Assert.Equal(TimeSpan.FromSeconds(60), status.RestTime);
+        Assert.Null(status.MachineType);
     }
 
     [Fact]
     public void Parse_WithTruncatedMessage_Throws()
     {
-        Assert.Throws<Pm5ProtocolException>(() => Pm5AdditionalStatus.Parse(Payload(heartRate: 255).AsSpan(0, 16)));
+        Assert.Throws<Pm5ProtocolException>(() => Pm5AdditionalStatus.Parse(Payload(heartRate: 255).AsSpan(0, 15)));
     }
 
     private static byte[] Payload(byte heartRate)

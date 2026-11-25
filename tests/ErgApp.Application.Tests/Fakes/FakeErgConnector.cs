@@ -1,4 +1,5 @@
 using ErgApp.Application.Ergs;
+using ErgApp.Domain.Machines;
 
 namespace ErgApp.Application.Tests.Fakes;
 
@@ -31,7 +32,7 @@ internal sealed class FakeErgConnector : IErgConnector
         return _attemptsByDevice.GetValueOrDefault(erg.DeviceId);
     }
 
-    public Task<IErgConnection> ConnectAsync(DiscoveredErg erg, CancellationToken cancellationToken)
+    public Task<IErgConnection> ConnectAsync(DiscoveredErg erg, MachineType? expectedMachine, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         _attemptsByDevice[erg.DeviceId] = AttemptsFor(erg) + 1;

@@ -336,6 +336,12 @@ public sealed partial class Pm5ErgConnection : IErgConnection
             }
         }
 
+        if (!characteristics.AdditionalStatus2.CanRead || !characteristics.AdditionalStatus.CanRead || !characteristics.GeneralStatus.CanRead)
+        {
+            LogCannotRecoverByReading(_logger, SerialNumber);
+            return;
+        }
+
         (byte[] additionalStatus2, _) = await characteristics.AdditionalStatus2.ReadAsync(cancellationToken);
         (byte[] additionalStatus, _) = await characteristics.AdditionalStatus.ReadAsync(cancellationToken);
         (byte[] generalStatus, _) = await characteristics.GeneralStatus.ReadAsync(cancellationToken);
@@ -487,6 +493,9 @@ public sealed partial class Pm5ErgConnection : IErgConnection
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "A command to PM5 {SerialNumber} was cut by a lost link; it will be sent again after reconnecting.")]
     private static partial void LogWriteInterrupted(ILogger logger, string serialNumber, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "PM5 {SerialNumber} cannot be read directly; the segment goes on with its next messages.")]
+    private static partial void LogCannotRecoverByReading(ILogger logger, string serialNumber);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Programming {Target} on PM5 {SerialNumber}.")]
     private static partial void LogProgrammingSegment(ILogger logger, string serialNumber, SegmentTarget target);

@@ -17,7 +17,7 @@ public sealed partial class Pm5ErgConnector(
 {
     private readonly ILogger _logger = loggerFactory.CreateLogger<Pm5ErgConnector>();
 
-    public async Task<IErgConnection> ConnectAsync(DiscoveredErg erg, CancellationToken cancellationToken)
+    public async Task<IErgConnection> ConnectAsync(DiscoveredErg erg, MachineType? expectedMachine, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(erg);
         if (!Guid.TryParse(erg.DeviceId, out Guid deviceId))
@@ -29,7 +29,7 @@ public sealed partial class Pm5ErgConnector(
         Pm5ErgConnection connection;
         try
         {
-            connection = await PrepareConnectionAsync(device, erg.SerialNumber, cancellationToken);
+            connection = await PrepareConnectionAsync(device, erg.SerialNumber, expectedMachine, cancellationToken);
         }
         catch
         {
@@ -49,10 +49,17 @@ public sealed partial class Pm5ErgConnector(
         }
     }
 
-    private async Task<Pm5ErgConnection> PrepareConnectionAsync(IDevice device, string serialNumber, CancellationToken cancellationToken)
+    private async Task<Pm5ErgConnection> PrepareConnectionAsync(IDevice device, string serialNumber, MachineType? expectedMachine, CancellationToken cancellationToken)
     {
         Pm5Characteristics characteristics = await Pm5DeviceSetup.PrepareAsync(device, serialNumber, cancellationToken);
-        MachineType machine = await ReadMachineTypeAsync(characteristics.AdditionalStatus, serialNumber, cancellationToken);
+        MachineType? reportedMachine = await TryReadMachineTypeAsync(characteristics.AdditionalStatus, serialNumber, cancellationToken);
+        MachineType machine = reportedMachine
+            ?? expectedMachine
+            ?? throw new Pm5ProtocolException($"PM5 {serialNumber} does not say which machine it is.");
+        if (reportedMachine is null)
+        {
+            LogMachineTrusted(_logger, serialNumber, machine);
+        }
 
         Pm5Reconnection reconnection = new(token => ReconnectAsync(device, serialNumber, token), reconnectionOptions, timeProvider);
 
@@ -65,13 +72,29 @@ public sealed partial class Pm5ErgConnector(
         return await Pm5DeviceSetup.PrepareAsync(device, serialNumber, cancellationToken);
     }
 
-    private static async Task<MachineType> ReadMachineTypeAsync(ICharacteristic additionalStatus, string serialNumber, CancellationToken cancellationToken)
+    private async Task<MachineType?> TryReadMachineTypeAsync(ICharacteristic additionalStatus, string serialNumber, CancellationToken cancellationToken)
     {
+        if (!additionalStatus.CanRead)
+        {
+            LogMachineTypeNotReadable(_logger, serialNumber);
+            return null;
+        }
+
         (byte[] payload, _) = await additionalStatus.ReadAsync(cancellationToken);
-        Pm5ErgMachineType machineType = Pm5AdditionalStatus.Parse(payload).MachineType;
-        return machineType.Family().TryToMachineType(out MachineType? machine)
-            ? machine.Value
-            : throw new Pm5ProtocolException($"PM5 {serialNumber} reports an unknown machine type ({(byte)machineType}).");
+        Pm5ErgMachineType? machineType = Pm5AdditionalStatus.Parse(payload).MachineType;
+        if (machineType is not Pm5ErgMachineType reported)
+        {
+            LogMachineTypeMissing(_logger, serialNumber, payload.Length);
+            return null;
+        }
+
+        if (!reported.Family().TryToMachineType(out MachineType? machine))
+        {
+            LogMachineTypeUnknown(_logger, serialNumber, (byte)reported);
+            return null;
+        }
+
+        return machine;
     }
 
     private async Task DisconnectSafelyAsync(IDevice device, string serialNumber)
@@ -85,6 +108,18 @@ public sealed partial class Pm5ErgConnector(
             LogDisconnectFailed(_logger, serialNumber, exception);
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "PM5 {SerialNumber} cannot be read directly, so it cannot say which machine it is.")]
+    private static partial void LogMachineTypeNotReadable(ILogger logger, string serialNumber);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "PM5 {SerialNumber} sent a {Length}-byte status without the machine type.")]
+    private static partial void LogMachineTypeMissing(ILogger logger, string serialNumber, int length);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "PM5 {SerialNumber} reports an unknown machine type {MachineType}.")]
+    private static partial void LogMachineTypeUnknown(ILogger logger, string serialNumber, byte machineType);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "PM5 {SerialNumber} is taken as the {Machine} it was chosen for.")]
+    private static partial void LogMachineTrusted(ILogger logger, string serialNumber, MachineType machine);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Could not disconnect PM5 {SerialNumber} after a failed connection.")]
     private static partial void LogDisconnectFailed(ILogger logger, string serialNumber, Exception exception);

@@ -100,7 +100,7 @@ public sealed partial class ErgTestViewModel : ObservableObject
         IErgConnection connection;
         try
         {
-            connection = await _connector.ConnectAsync(erg, CancellationToken.None);
+            connection = await _connector.ConnectAsync(erg, expectedMachine: null, CancellationToken.None);
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {

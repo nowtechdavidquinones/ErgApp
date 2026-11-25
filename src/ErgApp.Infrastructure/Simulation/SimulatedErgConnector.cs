@@ -5,7 +5,7 @@ namespace ErgApp.Infrastructure.Simulation;
 
 public sealed class SimulatedErgConnector(TimeProvider timeProvider) : IErgConnector
 {
-    public Task<IErgConnection> ConnectAsync(DiscoveredErg erg, CancellationToken cancellationToken)
+    public Task<IErgConnection> ConnectAsync(DiscoveredErg erg, MachineType? expectedMachine, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (!SimulatedErgs.TryFind(erg, out MachineType? machine))

@@ -39,7 +39,7 @@ public sealed class SwitchableErgsTests
             new Pm5ErgConnector(_adapter, Pm5ReconnectionOptions.Default, TimeProvider.System, NullLoggerFactory.Instance),
             new SimulatedErgConnector(TimeProvider.System));
 
-        await using IErgConnection connection = await connector.ConnectAsync(SimulatedErgs.All[0], CancellationToken.None);
+        await using IErgConnection connection = await connector.ConnectAsync(SimulatedErgs.All[0], null, CancellationToken.None);
 
         Assert.Equal(MachineType.RowErg, connection.Machine);
         await _adapter.DidNotReceive().ConnectToDeviceAsync(Arg.Any<IDevice>(), Arg.Any<Plugin.BLE.Abstractions.ConnectParameters>(), Arg.Any<CancellationToken>());
