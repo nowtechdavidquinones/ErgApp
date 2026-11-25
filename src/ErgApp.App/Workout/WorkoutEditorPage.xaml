@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:workout="clr-namespace:ErgApp.App.Workout"
+             xmlns:editor="clr-namespace:ErgApp.App.Workout.Editor"
+             x:Class="ErgApp.App.Workout.WorkoutEditorPage"
+             x:DataType="workout:WorkoutViewModel"
+             Shell.NavBarIsVisible="False"
+             Title="Entrenar">
+
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Padding="20,24,20,24" Spacing="16">
+                <Image Source="{AppThemeBinding Light=thre3ways_symbol_dark.png, Dark=thre3ways_symbol.png}" HeightRequest="28" HorizontalOptions="Start" />
+                <Label Text="Entrenar" Style="{StaticResource ScreenTitle}" />
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Paso 1 de 2 · El entreno" Style="{StaticResource Kicker}" />
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                            <Button Grid.Column="0" Text="Por tiempo" Style="{StaticResource SecondaryButton}" Command="{Binding Editor.ChooseForTimeCommand}">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding Editor.IsForTime}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+                                        <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                        <Setter Property="TextColor" Value="{StaticResource White}" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                            <Button Grid.Column="1" Text="AMRAP" Style="{StaticResource SecondaryButton}" Command="{Binding Editor.ChooseAmrapCommand}">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding Editor.IsAmrap}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+                                        <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                        <Setter Property="TextColor" Value="{StaticResource White}" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <Entry Grid.Column="0" Text="{Binding Editor.TimeCapMinutesText}" Keyboard="Numeric" Placeholder="{Binding Editor.TimeCapPlaceholder}" />
+                            <Label Grid.Column="1" Text="min" VerticalOptions="Center" Style="{StaticResource Hint}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" IsVisible="{Binding Editor.IsForTime}">
+                            <Switch Grid.Column="0" IsToggled="{Binding Editor.CountTransitions}" />
+                            <Label Grid.Column="1" Text="Contar los cambios de máquina en el tiempo total" VerticalOptions="Center" />
+                        </Grid>
+
+                        <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding Editor.Blocks}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="editor:BlockEditorViewModel">
+                                    <Border Style="{StaticResource InnerCard}">
+                                        <VerticalStackLayout Spacing="10">
+                                            <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="6">
+                                                <Label Grid.Column="0" Text="{Binding Title}" FontFamily="BarlowCondensedExtraBold" FontSize="20" TextTransform="Uppercase" VerticalOptions="Center" />
+                                                <Button Grid.Column="1" Text="−" Style="{StaticResource IconButton}" Command="{Binding DecreaseRoundsCommand}" IsVisible="{Binding ShowsRounds}" />
+                                                <Label Grid.Column="2" Text="{Binding RoundsText}" FontFamily="BarlowSemiBold" VerticalOptions="Center" IsVisible="{Binding ShowsRounds}" />
+                                                <Button Grid.Column="3" Text="+" Style="{StaticResource IconButton}" Command="{Binding IncreaseRoundsCommand}" IsVisible="{Binding ShowsRounds}" />
+                                                <Button Grid.Column="4" Text="✕" Style="{StaticResource IconButton}" Command="{Binding RemoveCommand}" IsVisible="{Binding CanBeRemoved}" />
+                                            </Grid>
+
+                                            <Label Text="Sin tramos todavía." Style="{StaticResource Hint}" IsVisible="{Binding IsEmpty}" />
+                                            <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Segments}">
+                                                <BindableLayout.ItemTemplate>
+                                                    <DataTemplate x:DataType="editor:SegmentItemViewModel">
+                                                        <Grid ColumnDefinitions="22,*,Auto,Auto,Auto,Auto" ColumnSpacing="4">
+                                                            <Label Grid.Column="0" Text="{Binding Number}" Style="{StaticResource Hint}" VerticalOptions="Center" />
+                                                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                                                <Label Text="{Binding Activity}" FontFamily="BarlowCondensedExtraBold" FontSize="17" />
+                                                                <Label Text="{Binding Target}" FontFamily="BarlowCondensedBlackItalic" FontSize="20" />
+                                                            </VerticalStackLayout>
+                                                            <Button Grid.Column="2" Text="↑" Style="{StaticResource IconButton}" Command="{Binding MoveUpCommand}" IsEnabled="{Binding CanMoveUp}" />
+                                                            <Button Grid.Column="3" Text="↓" Style="{StaticResource IconButton}" Command="{Binding MoveDownCommand}" IsEnabled="{Binding CanMoveDown}" />
+                                                            <Button Grid.Column="4" Text="×2" Style="{StaticResource IconButton}" FontSize="15" Command="{Binding DuplicateCommand}" />
+                                                            <Button Grid.Column="5" Text="✕" Style="{StaticResource IconButton}" Command="{Binding RemoveCommand}" />
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </BindableLayout.ItemTemplate>
+                                            </VerticalStackLayout>
+
+                                            <Button Text="+ Tramo" Command="{Binding StartComposingCommand}" IsVisible="{Binding IsNotComposing}" />
+
+                                            <VerticalStackLayout Spacing="8" IsVisible="{Binding IsComposing}">
+                                                <Label Text="Actividad" Style="{StaticResource SectionTitle}" />
+                                                <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Composer.Activities}">
+                                                    <BindableLayout.ItemTemplate>
+                                                        <DataTemplate x:DataType="editor:OptionViewModel">
+                                                            <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
+                                                            <Button.Triggers>
+                                                                <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                                                    <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+                                                                    <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                                                    <Setter Property="TextColor" Value="{StaticResource White}" />
+                                                                </DataTrigger>
+                                                            </Button.Triggers>
+                                                            </Button>
+                                                        </DataTemplate>
+                                                    </BindableLayout.ItemTemplate>
+                                                </FlexLayout>
+                                                <Entry Text="{Binding Composer.OtherName}" Placeholder="¿Qué actividad? (burpees, comba…)" IsVisible="{Binding Composer.IsOtherActivity}" />
+
+                                                <Label Text="Objetivo" Style="{StaticResource SectionTitle}" />
+                                                <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Composer.Targets}">
+                                                    <BindableLayout.ItemTemplate>
+                                                        <DataTemplate x:DataType="editor:OptionViewModel">
+                                                            <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}" IsVisible="{Binding IsAvailable}">
+                                                            <Button.Triggers>
+                                                                <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                                                    <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+                                                                    <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                                                    <Setter Property="TextColor" Value="{StaticResource White}" />
+                                                                </DataTrigger>
+                                                            </Button.Triggers>
+                                                            </Button>
+                                                        </DataTemplate>
+                                                    </BindableLayout.ItemTemplate>
+                                                </FlexLayout>
+                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                    <Entry Grid.Column="0" Text="{Binding Composer.AmountText}" Keyboard="Text" Placeholder="{Binding Composer.AmountPlaceholder}" />
+                                                    <Label Grid.Column="1" Text="{Binding Composer.AmountUnit}" VerticalOptions="Center" Style="{StaticResource Hint}" />
+                                                </Grid>
+                                                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                                    <Button Grid.Column="0" Text="Cancelar" Style="{StaticResource SecondaryButton}" Command="{Binding CancelComposingCommand}" />
+                                                    <Button Grid.Column="1" Text="Añadir" Style="{StaticResource ActionButton}" Command="{Binding ConfirmSegmentCommand}" />
+                                                </Grid>
+                                            </VerticalStackLayout>
+                                        </VerticalStackLayout>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+
+                        <Button Text="+ Añadir bloque" Style="{StaticResource SecondaryButton}" Command="{Binding Editor.AddBlockCommand}" IsVisible="{Binding Editor.IsForTime}" />
+                        <Label Text="{Binding Editor.Overview}" FontFamily="BarlowSemiBold" />
+                        <Label Text="{Binding Editor.Problem}" Style="{StaticResource Alert}" />
+                        <Button Text="Empezar de cero" Style="{StaticResource SecondaryButton}" Command="{Binding Editor.ClearCommand}" />
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+        <Border Grid.Row="1" Padding="20,10,20,14" StrokeThickness="0" BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Thre3Black}}">
+            <Button Text="Siguiente: máquinas" Style="{StaticResource ActionButton}" Command="{Binding GoToMachinesCommand}" />
+        </Border>
+    </Grid>
+</ContentPage>

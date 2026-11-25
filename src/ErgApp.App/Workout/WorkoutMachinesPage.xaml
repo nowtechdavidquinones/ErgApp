@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:workout="clr-namespace:ErgApp.App.Workout"
+             xmlns:ergs="clr-namespace:ErgApp.Application.Ergs;assembly=ErgApp.Application"
+             x:Class="ErgApp.App.Workout.WorkoutMachinesPage"
+             x:DataType="workout:WorkoutViewModel"
+             Shell.NavBarIsVisible="True"
+             Title="Máquinas">
+
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Padding="20,24,20,24" Spacing="16">
+                <Label Text="{Binding Editor.Overview}" FontFamily="BarlowSemiBold" />
+                <Label Text="{Binding Status}" Style="{StaticResource Hint}" />
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Paso 2 de 2 · Las máquinas" Style="{StaticResource Kicker}" />
+                        <Button Text="Buscar PM5" Command="{Binding ScanCommand}" />
+                        <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Assignments}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="workout:MachineAssignmentViewModel">
+                                    <Grid ColumnDefinitions="90,*" ColumnSpacing="8">
+                                        <Label Grid.Column="0" Text="{Binding Machine}" VerticalOptions="Center" FontFamily="BarlowCondensedExtraBold" FontSize="18" />
+                                        <Picker Grid.Column="1"
+                                                Title="Elige un PM5"
+                                                ItemsSource="{Binding AvailableErgs}"
+                                                ItemDisplayBinding="{Binding SerialNumber, x:DataType=ergs:DiscoveredErg}"
+                                                SelectedItem="{Binding SelectedErg}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+        <Border Grid.Row="1" Padding="20,10,20,14" StrokeThickness="0" BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Thre3Black}}">
+            <Button Text="Empezar" Style="{StaticResource ActionButton}" Command="{Binding StartCommand}" />
+        </Border>
+    </Grid>
+</ContentPage>

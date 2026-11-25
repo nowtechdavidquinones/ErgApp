@@ -1,6 +1,8 @@
 ﻿using ErgApp.App.Composition;
 using ErgApp.App.ErgTest;
 using ErgApp.App.History;
+using ErgApp.App.Home;
+using ErgApp.App.Navigation;
 using ErgApp.App.Settings;
 using ErgApp.App.Workout;
 
@@ -27,8 +29,17 @@ public static class MauiProgram
         builder.Services.AddErgWorkouts();
         builder.Services.AddTransient<ErgTestViewModel>();
         builder.Services.AddTransient<ErgTestPage>();
-        builder.Services.AddTransient<WorkoutViewModel>();
-        builder.Services.AddTransient<WorkoutPage>();
+        builder.Services.AddSingleton<INavigator, ShellNavigator>();
+        builder.Services.AddSingleton(Vibration.Default);
+        builder.Services.AddSingleton(DeviceDisplay.Current);
+        builder.Services.AddSingleton<IWorkoutFeedback, DeviceWorkoutFeedback>();
+        builder.Services.AddSingleton<WorkoutViewModel>();
+        builder.Services.AddTransient<WorkoutEditorPage>();
+        builder.Services.AddTransient<WorkoutMachinesPage>();
+        builder.Services.AddTransient<LiveWorkoutPage>();
+        builder.Services.AddTransient<WorkoutSummaryPage>();
+        builder.Services.AddTransient<HomeViewModel>();
+        builder.Services.AddTransient<HomePage>();
         builder.Services.AddTransient<HistoryViewModel>();
         builder.Services.AddTransient<HistoryPage>();
         builder.Services.AddSingleton(Preferences.Default);

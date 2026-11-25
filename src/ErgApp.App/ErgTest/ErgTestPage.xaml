@@ -5,12 +5,11 @@
              xmlns:ergs="clr-namespace:ErgApp.Application.Ergs;assembly=ErgApp.Application"
              x:Class="ErgApp.App.ErgTest.ErgTestPage"
              x:DataType="ergtest:ErgTestViewModel"
-             Shell.NavBarIsVisible="False"
+             Shell.NavBarIsVisible="True"
              Title="Prueba PM5">
 
     <Grid Padding="20,24,20,16" RowSpacing="14" RowDefinitions="Auto,Auto,Auto,Auto,Auto,*">
 
-        <Image Source="{AppThemeBinding Light=thre3ways_symbol_dark.png, Dark=thre3ways_symbol.png}" HeightRequest="28" HorizontalOptions="Start" Grid.Row="0" />
         <Label Grid.Row="1" Text="Prueba PM5" Style="{StaticResource ScreenTitle}" />
         <Label Grid.Row="2" Text="{Binding Status}" Style="{StaticResource Hint}" />
 

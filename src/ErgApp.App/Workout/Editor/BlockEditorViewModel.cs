@@ -53,6 +53,17 @@ public sealed partial class BlockEditorViewModel : ObservableObject
         return Segments.Count == 0 ? null : new WorkoutBlock(Segments.Select(item => item.Segment), singleRound ? 1 : Rounds);
     }
 
+    internal void Fill(IEnumerable<WorkoutSegment> segments, int rounds)
+    {
+        Rounds = rounds;
+        foreach (WorkoutSegment segment in segments)
+        {
+            Segments.Add(new SegmentItemViewModel(segment, this));
+        }
+
+        Renumber();
+    }
+
     internal void Move(SegmentItemViewModel item, int offset)
     {
         int from = Segments.IndexOf(item);
@@ -121,6 +132,12 @@ public sealed partial class BlockEditorViewModel : ObservableObject
 
     private void Changed()
     {
+        Renumber();
+        _host.OnBlockChanged();
+    }
+
+    private void Renumber()
+    {
         for (int index = 0; index < Segments.Count; index++)
         {
             Segments[index].Number = index + 1;
@@ -129,6 +146,5 @@ public sealed partial class BlockEditorViewModel : ObservableObject
         }
 
         OnPropertyChanged(nameof(IsEmpty));
-        _host.OnBlockChanged();
     }
 }

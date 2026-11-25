@@ -1,4 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+using ErgApp.App.Navigation;
 
 namespace ErgApp.App.Settings;
 
@@ -6,9 +9,11 @@ public sealed partial class SettingsViewModel : ObservableObject
 {
     private readonly IThemeSettings _themeSettings;
     private readonly ISimulationSettings _simulationSettings;
+    private readonly INavigator _navigator;
 
-    public SettingsViewModel(IThemeSettings themeSettings, ISimulationSettings simulationSettings)
+    public SettingsViewModel(IThemeSettings themeSettings, ISimulationSettings simulationSettings, INavigator navigator)
     {
+        _navigator = navigator;
         _themeSettings = themeSettings;
         _simulationSettings = simulationSettings;
         UsesSimulatedErgs = simulationSettings.IsSimulating;
@@ -29,6 +34,9 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool UsesSimulatedErgs { get; set; }
+
+    [RelayCommand]
+    private Task TestPm5Async() => _navigator.GoToAsync(Routes.ErgTest);
 
     partial void OnUsesSimulatedErgsChanged(bool value) => _simulationSettings.Choose(value);
 

@@ -1,8 +1,8 @@
 namespace ErgApp.App.Workout;
 
-public partial class WorkoutPage : ContentPage
+public partial class WorkoutEditorPage : ContentPage
 {
-    public WorkoutPage(WorkoutViewModel viewModel)
+    public WorkoutEditorPage(WorkoutViewModel viewModel)
     {
         InitializeComponent();
         BindingContext = viewModel;
