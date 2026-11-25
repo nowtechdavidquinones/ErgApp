@@ -26,6 +26,7 @@ public sealed class DiagnosticLog : IDisposable
 
         _options = options;
         _timeProvider = timeProvider;
+        LoadRecentLines();
     }
 
     public void Write(LogLevel level, string category, string message, Exception? exception)
@@ -156,6 +157,39 @@ public sealed class DiagnosticLog : IDisposable
 
         using FileStream source = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
         source.CopyTo(destination);
+    }
+
+    private void LoadRecentLines()
+    {
+        try
+        {
+            foreach (string path in new[] { PreviousPath, _options.FilePath })
+            {
+                if (!File.Exists(path))
+                {
+                    continue;
+                }
+
+                using FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                using StreamReader reader = new(stream);
+                while (reader.ReadLine() is string line)
+                {
+                    _recentLines.Enqueue(line);
+                    if (_recentLines.Count > _options.RecentLineCount)
+                    {
+                        _recentLines.Dequeue();
+                    }
+                }
+            }
+        }
+        catch (IOException)
+        {
+            _recentLines.Clear();
+        }
+        catch (UnauthorizedAccessException)
+        {
+            _recentLines.Clear();
+        }
     }
 
     private StreamWriter OpenWriter()
