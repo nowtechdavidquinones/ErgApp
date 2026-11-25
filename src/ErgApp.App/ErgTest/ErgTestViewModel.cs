@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using ErgApp.App.Resources.Strings;
 using ErgApp.App.Bluetooth;
 using ErgApp.Application.Ergs;
 
@@ -21,7 +22,7 @@ public sealed partial class ErgTestViewModel : ObservableObject
         _scanner = scanner;
         _bluetoothReadiness = bluetoothReadiness;
         _connector = connector;
-        Status = "Pulsa «Buscar» para encontrar los PM5 cercanos.";
+        Status = AppResources.ErgTestInitialStatus;
     }
 
     public ObservableCollection<DiscoveredErg> FoundErgs { get; } = [];
@@ -64,7 +65,7 @@ public sealed partial class ErgTestViewModel : ObservableObject
         }
 
         FoundErgs.Clear();
-        Status = "Buscando PM5…";
+        Status = AppResources.Searching;
         using CancellationTokenSource scanTimeout = new(s_scanDuration);
         try
         {
@@ -78,24 +79,24 @@ public sealed partial class ErgTestViewModel : ObservableObject
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
-            Status = $"La búsqueda ha fallado: {exception.Message}";
+            Status = Localized.Format(AppResources.SearchFailed, exception.Message);
             return;
         }
 
         Status = FoundErgs.Count == 0
-            ? "No se ha encontrado ningún PM5. Comprueba que está despierto, que no está conectado a otro móvil y que el Bluetooth (y en Android antiguos, la ubicación) está activado."
-            : "Toca los PM5 a los que te quieras conectar.";
+            ? AppResources.NoPm5FoundSingle
+            : AppResources.TapPm5ToConnect;
     }
 
     private async Task ConnectAsync(DiscoveredErg erg)
     {
         if (ConnectedErgs.Any(connectedErg => connectedErg.SerialNumber == erg.SerialNumber))
         {
-            Status = $"Ya estás conectado a {erg.SerialNumber}.";
+            Status = Localized.Format(AppResources.AlreadyConnected, erg.SerialNumber);
             return;
         }
 
-        Status = $"Conectando con {erg.SerialNumber}…";
+        Status = Localized.Format(AppResources.ConnectingTo, erg.SerialNumber);
         IErgConnection connection;
         try
         {
@@ -103,14 +104,14 @@ public sealed partial class ErgTestViewModel : ObservableObject
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
-            Status = $"No se ha podido conectar con {erg.SerialNumber}: {exception.Message}";
+            Status = Localized.Format(AppResources.CouldNotConnectTo, erg.SerialNumber, exception.Message);
             return;
         }
 
         ConnectedErgViewModel connectedErg = new(connection, OnErgClosed);
         ConnectedErgs.Add(connectedErg);
         connectedErg.StartShowingSamples();
-        Status = $"{ConnectedErgs.Count} máquina(s) conectada(s).";
+        Status = Localized.Format(AppResources.MachinesConnected, ConnectedErgs.Count);
     }
 
     private void OnErgClosed(ConnectedErgViewModel connectedErg, string reason)

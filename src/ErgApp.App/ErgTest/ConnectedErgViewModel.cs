@@ -3,6 +3,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using ErgApp.App.Resources.Strings;
 using ErgApp.Application.Ergs;
 using ErgApp.Domain.Results;
 using ErgApp.Domain.Workouts;
@@ -25,7 +26,7 @@ public sealed partial class ConnectedErgViewModel : ObservableObject
         StrokeRate = "-- spm";
         Watts = "-- W";
         HeartRate = "-- ppm";
-        SegmentStatus = "Sin tramo programado.";
+        SegmentStatus = AppResources.NoSegmentProgrammed;
     }
 
     public string Title { get; }
@@ -62,7 +63,7 @@ public sealed partial class ConnectedErgViewModel : ObservableObject
     [RelayCommand]
     public Task DisconnectAsync()
     {
-        return CloseAsync($"{Title} desconectado.");
+        return CloseAsync(Localized.Format(AppResources.Disconnected, Title));
     }
 
     [RelayCommand(CanExecute = nameof(CanProgramSegment))]
@@ -74,7 +75,7 @@ public sealed partial class ConnectedErgViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanProgramSegment))]
     private Task ProgramOneMinuteAsync()
     {
-        return RunSegmentAsync(new TimeTarget(TimeSpan.FromMinutes(1)), "1 minuto");
+        return RunSegmentAsync(new TimeTarget(TimeSpan.FromMinutes(1)), AppResources.OneMinute);
     }
 
     private bool CanProgramSegment()
@@ -88,13 +89,13 @@ public sealed partial class ConnectedErgViewModel : ObservableObject
         try
         {
             await _connection.ProgramSegmentAsync(target, CancellationToken.None);
-            SegmentStatus = $"Tramo de {description} listo: ¡empieza cuando quieras!";
+            SegmentStatus = Localized.Format(AppResources.SegmentReady, description);
             SegmentMeasurement measurement = await _connection.WaitForSegmentMeasurementAsync(CancellationToken.None);
             SegmentStatus = Describe(measurement);
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
-            SegmentStatus = $"El tramo ha fallado: {exception.Message}";
+            SegmentStatus = Localized.Format(AppResources.SegmentFailed, exception.Message);
         }
         finally
         {
@@ -105,7 +106,7 @@ public sealed partial class ConnectedErgViewModel : ObservableObject
     private static string Describe(SegmentMeasurement measurement)
     {
         string time = measurement.ElapsedTime.ToString(@"m\:ss\.f", CultureInfo.InvariantCulture);
-        return $"Resultado: {measurement.Distance.Meters} m en {time} · {measurement.AverageStrokeRate} spm · {measurement.AverageWatts} W · {measurement.Calories} cal";
+        return Localized.Format(AppResources.ErgTestResult, measurement.Distance.Meters, time, measurement.AverageStrokeRate, measurement.AverageWatts, measurement.Calories);
     }
 
     private async Task CloseAsync(string reason)
@@ -135,11 +136,11 @@ public sealed partial class ConnectedErgViewModel : ObservableObject
         }
         catch (ErgConnectionLostException)
         {
-            await CloseAsync($"Se ha perdido la conexión con {Title}.");
+            await CloseAsync(Localized.Format(AppResources.ConnectionLostWith, Title));
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
-            await CloseAsync($"Error leyendo {Title}: {exception.Message}");
+            await CloseAsync(Localized.Format(AppResources.ErrorReading, Title, exception.Message));
         }
     }
 }

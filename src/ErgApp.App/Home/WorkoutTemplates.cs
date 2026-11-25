@@ -1,3 +1,4 @@
+using ErgApp.App.Resources.Strings;
 using ErgApp.Domain.Machines;
 using ErgApp.Domain.Measures;
 using ErgApp.Domain.Workouts;
@@ -6,24 +7,24 @@ namespace ErgApp.App.Home;
 
 public static class WorkoutTemplates
 {
-    public static IReadOnlyList<WorkoutTemplate> All { get; } =
+    public static IReadOnlyList<WorkoutTemplate> All =>
     [
         new(
-            "2000 m remo",
-            "La prueba clásica: 2 km de remo a tope.",
-            Plan("2000 m remo", new ForTimeScoring(TransitionTiming.Included), Block(1, Row(2000)))),
+            AppResources.Template2000RowName,
+            AppResources.Template2000RowDescription,
+            Plan(AppResources.Template2000RowName, new ForTimeScoring(TransitionTiming.Included), Block(1, Row(2000)))),
         new(
-            "Tres máquinas",
-            "2 vueltas: 500 ski, 500 remo y 1000 bici.",
-            Plan("Tres máquinas", new ForTimeScoring(TransitionTiming.Included), Block(2, Ski(500), Row(500), Bike(1000)))),
+            AppResources.TemplateThreeMachinesName,
+            AppResources.TemplateThreeMachinesDescription,
+            Plan(AppResources.TemplateThreeMachinesName, new ForTimeScoring(TransitionTiming.Included), Block(2, Ski(500), Row(500), Bike(1000)))),
         new(
-            "AMRAP 12",
-            "12 min: 15 cal bici, 250 m remo y 15 cal ski.",
-            Plan("AMRAP 12", new AmrapScoring(TimeSpan.FromMinutes(12)), Block(1, BikeCalories(15), Row(250), SkiCalories(15)))),
+            AppResources.TemplateAmrapName,
+            AppResources.TemplateAmrapDescription,
+            Plan(AppResources.TemplateAmrapName, new AmrapScoring(TimeSpan.FromMinutes(12)), Block(1, BikeCalories(15), Row(250), SkiCalories(15)))),
         new(
-            "Correr y remar",
-            "3 vueltas: 400 m corriendo y 500 m de remo.",
-            Plan("Correr y remar", new ForTimeScoring(TransitionTiming.Included), Block(3, Run(400), Row(500)))),
+            AppResources.TemplateRunRowName,
+            AppResources.TemplateRunRowDescription,
+            Plan(AppResources.TemplateRunRowName, new ForTimeScoring(TransitionTiming.Included), Block(3, Run(400), Row(500)))),
     ];
 
     private static WorkoutPlan Plan(string name, WorkoutScoring scoring, params WorkoutBlock[] blocks)
@@ -43,5 +44,5 @@ public static class WorkoutTemplates
 
     private static WorkoutSegment SkiCalories(int calories) => new(MachineType.SkiErg, new CaloriesTarget(calories));
 
-    private static WorkoutSegment Run(int meters) => new(new ManualActivity("Correr"), new DistanceTarget(Distance.FromMeters(meters)));
+    private static WorkoutSegment Run(int meters) => new(new ManualActivity(AppResources.ActivityRun), new DistanceTarget(Distance.FromMeters(meters)));
 }
