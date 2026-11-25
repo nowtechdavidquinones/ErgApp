@@ -29,6 +29,9 @@ public sealed class Pm5ErgConnectorTests
     private readonly ICharacteristic _additionalStatus2 = Substitute.For<ICharacteristic>();
     private readonly ICharacteristic _summary = Substitute.For<ICharacteristic>();
     private readonly ICharacteristic _control = Substitute.For<ICharacteristic>();
+    private readonly IService _deviceInformation = Substitute.For<IService>();
+    private readonly ICharacteristic _firmware = Substitute.For<ICharacteristic>();
+    private readonly ICharacteristic _machineType = Substitute.For<ICharacteristic>();
 
     public Pm5ErgConnectorTests()
     {
@@ -43,6 +46,9 @@ public sealed class Pm5ErgConnectorTests
         _rowingService.GetCharacteristicAsync(Pm5Uuids.AdditionalStrokeData, Arg.Any<CancellationToken>()).Returns(_strokeData);
         _rowingService.GetCharacteristicAsync(Pm5Uuids.SampleRate, Arg.Any<CancellationToken>()).Returns(_sampleRate);
         _additionalStatus.CanRead.Returns(true);
+        _device.GetServiceAsync(Pm5Uuids.DeviceInformationService, Arg.Any<CancellationToken>()).Returns(_deviceInformation);
+        _deviceInformation.GetCharacteristicAsync(Pm5Uuids.FirmwareRevision, Arg.Any<CancellationToken>()).Returns(_firmware);
+        _deviceInformation.GetCharacteristicAsync(Pm5Uuids.ErgMachineType, Arg.Any<CancellationToken>()).Returns(_machineType);
         MachineReportsType(Pm5ErgMachineType.StaticSki);
     }
 
@@ -95,6 +101,40 @@ public sealed class Pm5ErgConnectorTests
         await Assert.ThrowsAsync<Pm5ProtocolException>(() => Connector().ConnectAsync(s_erg, null, CancellationToken.None));
 
         await _adapter.Received(1).DisconnectDeviceAsync(_device, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ConnectAsync_WithTheMachineTypeCharacteristic_UsesItBeforeAnythingElse()
+    {
+        _machineType.CanRead.Returns(true);
+        _machineType.ReadAsync(Arg.Any<CancellationToken>()).Returns(([(byte)Pm5ErgMachineType.Bike], 0));
+
+        await using IErgConnection connection = await Connector().ConnectAsync(s_erg, MachineType.RowErg, CancellationToken.None);
+
+        Assert.Equal(MachineType.BikeErg, connection.Machine);
+        await _additionalStatus.DidNotReceive().ReadAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ConnectAsync_WhenOnlyTheFirmwareCanBeRead_TellsTheMachineFromItsNumber()
+    {
+        _additionalStatus.CanRead.Returns(false);
+        _firmware.CanRead.Returns(true);
+        _firmware.ReadAsync(Arg.Any<CancellationToken>()).Returns(("336.067\0"u8.ToArray(), 0));
+
+        await using IErgConnection connection = await Connector().ConnectAsync(s_erg, MachineType.RowErg, CancellationToken.None);
+
+        Assert.Equal(MachineType.BikeErg, connection.Machine);
+    }
+
+    [Fact]
+    public async Task ConnectAsync_WhenReadingTheDeviceInformationFails_StillConnects()
+    {
+        _device.GetServiceAsync(Pm5Uuids.DeviceInformationService, Arg.Any<CancellationToken>()).ThrowsAsync(new InvalidOperationException("Not supported."));
+
+        await using IErgConnection connection = await Connector().ConnectAsync(s_erg, MachineType.RowErg, CancellationToken.None);
+
+        Assert.Equal(MachineType.SkiErg, connection.Machine);
     }
 
     [Fact]
