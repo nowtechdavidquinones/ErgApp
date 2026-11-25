@@ -13,6 +13,8 @@ scroll_down() { adb shell input swipe 540 1900 540 700 400; sleep 1; }
 scroll_to_top() { for _ in 1 2 3 4; do adb shell input swipe 540 700 540 2000 300; done; sleep 1; }
 hide_keyboard() { if adb shell dumpsys input_method | grep -q "mInputShown=true"; then adb shell input keyevent KEYCODE_BACK; sleep 1; fi; }
 type_amount() { tap "$1"; adb shell input keyevent KEYCODE_MOVE_END; for _ in 1 2 3 4 5; do adb shell input keyevent KEYCODE_DEL; done; adb shell input text "$2"; hide_keyboard; }
+tap_or_scroll() { dismiss_system_dialogs; python3 .github/scripts/tap_text.py "$1" >> "$out/taps.txt" 2>&1 || { scroll_down; tap "$1"; }; sleep 1; }
+choose_language() { tap "$1"; tap_or_scroll "$2"; sleep 3; }
 add_segment() { tap "+ Tramo"; tap "$1"; type_amount "500" "$2"; tap "Añadir"; }
 
 adb shell cmd uimode night yes
@@ -26,6 +28,10 @@ adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1
 sleep 1
 adb exec-out screencap -p > "$out/00-pantalla-de-inicio.png"
 sleep 20
+shot 01-home-en-ingles
+choose_language "Settings" "Castellano"
+shot 01a-ajustes-idioma
+tap "Inicio"
 shot 01-inicio
 scroll_down
 shot 01b-inicio-plantillas
@@ -77,5 +83,12 @@ tap "Inicio"
 shot 13-inicio-claro
 tap "Entrenar"
 shot 14-entrenar-claro
+
+choose_language "Ajustes" "Català"
+shot 15-inici-en-catala
+choose_language "Ajustos" "Français"
+shot 16-accueil-en-francais
+tap "Réglages"
+shot 17-reglages-en-francais
 
 adb logcat -d -b crash > "$out/crash-log.txt" || true
