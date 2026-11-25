@@ -28,7 +28,7 @@ public sealed partial class HistoryViewModel(ICompletedWorkoutRepository reposit
                 Items.Add(new HistoryItemViewModel(workout));
             }
 
-            Status = Items.Count == 0 ? AppResources.HistoryEmpty : Localized.Format(AppResources.HistoryCount, Items.Count);
+            Status = Items.Count == 0 ? AppResources.HistoryEmpty : Items.Count == 1 ? AppResources.HistoryCountOne : Localized.Format(AppResources.HistoryCount, Items.Count);
         }
         catch (Exception exception) when (exception is not OperationCanceledException and not OutOfMemoryException)
         {
