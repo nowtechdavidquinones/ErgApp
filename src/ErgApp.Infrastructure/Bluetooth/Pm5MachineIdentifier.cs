@@ -1,6 +1,7 @@
 using System.Text;
 
 using ErgApp.Concept2.Bluetooth;
+using ErgApp.Concept2.Csafe;
 using ErgApp.Domain.Machines;
 
 using Microsoft.Extensions.Logging;
@@ -11,13 +12,23 @@ namespace ErgApp.Infrastructure.Bluetooth;
 
 /// <summary>
 /// Finds out which machine a PM5 is attached to, trying every source a firmware may offer:
-/// the machine type characteristic, the machine type at the end of the additional status, and the firmware number.
+/// first the CSAFE command the specification gives for every firmware, then the machine type characteristic,
+/// the machine type at the end of the additional status and the firmware number.
 /// None of them is required, because each depends on the firmware version.
 /// </summary>
 internal sealed partial class Pm5MachineIdentifier(ILogger logger)
 {
-    public async Task<MachineType?> IdentifyAsync(IDevice device, ICharacteristic additionalStatus, string serialNumber, CancellationToken cancellationToken)
+    private static readonly TimeSpan s_answerTimeout = TimeSpan.FromSeconds(2);
+
+    public async Task<MachineType?> IdentifyAsync(IDevice device, Pm5Characteristics characteristics, string serialNumber, CancellationToken cancellationToken)
     {
+        if (await AskMachineTypeAsync(characteristics, serialNumber, cancellationToken) is MachineType fromCommand)
+        {
+            LogIdentified(logger, serialNumber, fromCommand, "answer to the machine type command");
+            await LogFirmwareAsync(device, serialNumber, cancellationToken);
+            return fromCommand;
+        }
+
         IService? deviceInformation = await TryAsync(() => device.GetServiceAsync(Pm5Uuids.DeviceInformationService, cancellationToken), serialNumber, "device information");
         string? firmware = await ReadFirmwareAsync(deviceInformation, serialNumber, cancellationToken);
         if (firmware is not null)
@@ -31,7 +42,7 @@ internal sealed partial class Pm5MachineIdentifier(ILogger logger)
             return fromCharacteristic;
         }
 
-        if (await ReadMachineTypeFromStatusAsync(additionalStatus, serialNumber, cancellationToken) is MachineType fromStatus)
+        if (await ReadMachineTypeFromStatusAsync(characteristics.AdditionalStatus, serialNumber, cancellationToken) is MachineType fromStatus)
         {
             LogIdentified(logger, serialNumber, fromStatus, "additional status");
             return fromStatus;
@@ -45,6 +56,35 @@ internal sealed partial class Pm5MachineIdentifier(ILogger logger)
 
         LogNotIdentified(logger, serialNumber);
         return null;
+    }
+
+    private async Task<MachineType?> AskMachineTypeAsync(Pm5Characteristics characteristics, string serialNumber, CancellationToken cancellationToken)
+    {
+        if (characteristics.ControlTransmit is not ICharacteristic transmit)
+        {
+            return null;
+        }
+
+        byte[]? answer = await TryAsync(
+            () => Pm5CommandExchange.AskAsync(characteristics.ControlReceive, transmit, Pm5MachineTypeQuery.Request(), s_answerTimeout, cancellationToken),
+            serialNumber,
+            "machine type command");
+        if (answer is null)
+        {
+            LogNoAnswer(logger, serialNumber);
+            return null;
+        }
+
+        return Pm5MachineTypeQuery.TryReadAnswer(answer, out byte machineType) ? ToMachine((Pm5ErgMachineType)machineType, serialNumber) : null;
+    }
+
+    private async Task LogFirmwareAsync(IDevice device, string serialNumber, CancellationToken cancellationToken)
+    {
+        IService? deviceInformation = await TryAsync(() => device.GetServiceAsync(Pm5Uuids.DeviceInformationService, cancellationToken), serialNumber, "device information");
+        if (await ReadFirmwareAsync(deviceInformation, serialNumber, cancellationToken) is string firmware)
+        {
+            LogFirmware(logger, serialNumber, firmware);
+        }
     }
 
     private async Task<string?> ReadFirmwareAsync(IService? deviceInformation, string serialNumber, CancellationToken cancellationToken)
@@ -124,6 +164,9 @@ internal sealed partial class Pm5MachineIdentifier(ILogger logger)
             return default!;
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "PM5 {SerialNumber} did not answer the machine type command; trying the other ways.")]
+    private static partial void LogNoAnswer(ILogger logger, string serialNumber);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "PM5 {SerialNumber} runs firmware {Firmware}.")]
     private static partial void LogFirmware(ILogger logger, string serialNumber, string firmware);

@@ -52,7 +52,7 @@ public sealed partial class Pm5ErgConnector(
     private async Task<Pm5ErgConnection> PrepareConnectionAsync(IDevice device, string serialNumber, MachineType? expectedMachine, CancellationToken cancellationToken)
     {
         Pm5Characteristics characteristics = await Pm5DeviceSetup.PrepareAsync(device, serialNumber, cancellationToken);
-        MachineType? reportedMachine = await new Pm5MachineIdentifier(_logger).IdentifyAsync(device, characteristics.AdditionalStatus, serialNumber, cancellationToken);
+        MachineType? reportedMachine = await new Pm5MachineIdentifier(_logger).IdentifyAsync(device, characteristics, serialNumber, cancellationToken);
         MachineType machine = reportedMachine
             ?? expectedMachine
             ?? throw new Pm5ProtocolException($"PM5 {serialNumber} does not say which machine it is.");

@@ -1,5 +1,6 @@
 using ErgApp.Application.Ergs;
 using ErgApp.Concept2.Bluetooth;
+using ErgApp.Concept2.Csafe;
 using ErgApp.Domain.Machines;
 using ErgApp.Infrastructure.Bluetooth;
 
@@ -10,6 +11,7 @@ using NSubstitute.ExceptionExtensions;
 
 using Plugin.BLE.Abstractions;
 using Plugin.BLE.Abstractions.Contracts;
+using Plugin.BLE.Abstractions.EventArgs;
 
 namespace ErgApp.Infrastructure.Tests.Bluetooth;
 
@@ -45,6 +47,7 @@ public sealed class Pm5ErgConnectorTests
         _rowingService.GetCharacteristicAsync(Pm5Uuids.AdditionalStatus, Arg.Any<CancellationToken>()).Returns(_additionalStatus);
         _rowingService.GetCharacteristicAsync(Pm5Uuids.AdditionalStrokeData, Arg.Any<CancellationToken>()).Returns(_strokeData);
         _rowingService.GetCharacteristicAsync(Pm5Uuids.SampleRate, Arg.Any<CancellationToken>()).Returns(_sampleRate);
+        _controlService.GetCharacteristicAsync(Pm5Uuids.ControlTransmit, Arg.Any<CancellationToken>()).Returns((ICharacteristic?)null);
         _additionalStatus.CanRead.Returns(true);
         _device.GetServiceAsync(Pm5Uuids.DeviceInformationService, Arg.Any<CancellationToken>()).Returns(_deviceInformation);
         _deviceInformation.GetCharacteristicAsync(Pm5Uuids.FirmwareRevision, Arg.Any<CancellationToken>()).Returns(_firmware);
@@ -101,6 +104,25 @@ public sealed class Pm5ErgConnectorTests
         await Assert.ThrowsAsync<Pm5ProtocolException>(() => Connector().ConnectAsync(s_erg, null, CancellationToken.None));
 
         await _adapter.Received(1).DisconnectDeviceAsync(_device, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ConnectAsync_WhenThePm5AnswersTheMachineTypeCommand_UsesTheAnswerFirst()
+    {
+        ICharacteristic transmit = Substitute.For<ICharacteristic>();
+        _controlService.GetCharacteristicAsync(Pm5Uuids.ControlTransmit, Arg.Any<CancellationToken>()).Returns(transmit);
+        _control.WriteAsync(Arg.Is<byte[]>(frame => frame.SequenceEqual(Pm5MachineTypeQuery.Request())), Arg.Any<CancellationToken>())
+            .Returns(_ =>
+            {
+                transmit.Value.Returns(CsafeFrame.Build([0x81, 0x7E, 0x03, 0xED, 0x01, (byte)Pm5ErgMachineType.Bike]));
+                transmit.ValueUpdated += Raise.EventWith(transmit, new CharacteristicUpdatedEventArgs(transmit));
+                return 0;
+            });
+
+        await using IErgConnection connection = await Connector().ConnectAsync(s_erg, MachineType.RowErg, CancellationToken.None);
+
+        Assert.Equal(MachineType.BikeErg, connection.Machine);
+        await _additionalStatus.DidNotReceive().ReadAsync(Arg.Any<CancellationToken>());
     }
 
     [Fact]
