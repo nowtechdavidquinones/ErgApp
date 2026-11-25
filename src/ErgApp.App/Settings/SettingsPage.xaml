@@ -48,6 +48,8 @@
                     <Label Text="{x:Static strings:AppResources.SimulatedMachinesHint}" Style="{StaticResource Hint}" />
                     <Button Text="{x:Static strings:AppResources.TestPm5}" Style="{StaticResource SecondaryButton}" Command="{Binding TestPm5Command}" Margin="0,8,0,0" />
                     <Label Text="{x:Static strings:AppResources.TestPm5Hint}" Style="{StaticResource Hint}" />
+                    <Button Text="{x:Static strings:AppResources.DiagnosticsTitle}" Style="{StaticResource SecondaryButton}" Command="{Binding OpenDiagnosticsCommand}" Margin="0,8,0,0" />
+                    <Label Text="{x:Static strings:AppResources.DiagnosticsHint}" Style="{StaticResource Hint}" />
                 </VerticalStackLayout>
             </Border>
 

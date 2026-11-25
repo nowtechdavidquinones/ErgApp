@@ -87,6 +87,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
     {
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _isDisposed) == 1, this);
         byte[] frame = Pm5SegmentProgram.For(target);
+        LogProgrammingSegment(_logger, SerialNumber, target);
         await WriteControlAsync(frame, cancellationToken);
         lock (_messagesLock)
         {
@@ -213,6 +214,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
             Pm5Characteristics characteristics = await WaitUntilConnectedAsync(cancellationToken);
             try
             {
+                LogFrameSent(_logger, SerialNumber, new Pm5Bytes(frame));
                 await characteristics.ControlReceive.WriteAsync(frame, cancellationToken);
                 return;
             }
@@ -227,7 +229,9 @@ public sealed partial class Pm5ErgConnection : IErgConnection
     {
         try
         {
-            HandleMessage(args.Characteristic.Id, args.Characteristic.Value ?? []);
+            byte[] payload = args.Characteristic.Value ?? [];
+            LogMessageReceived(_logger, SerialNumber, new Pm5CharacteristicName(args.Characteristic.Id), new Pm5Bytes(payload));
+            HandleMessage(args.Characteristic.Id, payload);
         }
         catch (Pm5ProtocolException exception)
         {
@@ -483,6 +487,15 @@ public sealed partial class Pm5ErgConnection : IErgConnection
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "A command to PM5 {SerialNumber} was cut by a lost link; it will be sent again after reconnecting.")]
     private static partial void LogWriteInterrupted(ILogger logger, string serialNumber, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Programming {Target} on PM5 {SerialNumber}.")]
+    private static partial void LogProgrammingSegment(ILogger logger, string serialNumber, SegmentTarget target);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "→ PM5 {SerialNumber}: {Frame}")]
+    private static partial void LogFrameSent(ILogger logger, string serialNumber, Pm5Bytes frame);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "← PM5 {SerialNumber} {Characteristic}: {Payload}")]
+    private static partial void LogMessageReceived(ILogger logger, string serialNumber, Pm5CharacteristicName characteristic, Pm5Bytes payload);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Gave up reconnecting to PM5 {SerialNumber}.")]
     private static partial void LogReconnectionAbandoned(ILogger logger, string serialNumber);

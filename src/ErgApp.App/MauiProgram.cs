@@ -1,10 +1,12 @@
 ﻿using ErgApp.App.Composition;
+using ErgApp.App.Diagnostics;
 using ErgApp.App.ErgTest;
 using ErgApp.App.History;
 using ErgApp.App.Home;
 using ErgApp.App.Navigation;
 using ErgApp.App.Settings;
 using ErgApp.App.Workout;
+using ErgApp.Infrastructure.Diagnostics;
 
 using Microsoft.Extensions.Logging;
 
@@ -24,6 +26,15 @@ public static class MauiProgram
                 fonts.AddFont("BarlowCondensed-ExtraBold.ttf", "BarlowCondensedExtraBold");
                 fonts.AddFont("BarlowCondensed-BlackItalic.ttf", "BarlowCondensedBlackItalic");
             });
+
+        DiagnosticLog diagnosticLog = StartDiagnosticLog();
+        builder.Services.AddSingleton(diagnosticLog);
+        builder.Logging.SetMinimumLevel(LogLevel.Debug);
+        builder.Logging.AddProvider(new DiagnosticLoggerProvider(diagnosticLog));
+        builder.Services.AddSingleton(Share.Default);
+        builder.Services.AddSingleton(FileSystem.Current);
+        builder.Services.AddTransient<DiagnosticsViewModel>();
+        builder.Services.AddTransient<DiagnosticsPage>();
 
         builder.Services.AddErgBluetooth();
         builder.Services.AddErgWorkouts();
@@ -54,5 +65,21 @@ public static class MauiProgram
 #endif
 
         return builder.Build();
+    }
+
+    private static DiagnosticLog StartDiagnosticLog()
+    {
+        const string category = "ErgApp.App";
+        DiagnosticLog log = new(new DiagnosticLogOptions(Path.Combine(FileSystem.AppDataDirectory, "diagnostic.log")), TimeProvider.System);
+        log.Write(
+            LogLevel.Information,
+            category,
+            $"Thre3ways {AppInfo.Current.VersionString} ({AppInfo.Current.BuildString}) on {DeviceInfo.Current.Platform} {DeviceInfo.Current.VersionString}, {DeviceInfo.Current.Manufacturer} {DeviceInfo.Current.Model}",
+            null);
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+            log.Write(LogLevel.Critical, category, "Unhandled exception; the app is closing.", args.ExceptionObject as Exception);
+        TaskScheduler.UnobservedTaskException += (_, args) =>
+            log.Write(LogLevel.Error, category, "Unobserved task exception.", args.Exception);
+        return log;
     }
 }

@@ -8,7 +8,10 @@ internal sealed record Pm5Characteristics(
     ICharacteristic AdditionalStatus2,
     ICharacteristic AdditionalStrokeData,
     ICharacteristic EndOfWorkoutSummary,
-    ICharacteristic ControlReceive)
+    ICharacteristic ControlReceive,
+    ICharacteristic? ControlTransmit = null)
 {
-    public IReadOnlyList<ICharacteristic> Notifying => [GeneralStatus, AdditionalStatus, AdditionalStatus2, AdditionalStrokeData, EndOfWorkoutSummary];
+    public IReadOnlyList<ICharacteristic> Notifying => ControlTransmit is null
+        ? [GeneralStatus, AdditionalStatus, AdditionalStatus2, AdditionalStrokeData, EndOfWorkoutSummary]
+        : [GeneralStatus, AdditionalStatus, AdditionalStatus2, AdditionalStrokeData, EndOfWorkoutSummary, ControlTransmit];
 }

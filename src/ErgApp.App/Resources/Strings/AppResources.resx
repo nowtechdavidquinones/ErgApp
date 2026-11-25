@@ -177,4 +177,11 @@
   <data name="AmrapRepeat" xml:space="preserve"><value>Then back to 1, again and again until the time is up.</value></data>
   <data name="StepRound" xml:space="preserve"><value>{0} · round {1} of {2}</value></data>
   <data name="RoundTitle" xml:space="preserve"><value>Round</value></data>
+  <data name="DiagnosticsTitle" xml:space="preserve"><value>Diagnostic log</value></data>
+  <data name="DiagnosticsHint" xml:space="preserve"><value>Everything that happens between the app and the PM5s. If something fails, share it so it can be checked.</value></data>
+  <data name="DiagnosticsShare" xml:space="preserve"><value>Share</value></data>
+  <data name="DiagnosticsRefresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="DiagnosticsClear" xml:space="preserve"><value>Clear</value></data>
+  <data name="DiagnosticsEmpty" xml:space="preserve"><value>Nothing recorded yet.</value></data>
+  <data name="DiagnosticsShareTitle" xml:space="preserve"><value>Thre3ways diagnostic log</value></data>
 </root>

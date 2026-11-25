@@ -15,6 +15,8 @@ using ErgApp.Domain.Measures;
 using ErgApp.Domain.Results;
 using ErgApp.Domain.Workouts;
 
+using Microsoft.Extensions.Logging;
+
 namespace ErgApp.App.Workout;
 
 public sealed partial class WorkoutViewModel : ObservableObject
@@ -27,6 +29,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
     private readonly RunWorkout _runWorkout;
     private readonly INavigator _navigator;
     private readonly IWorkoutFeedback _feedback;
+    private readonly ILogger<WorkoutViewModel> _logger;
     private readonly Dictionary<MachineType, DiscoveredErg> _chosenErgs = [];
     private readonly SortedSet<string> _reconnectingErgs = [];
 
@@ -36,8 +39,10 @@ public sealed partial class WorkoutViewModel : ObservableObject
         IBluetoothReadiness bluetoothReadiness,
         TimeProvider timeProvider,
         INavigator navigator,
-        IWorkoutFeedback feedback)
+        IWorkoutFeedback feedback,
+        ILogger<WorkoutViewModel> logger)
     {
+        _logger = logger;
         _scanner = scanner;
         _bluetoothReadiness = bluetoothReadiness;
         _timeProvider = timeProvider;
@@ -148,19 +153,32 @@ public sealed partial class WorkoutViewModel : ObservableObject
         ConnectionNotice = string.Empty;
         _reconnectingErgs.Clear();
         Status = AppResources.ConnectingMachines;
+        LogWorkoutStarting(_logger, plan.Segments.Count);
+        foreach ((MachineType machine, DiscoveredErg erg) in selectedErgs)
+        {
+            LogErgChosen(_logger, machine, erg.SerialNumber);
+        }
+
         string outcome;
         try
         {
             CompletedWorkout workout = await _runWorkout.ExecuteAsync(plan, selectedErgs, new WorkoutObservers(progress, connectionChanges, liveSamples), cancellationToken);
             outcome = AppResources.WorkoutSaved;
+            LogWorkoutSaved(_logger, workout.Results.Count);
             Summary.Show(workout);
         }
         catch (WorkoutPreparationException exception)
         {
-            outcome = Localized.Format(AppResources.CouldNotConnect, string.Join(", ", exception.Failures.Select(failure => $"{failure.Machine} {failure.Erg.SerialNumber}")));
+            foreach (ErgConnectionFailure failure in exception.Failures)
+            {
+                LogConnectionFailed(_logger, failure.Machine, failure.Erg.SerialNumber, failure.Cause);
+            }
+
+            outcome = Localized.Format(AppResources.CouldNotConnect, string.Join(", ", exception.Failures.Select(failure => $"{failure.Machine} {failure.Erg.SerialNumber} ({failure.Cause.Message})")));
         }
         catch (WorkoutInterruptedException exception)
         {
+            LogWorkoutInterrupted(_logger, exception);
             string lost = Localized.Format(AppResources.MachineLost, exception.ConnectionLost.Machine, exception.ConnectionLost.SerialNumber);
             outcome = exception.IncompleteWorkout is CompletedWorkout incomplete
                 ? Localized.Format(AppResources.SavedIncomplete, lost, incomplete.Results.Count, exception.Plan.Segments.Count)
@@ -173,9 +191,11 @@ public sealed partial class WorkoutViewModel : ObservableObject
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             outcome = AppResources.WorkoutCancelled;
+            LogWorkoutCancelled(_logger);
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
+            LogWorkoutFailed(_logger, exception);
             outcome = Localized.Format(AppResources.WorkoutFailed, exception.Message);
         }
         finally
@@ -291,4 +311,25 @@ public sealed partial class WorkoutViewModel : ObservableObject
             ? Localized.Format(AppResources.Reconnecting, string.Join(", ", _reconnectingErgs))
             : change.State == ErgConnectionState.Connected ? Localized.Format(AppResources.Reconnected, erg) : string.Empty;
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Starting a workout of {SegmentCount} segments.")]
+    private static partial void LogWorkoutStarting(ILogger logger, int segmentCount);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "{Machine} on PM5 {SerialNumber}.")]
+    private static partial void LogErgChosen(ILogger logger, MachineType machine, string serialNumber);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Workout saved with {ResultCount} results.")]
+    private static partial void LogWorkoutSaved(ILogger logger, int resultCount);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not connect {Machine} {SerialNumber}.")]
+    private static partial void LogConnectionFailed(ILogger logger, MachineType machine, string serialNumber, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The workout was interrupted.")]
+    private static partial void LogWorkoutInterrupted(ILogger logger, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "The workout was cancelled.")]
+    private static partial void LogWorkoutCancelled(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "The workout failed.")]
+    private static partial void LogWorkoutFailed(ILogger logger, Exception exception);
 }

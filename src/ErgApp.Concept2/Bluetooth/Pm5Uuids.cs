@@ -16,6 +16,8 @@ public static class Pm5Uuids
     public static readonly Guid AdditionalStrokeData = For(0x0036);
     public static readonly Guid EndOfWorkoutSummary = For(0x0039);
 
+    public static string ShortName(Guid id) => id.ToString("D", CultureInfo.InvariantCulture)[4..8].ToUpperInvariant();
+
     public static Guid For(ushort shortId)
     {
         return Guid.Parse(string.Create(CultureInfo.InvariantCulture, $"CE06{shortId:X4}-43E5-11E4-916C-0800200C9A66"));
