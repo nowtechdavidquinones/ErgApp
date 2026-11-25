@@ -17,7 +17,8 @@ internal static class Pm5DeviceSetup
             await RequiredCharacteristicAsync(rowingService, Pm5Uuids.AdditionalStatus2, serialNumber, cancellationToken),
             await RequiredCharacteristicAsync(rowingService, Pm5Uuids.AdditionalStrokeData, serialNumber, cancellationToken),
             await RequiredCharacteristicAsync(rowingService, Pm5Uuids.EndOfWorkoutSummary, serialNumber, cancellationToken),
-            await RequiredCharacteristicAsync(controlService, Pm5Uuids.ControlReceive, serialNumber, cancellationToken));
+            await RequiredCharacteristicAsync(controlService, Pm5Uuids.ControlReceive, serialNumber, cancellationToken),
+            await controlService.GetCharacteristicAsync(Pm5Uuids.ControlTransmit, cancellationToken));
         ICharacteristic sampleRate = await RequiredCharacteristicAsync(rowingService, Pm5Uuids.SampleRate, serialNumber, cancellationToken);
 
         await sampleRate.WriteAsync([(byte)Pm5SampleRate.EveryQuarterSecond], cancellationToken);

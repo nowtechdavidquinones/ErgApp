@@ -74,8 +74,19 @@ public sealed partial class Pm5ErgConnectionTests
 
         ErgSample sample = await FirstSampleAsync(connection);
         Assert.Equal(TimeSpan.FromSeconds(10), sample.ElapsedTime);
-        FakeLogRecord record = Assert.Single(_logger.Collector.GetSnapshot());
-        Assert.Equal(LogLevel.Warning, record.Level);
+        FakeLogRecord record = Assert.Single(_logger.Collector.GetSnapshot(), record => record.Level >= LogLevel.Warning);
+        Assert.Contains("malformed", record.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ReadSamplesAsync_LogsEveryMessageFromThePm5AsHexForDiagnosis()
+    {
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+
+        Notify(_generalStatus, [0x01, 0x02]);
+
+        FakeLogRecord record = Assert.Single(_logger.Collector.GetSnapshot(), record => record.Level == LogLevel.Debug);
+        Assert.Contains("0031: 0102", record.Message, StringComparison.Ordinal);
     }
 
     [Fact]
