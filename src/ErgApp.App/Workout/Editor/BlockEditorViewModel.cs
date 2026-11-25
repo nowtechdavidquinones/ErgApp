@@ -26,7 +26,7 @@ public sealed partial class BlockEditorViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(Title))]
     public partial int Number { get; internal set; }
 
-    public string Title => Localized.Format(AppResources.BlockTitle, Number);
+    public string Title => ShowsRounds ? Localized.Format(AppResources.BlockTitle, Number) : AppResources.RoundTitle;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RoundsText))]
@@ -36,6 +36,7 @@ public sealed partial class BlockEditorViewModel : ObservableObject
     public string RoundsText => Rounds == 1 ? AppResources.OneRound : Localized.Format(AppResources.Rounds, Rounds);
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Title))]
     public partial bool ShowsRounds { get; internal set; }
 
     [ObservableProperty]

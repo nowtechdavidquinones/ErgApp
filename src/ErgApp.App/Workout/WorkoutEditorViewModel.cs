@@ -74,6 +74,11 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
             }
 
             IsAmrap = plan.IsAmrap;
+            if (IsAmrap)
+            {
+                MergeIntoOneRound();
+            }
+
             TimeCapMinutesText = plan.Scoring.TimeCap is TimeSpan cap ? cap.TotalMinutes.ToString("0", CultureInfo.CurrentCulture) : string.Empty;
             CountTransitions = plan.TransitionTiming == TransitionTiming.Included;
         }
@@ -129,7 +134,23 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
     private void ChooseAmrap()
     {
         IsAmrap = true;
+        MergeIntoOneRound();
         Rebuild();
+    }
+
+    private void MergeIntoOneRound()
+    {
+        if (Blocks.Count < 2)
+        {
+            return;
+        }
+
+        List<WorkoutSegment> segments = [.. Blocks.SelectMany(block => block.Segments.Select(item => item.Segment))];
+        ((IBlockHost)this).StopComposing();
+        Blocks.Clear();
+        BlockEditorViewModel round = new(this);
+        round.Fill(segments, rounds: 1);
+        Blocks.Add(round);
     }
 
     [RelayCommand]

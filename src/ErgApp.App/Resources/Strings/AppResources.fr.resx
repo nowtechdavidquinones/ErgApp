@@ -176,4 +176,5 @@
   <data name="StepLine" xml:space="preserve"><value>{0}. {1}</value></data>
   <data name="AmrapRepeat" xml:space="preserve"><value>Puis retour au 1, encore et encore jusqu'à la fin du temps.</value></data>
   <data name="StepRound" xml:space="preserve"><value>{0} · tour {1} sur {2}</value></data>
+  <data name="RoundTitle" xml:space="preserve"><value>Tour</value></data>
 </root>
