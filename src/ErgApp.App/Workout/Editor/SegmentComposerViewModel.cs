@@ -78,6 +78,12 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
             return false;
         }
 
+        problem = MachineLimitProblem(activity, target);
+        if (problem is not null)
+        {
+            return false;
+        }
+
         segment = new WorkoutSegment(activity, target);
         return true;
     }
@@ -157,6 +163,21 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
                 };
                 return false;
         }
+    }
+
+    private static string? MachineLimitProblem(SegmentActivity activity, SegmentTarget target)
+    {
+        if (activity is not ErgActivity { Machine: MachineType machine } || ErgTargetLimits.Allows(machine, target))
+        {
+            return null;
+        }
+
+        return target switch
+        {
+            TimeTarget => AppResources.ProblemMachineTime,
+            CaloriesTarget => Localized.Format(AppResources.ProblemMachineCalories, ErgTargetLimits.MaximumCalories),
+            _ => Localized.Format(AppResources.ProblemMachineMeters, ErgTargetLimits.MinimumMeters, ErgTargetLimits.MaximumMetersOn(machine)),
+        };
     }
 
     private static bool TryReadDuration(string text, out TimeSpan duration)

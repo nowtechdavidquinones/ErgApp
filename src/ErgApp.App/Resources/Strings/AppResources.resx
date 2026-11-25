@@ -184,4 +184,7 @@
   <data name="DiagnosticsClear" xml:space="preserve"><value>Clear</value></data>
   <data name="DiagnosticsEmpty" xml:space="preserve"><value>Nothing recorded yet.</value></data>
   <data name="DiagnosticsShareTitle" xml:space="preserve"><value>Thre3ways diagnostic log</value></data>
+  <data name="ProblemMachineMeters" xml:space="preserve"><value>On a Concept2 machine, between {0} and {1} m.</value></data>
+  <data name="ProblemMachineTime" xml:space="preserve"><value>On a Concept2 machine, between 0:20 and 9:59:59.</value></data>
+  <data name="ProblemMachineCalories" xml:space="preserve"><value>On a Concept2 machine, up to {0} calories.</value></data>
 </root>
