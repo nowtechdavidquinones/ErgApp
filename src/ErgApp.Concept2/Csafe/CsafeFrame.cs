@@ -35,6 +35,60 @@ public static class CsafeFrame
         return [.. frame];
     }
 
+    /// <summary>Takes the contents out of a frame: removes the flags and the byte stuffing and checks the checksum.</summary>
+    public static bool TryOpen(ReadOnlySpan<byte> frame, out byte[] contents)
+    {
+        contents = [];
+        int start = frame.IndexOf(StartFlag);
+        if (start < 0)
+        {
+            return false;
+        }
+
+        int stop = frame[(start + 1)..].IndexOf(StopFlag);
+        if (stop < 0)
+        {
+            return false;
+        }
+
+        ReadOnlySpan<byte> stuffed = frame.Slice(start + 1, stop);
+        List<byte> unstuffed = new(stuffed.Length);
+        for (int index = 0; index < stuffed.Length; index++)
+        {
+            if (stuffed[index] != StuffingFlag)
+            {
+                unstuffed.Add(stuffed[index]);
+                continue;
+            }
+
+            if (++index >= stuffed.Length || stuffed[index] > LastReservedByte - FirstReservedByte)
+            {
+                return false;
+            }
+
+            unstuffed.Add((byte)(stuffed[index] + FirstReservedByte));
+        }
+
+        if (unstuffed.Count < 2)
+        {
+            return false;
+        }
+
+        byte checksum = 0;
+        for (int index = 0; index < unstuffed.Count - 1; index++)
+        {
+            checksum ^= unstuffed[index];
+        }
+
+        if (checksum != unstuffed[^1])
+        {
+            return false;
+        }
+
+        contents = [.. unstuffed.Take(unstuffed.Count - 1)];
+        return true;
+    }
+
     private static void AppendStuffed(List<byte> frame, byte value)
     {
         if (value is >= FirstReservedByte and <= LastReservedByte)
