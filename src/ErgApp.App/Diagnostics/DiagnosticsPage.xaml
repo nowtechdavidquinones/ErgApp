@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
+             xmlns:diagnostics="clr-namespace:ErgApp.App.Diagnostics"
+             x:Class="ErgApp.App.Diagnostics.DiagnosticsPage"
+             x:DataType="diagnostics:DiagnosticsViewModel"
+             Shell.NavBarIsVisible="True"
+             Title="{x:Static strings:AppResources.DiagnosticsTitle}">
+
+    <Grid Padding="20,24,20,16" RowSpacing="14" RowDefinitions="Auto,Auto,Auto,*">
+
+        <Label Grid.Row="0" Text="{x:Static strings:AppResources.DiagnosticsTitle}" Style="{StaticResource ScreenTitle}" />
+        <Label Grid.Row="1" Text="{x:Static strings:AppResources.DiagnosticsHint}" Style="{StaticResource Hint}" />
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,*,*" ColumnSpacing="8">
+            <Button Grid.Column="0" Text="{x:Static strings:AppResources.DiagnosticsShare}" Command="{Binding ShareCommand}" />
+            <Button Grid.Column="1" Text="{x:Static strings:AppResources.DiagnosticsRefresh}" Style="{StaticResource SecondaryButton}" Command="{Binding RefreshCommand}" />
+            <Button Grid.Column="2" Text="{x:Static strings:AppResources.DiagnosticsClear}" Style="{StaticResource SecondaryButton}" Command="{Binding ClearCommand}" />
+        </Grid>
+
+        <Border Grid.Row="3" Style="{StaticResource Card}" Padding="12">
+            <Grid>
+                <Label Text="{x:Static strings:AppResources.DiagnosticsEmpty}" Style="{StaticResource Hint}" IsVisible="{Binding IsEmpty}" />
+                <CollectionView ItemsSource="{Binding Lines}" ItemsUpdatingScrollMode="KeepLastItemInView">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <Label Text="{Binding .}" FontFamily="monospace" FontSize="11" LineBreakMode="CharacterWrap" Margin="0,0,0,4" />
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Grid>
+        </Border>
+
+    </Grid>
+</ContentPage>

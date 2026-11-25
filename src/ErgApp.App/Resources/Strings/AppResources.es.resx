@@ -177,4 +177,11 @@
   <data name="AmrapRepeat" xml:space="preserve"><value>Y vuelta al 1, una y otra vez hasta que se acabe el tiempo.</value></data>
   <data name="StepRound" xml:space="preserve"><value>{0} · vuelta {1} de {2}</value></data>
   <data name="RoundTitle" xml:space="preserve"><value>Ronda</value></data>
+  <data name="DiagnosticsTitle" xml:space="preserve"><value>Registro de diagnóstico</value></data>
+  <data name="DiagnosticsHint" xml:space="preserve"><value>Todo lo que pasa entre la app y los PM5. Si algo falla, compártelo para poder revisarlo.</value></data>
+  <data name="DiagnosticsShare" xml:space="preserve"><value>Compartir</value></data>
+  <data name="DiagnosticsRefresh" xml:space="preserve"><value>Actualizar</value></data>
+  <data name="DiagnosticsClear" xml:space="preserve"><value>Borrar</value></data>
+  <data name="DiagnosticsEmpty" xml:space="preserve"><value>Aún no hay nada registrado.</value></data>
+  <data name="DiagnosticsShareTitle" xml:space="preserve"><value>Registro de diagnóstico de Thre3ways</value></data>
 </root>

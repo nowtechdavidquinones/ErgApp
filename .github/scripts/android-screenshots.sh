@@ -79,6 +79,10 @@ shot 11-historial
 tap "Ajustes"
 tap "Claro"
 shot 12-ajustes-claro
+tap_or_scroll "Registro de diagnóstico"
+shot 12b-registro-diagnostico
+adb shell input keyevent KEYCODE_BACK
+sleep 1
 tap "Inicio"
 shot 13-inicio-claro
 tap "Entrenar"

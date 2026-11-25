@@ -177,4 +177,11 @@
   <data name="AmrapRepeat" xml:space="preserve"><value>I tornar a l'1, una vegada i una altra fins que s'acabi el temps.</value></data>
   <data name="StepRound" xml:space="preserve"><value>{0} · volta {1} de {2}</value></data>
   <data name="RoundTitle" xml:space="preserve"><value>Ronda</value></data>
+  <data name="DiagnosticsTitle" xml:space="preserve"><value>Registre de diagnòstic</value></data>
+  <data name="DiagnosticsHint" xml:space="preserve"><value>Tot el que passa entre l'app i els PM5. Si alguna cosa falla, comparteix-lo perquè es pugui revisar.</value></data>
+  <data name="DiagnosticsShare" xml:space="preserve"><value>Compartir</value></data>
+  <data name="DiagnosticsRefresh" xml:space="preserve"><value>Actualitzar</value></data>
+  <data name="DiagnosticsClear" xml:space="preserve"><value>Esborrar</value></data>
+  <data name="DiagnosticsEmpty" xml:space="preserve"><value>Encara no hi ha res registrat.</value></data>
+  <data name="DiagnosticsShareTitle" xml:space="preserve"><value>Registre de diagnòstic de Thre3ways</value></data>
 </root>

@@ -61,6 +61,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private Task TestPm5Async() => _navigator.GoToAsync(Routes.ErgTest);
 
+    [RelayCommand]
+    private Task OpenDiagnosticsAsync() => _navigator.GoToAsync(Routes.Diagnostics);
+
     partial void OnUsesSimulatedErgsChanged(bool value) => _simulationSettings.Choose(value);
 
     partial void OnIsSystemThemeChanged(bool value) => ApplyWhenChosen(value, AppTheme.Unspecified);

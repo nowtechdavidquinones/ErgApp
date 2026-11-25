@@ -10,4 +10,6 @@ public static class Routes
     public const string Live = "live";
     public const string Summary = "summary";
     public const string ErgTest = "ergtest";
+
+    public const string Diagnostics = "diagnostics";
 }
