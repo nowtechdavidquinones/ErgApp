@@ -110,6 +110,7 @@ public sealed class Pm5ErgConnectorTests
     public async Task ConnectAsync_WhenThePm5AnswersTheMachineTypeCommand_UsesTheAnswerFirst()
     {
         ICharacteristic transmit = Substitute.For<ICharacteristic>();
+        transmit.CanUpdate.Returns(true);
         _controlService.GetCharacteristicAsync(Pm5Uuids.ControlTransmit, Arg.Any<CancellationToken>()).Returns(transmit);
         _control.WriteAsync(Arg.Is<byte[]>(frame => frame.SequenceEqual(Pm5MachineTypeQuery.Request())), Arg.Any<CancellationToken>())
             .Returns(_ =>
@@ -123,6 +124,18 @@ public sealed class Pm5ErgConnectorTests
 
         Assert.Equal(MachineType.BikeErg, connection.Machine);
         await _additionalStatus.DidNotReceive().ReadAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ConnectAsync_WhenTheTransmitCharacteristicHasNoNotifications_ConnectsWithoutListeningToIt()
+    {
+        ICharacteristic transmit = Substitute.For<ICharacteristic>();
+        transmit.CanUpdate.Returns(false);
+        _controlService.GetCharacteristicAsync(Pm5Uuids.ControlTransmit, Arg.Any<CancellationToken>()).Returns(transmit);
+
+        await using IErgConnection connection = await Connector().ConnectAsync(s_erg, MachineType.RowErg, CancellationToken.None);
+
+        await transmit.DidNotReceive().StartUpdatesAsync(Arg.Any<CancellationToken>());
     }
 
     [Fact]

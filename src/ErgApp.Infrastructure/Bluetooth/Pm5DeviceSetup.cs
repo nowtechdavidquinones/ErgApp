@@ -18,11 +18,18 @@ internal static class Pm5DeviceSetup
             await RequiredCharacteristicAsync(rowingService, Pm5Uuids.AdditionalStrokeData, serialNumber, cancellationToken),
             await RequiredCharacteristicAsync(rowingService, Pm5Uuids.EndOfWorkoutSummary, serialNumber, cancellationToken),
             await RequiredCharacteristicAsync(controlService, Pm5Uuids.ControlReceive, serialNumber, cancellationToken),
-            await controlService.GetCharacteristicAsync(Pm5Uuids.ControlTransmit, cancellationToken));
+            await NotifyingOrNoneAsync(controlService, Pm5Uuids.ControlTransmit, cancellationToken));
         ICharacteristic sampleRate = await RequiredCharacteristicAsync(rowingService, Pm5Uuids.SampleRate, serialNumber, cancellationToken);
 
         await sampleRate.WriteAsync([(byte)Pm5SampleRate.EveryQuarterSecond], cancellationToken);
         return characteristics;
+    }
+
+    /// <summary>The specification lists the transmit characteristic as READ; it is only listened to when the PM5 offers notifications on it.</summary>
+    private static async Task<ICharacteristic?> NotifyingOrNoneAsync(IService service, Guid id, CancellationToken cancellationToken)
+    {
+        ICharacteristic? characteristic = await service.GetCharacteristicAsync(id, cancellationToken);
+        return characteristic is { CanUpdate: true } ? characteristic : null;
     }
 
     private static async Task<IService> RequiredServiceAsync(IDevice device, Guid id, string serialNumber, CancellationToken cancellationToken)
