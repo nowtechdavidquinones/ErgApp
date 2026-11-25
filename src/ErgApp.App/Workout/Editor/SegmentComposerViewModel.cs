@@ -18,17 +18,17 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
     {
         Activities =
         [
-            new(AppResources.ActivityRow, (int)ActivityKind.Row, ChooseActivity),
-            new(AppResources.ActivitySki, (int)ActivityKind.Ski, ChooseActivity),
-            new(AppResources.ActivityBike, (int)ActivityKind.Bike, ChooseActivity),
-            new(AppResources.ActivityRun, (int)ActivityKind.Run, ChooseActivity),
-            new(AppResources.ActivityOther, (int)ActivityKind.Other, ChooseActivity),
+            new(() => AppResources.ActivityRow, (int)ActivityKind.Row, ChooseActivity),
+            new(() => AppResources.ActivitySki, (int)ActivityKind.Ski, ChooseActivity),
+            new(() => AppResources.ActivityBike, (int)ActivityKind.Bike, ChooseActivity),
+            new(() => AppResources.ActivityRun, (int)ActivityKind.Run, ChooseActivity),
+            new(() => AppResources.ActivityOther, (int)ActivityKind.Other, ChooseActivity),
         ];
         Targets =
         [
-            new(AppResources.TargetMeters, (int)TargetKind.Meters, ChooseTarget),
-            new(AppResources.TargetTime, (int)TargetKind.Time, ChooseTarget),
-            new(AppResources.TargetCalories, (int)TargetKind.Calories, ChooseTarget),
+            new(() => AppResources.TargetMeters, (int)TargetKind.Meters, ChooseTarget),
+            new(() => AppResources.TargetTime, (int)TargetKind.Time, ChooseTarget),
+            new(() => AppResources.TargetCalories, (int)TargetKind.Calories, ChooseTarget),
         ];
         OtherName = string.Empty;
         AmountText = string.Empty;

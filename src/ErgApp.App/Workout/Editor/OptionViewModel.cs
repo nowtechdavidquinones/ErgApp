@@ -5,17 +5,18 @@ namespace ErgApp.App.Workout.Editor;
 
 public sealed partial class OptionViewModel : ObservableObject
 {
+    private readonly Func<string> _label;
     private readonly Action<OptionViewModel> _onChosen;
 
-    public OptionViewModel(string label, int value, Action<OptionViewModel> onChosen)
+    public OptionViewModel(Func<string> label, int value, Action<OptionViewModel> onChosen)
     {
-        Label = label;
+        _label = label;
         Value = value;
         _onChosen = onChosen;
         IsAvailable = true;
     }
 
-    public string Label { get; }
+    public string Label => _label();
 
     public int Value { get; }
 
