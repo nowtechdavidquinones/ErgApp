@@ -31,6 +31,8 @@
                         <Switch Grid.Column="1" IsToggled="{Binding UsesSimulatedErgs}" />
                     </Grid>
                     <Label Text="Al buscar PM5 aparecen un remo, un ski y una bici de mentira que hacen los tramos solos. Sirve para probar la app sin máquinas." Style="{StaticResource Hint}" />
+                    <Button Text="Probar un PM5" Style="{StaticResource SecondaryButton}" Command="{Binding TestPm5Command}" Margin="0,8,0,0" />
+                    <Label Text="Conecta un monitor y mira sus datos en directo, sin crear un entreno." Style="{StaticResource Hint}" />
                 </VerticalStackLayout>
             </Border>
 

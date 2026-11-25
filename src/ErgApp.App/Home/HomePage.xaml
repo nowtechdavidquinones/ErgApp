@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:home="clr-namespace:ErgApp.App.Home"
+             xmlns:history="clr-namespace:ErgApp.App.History"
+             x:Class="ErgApp.App.Home.HomePage"
+             x:DataType="home:HomeViewModel"
+             Shell.NavBarIsVisible="False"
+             Title="Inicio">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,24,20,32" Spacing="16">
+
+            <Image Source="{AppThemeBinding Light=thre3ways_symbol_dark.png, Dark=thre3ways_symbol.png}" HeightRequest="28" HorizontalOptions="Start" />
+            <Label Text="{Binding Greeting}" Style="{StaticResource ScreenTitle}" FontSize="40" />
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="WOD de hoy" Style="{StaticResource Kicker}" />
+                    <Label Text="Aquí aparecerá el entreno del día del box cuando lleguen los retos." Style="{StaticResource Hint}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Crear entreno" Style="{StaticResource ActionButton}" Command="{Binding CreateWorkoutCommand}" />
+
+            <Label Text="Plantillas" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
+            <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Templates}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="home:TemplateViewModel">
+                        <Border Style="{StaticResource Card}" Padding="16,12">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding UseCommand}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                    <Label Text="{Binding Name}" FontFamily="BarlowCondensedExtraBold" FontSize="20" TextTransform="Uppercase" />
+                                    <Label Text="{Binding Description}" Style="{StaticResource Hint}" />
+                                </VerticalStackLayout>
+                                <Label Grid.Column="1" Text="›" FontSize="30" TextColor="{StaticResource Thre3Red}" VerticalOptions="Center" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Label Text="Esta semana" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                    <Border Grid.Column="0" Style="{StaticResource Card}" Padding="12,10">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Entrenos" Style="{StaticResource SectionTitle}" FontSize="11" />
+                            <Label Text="{Binding WeekWorkouts}" Style="{StaticResource Figure}" FontSize="26" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource Card}" Padding="12,10">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Metros" Style="{StaticResource SectionTitle}" FontSize="11" />
+                            <Label Text="{Binding WeekMeters}" Style="{StaticResource Figure}" FontSize="26" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource Card}" Padding="12,10">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Tiempo" Style="{StaticResource SectionTitle}" FontSize="11" />
+                            <Label Text="{Binding WeekTime}" Style="{StaticResource Figure}" FontSize="26" />
+                        </VerticalStackLayout>
+                    </Border>
+            </Grid>
+
+            <Label Text="Último entreno" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" IsVisible="{Binding HasWorkouts}" />
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding LastWorkout}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="history:HistoryItemViewModel">
+                        <Border Style="{StaticResource Card}">
+                            <VerticalStackLayout Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Grid.Column="0" Text="{Binding Summary.Kicker}" Style="{StaticResource Kicker}" />
+                                    <Label Grid.Column="1" Text="{Binding Date}" Style="{StaticResource Hint}" />
+                                </Grid>
+                                <Label Text="{Binding Summary.Headline}" Style="{StaticResource Figure}" FontSize="36" />
+                                <Label Text="{Binding Machines}" FontFamily="BarlowCondensedExtraBold" FontSize="16" />
+                                <Label Text="{Binding Summary.Detail}" Style="{StaticResource Hint}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 using ErgApp.App.Bluetooth;
+using ErgApp.App.Navigation;
 using ErgApp.Application.Ergs;
 using ErgApp.Application.Workouts;
 using ErgApp.Domain.Machines;
@@ -23,18 +24,28 @@ public sealed partial class WorkoutViewModel : ObservableObject
     private readonly IBluetoothReadiness _bluetoothReadiness;
     private readonly TimeProvider _timeProvider;
     private readonly RunWorkout _runWorkout;
+    private readonly INavigator _navigator;
+    private readonly IWorkoutFeedback _feedback;
     private readonly Dictionary<MachineType, DiscoveredErg> _chosenErgs = [];
     private readonly SortedSet<string> _reconnectingErgs = [];
 
-    public WorkoutViewModel(IErgScanner scanner, RunWorkout runWorkout, IBluetoothReadiness bluetoothReadiness, TimeProvider timeProvider)
+    public WorkoutViewModel(
+        IErgScanner scanner,
+        RunWorkout runWorkout,
+        IBluetoothReadiness bluetoothReadiness,
+        TimeProvider timeProvider,
+        INavigator navigator,
+        IWorkoutFeedback feedback)
     {
         _scanner = scanner;
         _bluetoothReadiness = bluetoothReadiness;
         _timeProvider = timeProvider;
         _runWorkout = runWorkout;
+        _navigator = navigator;
+        _feedback = feedback;
         Editor = new WorkoutEditorViewModel();
         Editor.PlanChanged += OnPlanChanged;
-        Status = "Prepara el entreno y elige las máquinas.";
+        Status = "Busca los PM5 y elige uno para cada máquina.";
         LastResultText = string.Empty;
         ConnectionNotice = string.Empty;
     }
@@ -64,6 +75,17 @@ public sealed partial class WorkoutViewModel : ObservableObject
     public partial string ConnectionNotice { get; set; }
 
     public bool IsNotRunning => !IsRunning;
+
+    public void LoadPlan(WorkoutPlan plan) => Editor.Load(plan);
+
+    [RelayCommand(CanExecute = nameof(HasPlan))]
+    private Task GoToMachinesAsync() => _navigator.GoToAsync(Routes.Machines);
+
+    [RelayCommand]
+    private Task FinishAsync() => _navigator.GoToAsync(Routes.Home);
+
+    [RelayCommand]
+    private Task TrainAgainAsync() => _navigator.GoToAsync(Routes.Train);
 
     [RelayCommand]
     private async Task ScanAsync()
@@ -118,6 +140,8 @@ public sealed partial class WorkoutViewModel : ObservableObject
         Summary.Clear();
         Live.Start(plan);
         IsRunning = true;
+        _feedback.KeepScreenOn(true);
+        await _navigator.GoToAsync(Routes.Live);
         Task ticking = TickAsync(clock.Token);
         LastResultText = string.Empty;
         ConnectionNotice = string.Empty;
@@ -160,10 +184,22 @@ public sealed partial class WorkoutViewModel : ObservableObject
             IsRunning = false;
             Live.Clear();
             ConnectionNotice = string.Empty;
+            _feedback.KeepScreenOn(false);
         }
 
         Status = outcome;
+        if (Summary.HasResult)
+        {
+            _feedback.WorkoutEnded();
+            await _navigator.GoToAsync($"../{Routes.Summary}");
+        }
+        else
+        {
+            await _navigator.GoToAsync("..");
+        }
     }
+
+    private bool HasPlan() => Editor.Plan is not null;
 
     private async Task TickAsync(CancellationToken cancellationToken)
     {
@@ -188,6 +224,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
     private void OnPlanChanged(object? sender, EventArgs args)
     {
         RefreshAssignments();
+        GoToMachinesCommand.NotifyCanExecuteChanged();
         StartCommand.NotifyCanExecuteChanged();
     }
 
@@ -228,6 +265,11 @@ public sealed partial class WorkoutViewModel : ObservableObject
         }
 
         Live.ShowProgress(progress, _timeProvider.GetUtcNow());
+        if (!progress.IsFinished)
+        {
+            _feedback.SegmentStarted();
+        }
+
         Status = progress.IsFinished ? "Guardando…" : "¡Entrenando!";
         LastResultText = progress.LastResult is SegmentResult result ? $"Último: {WorkoutFormat.Result(result)}" : string.Empty;
     }

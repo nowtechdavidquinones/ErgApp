@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:workout="clr-namespace:ErgApp.App.Workout"
+             x:Class="ErgApp.App.Workout.WorkoutSummaryPage"
+             x:DataType="workout:WorkoutViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             Title="Resumen">
+
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Padding="20,24,20,24" Spacing="16">
+                <Image Source="{AppThemeBinding Light=thre3ways_symbol_dark.png, Dark=thre3ways_symbol.png}" HeightRequest="28" HorizontalOptions="Start" />
+                <Label Text="Resumen" Style="{StaticResource ScreenTitle}" />
+                <Label Text="{Binding Status}" Style="{StaticResource Hint}" />
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="{Binding Summary.Kicker}" Style="{StaticResource Kicker}" />
+                        <Label Text="{Binding Summary.Headline}" Style="{StaticResource BigFigure}" />
+                        <Label Text="{Binding Summary.Detail}" FontFamily="BarlowSemiBold" />
+                        <Label Text="Por máquina" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
+                        <VerticalStackLayout Spacing="4" BindableLayout.ItemsSource="{Binding Summary.Machines}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Label Text="{Binding .}" />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                        <Label Text="Tramos" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
+                        <VerticalStackLayout Spacing="4" BindableLayout.ItemsSource="{Binding Summary.Segments}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Label Text="{Binding .}" Style="{StaticResource Hint}" />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+        <Grid Grid.Row="1" Padding="20,10,20,14" ColumnDefinitions="*,*" ColumnSpacing="10">
+            <Button Grid.Column="0" Text="Entrenar otra vez" Style="{StaticResource SecondaryButton}" Command="{Binding TrainAgainCommand}" />
+            <Button Grid.Column="1" Text="Hecho" Style="{StaticResource ActionButton}" Command="{Binding FinishCommand}" />
+        </Grid>
+    </Grid>
+</ContentPage>
