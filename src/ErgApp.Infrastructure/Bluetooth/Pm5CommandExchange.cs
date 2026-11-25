@@ -32,7 +32,11 @@ internal static class Pm5CommandExchange
             await transmit.StartUpdatesAsync(cancellationToken);
             try
             {
-                await receive.WriteAsync(request, cancellationToken);
+                foreach (byte[] piece in CsafeFrame.Split(request))
+                {
+                    await receive.WriteAsync(piece, cancellationToken);
+                }
+
                 return await answered.Task.WaitAsync(timeout, cancellationToken);
             }
             catch (TimeoutException)

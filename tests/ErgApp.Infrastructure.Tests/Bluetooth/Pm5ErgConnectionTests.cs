@@ -175,8 +175,49 @@ public sealed partial class Pm5ErgConnectionTests
 
         await connection.ProgramSegmentAsync(new DistanceTarget(Distance.FromMeters(500)), CancellationToken.None);
 
-        byte[] expectedFrame = Pm5WorkoutProgram.FixedDistance(500, 500);
-        await _control.Received(1).WriteAsync(Arg.Is<byte[]>(frame => frame.SequenceEqual(expectedFrame)), Arg.Any<CancellationToken>());
+        Pm5Writes.AssertSentAsPiecesOfAtMostTwentyBytes(_control, Pm5WorkoutProgram.FixedDistance(500, 500));
+    }
+
+    [Fact]
+    public async Task ProgramSegmentAsync_WhenThePm5IsStillInAFinishedWorkout_EndsItBeforeProgramming()
+    {
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+        Notify(_generalStatus, Pm5Payloads.GeneralStatus(elapsedHundredths: 10140, distanceTenths: 5000, workoutState: (byte)Pm5WorkoutState.WorkoutLogged));
+
+        await connection.ProgramSegmentAsync(new DistanceTarget(Distance.FromMeters(500)), CancellationToken.None);
+
+        Pm5Writes.AssertSentAsPiecesOfAtMostTwentyBytes(_control, [.. Pm5WorkoutProgram.Terminate(), .. Pm5WorkoutProgram.FixedDistance(500, 500)]);
+    }
+
+    [Fact]
+    public async Task WaitForSegmentMeasurementAsync_ASummaryWithoutASegmentOrRepeated_IsNotTakenForTheNextSegment()
+    {
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+        byte[] summary = Pm5Payloads.EndOfWorkoutSummary(elapsedHundredths: 10140, distanceTenths: 5000, averageStrokeRate: 30);
+        Notify(_summary, summary);
+        await connection.ProgramSegmentAsync(new DistanceTarget(Distance.FromMeters(500)), CancellationToken.None);
+        Task<SegmentMeasurement> waiting = connection.WaitForSegmentMeasurementAsync(CancellationToken.None);
+
+        Notify(_summary, summary);
+
+        await Task.Delay(100);
+        Assert.False(waiting.IsCompleted);
+    }
+
+    [Fact]
+    public async Task WaitForSegmentMeasurementAsync_TwoShortSegmentsInTheSameMinute_BothFinish()
+    {
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+        await connection.ProgramSegmentAsync(new DistanceTarget(Distance.FromMeters(100)), CancellationToken.None);
+        Task<SegmentMeasurement> first = connection.WaitForSegmentMeasurementAsync(CancellationToken.None);
+        Notify(_summary, Pm5Payloads.EndOfWorkoutSummary(elapsedHundredths: 1900, distanceTenths: 1000, averageStrokeRate: 32));
+        await first.WaitAsync(TimeSpan.FromSeconds(5));
+
+        await connection.ProgramSegmentAsync(new DistanceTarget(Distance.FromMeters(100)), CancellationToken.None);
+        Task<SegmentMeasurement> second = connection.WaitForSegmentMeasurementAsync(CancellationToken.None);
+        Notify(_summary, Pm5Payloads.EndOfWorkoutSummary(elapsedHundredths: 2050, distanceTenths: 1000, averageStrokeRate: 33));
+
+        Assert.Equal(TimeSpan.FromSeconds(20.5), (await second.WaitAsync(TimeSpan.FromSeconds(5))).ElapsedTime);
     }
 
     [Fact]
@@ -193,6 +234,7 @@ public sealed partial class Pm5ErgConnectionTests
     public async Task WaitForSegmentMeasurementAsync_ReturnsTheMeasurementWhenTheSummaryArrives()
     {
         await using Pm5ErgConnection connection = await StartConnectionAsync();
+        await connection.ProgramSegmentAsync(new DistanceTarget(Distance.FromMeters(500)), CancellationToken.None);
         Task<SegmentMeasurement> waiting = connection.WaitForSegmentMeasurementAsync(CancellationToken.None);
 
         Notify(_additionalStatus2, Pm5Payloads.AdditionalStatus2(averagePowerWatts: 310, totalCalories: 28));

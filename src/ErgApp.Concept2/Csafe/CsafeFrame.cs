@@ -35,6 +35,17 @@ public static class CsafeFrame
         return [.. frame];
     }
 
+    /// <summary>
+    /// The PM5 receive characteristic takes up to 20 bytes per write, so a longer frame is sent as consecutive pieces;
+    /// the PM rebuilds the frame from its start and stop flags.
+    /// </summary>
+    public static IReadOnlyList<byte[]> Split(byte[] frame, int maximumWriteLength = 20)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumWriteLength);
+        return [.. frame.Chunk(maximumWriteLength)];
+    }
+
     /// <summary>Takes the contents out of a frame: removes the flags and the byte stuffing and checks the checksum.</summary>
     public static bool TryOpen(ReadOnlySpan<byte> frame, out byte[] contents)
     {

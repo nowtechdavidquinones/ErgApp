@@ -18,6 +18,7 @@ namespace ErgApp.Infrastructure.Bluetooth;
 public sealed partial class Pm5ErgConnection : IErgConnection
 {
     private const int BufferedSamples = 32;
+    private static readonly TimeSpan s_screenChangeTime = TimeSpan.FromSeconds(1);
 
     private readonly IAdapter _adapter;
     private readonly IDevice _device;
@@ -28,6 +29,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
     private readonly Lock _messagesLock = new();
     private readonly Lock _stateLock = new();
     private readonly CancellationTokenSource _lifetime = new();
+    private readonly Pm5ControlChannel _control;
     private readonly Channel<ErgSample> _samples = Channel.CreateBounded<ErgSample>(
         new BoundedChannelOptions(BufferedSamples) { FullMode = BoundedChannelFullMode.DropOldest, SingleReader = true });
     private readonly Channel<SegmentMeasurement> _measurements = Channel.CreateUnbounded<SegmentMeasurement>(
@@ -41,6 +43,8 @@ public sealed partial class Pm5ErgConnection : IErgConnection
     private Pm5AdditionalStatus? _latestAdditionalStatus;
     private Pm5AdditionalStatus2? _latestAdditionalStatus2;
     private bool _hasSegmentInProgress;
+    private bool _closesOnFinishedStatus;
+    private Pm5EndOfWorkoutSummary? _lastSummary;
     private int _isDisposed;
 
     internal Pm5ErgConnection(
@@ -59,6 +63,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         _logger = logger;
         SerialNumber = serialNumber;
         Machine = machine;
+        _control = new Pm5ControlChannel(serialNumber, TimeProvider.System, logger);
     }
 
     public string SerialNumber { get; }
@@ -86,12 +91,26 @@ public sealed partial class Pm5ErgConnection : IErgConnection
     public async Task ProgramSegmentAsync(SegmentTarget target, CancellationToken cancellationToken)
     {
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _isDisposed) == 1, this);
-        byte[] frame = Pm5SegmentProgram.For(target);
+        byte[] frame = Pm5SegmentProgram.For(target, Machine);
+        Pm5WorkoutState? workoutState;
+        lock (_messagesLock)
+        {
+            workoutState = _latestGeneralStatus?.WorkoutState;
+        }
+
+        if (workoutState is Pm5WorkoutState state and not Pm5WorkoutState.WaitToBegin)
+        {
+            LogEndingPreviousWorkout(_logger, SerialNumber, state);
+            await WriteControlAsync(Pm5WorkoutProgram.Terminate(), cancellationToken);
+            await Task.Delay(s_screenChangeTime, TimeProvider.System, cancellationToken);
+        }
+
         LogProgrammingSegment(_logger, SerialNumber, target);
         await WriteControlAsync(frame, cancellationToken);
         lock (_messagesLock)
         {
             _hasSegmentInProgress = true;
+            _closesOnFinishedStatus = false;
         }
     }
 
@@ -159,6 +178,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         _samples.Writer.TryComplete();
         _measurements.Writer.TryComplete();
         EndConnection(new ObjectDisposedException(nameof(Pm5ErgConnection)));
+        _control.Dispose();
         _lifetime.Dispose();
     }
 
@@ -215,7 +235,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
             try
             {
                 LogFrameSent(_logger, SerialNumber, new Pm5Bytes(frame));
-                await characteristics.ControlReceive.WriteAsync(frame, cancellationToken);
+                await _control.SendAsync(characteristics.ControlReceive, frame, expectsAnswer: characteristics.ControlTransmit is not null, cancellationToken);
                 return;
             }
             catch (Exception exception) when (exception is not OperationCanceledException && State == ErgConnectionState.Reconnecting)
@@ -338,6 +358,11 @@ public sealed partial class Pm5ErgConnection : IErgConnection
 
         if (!characteristics.AdditionalStatus2.CanRead || !characteristics.AdditionalStatus.CanRead || !characteristics.GeneralStatus.CanRead)
         {
+            lock (_messagesLock)
+            {
+                _closesOnFinishedStatus = true;
+            }
+
             LogCannotRecoverByReading(_logger, SerialNumber);
             return;
         }
@@ -399,10 +424,15 @@ public sealed partial class Pm5ErgConnection : IErgConnection
     {
         lock (_messagesLock)
         {
+            if (characteristicId == Pm5Uuids.ControlTransmit)
+            {
+                _control.OnTransmitted(payload);
+                return;
+            }
+
             if (characteristicId == Pm5Uuids.EndOfWorkoutSummary)
             {
-                _hasSegmentInProgress = false;
-                _measurements.Writer.TryWrite(_measurementBuilder.Complete(Pm5EndOfWorkoutSummary.Parse(payload)));
+                HandleSummary(Pm5EndOfWorkoutSummary.Parse(payload));
                 return;
             }
 
@@ -421,11 +451,31 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         }
     }
 
+    private void HandleSummary(Pm5EndOfWorkoutSummary summary)
+    {
+        // A minute after a workout the PM5 sends its summary again with the recovery heart rate; same workout, same numbers.
+        bool isRepeated = _lastSummary is not null
+            && summary.LogEntry == _lastSummary.LogEntry
+            && summary.ElapsedTime == _lastSummary.ElapsedTime
+            && summary.DistanceMeters.Equals(_lastSummary.DistanceMeters);
+        _lastSummary = summary;
+        if (!_hasSegmentInProgress || isRepeated)
+        {
+            LogSummaryIgnored(_logger, SerialNumber);
+            return;
+        }
+
+        _hasSegmentInProgress = false;
+        _closesOnFinishedStatus = false;
+        _measurements.Writer.TryWrite(_measurementBuilder.Complete(summary));
+    }
+
     private ErgSample? BuildSample(Guid characteristicId, byte[] payload)
     {
         if (characteristicId == Pm5Uuids.GeneralStatus)
         {
             _latestGeneralStatus = Pm5GeneralStatus.Parse(payload);
+            CloseSegmentFinishedWhileDisconnected();
             return _sampleBuilder.Apply(_latestGeneralStatus);
         }
 
@@ -441,6 +491,19 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         }
 
         return null;
+    }
+
+    private void CloseSegmentFinishedWhileDisconnected()
+    {
+        if (!_closesOnFinishedStatus || !_hasSegmentInProgress || !HasFinished(_latestGeneralStatus!.WorkoutState) || MeasureSegmentSoFar() is not SegmentMeasurement finished)
+        {
+            return;
+        }
+
+        _closesOnFinishedStatus = false;
+        _hasSegmentInProgress = false;
+        _measurements.Writer.TryWrite(finished);
+        LogSegmentFinishedWhileDisconnected(_logger, SerialNumber);
     }
 
     private SegmentMeasurement? MeasureSegmentSoFar()
@@ -496,6 +559,12 @@ public sealed partial class Pm5ErgConnection : IErgConnection
 
     [LoggerMessage(Level = LogLevel.Information, Message = "PM5 {SerialNumber} cannot be read directly; the segment goes on with its next messages.")]
     private static partial void LogCannotRecoverByReading(ILogger logger, string serialNumber);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "PM5 {SerialNumber} is still in workout state {State}; ending it before programming.")]
+    private static partial void LogEndingPreviousWorkout(ILogger logger, string serialNumber, Pm5WorkoutState state);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Ignored an end-of-workout summary from PM5 {SerialNumber}: no segment was waiting for it or it repeats the last one.")]
+    private static partial void LogSummaryIgnored(ILogger logger, string serialNumber);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Programming {Target} on PM5 {SerialNumber}.")]
     private static partial void LogProgrammingSegment(ILogger logger, string serialNumber, SegmentTarget target);
