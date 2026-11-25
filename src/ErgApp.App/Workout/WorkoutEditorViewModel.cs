@@ -4,6 +4,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using ErgApp.App.Resources.Strings;
 using ErgApp.App.Workout.Editor;
 using ErgApp.Domain.Workouts;
 
@@ -11,7 +12,6 @@ namespace ErgApp.App.Workout;
 
 public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHost
 {
-    private const string EmptyPlanHint = "Añade el primer tramo con «+ Tramo».";
 
     private bool _isLoading;
 
@@ -19,7 +19,7 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
     {
         TimeCapMinutesText = string.Empty;
         CountTransitions = true;
-        Problem = EmptyPlanHint;
+        Problem = AppResources.EmptyPlanHint;
         Overview = string.Empty;
         Blocks.Add(new BlockEditorViewModel(this));
         Rebuild();
@@ -39,7 +39,7 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
 
     public bool IsForTime => !IsAmrap;
 
-    public string TimeCapPlaceholder => IsAmrap ? "Duración del AMRAP" : "Tiempo límite (opcional)";
+    public string TimeCapPlaceholder => IsAmrap ? AppResources.TimeCapAmrap : AppResources.TimeCapOptional;
 
     [ObservableProperty]
     public partial string TimeCapMinutesText { get; set; }
@@ -165,7 +165,7 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
         }
         catch (ArgumentException exception)
         {
-            Problem = $"El entreno aún no es válido: {exception.Message}";
+            Problem = Localized.Format(AppResources.PlanInvalid, exception.Message);
         }
         catch (FormatException exception)
         {
@@ -181,11 +181,11 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
         List<WorkoutBlock> blocks = [.. Blocks.Select(block => block.ToBlock(singleRound: IsAmrap)).OfType<WorkoutBlock>()];
         if (blocks.Count == 0)
         {
-            throw new FormatException(EmptyPlanHint);
+            throw new FormatException(AppResources.EmptyPlanHint);
         }
 
         EnsureManualSegmentsCanEnd(blocks);
-        return new WorkoutPlan(WorkoutPlanId.New(), "Entreno", blocks, BuildScoring());
+        return new WorkoutPlan(WorkoutPlanId.New(), AppResources.PlanDefaultName, blocks, BuildScoring());
     }
 
     private void EnsureManualSegmentsCanEnd(List<WorkoutBlock> blocks)
@@ -193,19 +193,19 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
         List<WorkoutSegment> order = [.. blocks.SelectMany(block => block.Segments)];
         if (!order.Any(segment => !segment.IsManual))
         {
-            throw new FormatException("Añade al menos un tramo en una máquina.");
+            throw new FormatException(AppResources.NeedsMachineSegment);
         }
 
         if (IsForTime && order[^1].IsManual)
         {
-            throw new FormatException("Un entreno por tiempo no puede acabar con un tramo sin máquina: termina con una máquina.");
+            throw new FormatException(AppResources.ForTimeEndsManual);
         }
 
         for (int index = 0; index < order.Count - 1; index++)
         {
             if (order[index].IsManual && order[index + 1].IsManual)
             {
-                throw new FormatException("Después de un tramo sin máquina tiene que venir una máquina: así la app sabe cuándo acaba.");
+                throw new FormatException(AppResources.ManualFollowedByManual);
             }
         }
     }
@@ -215,14 +215,14 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
         bool hasTimeCap = int.TryParse(TimeCapMinutesText, NumberStyles.Integer, CultureInfo.CurrentCulture, out int minutes) && minutes > 0;
         if (!hasTimeCap && !string.IsNullOrWhiteSpace(TimeCapMinutesText))
         {
-            throw new FormatException("El tiempo tiene que ser un número de minutos mayor que cero.");
+            throw new FormatException(AppResources.TimeCapNotNumber);
         }
 
         if (IsAmrap)
         {
             return hasTimeCap
                 ? new AmrapScoring(TimeSpan.FromMinutes(minutes))
-                : throw new FormatException("Escribe cuántos minutos dura el AMRAP.");
+                : throw new FormatException(AppResources.AmrapNeedsMinutes);
         }
 
         TransitionTiming transitionTiming = CountTransitions ? TransitionTiming.Included : TransitionTiming.Excluded;
@@ -232,10 +232,10 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
     private static string Describe(WorkoutPlan plan)
     {
         string scoring = plan.Scoring is AmrapScoring amrap
-            ? $"AMRAP {amrap.Duration.TotalMinutes:0} min"
-            : plan.Scoring.TimeCap is TimeSpan cap ? $"Por tiempo · límite {cap.TotalMinutes:0} min" : "Por tiempo";
+            ? Localized.Format(AppResources.OverviewAmrap, amrap.Duration.TotalMinutes.ToString("0", CultureInfo.CurrentCulture))
+            : plan.Scoring.TimeCap is TimeSpan cap ? Localized.Format(AppResources.OverviewForTimeCap, cap.TotalMinutes.ToString("0", CultureInfo.CurrentCulture)) : AppResources.OverviewForTime;
         int count = plan.OneRound.Count;
-        string segments = $"{count} {(count == 1 ? "tramo" : "tramos")}{(plan.IsAmrap ? " por vuelta" : string.Empty)}";
+        string segments = (count == 1 ? AppResources.OneSegment : Localized.Format(AppResources.Segments, count)) + (plan.IsAmrap ? AppResources.PerRound : string.Empty);
         string machines = string.Join(", ", plan.RequiredMachines);
         return $"{scoring} · {segments} · {machines}";
     }

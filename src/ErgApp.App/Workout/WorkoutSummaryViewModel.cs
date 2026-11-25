@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
+using ErgApp.App.Resources.Strings;
 using ErgApp.Domain.Results;
 
 namespace ErgApp.App.Workout;
@@ -35,23 +36,23 @@ public sealed partial class WorkoutSummaryViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(workout);
         WorkoutScore score = workout.Score;
-        Kicker = workout.IsInterrupted ? "Entreno incompleto" : score.IsFinished ? "Entreno completado" : "Tiempo cumplido";
+        Kicker = workout.IsInterrupted ? AppResources.WorkoutIncomplete : score.IsFinished ? AppResources.WorkoutCompleted : AppResources.TimeCapReached;
         Headline = score.IsFinished
             ? WorkoutFormat.Time(score.Time)
             : workout.Plan.IsAmrap
-                ? $"{score.CompletedRounds} vueltas + {score.CompletedSegmentsInRound}"
-                : $"{score.CompletedSegments} tramos";
+                ? Localized.Format(AppResources.HeadlineAmrap, score.CompletedRounds, score.CompletedSegmentsInRound)
+                : Localized.Format(AppResources.HeadlineSegments, score.CompletedSegments);
         Detail = string.Join(
             " · ",
             [
-                $"Total {WorkoutFormat.Time(workout.TotalTime)}",
-                $"cambios {WorkoutFormat.Time(workout.TransitionTime)}",
+                Localized.Format(AppResources.DetailTotal, WorkoutFormat.Time(workout.TotalTime)),
+                Localized.Format(AppResources.DetailTransitions, WorkoutFormat.Time(workout.TransitionTime)),
                 $"{workout.TotalDistance.Meters} m",
                 $"{workout.TotalCalories} cal",
             ]);
         if (!score.IsFinished && score.PartialWork.Amount > 0)
         {
-            Detail = $"+ {WorkoutFormat.Work(score.PartialWork)} del tramo cortado · {Detail}";
+            Detail = Localized.Format(AppResources.DetailCutSegment, WorkoutFormat.Work(score.PartialWork), Detail);
         }
 
         Machines.Clear();

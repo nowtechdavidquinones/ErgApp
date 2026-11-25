@@ -1,3 +1,4 @@
+using ErgApp.App.Resources.Strings;
 using ErgApp.Infrastructure.Simulation;
 
 using Plugin.BLE.Abstractions.Contracts;
@@ -15,22 +16,22 @@ public sealed class BluetoothReadiness(IBluetoothLE bluetooth, ISimulationSwitch
 
         if (!await IsPermissionGrantedAsync())
         {
-            return "Sin permiso de Bluetooth no se pueden buscar PM5. Actívalo en los ajustes de la app (Dispositivos cercanos, o Ubicación en Android antiguos).";
+            return AppResources.BluetoothNoPermission;
         }
 
         if (bluetooth.State is BluetoothState.Off or BluetoothState.TurningOff)
         {
-            return "Activa el Bluetooth del móvil para buscar los PM5.";
+            return AppResources.BluetoothOff;
         }
 
         if (bluetooth.State is BluetoothState.Unavailable)
         {
-            return "Este móvil no tiene Bluetooth de bajo consumo.";
+            return AppResources.BluetoothUnavailable;
         }
 
         if (!IsLocationReadyForBluetoothScan())
         {
-            return "En esta versión de Android hay que activar la ubicación del móvil para que la búsqueda Bluetooth encuentre algo.";
+            return AppResources.LocationOff;
         }
 
         return null;

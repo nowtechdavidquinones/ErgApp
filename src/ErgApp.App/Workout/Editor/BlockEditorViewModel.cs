@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using ErgApp.App.Resources.Strings;
 using ErgApp.Domain.Workouts;
 
 namespace ErgApp.App.Workout.Editor;
@@ -25,14 +26,14 @@ public sealed partial class BlockEditorViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(Title))]
     public partial int Number { get; internal set; }
 
-    public string Title => $"Bloque {Number}";
+    public string Title => Localized.Format(AppResources.BlockTitle, Number);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RoundsText))]
     [NotifyCanExecuteChangedFor(nameof(DecreaseRoundsCommand), nameof(IncreaseRoundsCommand))]
     public partial int Rounds { get; private set; }
 
-    public string RoundsText => Rounds == 1 ? "1 vuelta" : $"{Rounds} vueltas";
+    public string RoundsText => Rounds == 1 ? AppResources.OneRound : Localized.Format(AppResources.Rounds, Rounds);
 
     [ObservableProperty]
     public partial bool ShowsRounds { get; internal set; }

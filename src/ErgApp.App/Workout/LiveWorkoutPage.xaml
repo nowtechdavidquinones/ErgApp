@@ -1,19 +1,20 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
              xmlns:workout="clr-namespace:ErgApp.App.Workout"
              x:Class="ErgApp.App.Workout.LiveWorkoutPage"
              x:DataType="workout:WorkoutViewModel"
              Shell.NavBarIsVisible="False"
              Shell.TabBarIsVisible="False"
-             Title="En directo">
+             Title="{x:Static strings:AppResources.LiveTitle}">
 
     <Grid RowDefinitions="*,Auto">
         <ScrollView Grid.Row="0">
             <VerticalStackLayout Padding="20,24,20,24" Spacing="16">
                 <VerticalStackLayout Spacing="14">
                     <Grid ColumnDefinitions="*,Auto">
-                        <Label Grid.Column="0" Text="● En directo" Style="{StaticResource Kicker}" VerticalOptions="Center" />
+                        <Label Grid.Column="0" Text="{x:Static strings:AppResources.LiveBadge}" Style="{StaticResource Kicker}" VerticalOptions="Center" />
                         <Label Grid.Column="1" Text="{Binding Live.TotalTime}" Style="{StaticResource Figure}" FontSize="30" />
                     </Grid>
                     <Label Text="{Binding Live.Counter}" Style="{StaticResource SectionTitle}" />
@@ -30,7 +31,7 @@
                         <Grid Grid.Row="0" Grid.Column="0">
                         <Border Style="{StaticResource Card}" Padding="14,12">
                             <VerticalStackLayout Spacing="2">
-                                <Label Text="Tiempo del tramo" Style="{StaticResource SectionTitle}" FontSize="12" />
+                                <Label Text="{x:Static strings:AppResources.SegmentTime}" Style="{StaticResource SectionTitle}" FontSize="12" />
                                 <Label Text="{Binding Live.SegmentTime}" Style="{StaticResource Figure}" FontSize="34" />
                             </VerticalStackLayout>
                         </Border>
@@ -38,7 +39,7 @@
                         <Grid Grid.Row="0" Grid.Column="1">
                         <Border Style="{StaticResource Card}" Padding="14,12">
                             <VerticalStackLayout Spacing="2">
-                                <Label Text="Metros" Style="{StaticResource SectionTitle}" FontSize="12" />
+                                <Label Text="{x:Static strings:AppResources.Meters}" Style="{StaticResource SectionTitle}" FontSize="12" />
                                 <Label Text="{Binding Live.Meters}" Style="{StaticResource Figure}" FontSize="34" />
                             </VerticalStackLayout>
                         </Border>
@@ -46,7 +47,7 @@
                         <Grid Grid.Row="1" Grid.Column="0">
                         <Border Style="{StaticResource Card}" Padding="14,12">
                             <VerticalStackLayout Spacing="2">
-                                <Label Text="Vatios" Style="{StaticResource SectionTitle}" FontSize="12" />
+                                <Label Text="{x:Static strings:AppResources.Watts}" Style="{StaticResource SectionTitle}" FontSize="12" />
                                 <Label Text="{Binding Live.Watts}" Style="{StaticResource Figure}" FontSize="34" />
                             </VerticalStackLayout>
                         </Border>
@@ -54,7 +55,7 @@
                         <Grid Grid.Row="1" Grid.Column="1">
                         <Border Style="{StaticResource Card}" Padding="14,12">
                             <VerticalStackLayout Spacing="2">
-                                <Label Text="Paladas / min" Style="{StaticResource SectionTitle}" FontSize="12" />
+                                <Label Text="{x:Static strings:AppResources.StrokeRate}" Style="{StaticResource SectionTitle}" FontSize="12" />
                                 <Label Text="{Binding Live.StrokeRate}" Style="{StaticResource Figure}" FontSize="34" />
                             </VerticalStackLayout>
                         </Border>
@@ -62,7 +63,7 @@
                     </Grid>
                     <Label Text="{Binding Live.NextSegment}" FontFamily="BarlowSemiBold" FontSize="18" />
                     <Label Text="{Binding LastResultText}" Style="{StaticResource Hint}" />
-                    <Button Text="Cancelar entreno" Style="{StaticResource SecondaryButton}" Command="{Binding StartCancelCommand}" />
+                    <Button Text="{x:Static strings:AppResources.CancelWorkout}" Style="{StaticResource SecondaryButton}" Command="{Binding StartCancelCommand}" />
                 </VerticalStackLayout>
 
             </VerticalStackLayout>
