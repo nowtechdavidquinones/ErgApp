@@ -1,38 +1,53 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
              xmlns:settings="clr-namespace:ErgApp.App.Settings"
              x:Class="ErgApp.App.Settings.SettingsPage"
              x:DataType="settings:SettingsViewModel"
              Shell.NavBarIsVisible="False"
-             Title="Ajustes">
+             Title="{x:Static strings:AppResources.SettingsTitle}">
 
     <ScrollView>
         <VerticalStackLayout Padding="20,24,20,32" Spacing="16">
 
             <Image Source="{AppThemeBinding Light=thre3ways_symbol_dark.png, Dark=thre3ways_symbol.png}" HeightRequest="28" HorizontalOptions="Start" />
-            <Label Text="Ajustes" Style="{StaticResource ScreenTitle}" />
+            <Label Text="{x:Static strings:AppResources.SettingsTitle}" Style="{StaticResource ScreenTitle}" />
 
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="4">
-                    <Label Text="Aspecto" Style="{StaticResource Kicker}" />
-                    <RadioButton GroupName="theme" Content="Según el sistema" IsChecked="{Binding IsSystemTheme}" />
-                    <RadioButton GroupName="theme" Content="Oscuro" IsChecked="{Binding IsDarkTheme}" />
-                    <RadioButton GroupName="theme" Content="Claro" IsChecked="{Binding IsLightTheme}" />
-                    <Label Text="«Según el sistema» sigue el modo claro u oscuro del móvil." Style="{StaticResource Hint}" Margin="0,8,0,0" />
+                    <Label Text="{x:Static strings:AppResources.Appearance}" Style="{StaticResource Kicker}" />
+                    <RadioButton GroupName="theme" Content="{x:Static strings:AppResources.ThemeSystem}" IsChecked="{Binding IsSystemTheme}" />
+                    <RadioButton GroupName="theme" Content="{x:Static strings:AppResources.ThemeDark}" IsChecked="{Binding IsDarkTheme}" />
+                    <RadioButton GroupName="theme" Content="{x:Static strings:AppResources.ThemeLight}" IsChecked="{Binding IsLightTheme}" />
+                    <Label Text="{x:Static strings:AppResources.ThemeHint}" Style="{StaticResource Hint}" Margin="0,8,0,0" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{x:Static strings:AppResources.Language}" Style="{StaticResource Kicker}" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Languages}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="settings:LanguageOptionViewModel">
+                                <RadioButton GroupName="language" Content="{Binding Name}" IsChecked="{Binding IsSelected}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Label Text="{x:Static strings:AppResources.LanguageHint}" Style="{StaticResource Hint}" Margin="0,8,0,0" />
                 </VerticalStackLayout>
             </Border>
 
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="8">
-                    <Label Text="Pruebas" Style="{StaticResource Kicker}" />
+                    <Label Text="{x:Static strings:AppResources.Testing}" Style="{StaticResource Kicker}" />
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                        <Label Grid.Column="0" Text="Máquinas simuladas" FontFamily="BarlowSemiBold" FontSize="17" VerticalOptions="Center" />
+                        <Label Grid.Column="0" Text="{x:Static strings:AppResources.SimulatedMachines}" FontFamily="BarlowSemiBold" FontSize="17" VerticalOptions="Center" />
                         <Switch Grid.Column="1" IsToggled="{Binding UsesSimulatedErgs}" />
                     </Grid>
-                    <Label Text="Al buscar PM5 aparecen un remo, un ski y una bici de mentira que hacen los tramos solos. Sirve para probar la app sin máquinas." Style="{StaticResource Hint}" />
-                    <Button Text="Probar un PM5" Style="{StaticResource SecondaryButton}" Command="{Binding TestPm5Command}" Margin="0,8,0,0" />
-                    <Label Text="Conecta un monitor y mira sus datos en directo, sin crear un entreno." Style="{StaticResource Hint}" />
+                    <Label Text="{x:Static strings:AppResources.SimulatedMachinesHint}" Style="{StaticResource Hint}" />
+                    <Button Text="{x:Static strings:AppResources.TestPm5}" Style="{StaticResource SecondaryButton}" Command="{Binding TestPm5Command}" Margin="0,8,0,0" />
+                    <Label Text="{x:Static strings:AppResources.TestPm5Hint}" Style="{StaticResource Hint}" />
                 </VerticalStackLayout>
             </Border>
 

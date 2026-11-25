@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using ErgApp.App.Resources.Strings;
 using ErgApp.Application.CompletedWorkouts;
 using ErgApp.Domain.Results;
 
@@ -27,11 +28,11 @@ public sealed partial class HistoryViewModel(ICompletedWorkoutRepository reposit
                 Items.Add(new HistoryItemViewModel(workout));
             }
 
-            Status = Items.Count == 0 ? "Aún no hay entrenos guardados. Cuando acabes uno, aparecerá aquí." : $"{Items.Count} entreno(s) guardado(s).";
+            Status = Items.Count == 0 ? AppResources.HistoryEmpty : Localized.Format(AppResources.HistoryCount, Items.Count);
         }
         catch (Exception exception) when (exception is not OperationCanceledException and not OutOfMemoryException)
         {
-            Status = $"No se han podido leer los entrenos: {exception.Message}";
+            Status = Localized.Format(AppResources.HistoryLoadFailed, exception.Message);
         }
     }
 }

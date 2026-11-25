@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 using ErgApp.App.Navigation;
+using ErgApp.App.Resources.Strings;
 
 namespace ErgApp.App.Settings;
 
@@ -10,10 +11,18 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly IThemeSettings _themeSettings;
     private readonly ISimulationSettings _simulationSettings;
     private readonly INavigator _navigator;
+    private readonly ILanguageSettings _languageSettings;
 
-    public SettingsViewModel(IThemeSettings themeSettings, ISimulationSettings simulationSettings, INavigator navigator)
+    public SettingsViewModel(IThemeSettings themeSettings, ISimulationSettings simulationSettings, INavigator navigator, ILanguageSettings languageSettings)
     {
         _navigator = navigator;
+        _languageSettings = languageSettings;
+        string? selectedLanguage = languageSettings.Selected;
+        Languages =
+        [
+            new LanguageOptionViewModel(null, AppResources.LanguageSystem, selectedLanguage is null, ChooseLanguage),
+            .. SupportedLanguages.All.Select(language => new LanguageOptionViewModel(language.CultureName, language.NativeName, selectedLanguage == language.CultureName, ChooseLanguage)),
+        ];
         _themeSettings = themeSettings;
         _simulationSettings = simulationSettings;
         UsesSimulatedErgs = simulationSettings.IsSimulating;
@@ -22,6 +31,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         IsDarkTheme = current == AppTheme.Dark;
         IsLightTheme = current == AppTheme.Light;
     }
+
+    public IReadOnlyList<LanguageOptionViewModel> Languages { get; }
 
     [ObservableProperty]
     public partial bool IsSystemTheme { get; set; }
@@ -34,6 +45,14 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool UsesSimulatedErgs { get; set; }
+
+    private void ChooseLanguage(LanguageOptionViewModel option)
+    {
+        if (option.CultureName != _languageSettings.Selected)
+        {
+            _languageSettings.Choose(option.CultureName);
+        }
+    }
 
     [RelayCommand]
     private Task TestPm5Async() => _navigator.GoToAsync(Routes.ErgTest);

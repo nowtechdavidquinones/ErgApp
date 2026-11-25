@@ -3,6 +3,7 @@
     x:Class="ErgApp.App.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
     xmlns:history="clr-namespace:ErgApp.App.History"
     xmlns:home="clr-namespace:ErgApp.App.Home"
     xmlns:settings="clr-namespace:ErgApp.App.Settings"
@@ -11,22 +12,22 @@
 
     <TabBar>
         <ShellContent
-            Title="Inicio"
+            Title="{x:Static strings:AppResources.TabHome}"
             Icon="tab_home.png"
             ContentTemplate="{DataTemplate home:HomePage}"
             Route="home" />
         <ShellContent
-            Title="Entrenar"
+            Title="{x:Static strings:AppResources.TabTrain}"
             Icon="tab_train.png"
             ContentTemplate="{DataTemplate workout:WorkoutEditorPage}"
             Route="train" />
         <ShellContent
-            Title="Historial"
+            Title="{x:Static strings:AppResources.TabHistory}"
             Icon="tab_history.png"
             ContentTemplate="{DataTemplate history:HistoryPage}"
             Route="history" />
         <ShellContent
-            Title="Ajustes"
+            Title="{x:Static strings:AppResources.TabSettings}"
             Icon="tab_settings.png"
             ContentTemplate="{DataTemplate settings:SettingsPage}"
             Route="settings" />

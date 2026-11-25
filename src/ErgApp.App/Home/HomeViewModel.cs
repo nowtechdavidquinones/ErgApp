@@ -4,6 +4,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using ErgApp.App.Resources.Strings;
 using ErgApp.App.History;
 using ErgApp.App.Navigation;
 using ErgApp.App.Workout;
@@ -59,9 +60,9 @@ public sealed partial class HomeViewModel : ObservableObject
         DateTimeOffset now = _timeProvider.GetLocalNow();
         Greeting = now.Hour switch
         {
-            >= 6 and < 13 => "Buenos días",
-            >= 13 and < 20 => "Buenas tardes",
-            _ => "Buenas noches",
+            >= 6 and < 13 => AppResources.GreetingMorning,
+            >= 13 and < 20 => AppResources.GreetingAfternoon,
+            _ => AppResources.GreetingEvening,
         };
 
         IReadOnlyList<CompletedWorkout> workouts;

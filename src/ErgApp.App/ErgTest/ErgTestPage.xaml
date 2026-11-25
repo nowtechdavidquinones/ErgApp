@@ -1,19 +1,20 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
              xmlns:ergtest="clr-namespace:ErgApp.App.ErgTest"
              xmlns:ergs="clr-namespace:ErgApp.Application.Ergs;assembly=ErgApp.Application"
              x:Class="ErgApp.App.ErgTest.ErgTestPage"
              x:DataType="ergtest:ErgTestViewModel"
              Shell.NavBarIsVisible="True"
-             Title="Prueba PM5">
+             Title="{x:Static strings:AppResources.ErgTestTitle}">
 
     <Grid Padding="20,24,20,16" RowSpacing="14" RowDefinitions="Auto,Auto,Auto,Auto,Auto,*">
 
-        <Label Grid.Row="1" Text="Prueba PM5" Style="{StaticResource ScreenTitle}" />
+        <Label Grid.Row="1" Text="{x:Static strings:AppResources.ErgTestTitle}" Style="{StaticResource ScreenTitle}" />
         <Label Grid.Row="2" Text="{Binding Status}" Style="{StaticResource Hint}" />
 
-        <Button Grid.Row="3" Text="Buscar PM5" Command="{Binding ScanCommand}" />
+        <Button Grid.Row="3" Text="{x:Static strings:AppResources.SearchPm5}" Command="{Binding ScanCommand}" />
 
         <CollectionView Grid.Row="4"
                         HeightRequest="140"
@@ -43,11 +44,11 @@
                                 <Label Text="{Binding HeartRate}" FontFamily="BarlowSemiBold" FontSize="17" />
                             </HorizontalStackLayout>
                             <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                                <Button Grid.Column="0" Text="Tramo 500 m" Style="{StaticResource SecondaryButton}" Command="{Binding ProgramFiveHundredMetersCommand}" />
-                                <Button Grid.Column="1" Text="Tramo 1 min" Style="{StaticResource SecondaryButton}" Command="{Binding ProgramOneMinuteCommand}" />
+                                <Button Grid.Column="0" Text="{x:Static strings:AppResources.Segment500}" Style="{StaticResource SecondaryButton}" Command="{Binding ProgramFiveHundredMetersCommand}" />
+                                <Button Grid.Column="1" Text="{x:Static strings:AppResources.Segment1Min}" Style="{StaticResource SecondaryButton}" Command="{Binding ProgramOneMinuteCommand}" />
                             </Grid>
                             <Label Text="{Binding SegmentStatus}" Style="{StaticResource Hint}" />
-                            <Button Text="Desconectar" Style="{StaticResource SecondaryButton}" Command="{Binding DisconnectCommand}" />
+                            <Button Text="{x:Static strings:AppResources.Disconnect}" Style="{StaticResource SecondaryButton}" Command="{Binding DisconnectCommand}" />
                         </VerticalStackLayout>
                     </Border>
                 </DataTemplate>

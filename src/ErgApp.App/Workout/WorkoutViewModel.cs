@@ -5,6 +5,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using ErgApp.App.Resources.Strings;
 using ErgApp.App.Bluetooth;
 using ErgApp.App.Navigation;
 using ErgApp.Application.Ergs;
@@ -45,7 +46,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         _feedback = feedback;
         Editor = new WorkoutEditorViewModel();
         Editor.PlanChanged += OnPlanChanged;
-        Status = "Busca los PM5 y elige uno para cada máquina.";
+        Status = AppResources.MachinesInitialStatus;
         LastResultText = string.Empty;
         ConnectionNotice = string.Empty;
     }
@@ -98,7 +99,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         }
 
         FoundErgs.Clear();
-        Status = "Buscando PM5…";
+        Status = AppResources.Searching;
         using CancellationTokenSource scanTimeout = new(s_scanDuration);
         try
         {
@@ -112,13 +113,13 @@ public sealed partial class WorkoutViewModel : ObservableObject
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
-            Status = $"La búsqueda ha fallado: {exception.Message}";
+            Status = Localized.Format(AppResources.SearchFailed, exception.Message);
             return;
         }
 
         Status = FoundErgs.Count == 0
-            ? "No se ha encontrado ningún PM5. Comprueba que están despiertos, que no están conectados a otro móvil y que el Bluetooth (y en Android antiguos, la ubicación) está activado."
-            : "Elige qué PM5 usar para cada máquina.";
+            ? AppResources.NoPm5Found
+            : AppResources.ChoosePm5PerMachine;
     }
 
     [RelayCommand(CanExecute = nameof(CanStart), IncludeCancelCommand = true)]
@@ -146,24 +147,24 @@ public sealed partial class WorkoutViewModel : ObservableObject
         LastResultText = string.Empty;
         ConnectionNotice = string.Empty;
         _reconnectingErgs.Clear();
-        Status = "Conectando con las máquinas…";
+        Status = AppResources.ConnectingMachines;
         string outcome;
         try
         {
             CompletedWorkout workout = await _runWorkout.ExecuteAsync(plan, selectedErgs, new WorkoutObservers(progress, connectionChanges, liveSamples), cancellationToken);
-            outcome = "¡Entreno terminado y guardado!";
+            outcome = AppResources.WorkoutSaved;
             Summary.Show(workout);
         }
         catch (WorkoutPreparationException exception)
         {
-            outcome = $"No se han podido conectar: {string.Join(", ", exception.Failures.Select(failure => $"{failure.Machine} {failure.Erg.SerialNumber}"))}. Revisa esas máquinas o elige otras.";
+            outcome = Localized.Format(AppResources.CouldNotConnect, string.Join(", ", exception.Failures.Select(failure => $"{failure.Machine} {failure.Erg.SerialNumber}")));
         }
         catch (WorkoutInterruptedException exception)
         {
-            string lost = $"Se ha perdido {exception.ConnectionLost.Machine} {exception.ConnectionLost.SerialNumber}.";
+            string lost = Localized.Format(AppResources.MachineLost, exception.ConnectionLost.Machine, exception.ConnectionLost.SerialNumber);
             outcome = exception.IncompleteWorkout is CompletedWorkout incomplete
-                ? $"{lost} Guardado como incompleto: hiciste {incomplete.Results.Count} de {exception.Plan.Segments.Count} tramos."
-                : $"{lost} No llegaste a terminar ningún tramo, así que no se ha guardado nada.";
+                ? Localized.Format(AppResources.SavedIncomplete, lost, incomplete.Results.Count, exception.Plan.Segments.Count)
+                : Localized.Format(AppResources.NothingSaved, lost);
             if (exception.IncompleteWorkout is CompletedWorkout done)
             {
                 Summary.Show(done);
@@ -171,11 +172,11 @@ public sealed partial class WorkoutViewModel : ObservableObject
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            outcome = "Entreno cancelado.";
+            outcome = AppResources.WorkoutCancelled;
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
-            outcome = $"El entreno ha fallado: {exception.Message}";
+            outcome = Localized.Format(AppResources.WorkoutFailed, exception.Message);
         }
         finally
         {
@@ -270,8 +271,8 @@ public sealed partial class WorkoutViewModel : ObservableObject
             _feedback.SegmentStarted();
         }
 
-        Status = progress.IsFinished ? "Guardando…" : "¡Entrenando!";
-        LastResultText = progress.LastResult is SegmentResult result ? $"Último: {WorkoutFormat.Result(result)}" : string.Empty;
+        Status = progress.IsFinished ? AppResources.Saving : AppResources.Training;
+        LastResultText = progress.LastResult is SegmentResult result ? Localized.Format(AppResources.LastResult, WorkoutFormat.Result(result)) : string.Empty;
     }
 
     private void ShowConnectionChange(ErgConnectionChange change)
@@ -287,7 +288,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         }
 
         ConnectionNotice = _reconnectingErgs.Count > 0
-            ? $"Reconectando con {string.Join(", ", _reconnectingErgs)}… Sigue: el monitor guarda el tramo."
-            : change.State == ErgConnectionState.Connected ? $"{erg} reconectada." : string.Empty;
+            ? Localized.Format(AppResources.Reconnecting, string.Join(", ", _reconnectingErgs))
+            : change.State == ErgConnectionState.Connected ? Localized.Format(AppResources.Reconnected, erg) : string.Empty;
     }
 }

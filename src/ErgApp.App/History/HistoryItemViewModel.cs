@@ -3,6 +3,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using ErgApp.App.Resources.Strings;
 using ErgApp.App.Workout;
 using ErgApp.Domain.Results;
 
@@ -15,7 +16,7 @@ public sealed partial class HistoryItemViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(workout);
         Workout = workout;
         Summary.Show(workout);
-        Date = workout.StartedAt.ToLocalTime().ToString("dddd d MMM · HH:mm", CultureInfo.CurrentCulture);
+        Date = workout.StartedAt.ToLocalTime().ToString(AppResources.DateFormat, CultureInfo.CurrentCulture);
         Machines = string.Join(", ", workout.Plan.RequiredMachines);
     }
 

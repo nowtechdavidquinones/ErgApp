@@ -3,6 +3,7 @@ using System.Globalization;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
+using ErgApp.App.Resources.Strings;
 using ErgApp.Domain.Machines;
 using ErgApp.Domain.Measures;
 using ErgApp.Domain.Workouts;
@@ -17,17 +18,17 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
     {
         Activities =
         [
-            new("Remo", (int)ActivityKind.Row, ChooseActivity),
-            new("Ski", (int)ActivityKind.Ski, ChooseActivity),
-            new("Bici", (int)ActivityKind.Bike, ChooseActivity),
-            new("Correr", (int)ActivityKind.Run, ChooseActivity),
-            new("Otra", (int)ActivityKind.Other, ChooseActivity),
+            new(AppResources.ActivityRow, (int)ActivityKind.Row, ChooseActivity),
+            new(AppResources.ActivitySki, (int)ActivityKind.Ski, ChooseActivity),
+            new(AppResources.ActivityBike, (int)ActivityKind.Bike, ChooseActivity),
+            new(AppResources.ActivityRun, (int)ActivityKind.Run, ChooseActivity),
+            new(AppResources.ActivityOther, (int)ActivityKind.Other, ChooseActivity),
         ];
         Targets =
         [
-            new("Metros", (int)TargetKind.Meters, ChooseTarget),
-            new("Tiempo", (int)TargetKind.Time, ChooseTarget),
-            new("Calorías", (int)TargetKind.Calories, ChooseTarget),
+            new(AppResources.TargetMeters, (int)TargetKind.Meters, ChooseTarget),
+            new(AppResources.TargetTime, (int)TargetKind.Time, ChooseTarget),
+            new(AppResources.TargetCalories, (int)TargetKind.Calories, ChooseTarget),
         ];
         OtherName = string.Empty;
         AmountText = string.Empty;
@@ -57,14 +58,14 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
 
     public string AmountPlaceholder => Target switch
     {
-        TargetKind.Time => "Minutos o m:ss (2:00)",
-        TargetKind.Calories => "Calorías",
-        _ => "Metros",
+        TargetKind.Time => AppResources.AmountTimePlaceholder,
+        TargetKind.Calories => AppResources.TargetCalories,
+        _ => AppResources.TargetMeters,
     };
 
     public string AmountUnit => Target switch
     {
-        TargetKind.Time => "min",
+        TargetKind.Time => AppResources.MinutesShort,
         TargetKind.Calories => "cal",
         _ => "m",
     };
@@ -118,13 +119,13 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
             ActivityKind.Row => new ErgActivity(MachineType.RowErg),
             ActivityKind.Ski => new ErgActivity(MachineType.SkiErg),
             ActivityKind.Bike => new ErgActivity(MachineType.BikeErg),
-            ActivityKind.Run => new ManualActivity("Correr"),
+            ActivityKind.Run => new ManualActivity(AppResources.ActivityRun),
             _ => string.IsNullOrWhiteSpace(OtherName) ? null : new ManualActivity(OtherName.Trim()),
         };
 
         if (activity is null)
         {
-            problem = "Escribe qué actividad es (burpees, comba…).";
+            problem = AppResources.ProblemOtherActivity;
             return false;
         }
 
@@ -150,9 +151,9 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
             default:
                 problem = Target switch
                 {
-                    TargetKind.Time => "Escribe el tiempo en minutos (2) o en m:ss (1:30).",
-                    TargetKind.Calories => "Escribe unas calorías mayores que cero.",
-                    _ => "Escribe unos metros mayores que cero.",
+                    TargetKind.Time => AppResources.ProblemTime,
+                    TargetKind.Calories => AppResources.ProblemCalories,
+                    _ => AppResources.ProblemMeters,
                 };
                 return false;
         }

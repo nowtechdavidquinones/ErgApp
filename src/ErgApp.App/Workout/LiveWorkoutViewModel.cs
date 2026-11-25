@@ -2,6 +2,7 @@ using System.Globalization;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
+using ErgApp.App.Resources.Strings;
 using ErgApp.Application.Ergs;
 using ErgApp.Application.Workouts;
 using ErgApp.Domain.Machines;
@@ -68,7 +69,7 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         _plan = plan;
         _clockStartedAt = null;
         ShowSegment(plan.SegmentAt(1));
-        Counter = "Conectando con las máquinas…";
+        Counter = AppResources.ConnectingMachines;
         TotalTime = WorkoutFormat.Time(TimeSpan.Zero);
     }
 
@@ -124,7 +125,7 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         ResetFigures();
         if (_plan is null || current is null)
         {
-            Counter = "Guardando…";
+            Counter = AppResources.Saving;
             CurrentActivity = string.Empty;
             CurrentTarget = string.Empty;
             NextSegment = string.Empty;
@@ -133,13 +134,13 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         }
 
         Counter = _plan.IsAmrap
-            ? $"Vuelta {current.Round} · tramo {current.Position - ((current.Round - 1) * _plan.OneRound.Count)} de {_plan.OneRound.Count}"
-            : $"Tramo {current.Position} de {_plan.OneRound.Count}";
+            ? Localized.Format(AppResources.CounterAmrap, current.Round, current.Position - ((current.Round - 1) * _plan.OneRound.Count), _plan.OneRound.Count)
+            : Localized.Format(AppResources.CounterForTime, current.Position, _plan.OneRound.Count);
         CurrentActivity = WorkoutFormat.Activity(current.Segment);
         CurrentTarget = WorkoutFormat.Target(current.Segment.Target);
         IsOnMachine = current.Segment.Machine is not null;
-        PaceLabel = current.Segment.Machine is MachineType machine ? $"Ritmo medio /{machine.PaceReferenceDistance().Meters} m" : "Sin máquina: el tramo acaba al empezar la siguiente";
-        NextSegment = _plan.SegmentAt(current.Position + 1) is PlannedSegment next ? $"Después: {WorkoutFormat.Segment(next.Segment)}" : "Último tramo";
+        PaceLabel = current.Segment.Machine is MachineType machine ? Localized.Format(AppResources.AveragePace, machine.PaceReferenceDistance().Meters) : AppResources.ManualSegmentHint;
+        NextSegment = _plan.SegmentAt(current.Position + 1) is PlannedSegment next ? Localized.Format(AppResources.NextSegment, WorkoutFormat.Segment(next.Segment)) : AppResources.LastSegment;
     }
 
     private void ResetFigures()
