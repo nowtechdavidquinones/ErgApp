@@ -86,7 +86,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
     public async Task ProgramSegmentAsync(SegmentTarget target, CancellationToken cancellationToken)
     {
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _isDisposed) == 1, this);
-        byte[] frame = Pm5SegmentProgram.For(target);
+        byte[] frame = Pm5SegmentProgram.For(target, Machine);
         LogProgrammingSegment(_logger, SerialNumber, target);
         await WriteControlAsync(frame, cancellationToken);
         lock (_messagesLock)
