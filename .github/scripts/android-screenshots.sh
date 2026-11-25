@@ -45,7 +45,7 @@ adb shell input keyevent KEYCODE_BACK
 sleep 1
 
 tap "Entrenar"
-scroll_to_top
+for _ in 1 2 3; do scroll_down; done
 tap "Empezar de cero"
 scroll_to_top
 add_segment "Ski" "100"
