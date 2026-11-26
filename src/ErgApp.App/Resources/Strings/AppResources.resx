@@ -187,4 +187,5 @@
   <data name="ProblemMachineMeters" xml:space="preserve"><value>On a Concept2 machine, between {0} and {1} m.</value></data>
   <data name="ProblemMachineTime" xml:space="preserve"><value>On a Concept2 machine, between 0:20 and 9:59:59.</value></data>
   <data name="ProblemMachineCalories" xml:space="preserve"><value>On a Concept2 machine, up to {0} calories.</value></data>
+  <data name="MachinesStillHint" xml:space="preserve"><value>Before starting, leave the machines still and on the PM5 main menu.</value></data>
 </root>
