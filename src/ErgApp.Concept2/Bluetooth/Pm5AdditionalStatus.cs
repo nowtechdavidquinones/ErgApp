@@ -31,7 +31,7 @@ public sealed record Pm5AdditionalStatus(
             elapsedTime,
             speedMetersPerSecond,
             strokeRate,
-            heartRate == InvalidHeartRate ? null : heartRate,
+            heartRate is 0 or InvalidHeartRate ? null : heartRate,
             currentPace,
             averagePace,
             restDistanceMeters,

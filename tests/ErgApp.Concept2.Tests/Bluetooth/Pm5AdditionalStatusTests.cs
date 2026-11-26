@@ -68,4 +68,10 @@ public sealed class Pm5AdditionalStatusTests
             (byte)Pm5ErgMachineType.StaticD,
         ];
     }
+
+    [Fact]
+    public void Parse_WithAHeartRateOfZero_HasNoHeartRateLikeWithTheInvalidValue()
+    {
+        Assert.Null(Pm5AdditionalStatus.Parse(Payload(heartRate: 0)).HeartRate);
+    }
 }
