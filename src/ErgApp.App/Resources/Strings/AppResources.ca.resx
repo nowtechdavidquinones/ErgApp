@@ -187,4 +187,5 @@
   <data name="ProblemMachineMeters" xml:space="preserve"><value>En una màquina Concept2, entre {0} i {1} m.</value></data>
   <data name="ProblemMachineTime" xml:space="preserve"><value>En una màquina Concept2, entre 0:20 i 9:59:59.</value></data>
   <data name="ProblemMachineCalories" xml:space="preserve"><value>En una màquina Concept2, fins a {0} calories.</value></data>
+  <data name="MachinesStillHint" xml:space="preserve"><value>Abans de començar, deixa les màquines aturades i el PM5 al menú principal.</value></data>
 </root>

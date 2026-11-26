@@ -1,3 +1,4 @@
+using ErgApp.Concept2.Bluetooth;
 using ErgApp.Concept2.Csafe;
 using ErgApp.Domain.Machines;
 using ErgApp.Domain.Workouts;
@@ -19,6 +20,14 @@ internal static class Pm5SegmentProgram
             _ => throw new NotSupportedException($"The PM5 cannot be programmed with a {target.GetType().Name}."),
         };
     }
+
+    public static Pm5WorkoutType WorkoutTypeFor(SegmentTarget target) => target switch
+    {
+        DistanceTarget => Pm5WorkoutType.FixedDistanceSplits,
+        TimeTarget => Pm5WorkoutType.FixedTimeSplits,
+        CaloriesTarget => Pm5WorkoutType.FixedCalorie,
+        _ => throw new NotSupportedException($"The PM5 cannot be programmed with a {target.GetType().Name}."),
+    };
 
     private static void EnsureWithinPm5Limits(SegmentTarget target, MachineType machine)
     {

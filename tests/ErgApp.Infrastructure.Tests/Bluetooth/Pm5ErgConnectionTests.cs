@@ -182,11 +182,65 @@ public sealed partial class Pm5ErgConnectionTests
     public async Task ProgramSegmentAsync_WhenThePm5IsStillInAFinishedWorkout_EndsItBeforeProgramming()
     {
         await using Pm5ErgConnection connection = await StartConnectionAsync();
-        Notify(_generalStatus, Pm5Payloads.GeneralStatus(elapsedHundredths: 10140, distanceTenths: 5000, workoutState: (byte)Pm5WorkoutState.WorkoutLogged));
+        Notify(_generalStatus, Pm5Payloads.GeneralStatus(elapsedHundredths: 10140, distanceTenths: 5000, workoutState: (byte)Pm5WorkoutState.WorkoutLogged, rowingState: 0));
+        ThePm5TakesEveryProgramAs(Pm5WorkoutType.FixedDistanceSplits);
 
         await connection.ProgramSegmentAsync(new DistanceTarget(Distance.FromMeters(500)), CancellationToken.None);
 
         Pm5Writes.AssertSentAsPiecesOfAtMostTwentyBytes(_control, [.. Pm5WorkoutProgram.Terminate(), .. Pm5WorkoutProgram.FixedDistance(500, 500)]);
+    }
+
+    [Fact]
+    public async Task ProgramSegmentAsync_BetweenSegmentsWhileStillRowing_DoesNotWaitForTheFlywheel()
+    {
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+        ThePm5TakesEveryProgramAs(Pm5WorkoutType.FixedDistanceSplits);
+        await connection.ProgramSegmentAsync(new DistanceTarget(Distance.FromMeters(500)), CancellationToken.None);
+        Notify(_generalStatus, Pm5Payloads.GeneralStatus(elapsedHundredths: 9000, distanceTenths: 5000, workoutState: (byte)Pm5WorkoutState.WorkoutLogged, workoutType: (byte)Pm5WorkoutType.FixedDistanceSplits, rowingState: 1));
+
+        await connection.ProgramSegmentAsync(new DistanceTarget(Distance.FromMeters(500)), CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(3));
+    }
+
+    [Fact]
+    public async Task ProgramSegmentAsync_FirstProgramOfTheConnection_SetsTheMonitorClockFirst()
+    {
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+
+        await connection.ProgramSegmentAsync(new DistanceTarget(Distance.FromMeters(500)), CancellationToken.None);
+        await connection.ProgramSegmentAsync(new DistanceTarget(Distance.FromMeters(500)), CancellationToken.None);
+
+        byte[] clock = Pm5WorkoutProgram.SetDateTime(_time.GetLocalNow().DateTime);
+        byte[] program = Pm5WorkoutProgram.FixedDistance(500, 500);
+        Assert.Equal([.. clock, .. program, .. program], Pm5Writes.To(_control).SelectMany(write => write).ToArray());
+    }
+
+    [Fact]
+    public async Task ProgramSegmentAsync_WhenThePm5KeepsJustRow_TriesAgainAndThenSaysItWasNotTaken()
+    {
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+        Notify(_generalStatus, Pm5Payloads.GeneralStatus(elapsedHundredths: 0, distanceTenths: 0, workoutState: (byte)Pm5WorkoutState.WaitToBegin, workoutType: (byte)Pm5WorkoutType.JustRowSplits, rowingState: 0));
+
+        await Assert.ThrowsAsync<Pm5ProtocolException>(() => connection.ProgramSegmentAsync(new DistanceTarget(Distance.FromMeters(500)), CancellationToken.None));
+
+        byte[] program = Pm5WorkoutProgram.FixedDistance(500, 500);
+        byte[] terminate = Pm5WorkoutProgram.Terminate();
+        Pm5Writes.AssertSentAsPiecesOfAtMostTwentyBytes(_control, [.. program, .. terminate, .. program, .. terminate]);
+    }
+
+    [Fact]
+    public async Task ProgramSegmentAsync_WhileTheFlywheelStillSpins_WaitsForItToStopBeforeProgramming()
+    {
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+        Notify(_generalStatus, Pm5Payloads.GeneralStatus(elapsedHundredths: 0, distanceTenths: 0, workoutState: (byte)Pm5WorkoutState.WaitToBegin, workoutType: (byte)Pm5WorkoutType.JustRowSplits, rowingState: 1));
+        ThePm5TakesEveryProgramAs(Pm5WorkoutType.FixedDistanceSplits);
+
+        Task programming = connection.ProgramSegmentAsync(new DistanceTarget(Distance.FromMeters(500)), CancellationToken.None);
+        await Task.Delay(100);
+        Assert.Empty(Pm5Writes.WithoutClockFrames([.. Pm5Writes.To(_control).SelectMany(write => write)]));
+        Notify(_generalStatus, Pm5Payloads.GeneralStatus(elapsedHundredths: 0, distanceTenths: 0, workoutState: (byte)Pm5WorkoutState.WaitToBegin, workoutType: (byte)Pm5WorkoutType.JustRowSplits, rowingState: 0));
+
+        await programming.WaitAsync(TimeSpan.FromSeconds(5));
+        Pm5Writes.AssertSentAsPiecesOfAtMostTwentyBytes(_control, Pm5WorkoutProgram.FixedDistance(500, 500));
     }
 
     [Fact]
@@ -299,9 +353,31 @@ public sealed partial class Pm5ErgConnectionTests
             MachineType.RowErg,
             new Pm5Characteristics(_generalStatus, _additionalStatus, _additionalStatus2, _strokeData, _summary, _control),
             new Pm5Reconnection(token => _reconnect(token), _reconnectionOptions, _time),
-            _logger);
+            _logger,
+            new Pm5ProgrammingOptions(TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(300)));
         await connection.StartAsync(CancellationToken.None);
         return connection;
+    }
+
+    private void ThePm5TakesEveryProgramAs(Pm5WorkoutType workoutType)
+    {
+        bool isProgram = false;
+        _control.WriteAsync(Arg.Any<byte[]>(), Arg.Any<CancellationToken>())
+            .Returns(call =>
+            {
+                byte[] piece = call.Arg<byte[]>();
+                if (piece[0] == 0xF1)
+                {
+                    isProgram = piece.Length > 4 && piece[1] == 0x76 && piece[3] == 0x01;
+                }
+
+                if (isProgram && piece[^1] == 0xF2)
+                {
+                    Notify(_generalStatus, Pm5Payloads.GeneralStatus(elapsedHundredths: 0, distanceTenths: 0, workoutState: (byte)Pm5WorkoutState.WaitToBegin, workoutType: (byte)workoutType, rowingState: 0));
+                }
+
+                return 0;
+            });
     }
 
     private void LoseTheDevice()

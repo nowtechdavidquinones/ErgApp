@@ -2,13 +2,13 @@ namespace ErgApp.Infrastructure.Tests.Bluetooth;
 
 internal static class Pm5Payloads
 {
-    public static byte[] GeneralStatus(int elapsedHundredths, int distanceTenths, byte workoutState = 0x01)
+    public static byte[] GeneralStatus(int elapsedHundredths, int distanceTenths, byte workoutState = 0x01, byte workoutType = 0x01, byte rowingState = 0x01)
     {
         return
         [
             .. ThreeBytes(elapsedHundredths),
             .. ThreeBytes(distanceTenths),
-            0x01, 0xFF, workoutState, 0x01, 0x02,
+            workoutType, 0xFF, workoutState, rowingState, 0x02,
             0x00, 0x00, 0x00,
             0x00, 0x00, 0x00,
             0x80,

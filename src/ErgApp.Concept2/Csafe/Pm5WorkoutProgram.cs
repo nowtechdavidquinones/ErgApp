@@ -5,6 +5,7 @@ namespace ErgApp.Concept2.Csafe;
 public static class Pm5WorkoutProgram
 {
     private const byte SetPmConfigurationCommand = 0x76;
+    private const byte SetDateTimeCommand = 0x22;
     private const byte SetWorkoutTypeCommand = 0x01;
     private const byte SetWorkoutDurationCommand = 0x03;
     private const byte SetSplitDurationCommand = 0x05;
@@ -47,6 +48,18 @@ public static class Pm5WorkoutProgram
         ArgumentOutOfRangeException.ThrowIfGreaterThan(splitCalories, calories);
 
         return Build(FixedCaloriesWithSplits, CaloriesDuration, (uint)calories, (uint)splitCalories);
+    }
+
+    /// <summary>CSAFE_PM_SET_DATETIME (0x22): sets the monitor clock so its logbook and summaries carry the right date.</summary>
+    public static byte[] SetDateTime(DateTime localTime)
+    {
+        int hour = localTime.Hour % 12 == 0 ? 12 : localTime.Hour % 12;
+        byte meridiem = localTime.Hour < 12 ? (byte)0 : (byte)1;
+        return CsafeFrame.Build(
+        [
+            SetPmConfigurationCommand, 9,
+            SetDateTimeCommand, 7, (byte)hour, (byte)localTime.Minute, meridiem, (byte)localTime.Month, (byte)localTime.Day, (byte)(localTime.Year >> 8), (byte)localTime.Year,
+        ]);
     }
 
     public static byte[] Terminate()
