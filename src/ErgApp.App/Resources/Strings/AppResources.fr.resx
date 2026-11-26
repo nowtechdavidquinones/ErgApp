@@ -188,4 +188,16 @@
   <data name="ProblemMachineTime" xml:space="preserve"><value>Sur une machine Concept2, entre 0:20 et 9:59:59.</value></data>
   <data name="ProblemMachineCalories" xml:space="preserve"><value>Sur une machine Concept2, jusqu'à {0} calories.</value></data>
   <data name="MachinesStillHint" xml:space="preserve"><value>Avant de commencer, laisse les machines à l'arrêt et le PM5 sur le menu principal.</value></data>
+  <data name="CurrentPace" xml:space="preserve"><value>Allure actuelle /{0} m</value></data>
+  <data name="MetersDone" xml:space="preserve"><value>Mètres faits</value></data>
+  <data name="MetersLeft" xml:space="preserve"><value>Mètres restants</value></data>
+  <data name="TimeLeft" xml:space="preserve"><value>Temps restant</value></data>
+  <data name="CaloriesLeft" xml:space="preserve"><value>Calories restantes</value></data>
+  <data name="Calories" xml:space="preserve"><value>Calories</value></data>
+  <data name="Cadence" xml:space="preserve"><value>Cadence (tr/min)</value></data>
+  <data name="HeartRateBpm" xml:space="preserve"><value>Fréquence cardiaque (bpm)</value></data>
+  <data name="ReadyWait" xml:space="preserve"><value>Attends… préparation de la {0}</value></data>
+  <data name="ReadyGo" xml:space="preserve"><value>C'est parti ! Commence sur la {0}</value></data>
+  <data name="ReadyStop" xml:space="preserve"><value>Arrête la {0} : elle a perdu la séance et elle est reprogrammée</value></data>
+  <data name="WorkoutOver" xml:space="preserve"><value>Séance terminée !</value></data>
 </root>

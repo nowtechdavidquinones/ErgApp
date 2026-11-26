@@ -188,4 +188,16 @@
   <data name="ProblemMachineTime" xml:space="preserve"><value>En una màquina Concept2, entre 0:20 i 9:59:59.</value></data>
   <data name="ProblemMachineCalories" xml:space="preserve"><value>En una màquina Concept2, fins a {0} calories.</value></data>
   <data name="MachinesStillHint" xml:space="preserve"><value>Abans de començar, deixa les màquines aturades i el PM5 al menú principal.</value></data>
+  <data name="CurrentPace" xml:space="preserve"><value>Ritme actual /{0} m</value></data>
+  <data name="MetersDone" xml:space="preserve"><value>Metres fets</value></data>
+  <data name="MetersLeft" xml:space="preserve"><value>Metres que falten</value></data>
+  <data name="TimeLeft" xml:space="preserve"><value>Temps que falta</value></data>
+  <data name="CaloriesLeft" xml:space="preserve"><value>Calories que falten</value></data>
+  <data name="Calories" xml:space="preserve"><value>Calories</value></data>
+  <data name="Cadence" xml:space="preserve"><value>Cadència (rpm)</value></data>
+  <data name="HeartRateBpm" xml:space="preserve"><value>Pols (ppm)</value></data>
+  <data name="ReadyWait" xml:space="preserve"><value>Espera… preparant la {0}</value></data>
+  <data name="ReadyGo" xml:space="preserve"><value>Ja! Comença a la {0}</value></data>
+  <data name="ReadyStop" xml:space="preserve"><value>Atura la {0}: ha perdut l'entrenament i es torna a programar</value></data>
+  <data name="WorkoutOver" xml:space="preserve"><value>Entrenament acabat!</value></data>
 </root>

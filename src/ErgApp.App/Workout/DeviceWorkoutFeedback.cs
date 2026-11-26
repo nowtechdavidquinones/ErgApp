@@ -5,7 +5,8 @@ namespace ErgApp.App.Workout;
 public sealed partial class DeviceWorkoutFeedback(IVibration vibration, IDeviceDisplay display, ILogger<DeviceWorkoutFeedback> logger) : IWorkoutFeedback
 {
     private static readonly TimeSpan s_segmentBuzz = TimeSpan.FromMilliseconds(400);
-    private static readonly TimeSpan s_endBuzz = TimeSpan.FromMilliseconds(1000);
+    private static readonly TimeSpan s_readyBuzz = TimeSpan.FromMilliseconds(150);
+    private static readonly TimeSpan s_endBuzz = TimeSpan.FromMilliseconds(700);
 
     public void KeepScreenOn(bool keepOn)
     {
@@ -21,7 +22,22 @@ public sealed partial class DeviceWorkoutFeedback(IVibration vibration, IDeviceD
 
     public void SegmentStarted() => Vibrate(s_segmentBuzz);
 
-    public void WorkoutEnded() => Vibrate(s_endBuzz);
+    public void MachineReady() => _ = BuzzAsync(s_readyBuzz, times: 2);
+
+    public void WorkoutEnded()
+    {
+        WorkoutSound.PlayEnd(logger);
+        _ = BuzzAsync(s_endBuzz, times: 3);
+    }
+
+    private async Task BuzzAsync(TimeSpan duration, int times)
+    {
+        for (int buzz = 0; buzz < times; buzz++)
+        {
+            Vibrate(duration);
+            await Task.Delay(duration + TimeSpan.FromMilliseconds(250));
+        }
+    }
 
     private void Vibrate(TimeSpan duration)
     {
