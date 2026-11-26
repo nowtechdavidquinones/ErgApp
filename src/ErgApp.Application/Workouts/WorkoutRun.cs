@@ -17,6 +17,8 @@ internal sealed partial class WorkoutRun
     private readonly IProgress<WorkoutProgress>? _progress;
     private readonly ILogger _logger;
     private readonly Dictionary<MachineType, PlannedSegment> _programmedSegments = [];
+    private readonly Dictionary<MachineType, Task> _programming = [];
+    private readonly Lock _programmedLock = new();
     private readonly List<SegmentResult> _results = [];
     private PlannedSegment? _pendingManualSegment;
     private DateTimeOffset _pendingManualStartedAt;
@@ -59,6 +61,7 @@ internal sealed partial class WorkoutRun
             }
 
             MachineType machine = current.Segment.Machine!.Value;
+            await FinishProgrammingAsync(machine);
             SegmentMeasurement measurement;
             try
             {
@@ -70,16 +73,38 @@ internal sealed partial class WorkoutRun
                 return;
             }
 
-            _programmedSegments.Remove(machine);
+            ForgetProgrammed(machine);
             Record(current, measurement, _timeProvider.GetUtcNow(), isPartial: false);
-            await ProgramNextSegmentAsync(machine, current.Position, cancellationToken);
             Report(_plan.SegmentAt(position + 1));
+
+            // The athlete is already on the next machine, which was programmed earlier; this one is reprogrammed meanwhile.
+            lock (_programmedLock)
+            {
+                _programming[machine] = ProgramNextSegmentAsync(machine, current.Position, cancellationToken);
+            }
         }
+
+        await FinishAllProgrammingAsync();
     }
 
     public async Task ReleaseProgrammedErgsAsync()
     {
-        foreach (MachineType machine in _programmedSegments.Keys.ToList())
+        try
+        {
+            await FinishAllProgrammingAsync();
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            LogPendingProgrammingFailed(_logger, exception);
+        }
+
+        List<MachineType> programmed;
+        lock (_programmedLock)
+        {
+            programmed = [.. _programmedSegments.Keys];
+        }
+
+        foreach (MachineType machine in programmed)
         {
             try
             {
@@ -91,7 +116,10 @@ internal sealed partial class WorkoutRun
             }
         }
 
-        _programmedSegments.Clear();
+        lock (_programmedLock)
+        {
+            _programmedSegments.Clear();
+        }
     }
 
     private async Task StopAtTimeCapAsync(PlannedSegment current, CancellationToken cancellationToken)
@@ -99,7 +127,7 @@ internal sealed partial class WorkoutRun
         MachineType machine = current.Segment.Machine!.Value;
         DateTimeOffset capReachedAt = ClockStartedAt + _plan.Scoring.TimeCap!.Value;
         SegmentMeasurement? partial = await _ergs.For(machine).TerminateSegmentAsync(cancellationToken);
-        _programmedSegments.Remove(machine);
+        ForgetProgrammed(machine);
 
         if (partial is not null)
         {
@@ -144,7 +172,44 @@ internal sealed partial class WorkoutRun
         }
 
         await _ergs.For(machine).ProgramSegmentAsync(next.Segment.Target, cancellationToken);
-        _programmedSegments[machine] = next;
+        lock (_programmedLock)
+        {
+            _programmedSegments[machine] = next;
+        }
+    }
+
+    private async Task FinishProgrammingAsync(MachineType machine)
+    {
+        Task? programming;
+        lock (_programmedLock)
+        {
+            _programming.Remove(machine, out programming);
+        }
+
+        if (programming is not null)
+        {
+            await programming;
+        }
+    }
+
+    private async Task FinishAllProgrammingAsync()
+    {
+        Task[] programming;
+        lock (_programmedLock)
+        {
+            programming = [.. _programming.Values];
+            _programming.Clear();
+        }
+
+        await Task.WhenAll(programming);
+    }
+
+    private void ForgetProgrammed(MachineType machine)
+    {
+        lock (_programmedLock)
+        {
+            _programmedSegments.Remove(machine);
+        }
     }
 
     private PlannedSegment? NextSegmentFor(MachineType machine, int afterPosition)
@@ -173,6 +238,9 @@ internal sealed partial class WorkoutRun
         int completedSegments = _results.Count(result => !result.IsPartial);
         _progress?.Report(new WorkoutProgress(completedSegments, totalSegments, _results.LastOrDefault(), next));
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "A machine could not be programmed while the workout was ending.")]
+    private static partial void LogPendingProgrammingFailed(ILogger logger, Exception exception);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Could not release the segment still programmed on {Machine}.")]
     private static partial void LogReleaseFailed(ILogger logger, MachineType machine, Exception exception);

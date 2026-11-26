@@ -77,13 +77,22 @@ internal sealed class FakeErgConnection(
         _reconnectDuringNextSegment = true;
     }
 
+    public TaskCompletionSource? HeldReprogramming { get; private set; }
+
+    /// <summary>From the second program on, the monitor takes its time until the test releases it.</summary>
+    public void WillBeSlowToReprogram()
+    {
+        HeldReprogramming = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
+
     public Task ProgramSegmentAsync(SegmentTarget target, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        bool isReprogramming = _programmedTargets.Count > 0;
         _programmedTargets.Add(target);
         _pendingSegments++;
         _activityLog.Add($"{Machine} programmed");
-        return Task.CompletedTask;
+        return isReprogramming && HeldReprogramming is not null ? HeldReprogramming.Task : Task.CompletedTask;
     }
 
     public void WillSendSample(ErgSample sample)

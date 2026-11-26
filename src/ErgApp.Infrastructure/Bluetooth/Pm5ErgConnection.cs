@@ -322,7 +322,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
     private async Task ReconnectAsync(CancellationToken lifetime)
     {
         Pm5ReconnectionOptions options = _reconnection.Options;
-        for (int attempt = 1; attempt <= options.MaxAttempts; attempt++)
+        for (int attempt = 1; attempt <= options.MaxAttempts || HasSegmentInProgress(); attempt++)
         {
             try
             {
@@ -475,6 +475,18 @@ public sealed partial class Pm5ErgConnection : IErgConnection
             {
                 _samples.Writer.TryWrite(sample);
             }
+        }
+    }
+
+    /// <summary>
+    /// While a segment is programmed or running the PM5 keeps counting on its own, so the link is retried until it comes back
+    /// or the workout is cancelled; without a segment the attempts are limited.
+    /// </summary>
+    private bool HasSegmentInProgress()
+    {
+        lock (_messagesLock)
+        {
+            return _hasSegmentInProgress;
         }
     }
 
@@ -648,7 +660,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
     [LoggerMessage(Level = LogLevel.Warning, Message = "Lost the Bluetooth link with PM5 {SerialNumber}; reconnecting.")]
     private static partial void LogConnectionLost(ILogger logger, string serialNumber);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Reconnection attempt {Attempt} of {MaxAttempts} to PM5 {SerialNumber} failed.")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Reconnection attempt {Attempt} to PM5 {SerialNumber} failed (limit {MaxAttempts} when no segment is waiting).")]
     private static partial void LogReconnectionAttemptFailed(ILogger logger, string serialNumber, int attempt, int maxAttempts, Exception exception);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Reconnected to PM5 {SerialNumber} at attempt {Attempt}.")]
