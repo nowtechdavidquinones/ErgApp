@@ -10,6 +10,7 @@ public sealed class Pm5LiveSampleBuilderTests
     private static readonly Pm5GeneralStatus s_generalStatus = new(
         TimeSpan.FromSeconds(95.5),
         412.7,
+        Pm5WorkoutType.FixedDistanceSplits,
         Pm5WorkoutState.WorkoutRow,
         Pm5RowingState.Active,
         Pm5StrokeState.Recovery,
