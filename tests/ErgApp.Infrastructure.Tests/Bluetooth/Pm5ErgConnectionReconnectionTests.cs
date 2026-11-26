@@ -60,6 +60,26 @@ public sealed partial class Pm5ErgConnectionTests
     }
 
     [Fact]
+    public async Task WhenASegmentIsWaiting_KeepsTryingPastTheLimitUntilTheLinkComesBack()
+    {
+        _reconnectionOptions = new Pm5ReconnectionOptions(maxAttempts: 2, attemptTimeout: TimeSpan.FromSeconds(10), delayBetweenAttempts: TimeSpan.FromSeconds(2));
+        Pm5Characteristics newLink = NewLink();
+        ReadReturns(newLink.AdditionalStatus2, Pm5Payloads.AdditionalStatus2(averagePowerWatts: 290, totalCalories: 15));
+        ReadReturns(newLink.AdditionalStatus, Pm5Payloads.AdditionalStatus(strokeRate: 29, heartRate: 165, machineType: 0));
+        ReadReturns(newLink.GeneralStatus, Pm5Payloads.GeneralStatus(elapsedHundredths: 5000, distanceTenths: 2400));
+        int attempts = 0;
+        _reconnect = _ => ++attempts < 6 ? throw new InvalidOperationException("Still out of range.") : Task.FromResult(newLink);
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+        await connection.ProgramSegmentAsync(s_fiveHundredMeters, CancellationToken.None);
+        Task reconnected = StateReachedAsync(connection, ErgConnectionState.Connected);
+
+        LoseTheDevice();
+        await AdvanceTimeUntilAsync(reconnected);
+
+        Assert.Equal(6, attempts);
+    }
+
+    [Fact]
     public async Task WhenAnAttemptHangs_GivesItUpAfterItsTimeout()
     {
         _reconnect = token => Task.Delay(Timeout.InfiniteTimeSpan, token).ContinueWith<Pm5Characteristics>(_ => throw new OperationCanceledException(token), TaskScheduler.Default);
