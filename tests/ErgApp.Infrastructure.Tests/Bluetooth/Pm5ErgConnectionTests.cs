@@ -79,6 +79,18 @@ public sealed partial class Pm5ErgConnectionTests
     }
 
     [Fact]
+    public async Task ReadSamplesAsync_TheAllZeroStatusABikeErgSendsWhenItDropsAWorkout_DoesNotBreakTheConnection()
+    {
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+
+        Notify(_generalStatus, new byte[19]);
+        Notify(_additionalStatus, new byte[17]);
+        Notify(_additionalStatus2, new byte[20]);
+
+        Assert.Equal(ErgConnectionState.Connected, connection.State);
+    }
+
+    [Fact]
     public async Task ReadSamplesAsync_LogsEveryMessageFromThePm5AsHexForDiagnosis()
     {
         await using Pm5ErgConnection connection = await StartConnectionAsync();

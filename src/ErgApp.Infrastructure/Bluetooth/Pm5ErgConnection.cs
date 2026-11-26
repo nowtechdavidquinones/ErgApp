@@ -254,6 +254,15 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         }
     }
 
+    /// <summary>The link may already be back by the time a failed write is looked at; a newer link means it was the drop that broke it.</summary>
+    private bool IsReplaced(Pm5Characteristics characteristics)
+    {
+        lock (_stateLock)
+        {
+            return !ReferenceEquals(_characteristics, characteristics);
+        }
+    }
+
     private async Task WriteControlAsync(byte[] frame, CancellationToken cancellationToken)
     {
         while (true)
@@ -265,7 +274,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
                 await _control.SendAsync(characteristics.ControlReceive, frame, expectsAnswer: characteristics.ControlTransmit is not null, cancellationToken);
                 return;
             }
-            catch (Exception exception) when (exception is not OperationCanceledException && State == ErgConnectionState.Reconnecting)
+            catch (Exception exception) when (exception is not OperationCanceledException && (State == ErgConnectionState.Reconnecting || IsReplaced(characteristics)))
             {
                 LogWriteInterrupted(_logger, SerialNumber, exception);
             }
@@ -283,6 +292,11 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         catch (Pm5ProtocolException exception)
         {
             LogMalformedMessage(_logger, args.Characteristic.Id, SerialNumber, exception);
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            // A message the PM5 sends must never close the app: it is noted and the next messages go on.
+            LogUnusableMessage(_logger, args.Characteristic.Id, SerialNumber, exception);
         }
     }
 
@@ -689,6 +703,9 @@ public sealed partial class Pm5ErgConnection : IErgConnection
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "PM5 {SerialNumber} is not idle yet (rowing {RowingState}, workout {WorkoutState}); programming anyway.")]
     private static partial void LogMonitorNotIdle(ILogger logger, string serialNumber, Pm5RowingState? rowingState, Pm5WorkoutState? workoutState);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Could not use message {CharacteristicId} from PM5 {SerialNumber}; it is ignored.")]
+    private static partial void LogUnusableMessage(ILogger logger, Guid characteristicId, string serialNumber, Exception exception);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Programming {Target} on PM5 {SerialNumber}.")]
     private static partial void LogProgrammingSegment(ILogger logger, string serialNumber, SegmentTarget target);
