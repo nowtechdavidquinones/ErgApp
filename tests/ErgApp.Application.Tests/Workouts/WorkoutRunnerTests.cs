@@ -47,6 +47,27 @@ public sealed class WorkoutRunnerTests
     }
 
     [Fact]
+    public async Task RunAsync_WhileTheMachineJustLeftIsReprogrammed_AlreadyShowsAndRunsTheNextMachine()
+    {
+        WorkoutPlan plan = new("Remo, bici, remo", [Segment(MachineType.RowErg, 500), Segment(MachineType.BikeErg, 1000), Segment(MachineType.RowErg, 500)], TransitionTiming.Included);
+        await using FakeErgConnection rowErg = new(MachineType.RowErg, _clock);
+        await using FakeErgConnection bikeErg = new(MachineType.BikeErg, _clock);
+        rowErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)));
+        rowErg.WillComplete(Measurement(500, TimeSpan.FromMinutes(2)));
+        bikeErg.WillComplete(Measurement(1000, TimeSpan.FromMinutes(2)));
+        rowErg.WillBeSlowToReprogram();
+        RecordingProgress<WorkoutProgress> progress = new();
+
+        Task<CompletedWorkout> running = new WorkoutRunner(_clock).RunAsync(plan, [rowErg, bikeErg], progress, CancellationToken.None);
+        await WaitUntilAsync(() => progress.Reports.Any(report => report.CompletedSegments == 2));
+
+        Assert.False(running.IsCompleted);
+        rowErg.HeldReprogramming!.SetResult();
+        CompletedWorkout workout = await running.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal(3, workout.Results.Count);
+    }
+
+    [Fact]
     public async Task RunAsync_MeasuresTheTransitionBetweenMachines()
     {
         WorkoutPlan plan = new("Ski y remo", [Segment(MachineType.SkiErg, 500), Segment(MachineType.RowErg, 500)], TransitionTiming.Included);
@@ -225,5 +246,14 @@ public sealed class WorkoutRunnerTests
     private static SegmentMeasurement Measurement(int meters, TimeSpan elapsedTime)
     {
         return new SegmentMeasurement(Distance.FromMeters(meters), elapsedTime, meters / 20, 28, 200, null);
+    }
+
+    private static async Task WaitUntilAsync(Func<bool> condition)
+    {
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(5));
+        while (!condition())
+        {
+            await Task.Delay(10, timeout.Token);
+        }
     }
 }
