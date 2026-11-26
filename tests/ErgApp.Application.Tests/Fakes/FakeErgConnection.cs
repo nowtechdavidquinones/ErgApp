@@ -39,6 +39,16 @@ internal sealed class FakeErgConnection(
 
     public event EventHandler<ErgConnectionState>? StateChanged;
 
+    public event EventHandler<ErgReadiness>? ReadinessChanged;
+
+    public ErgReadiness Readiness { get; private set; }
+
+    public void BecomesReady()
+    {
+        Readiness = ErgReadiness.Ready;
+        ReadinessChanged?.Invoke(this, ErgReadiness.Ready);
+    }
+
     public Task WaitingForever => _waitingForever.Task;
 
     public void WillComplete(SegmentMeasurement measurement, TimeSpan restBefore = default)
@@ -142,6 +152,15 @@ internal sealed class FakeErgConnection(
         _clock.Advance(scripted.RestBefore + scripted.Measurement!.ElapsedTime);
         _activityLog.Add($"{Machine} finished");
         return scripted.Measurement;
+    }
+
+    public bool HasLeft { get; private set; }
+
+    public Task LeaveAsync(CancellationToken cancellationToken)
+    {
+        HasLeft = true;
+        _activityLog.Add($"{Machine} left");
+        return Task.CompletedTask;
     }
 
     public int DisposeCount { get; private set; }

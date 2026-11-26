@@ -4,7 +4,7 @@ namespace ErgApp.Application.Ergs;
 
 public sealed record ErgSample
 {
-    public ErgSample(TimeSpan elapsedTime, Distance distance, int strokeRate, int watts, int? heartRate)
+    public ErgSample(TimeSpan elapsedTime, Distance distance, int strokeRate, int watts, int? heartRate, double? currentSpeedMetersPerSecond = null, int? calories = null)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(elapsedTime, TimeSpan.Zero);
         ArgumentOutOfRangeException.ThrowIfNegative(strokeRate);
@@ -19,6 +19,8 @@ public sealed record ErgSample
         StrokeRate = strokeRate;
         Watts = watts;
         HeartRate = heartRate;
+        CurrentSpeedMetersPerSecond = currentSpeedMetersPerSecond is > 0 ? currentSpeedMetersPerSecond : null;
+        Calories = calories is >= 0 ? calories : null;
     }
 
     public TimeSpan ElapsedTime { get; }
@@ -30,4 +32,9 @@ public sealed record ErgSample
     public int Watts { get; }
 
     public int? HeartRate { get; }
+
+    /// <summary>Speed right now, as the monitor reports it; the current pace comes from it. Null when unknown or standing still.</summary>
+    public double? CurrentSpeedMetersPerSecond { get; }
+
+    public int? Calories { get; }
 }

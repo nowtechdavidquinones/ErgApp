@@ -8,6 +8,8 @@ using ErgApp.Application.Ergs;
 using ErgApp.Domain.Results;
 using ErgApp.Domain.Workouts;
 
+using Microsoft.Extensions.Logging;
+
 namespace ErgApp.App.ErgTest;
 
 public sealed partial class ConnectedErgViewModel : ObservableObject
@@ -16,8 +18,11 @@ public sealed partial class ConnectedErgViewModel : ObservableObject
     private readonly Action<ConnectedErgViewModel, string> _onClosed;
     private bool _isClosed;
 
-    public ConnectedErgViewModel(IErgConnection connection, Action<ConnectedErgViewModel, string> onClosed)
+    private readonly ILogger _logger;
+
+    public ConnectedErgViewModel(IErgConnection connection, Action<ConnectedErgViewModel, string> onClosed, ILogger logger)
     {
+        _logger = logger;
         _connection = connection;
         _onClosed = onClosed;
         Title = $"{connection.Machine} · {connection.SerialNumber}";
@@ -95,6 +100,7 @@ public sealed partial class ConnectedErgViewModel : ObservableObject
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
+            LogTestFailed(_logger, _connection.SerialNumber, "segment", exception);
             SegmentStatus = Localized.Format(AppResources.SegmentFailed, exception.Message);
         }
         finally
@@ -140,7 +146,11 @@ public sealed partial class ConnectedErgViewModel : ObservableObject
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
+            LogTestFailed(_logger, _connection.SerialNumber, "reading", exception);
             await CloseAsync(Localized.Format(AppResources.ErrorReading, Title, exception.Message));
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "PM5 test on {SerialNumber} failed while {Step}.")]
+    private static partial void LogTestFailed(ILogger logger, string serialNumber, string step, Exception exception);
 }

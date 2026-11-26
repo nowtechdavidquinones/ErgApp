@@ -46,6 +46,11 @@ public sealed partial class Pm5ErgConnection : IErgConnection
     private readonly List<(Func<Pm5GeneralStatus, bool> Condition, TaskCompletionSource Matched)> _statusWaiters = [];
     private readonly Pm5ProgrammingOptions _programming;
     private bool _isClockSet;
+    private (byte[] Frame, Pm5WorkoutType Type)? _programmed;
+    private int _readiness;
+    private int _readinessGeneration;
+    private int _commanding;
+    private int _isRecovering;
     private bool _hasSegmentInProgress;
     private bool _closesOnFinishedStatus;
     private Pm5EndOfWorkoutSummary? _lastSummary;
@@ -72,9 +77,13 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         _control = new Pm5ControlChannel(serialNumber, TimeProvider.System, logger);
     }
 
+    public event EventHandler<ErgReadiness>? ReadinessChanged;
+
     public string SerialNumber { get; }
 
     public MachineType Machine { get; }
+
+    public ErgReadiness Readiness => (ErgReadiness)Volatile.Read(ref _readiness);
 
     public ErgConnectionState State
     {
@@ -99,46 +108,47 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _isDisposed) == 1, this);
         byte[] frame = Pm5SegmentProgram.For(target, Machine);
         Pm5WorkoutType expectedType = Pm5SegmentProgram.WorkoutTypeFor(target);
-        bool isFirstProgram = !_isClockSet;
-        if (isFirstProgram)
+        Interlocked.Increment(ref _commanding);
+        try
         {
-            await WriteControlAsync(Pm5WorkoutProgram.SetDateTime(_reconnection.TimeProvider.GetLocalNow().DateTime), cancellationToken);
-            _isClockSet = true;
-        }
-
-        bool canCheck = LatestGeneralStatus() is not null;
-        if (canCheck)
-        {
-            // At the start the athlete must let the monitor stand still; between segments they keep moving, so only the finished workout is ended.
-            await GetMonitorReadyAsync(waitForStillFlywheel: isFirstProgram, cancellationToken);
-        }
-
-        for (int attempt = 1; attempt <= ProgrammingAttempts; attempt++)
-        {
-            LogProgrammingSegment(_logger, SerialNumber, target);
-            await WriteControlAsync(frame, cancellationToken);
-            lock (_messagesLock)
+            ForgetReadiness(ErgReadiness.Preparing);
+            bool isFirstProgram = !_isClockSet;
+            if (isFirstProgram)
             {
-                _hasSegmentInProgress = true;
-                _closesOnFinishedStatus = false;
+                await WriteControlAsync(Pm5WorkoutProgram.SetDateTime(_reconnection.TimeProvider.GetLocalNow().DateTime), cancellationToken);
+                _isClockSet = true;
             }
 
-            if (!canCheck || await WaitForStatusAsync(status => status.WorkoutType == expectedType, _programming.AcceptTimeout, cancellationToken))
+            bool canCheck = LatestGeneralStatus() is not null;
+            if (canCheck)
             {
-                LogSegmentAccepted(_logger, SerialNumber, expectedType);
+                // At the start the athlete must let the monitor stand still; between segments they keep moving, so only the finished workout is ended.
+                await GetMonitorReadyAsync(waitForStillFlywheel: isFirstProgram, cancellationToken);
+            }
+
+            lock (_messagesLock)
+            {
+                _programmed = (frame, expectedType);
+            }
+
+            if (await ProgramAndConfirmAsync(frame, expectedType, canCheck, cancellationToken))
+            {
                 return;
             }
 
-            LogSegmentNotAccepted(_logger, SerialNumber, LatestGeneralStatus()?.WorkoutType, attempt);
-            await EndCurrentWorkoutAsync(cancellationToken);
-        }
+            lock (_messagesLock)
+            {
+                _hasSegmentInProgress = false;
+                _programmed = null;
+            }
 
-        lock (_messagesLock)
+            ForgetReadiness(ErgReadiness.Idle);
+            throw new Pm5ProtocolException($"PM5 {SerialNumber} did not take the workout: it is still in {LatestGeneralStatus()?.WorkoutType}.");
+        }
+        finally
         {
-            _hasSegmentInProgress = false;
+            Interlocked.Decrement(ref _commanding);
         }
-
-        throw new Pm5ProtocolException($"PM5 {SerialNumber} did not take the workout: it is still in {LatestGeneralStatus()?.WorkoutType}.");
     }
 
     public async Task<SegmentMeasurement> WaitForSegmentMeasurementAsync(CancellationToken cancellationToken)
@@ -162,11 +172,53 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         lock (_messagesLock)
         {
             _hasSegmentInProgress = false;
+            _programmed = null;
             partial = MeasureSegmentSoFar();
         }
 
-        await WriteControlAsync(Pm5WorkoutProgram.Terminate(), cancellationToken);
+        ForgetReadiness(ErgReadiness.Idle);
+        Interlocked.Increment(ref _commanding);
+        try
+        {
+            await WriteControlAsync(Pm5WorkoutProgram.Terminate(), cancellationToken);
+        }
+        finally
+        {
+            Interlocked.Decrement(ref _commanding);
+        }
+
         return partial;
+    }
+
+    public async Task LeaveAsync(CancellationToken cancellationToken)
+    {
+        if (Volatile.Read(ref _isDisposed) == 1 || State != ErgConnectionState.Connected)
+        {
+            return;
+        }
+
+        lock (_messagesLock)
+        {
+            _hasSegmentInProgress = false;
+            _programmed = null;
+        }
+
+        ForgetReadiness(ErgReadiness.Idle);
+        Interlocked.Increment(ref _commanding);
+        try
+        {
+            if (LatestGeneralStatus() is { WorkoutState: not Pm5WorkoutState.WaitToBegin })
+            {
+                await EndCurrentWorkoutAsync(cancellationToken);
+            }
+
+            await WriteControlAsync(Pm5WorkoutProgram.MainScreen(), cancellationToken);
+            LogLeft(_logger, SerialNumber);
+        }
+        finally
+        {
+            Interlocked.Decrement(ref _commanding);
+        }
     }
 
     public async ValueTask DisposeAsync()
@@ -254,6 +306,15 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         }
     }
 
+    /// <summary>The link may already be back by the time a failed write is looked at; a newer link means it was the drop that broke it.</summary>
+    private bool IsReplaced(Pm5Characteristics characteristics)
+    {
+        lock (_stateLock)
+        {
+            return !ReferenceEquals(_characteristics, characteristics);
+        }
+    }
+
     private async Task WriteControlAsync(byte[] frame, CancellationToken cancellationToken)
     {
         while (true)
@@ -265,7 +326,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
                 await _control.SendAsync(characteristics.ControlReceive, frame, expectsAnswer: characteristics.ControlTransmit is not null, cancellationToken);
                 return;
             }
-            catch (Exception exception) when (exception is not OperationCanceledException && State == ErgConnectionState.Reconnecting)
+            catch (Exception exception) when (exception is not OperationCanceledException && (State == ErgConnectionState.Reconnecting || IsReplaced(characteristics)))
             {
                 LogWriteInterrupted(_logger, SerialNumber, exception);
             }
@@ -283,6 +344,11 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         catch (Pm5ProtocolException exception)
         {
             LogMalformedMessage(_logger, args.Characteristic.Id, SerialNumber, exception);
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            // A message the PM5 sends must never close the app: it is noted and the next messages go on.
+            LogUnusableMessage(_logger, args.Characteristic.Id, SerialNumber, exception);
         }
     }
 
@@ -467,6 +533,11 @@ public sealed partial class Pm5ErgConnection : IErgConnection
             {
                 _latestAdditionalStatus2 = Pm5AdditionalStatus2.Parse(payload);
                 _measurementBuilder.Apply(_latestAdditionalStatus2);
+                if (_sampleBuilder.Apply(_latestAdditionalStatus2) is ErgSample withCalories)
+                {
+                    _samples.Writer.TryWrite(withCalories);
+                }
+
                 return;
             }
 
@@ -487,6 +558,132 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         lock (_messagesLock)
         {
             return _hasSegmentInProgress;
+        }
+    }
+
+    /// <summary>Writes the program and checks on the status that the PM5 took it; once taken, it is ready after the settle time.</summary>
+    private async Task<bool> ProgramAndConfirmAsync(byte[] frame, Pm5WorkoutType expectedType, bool canCheck, CancellationToken cancellationToken)
+    {
+        for (int attempt = 1; attempt <= ProgrammingAttempts; attempt++)
+        {
+            LogProgramming(_logger, SerialNumber, expectedType);
+            await WriteControlAsync(frame, cancellationToken);
+            lock (_messagesLock)
+            {
+                _hasSegmentInProgress = true;
+                _closesOnFinishedStatus = false;
+            }
+
+            if (!canCheck || await WaitForStatusAsync(status => status.WorkoutType == expectedType, _programming.AcceptTimeout, cancellationToken))
+            {
+                LogSegmentAccepted(_logger, SerialNumber, expectedType);
+                BecomeReadyAfterSettling();
+                return true;
+            }
+
+            LogSegmentNotAccepted(_logger, SerialNumber, LatestGeneralStatus()?.WorkoutType, attempt);
+            await EndCurrentWorkoutAsync(cancellationToken);
+        }
+
+        return false;
+    }
+
+    private void BecomeReadyAfterSettling()
+    {
+        int generation = ForgetReadiness(ErgReadiness.Preparing);
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await Task.Delay(_programming.SettleTime, TimeProvider.System, _lifetime.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+
+            if (Volatile.Read(ref _readinessGeneration) == generation && HasSegmentInProgress())
+            {
+                ChangeReadiness(ErgReadiness.Ready);
+            }
+        });
+    }
+
+    /// <summary>Moves to a new readiness and invalidates any pending «ready» from an earlier program.</summary>
+    private int ForgetReadiness(ErgReadiness readiness)
+    {
+        int generation = Interlocked.Increment(ref _readinessGeneration);
+        ChangeReadiness(readiness);
+        return generation;
+    }
+
+    private void ChangeReadiness(ErgReadiness readiness)
+    {
+        if ((ErgReadiness)Interlocked.Exchange(ref _readiness, (int)readiness) != readiness)
+        {
+            ReadinessChanged?.Invoke(this, readiness);
+        }
+    }
+
+    /// <summary>The PM5 went back to Just Row with our piece pending (the athlete started before it was set up): stop, then program it again.</summary>
+    private void NoticeDroppedWorkout(Pm5GeneralStatus status)
+    {
+        if (!_hasSegmentInProgress
+            || _programmed is null
+            || Volatile.Read(ref _commanding) > 0
+            || status.WorkoutType is not (Pm5WorkoutType.JustRowNoSplits or Pm5WorkoutType.JustRowSplits)
+            || Interlocked.CompareExchange(ref _isRecovering, 1, 0) != 0)
+        {
+            return;
+        }
+
+        LogWorkoutDropped(_logger, SerialNumber, status.WorkoutType);
+        _ = Task.Run(RecoverDroppedWorkoutAsync);
+    }
+
+    private async Task RecoverDroppedWorkoutAsync()
+    {
+        CancellationToken lifetime = _lifetime.Token;
+        Interlocked.Increment(ref _commanding);
+        try
+        {
+            ForgetReadiness(ErgReadiness.StopToReprogram);
+            while (HasSegmentInProgress())
+            {
+                await WaitForStatusAsync(status => status.RowingState == Pm5RowingState.Inactive, Timeout.InfiniteTimeSpan, lifetime);
+                (byte[] Frame, Pm5WorkoutType Type)? programmed;
+                lock (_messagesLock)
+                {
+                    programmed = _hasSegmentInProgress ? _programmed : null;
+                }
+
+                if (programmed is not (byte[] frame, Pm5WorkoutType type))
+                {
+                    return;
+                }
+
+                ForgetReadiness(ErgReadiness.Preparing);
+                await GetMonitorReadyAsync(waitForStillFlywheel: false, lifetime);
+                if (await ProgramAndConfirmAsync(frame, type, canCheck: true, lifetime))
+                {
+                    LogWorkoutReprogrammed(_logger, SerialNumber);
+                    return;
+                }
+
+                ForgetReadiness(ErgReadiness.StopToReprogram);
+            }
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            LogReprogrammingFailed(_logger, SerialNumber, exception);
+        }
+        finally
+        {
+            Interlocked.Decrement(ref _commanding);
+            Volatile.Write(ref _isRecovering, 0);
         }
     }
 
@@ -581,6 +778,8 @@ public sealed partial class Pm5ErgConnection : IErgConnection
 
         _hasSegmentInProgress = false;
         _closesOnFinishedStatus = false;
+        _programmed = null;
+        ForgetReadiness(ErgReadiness.Idle);
         _measurements.Writer.TryWrite(_measurementBuilder.Complete(summary));
     }
 
@@ -590,6 +789,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         {
             _latestGeneralStatus = Pm5GeneralStatus.Parse(payload);
             ReleaseStatusWaiters(_latestGeneralStatus);
+            NoticeDroppedWorkout(_latestGeneralStatus);
             CloseSegmentFinishedWhileDisconnected();
             return _sampleBuilder.Apply(_latestGeneralStatus);
         }
@@ -690,8 +890,23 @@ public sealed partial class Pm5ErgConnection : IErgConnection
     [LoggerMessage(Level = LogLevel.Warning, Message = "PM5 {SerialNumber} is not idle yet (rowing {RowingState}, workout {WorkoutState}); programming anyway.")]
     private static partial void LogMonitorNotIdle(ILogger logger, string serialNumber, Pm5RowingState? rowingState, Pm5WorkoutState? workoutState);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Programming {Target} on PM5 {SerialNumber}.")]
-    private static partial void LogProgrammingSegment(ILogger logger, string serialNumber, SegmentTarget target);
+    [LoggerMessage(Level = LogLevel.Error, Message = "Could not use message {CharacteristicId} from PM5 {SerialNumber}; it is ignored.")]
+    private static partial void LogUnusableMessage(ILogger logger, Guid characteristicId, string serialNumber, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Programming a {WorkoutType} on PM5 {SerialNumber}.")]
+    private static partial void LogProgramming(ILogger logger, string serialNumber, Pm5WorkoutType workoutType);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "PM5 {SerialNumber} dropped the programmed workout (now {WorkoutType}); it will be programmed again once the flywheel stops.")]
+    private static partial void LogWorkoutDropped(ILogger logger, string serialNumber, Pm5WorkoutType workoutType);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "PM5 {SerialNumber} is back on its main screen.")]
+    private static partial void LogLeft(ILogger logger, string serialNumber);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "PM5 {SerialNumber} has the workout again.")]
+    private static partial void LogWorkoutReprogrammed(ILogger logger, string serialNumber);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Could not program PM5 {SerialNumber} again after it dropped the workout.")]
+    private static partial void LogReprogrammingFailed(ILogger logger, string serialNumber, Exception exception);
 
     [LoggerMessage(Level = LogLevel.Debug, Message = "→ PM5 {SerialNumber}: {Frame}")]
     private static partial void LogFrameSent(ILogger logger, string serialNumber, Pm5Bytes frame);

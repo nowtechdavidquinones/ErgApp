@@ -7,6 +7,8 @@ using ErgApp.App.Resources.Strings;
 using ErgApp.App.Bluetooth;
 using ErgApp.Application.Ergs;
 
+using Microsoft.Extensions.Logging;
+
 namespace ErgApp.App.ErgTest;
 
 public sealed partial class ErgTestViewModel : ObservableObject
@@ -17,8 +19,11 @@ public sealed partial class ErgTestViewModel : ObservableObject
     private readonly IBluetoothReadiness _bluetoothReadiness;
     private readonly IErgConnector _connector;
 
-    public ErgTestViewModel(IErgScanner scanner, IErgConnector connector, IBluetoothReadiness bluetoothReadiness)
+    private readonly ILogger<ErgTestViewModel> _logger;
+
+    public ErgTestViewModel(IErgScanner scanner, IErgConnector connector, IBluetoothReadiness bluetoothReadiness, ILogger<ErgTestViewModel> logger)
     {
+        _logger = logger;
         _scanner = scanner;
         _bluetoothReadiness = bluetoothReadiness;
         _connector = connector;
@@ -104,11 +109,12 @@ public sealed partial class ErgTestViewModel : ObservableObject
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
+            LogTestConnectionFailed(_logger, erg.SerialNumber, exception);
             Status = Localized.Format(AppResources.CouldNotConnectTo, erg.SerialNumber, exception.Message);
             return;
         }
 
-        ConnectedErgViewModel connectedErg = new(connection, OnErgClosed);
+        ConnectedErgViewModel connectedErg = new(connection, OnErgClosed, _logger);
         ConnectedErgs.Add(connectedErg);
         connectedErg.StartShowingSamples();
         Status = ConnectedErgs.Count == 1 ? AppResources.MachinesConnectedOne : Localized.Format(AppResources.MachinesConnected, ConnectedErgs.Count);
@@ -119,4 +125,7 @@ public sealed partial class ErgTestViewModel : ObservableObject
         ConnectedErgs.Remove(connectedErg);
         Status = reason;
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "PM5 test: could not connect PM5 {SerialNumber}.")]
+    private static partial void LogTestConnectionFailed(ILogger logger, string serialNumber, Exception exception);
 }

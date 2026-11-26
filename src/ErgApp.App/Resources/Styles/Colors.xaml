@@ -6,6 +6,8 @@
     <Color x:Key="Thre3Red">#E10600</Color>
     <Color x:Key="Thre3Black">#0B0B0C</Color>
     <Color x:Key="White">#FFFFFF</Color>
+    <Color x:Key="ReadyGreen">#14A44D</Color>
+    <Color x:Key="WaitAmber">#F2A900</Color>
 
     <Color x:Key="DarkCard">#1F1F22</Color>
     <Color x:Key="DarkCardBorder">#2A2A2E</Color>

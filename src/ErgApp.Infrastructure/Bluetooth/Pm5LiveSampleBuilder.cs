@@ -9,6 +9,7 @@ internal sealed class Pm5LiveSampleBuilder
     private Pm5GeneralStatus? _generalStatus;
     private Pm5AdditionalStatus? _additionalStatus;
     private Pm5AdditionalStrokeData? _strokeData;
+    private Pm5AdditionalStatus2? _additionalStatus2;
 
     public ErgSample? Apply(Pm5GeneralStatus generalStatus)
     {
@@ -19,6 +20,12 @@ internal sealed class Pm5LiveSampleBuilder
     public ErgSample? Apply(Pm5AdditionalStatus additionalStatus)
     {
         _additionalStatus = additionalStatus;
+        return Build();
+    }
+
+    public ErgSample? Apply(Pm5AdditionalStatus2 additionalStatus2)
+    {
+        _additionalStatus2 = additionalStatus2;
         return Build();
     }
 
@@ -40,6 +47,8 @@ internal sealed class Pm5LiveSampleBuilder
             Distance.FromMeters((int)Math.Floor(_generalStatus.DistanceMeters)),
             _additionalStatus?.StrokeRate ?? 0,
             _strokeData?.StrokePowerWatts ?? 0,
-            _additionalStatus?.HeartRate);
+            _additionalStatus?.HeartRate,
+            _additionalStatus?.SpeedMetersPerSecond,
+            _additionalStatus2?.TotalCalories);
     }
 }

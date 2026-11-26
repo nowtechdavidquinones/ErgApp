@@ -22,6 +22,7 @@ public static class Pm5WorkoutProgram
     private const byte WorkoutScreen = 1;
     private const byte PrepareToRowWorkout = 1;
     private const byte TerminateWorkoutScreen = 2;
+    private const byte GoToMainScreen = 6;
 
     public static byte[] FixedDistance(int meters, int splitMeters)
     {
@@ -60,6 +61,12 @@ public static class Pm5WorkoutProgram
             SetPmConfigurationCommand, 9,
             SetDateTimeCommand, 7, (byte)hour, (byte)localTime.Minute, meridiem, (byte)localTime.Month, (byte)localTime.Day, (byte)(localTime.Year >> 8), (byte)localTime.Year,
         ]);
+    }
+
+    /// <summary>SCREENVALUEWORKOUT_GOTOMAINSCREEN (6): back to the monitor's main menu.</summary>
+    public static byte[] MainScreen()
+    {
+        return CsafeFrame.Build([SetPmConfigurationCommand, 4, SetScreenStateCommand, 2, WorkoutScreen, GoToMainScreen]);
     }
 
     public static byte[] Terminate()

@@ -134,6 +134,13 @@ public sealed partial class WorkoutViewModel : ObservableObject
         Dictionary<MachineType, DiscoveredErg> selectedErgs = Assignments.ToDictionary(assignment => assignment.Machine, assignment => assignment.SelectedErg!);
         Progress<WorkoutProgress> progress = new(ShowProgress);
         Progress<ErgConnectionChange> connectionChanges = new(ShowConnectionChange);
+        Progress<ErgReadinessChange> readiness = new(change =>
+        {
+            if (IsRunning && Live.ShowReadiness(change))
+            {
+                _feedback.MachineReady();
+            }
+        });
         Progress<ErgLiveSample> liveSamples = new(sample =>
         {
             if (IsRunning)
@@ -162,7 +169,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         string outcome;
         try
         {
-            CompletedWorkout workout = await _runWorkout.ExecuteAsync(plan, selectedErgs, new WorkoutObservers(progress, connectionChanges, liveSamples), cancellationToken);
+            CompletedWorkout workout = await _runWorkout.ExecuteAsync(plan, selectedErgs, new WorkoutObservers(progress, connectionChanges, liveSamples, readiness), cancellationToken);
             outcome = AppResources.WorkoutSaved;
             LogWorkoutSaved(_logger, workout.Results.Count);
             Summary.Show(workout);
@@ -211,7 +218,6 @@ public sealed partial class WorkoutViewModel : ObservableObject
         Status = outcome;
         if (Summary.HasResult)
         {
-            _feedback.WorkoutEnded();
             await _navigator.GoToAsync($"../{Routes.Summary}");
         }
         else
@@ -286,7 +292,12 @@ public sealed partial class WorkoutViewModel : ObservableObject
         }
 
         Live.ShowProgress(progress, _timeProvider.GetUtcNow());
-        if (!progress.IsFinished)
+        if (progress.IsFinished)
+        {
+            // The very end, right when it happens, not after saving: the athlete may still be going flat out.
+            _feedback.WorkoutEnded();
+        }
+        else
         {
             _feedback.SegmentStarted();
         }

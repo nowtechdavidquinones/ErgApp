@@ -10,6 +10,10 @@ public interface IErgConnection : IErgConnectionStatus, IAsyncDisposable
 
     MachineType Machine { get; }
 
+    ErgReadiness Readiness { get; }
+
+    event EventHandler<ErgReadiness>? ReadinessChanged;
+
     Task ProgramSegmentAsync(SegmentTarget target, CancellationToken cancellationToken);
 
     IAsyncEnumerable<ErgSample> ReadSamplesAsync(CancellationToken cancellationToken);
@@ -17,4 +21,7 @@ public interface IErgConnection : IErgConnectionStatus, IAsyncDisposable
     Task<SegmentMeasurement> WaitForSegmentMeasurementAsync(CancellationToken cancellationToken);
 
     Task<SegmentMeasurement?> TerminateSegmentAsync(CancellationToken cancellationToken);
+
+    /// <summary>Ends whatever is on the monitor and takes it back to its main screen, at the very end of a workout.</summary>
+    Task LeaveAsync(CancellationToken cancellationToken);
 }

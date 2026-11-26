@@ -188,4 +188,16 @@
   <data name="ProblemMachineTime" xml:space="preserve"><value>On a Concept2 machine, between 0:20 and 9:59:59.</value></data>
   <data name="ProblemMachineCalories" xml:space="preserve"><value>On a Concept2 machine, up to {0} calories.</value></data>
   <data name="MachinesStillHint" xml:space="preserve"><value>Before starting, leave the machines still and on the PM5 main menu.</value></data>
+  <data name="CurrentPace" xml:space="preserve"><value>Current pace /{0} m</value></data>
+  <data name="MetersDone" xml:space="preserve"><value>Meters done</value></data>
+  <data name="MetersLeft" xml:space="preserve"><value>Meters left</value></data>
+  <data name="TimeLeft" xml:space="preserve"><value>Time left</value></data>
+  <data name="CaloriesLeft" xml:space="preserve"><value>Calories left</value></data>
+  <data name="Calories" xml:space="preserve"><value>Calories</value></data>
+  <data name="Cadence" xml:space="preserve"><value>Cadence (rpm)</value></data>
+  <data name="HeartRateBpm" xml:space="preserve"><value>Heart rate (bpm)</value></data>
+  <data name="ReadyWait" xml:space="preserve"><value>Wait… getting the {0} ready</value></data>
+  <data name="ReadyGo" xml:space="preserve"><value>Go! Start on the {0}</value></data>
+  <data name="ReadyStop" xml:space="preserve"><value>Stop the {0}: it lost the workout and is being programmed again</value></data>
+  <data name="WorkoutOver" xml:space="preserve"><value>Workout over!</value></data>
 </root>

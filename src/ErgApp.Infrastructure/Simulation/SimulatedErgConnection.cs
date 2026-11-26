@@ -42,9 +42,13 @@ public sealed class SimulatedErgConnection : IErgConnection
         remove { }
     }
 
+    public event EventHandler<ErgReadiness>? ReadinessChanged;
+
     public string SerialNumber { get; }
 
     public MachineType Machine { get; }
+
+    public ErgReadiness Readiness { get; private set; }
 
     public ErgConnectionState State => Volatile.Read(ref _isDisposed) == 1 ? ErgConnectionState.Disconnected : ErgConnectionState.Connected;
 
@@ -61,6 +65,7 @@ public sealed class SimulatedErgConnection : IErgConnection
         }
 
         _segment = new CancellationTokenSource();
+        ChangeReadiness(ErgReadiness.Preparing);
         _running = RowAsync(target, _segment.Token);
     }
 
@@ -81,6 +86,11 @@ public sealed class SimulatedErgConnection : IErgConnection
         {
             return _elapsed > TimeSpan.Zero ? Measure() : null;
         }
+    }
+
+    public async Task LeaveAsync(CancellationToken cancellationToken)
+    {
+        await StopSegmentAsync();
     }
 
     public async ValueTask DisposeAsync()
@@ -115,9 +125,16 @@ public sealed class SimulatedErgConnection : IErgConnection
         _segment = null;
     }
 
+    private void ChangeReadiness(ErgReadiness readiness)
+    {
+        Readiness = readiness;
+        ReadinessChanged?.Invoke(this, readiness);
+    }
+
     private async Task RowAsync(SegmentTarget target, CancellationToken cancellationToken)
     {
         await Task.Delay(StartDelay, _timeProvider, cancellationToken);
+        ChangeReadiness(ErgReadiness.Ready);
         while (true)
         {
             await Task.Delay(Tick, _timeProvider, cancellationToken);
@@ -170,7 +187,8 @@ public sealed class SimulatedErgConnection : IErgConnection
 
     private ErgSample Sample()
     {
-        return new ErgSample(_elapsed, Distance.FromMeters((int)_meters), _athlete.StrokeRate, _athlete.Watts, _athlete.HeartRate);
+        double speed = _elapsed > TimeSpan.Zero ? _meters / _elapsed.TotalSeconds : 0;
+        return new ErgSample(_elapsed, Distance.FromMeters((int)_meters), _athlete.StrokeRate, _athlete.Watts, _athlete.HeartRate, speed, (int)_calories);
     }
 
     private SegmentMeasurement Measure()
