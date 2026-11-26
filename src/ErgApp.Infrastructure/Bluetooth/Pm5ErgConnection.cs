@@ -42,6 +42,10 @@ public sealed partial class Pm5ErgConnection : IErgConnection
     private Pm5GeneralStatus? _latestGeneralStatus;
     private Pm5AdditionalStatus? _latestAdditionalStatus;
     private Pm5AdditionalStatus2? _latestAdditionalStatus2;
+    private const int ProgrammingAttempts = 2;
+    private readonly List<(Func<Pm5GeneralStatus, bool> Condition, TaskCompletionSource Matched)> _statusWaiters = [];
+    private readonly Pm5ProgrammingOptions _programming;
+    private bool _isClockSet;
     private bool _hasSegmentInProgress;
     private bool _closesOnFinishedStatus;
     private Pm5EndOfWorkoutSummary? _lastSummary;
@@ -54,8 +58,10 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         MachineType machine,
         Pm5Characteristics characteristics,
         Pm5Reconnection reconnection,
-        ILogger logger)
+        ILogger logger,
+        Pm5ProgrammingOptions? programming = null)
     {
+        _programming = programming ?? Pm5ProgrammingOptions.Default;
         _adapter = adapter;
         _device = device;
         _characteristics = characteristics;
@@ -92,26 +98,47 @@ public sealed partial class Pm5ErgConnection : IErgConnection
     {
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _isDisposed) == 1, this);
         byte[] frame = Pm5SegmentProgram.For(target, Machine);
-        Pm5WorkoutState? workoutState;
-        lock (_messagesLock)
+        Pm5WorkoutType expectedType = Pm5SegmentProgram.WorkoutTypeFor(target);
+        bool isFirstProgram = !_isClockSet;
+        if (isFirstProgram)
         {
-            workoutState = _latestGeneralStatus?.WorkoutState;
+            await WriteControlAsync(Pm5WorkoutProgram.SetDateTime(_reconnection.TimeProvider.GetLocalNow().DateTime), cancellationToken);
+            _isClockSet = true;
         }
 
-        if (workoutState is Pm5WorkoutState state and not Pm5WorkoutState.WaitToBegin)
+        bool canCheck = LatestGeneralStatus() is not null;
+        if (canCheck)
         {
-            LogEndingPreviousWorkout(_logger, SerialNumber, state);
-            await WriteControlAsync(Pm5WorkoutProgram.Terminate(), cancellationToken);
-            await Task.Delay(s_screenChangeTime, TimeProvider.System, cancellationToken);
+            // At the start the athlete must let the monitor stand still; between segments they keep moving, so only the finished workout is ended.
+            await GetMonitorReadyAsync(waitForStillFlywheel: isFirstProgram, cancellationToken);
         }
 
-        LogProgrammingSegment(_logger, SerialNumber, target);
-        await WriteControlAsync(frame, cancellationToken);
+        for (int attempt = 1; attempt <= ProgrammingAttempts; attempt++)
+        {
+            LogProgrammingSegment(_logger, SerialNumber, target);
+            await WriteControlAsync(frame, cancellationToken);
+            lock (_messagesLock)
+            {
+                _hasSegmentInProgress = true;
+                _closesOnFinishedStatus = false;
+            }
+
+            if (!canCheck || await WaitForStatusAsync(status => status.WorkoutType == expectedType, _programming.AcceptTimeout, cancellationToken))
+            {
+                LogSegmentAccepted(_logger, SerialNumber, expectedType);
+                return;
+            }
+
+            LogSegmentNotAccepted(_logger, SerialNumber, LatestGeneralStatus()?.WorkoutType, attempt);
+            await EndCurrentWorkoutAsync(cancellationToken);
+        }
+
         lock (_messagesLock)
         {
-            _hasSegmentInProgress = true;
-            _closesOnFinishedStatus = false;
+            _hasSegmentInProgress = false;
         }
+
+        throw new Pm5ProtocolException($"PM5 {SerialNumber} did not take the workout: it is still in {LatestGeneralStatus()?.WorkoutType}.");
     }
 
     public async Task<SegmentMeasurement> WaitForSegmentMeasurementAsync(CancellationToken cancellationToken)
@@ -451,6 +478,81 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         }
     }
 
+    private Pm5GeneralStatus? LatestGeneralStatus()
+    {
+        lock (_messagesLock)
+        {
+            return _latestGeneralStatus;
+        }
+    }
+
+    /// <summary>Like Concept2's own state transitions: a finished workout needs a terminate, and a spinning flywheel must stop before a workout is programmed.</summary>
+    private async Task GetMonitorReadyAsync(bool waitForStillFlywheel, CancellationToken cancellationToken)
+    {
+        Pm5GeneralStatus status = LatestGeneralStatus()!;
+        if (status.WorkoutState != Pm5WorkoutState.WaitToBegin)
+        {
+            LogEndingPreviousWorkout(_logger, SerialNumber, status.WorkoutState);
+            await EndCurrentWorkoutAsync(cancellationToken);
+        }
+
+        if (waitForStillFlywheel && !await WaitForStatusAsync(IsIdle, _programming.IdleTimeout, cancellationToken))
+        {
+            LogMonitorNotIdle(_logger, SerialNumber, LatestGeneralStatus()?.RowingState, LatestGeneralStatus()?.WorkoutState);
+        }
+    }
+
+    private async Task EndCurrentWorkoutAsync(CancellationToken cancellationToken)
+    {
+        await WriteControlAsync(Pm5WorkoutProgram.Terminate(), cancellationToken);
+        await Task.Delay(s_screenChangeTime, TimeProvider.System, cancellationToken);
+    }
+
+    private static bool IsIdle(Pm5GeneralStatus status) => status.RowingState == Pm5RowingState.Inactive && status.WorkoutState == Pm5WorkoutState.WaitToBegin;
+
+    private async Task<bool> WaitForStatusAsync(Func<Pm5GeneralStatus, bool> condition, TimeSpan timeout, CancellationToken cancellationToken)
+    {
+        TaskCompletionSource matched = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        (Func<Pm5GeneralStatus, bool> Condition, TaskCompletionSource Matched) waiter = (condition, matched);
+        lock (_messagesLock)
+        {
+            if (_latestGeneralStatus is not null && condition(_latestGeneralStatus))
+            {
+                return true;
+            }
+
+            _statusWaiters.Add(waiter);
+        }
+
+        try
+        {
+            await matched.Task.WaitAsync(timeout, TimeProvider.System, cancellationToken);
+            return true;
+        }
+        catch (TimeoutException)
+        {
+            return false;
+        }
+        finally
+        {
+            lock (_messagesLock)
+            {
+                _statusWaiters.Remove(waiter);
+            }
+        }
+    }
+
+    private void ReleaseStatusWaiters(Pm5GeneralStatus status)
+    {
+        foreach ((Func<Pm5GeneralStatus, bool> condition, TaskCompletionSource matched) in _statusWaiters)
+        {
+            if (condition(status))
+            {
+                matched.TrySetResult();
+            }
+        }
+    }
+
     private void HandleSummary(Pm5EndOfWorkoutSummary summary)
     {
         // A minute after a workout the PM5 sends its summary again with the recovery heart rate; same workout, same numbers.
@@ -475,6 +577,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         if (characteristicId == Pm5Uuids.GeneralStatus)
         {
             _latestGeneralStatus = Pm5GeneralStatus.Parse(payload);
+            ReleaseStatusWaiters(_latestGeneralStatus);
             CloseSegmentFinishedWhileDisconnected();
             return _sampleBuilder.Apply(_latestGeneralStatus);
         }
@@ -565,6 +668,15 @@ public sealed partial class Pm5ErgConnection : IErgConnection
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Ignored an end-of-workout summary from PM5 {SerialNumber}: no segment was waiting for it or it repeats the last one.")]
     private static partial void LogSummaryIgnored(ILogger logger, string serialNumber);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "PM5 {SerialNumber} took the workout ({WorkoutType}).")]
+    private static partial void LogSegmentAccepted(ILogger logger, string serialNumber, Pm5WorkoutType workoutType);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "PM5 {SerialNumber} did not take the workout (still {WorkoutType}) on attempt {Attempt}.")]
+    private static partial void LogSegmentNotAccepted(ILogger logger, string serialNumber, Pm5WorkoutType? workoutType, int attempt);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "PM5 {SerialNumber} is not idle yet (rowing {RowingState}, workout {WorkoutState}); programming anyway.")]
+    private static partial void LogMonitorNotIdle(ILogger logger, string serialNumber, Pm5RowingState? rowingState, Pm5WorkoutState? workoutState);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Programming {Target} on PM5 {SerialNumber}.")]
     private static partial void LogProgrammingSegment(ILogger logger, string serialNumber, SegmentTarget target);
