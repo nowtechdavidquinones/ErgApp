@@ -25,6 +25,19 @@ public sealed class ConnectedErgsTests
     }
 
     [Fact]
+    public async Task DisposeAsync_TakesEveryMonitorBackToItsMainScreenBeforeClosing()
+    {
+        await using FakeErgConnection ski = new(MachineType.SkiErg);
+        await using FakeErgConnection bike = new(MachineType.BikeErg);
+        ConnectedErgs ergs = new([ski, bike], _logger);
+
+        await ergs.DisposeAsync();
+
+        Assert.True(ski.HasLeft);
+        Assert.True(bike.HasLeft);
+    }
+
+    [Fact]
     public async Task DisposeAsync_WhenOneConnectionFailsToClose_StillClosesTheOthersAndLogsIt()
     {
         FakeErgConnection ski = new(MachineType.SkiErg, serialNumber: "430000009");

@@ -16,7 +16,7 @@ public sealed class RunWorkout(WorkoutPreparer preparer, WorkoutRunner runner, I
     {
         ArgumentNullException.ThrowIfNull(observers);
         await using ConnectedErgs ergs = await preparer.ConnectAsync(plan, selectedErgs, cancellationToken);
-        using IDisposable connectionReporting = ErgConnectionReporter.Start(ergs.Connections, observers.ConnectionChanges);
+        using IDisposable connectionReporting = ErgConnectionReporter.Start(ergs.Connections, observers.ConnectionChanges, observers.Readiness);
         await using IAsyncDisposable sampleReporting = ErgSampleReporter.Start(ergs.Connections, observers.LiveSamples);
         CompletedWorkout workout;
         try

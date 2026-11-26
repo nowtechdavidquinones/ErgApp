@@ -24,4 +24,12 @@ public sealed class Pm5SetDateTimeTests
         Assert.Equal(expectedHour, contents[4]);
         Assert.Equal(expectedMeridiem, contents[6]);
     }
+
+    [Fact]
+    public void MainScreen_IsTheWorkoutScreenStateGoToMainScreen()
+    {
+        Assert.True(CsafeFrame.TryOpen(Pm5WorkoutProgram.MainScreen(), out byte[] contents));
+
+        Assert.Equal(new byte[] { 0x76, 4, 0x13, 2, 1, 6 }, contents);
+    }
 }
