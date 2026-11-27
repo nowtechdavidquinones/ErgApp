@@ -210,4 +210,11 @@
   <data name="DetailRests" xml:space="preserve"><value>descansos y cambios {0}</value></data>
   <data name="TemplateThirtyThirtyName" xml:space="preserve"><value>Intervalos 30/30</value></data>
   <data name="TemplateThirtyThirtyDescription" xml:space="preserve"><value>8 vueltas: 30 s de remo a tope y 30 s de descanso.</value></data>
+  <data name="StartButton" xml:space="preserve"><value>Empezar</value></data>
+  <data name="StartPressHint" xml:space="preserve"><value>Pulsa Empezar cuando estés en la máquina; luego viene la cuenta atrás.</value></data>
+  <data name="StartOnFirstStroke" xml:space="preserve"><value>Listo: el reloj arranca con tu primera palada.</value></data>
+  <data name="CountdownSetting" xml:space="preserve"><value>Cuenta atrás al empezar</value></data>
+  <data name="CountdownOff" xml:space="preserve"><value>Sin cuenta atrás: el reloj arranca con la primera palada</value></data>
+  <data name="CountdownSeconds" xml:space="preserve"><value>{0} segundos</value></data>
+  <data name="CountdownHint" xml:space="preserve"><value>Si arrancas antes de que acabe la cuenta atrás, el reloj empieza con tu primera palada. Un entreno que empieza fuera de las máquinas siempre tiene al menos 3 segundos.</value></data>
 </root>

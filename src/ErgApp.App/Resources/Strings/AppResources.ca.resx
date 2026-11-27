@@ -210,4 +210,11 @@
   <data name="DetailRests" xml:space="preserve"><value>descansos i canvis {0}</value></data>
   <data name="TemplateThirtyThirtyName" xml:space="preserve"><value>Intervals 30/30</value></data>
   <data name="TemplateThirtyThirtyDescription" xml:space="preserve"><value>8 voltes: 30 s de rem a tope i 30 s de descans.</value></data>
+  <data name="StartButton" xml:space="preserve"><value>Començar</value></data>
+  <data name="StartPressHint" xml:space="preserve"><value>Prem Començar quan siguis a la màquina; després ve el compte enrere.</value></data>
+  <data name="StartOnFirstStroke" xml:space="preserve"><value>A punt: el rellotge arrenca amb la teva primera palada.</value></data>
+  <data name="CountdownSetting" xml:space="preserve"><value>Compte enrere en començar</value></data>
+  <data name="CountdownOff" xml:space="preserve"><value>Sense compte enrere: el rellotge arrenca amb la primera palada</value></data>
+  <data name="CountdownSeconds" xml:space="preserve"><value>{0} segons</value></data>
+  <data name="CountdownHint" xml:space="preserve"><value>Si arrenques abans que acabi el compte enrere, el rellotge comença amb la teva primera palada. Un entrenament que comença fora de les màquines sempre té almenys 3 segons.</value></data>
 </root>

@@ -12,8 +12,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly ISimulationSettings _simulationSettings;
     private readonly INavigator _navigator;
     private readonly ILanguageSettings _languageSettings;
+    private readonly IStartSettings _startSettings;
 
-    public SettingsViewModel(IThemeSettings themeSettings, ISimulationSettings simulationSettings, INavigator navigator, ILanguageSettings languageSettings, IAppInfo appInfo)
+    public SettingsViewModel(IThemeSettings themeSettings, ISimulationSettings simulationSettings, INavigator navigator, ILanguageSettings languageSettings, IAppInfo appInfo, IStartSettings startSettings)
     {
         ArgumentNullException.ThrowIfNull(appInfo);
         VersionText = Localized.Format(AppResources.AppVersion, appInfo.VersionString, appInfo.BuildString);
@@ -25,6 +26,16 @@ public sealed partial class SettingsViewModel : ObservableObject
             new LanguageOptionViewModel(null, AppResources.LanguageSystem, selectedLanguage is null, ChooseLanguage),
             .. SupportedLanguages.All.Select(language => new LanguageOptionViewModel(language.CultureName, language.NativeName, selectedLanguage == language.CultureName, ChooseLanguage)),
         ];
+        _startSettings = startSettings;
+        int countdown = startSettings.CountdownSeconds;
+        Countdowns =
+        [
+            .. StartSettings.Choices.Select(seconds => new CountdownOptionViewModel(
+                seconds,
+                seconds == 0 ? AppResources.CountdownOff : Localized.Format(AppResources.CountdownSeconds, seconds),
+                seconds == countdown,
+                ChooseCountdown)),
+        ];
         _themeSettings = themeSettings;
         _simulationSettings = simulationSettings;
         UsesSimulatedErgs = simulationSettings.IsSimulating;
@@ -35,6 +46,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     public IReadOnlyList<LanguageOptionViewModel> Languages { get; }
+
+    public IReadOnlyList<CountdownOptionViewModel> Countdowns { get; }
 
     public string VersionText { get; }
 
@@ -55,6 +68,14 @@ public sealed partial class SettingsViewModel : ObservableObject
         if (option.CultureName != _languageSettings.Selected)
         {
             _languageSettings.Choose(option.CultureName);
+        }
+    }
+
+    private void ChooseCountdown(CountdownOptionViewModel option)
+    {
+        if (option.Seconds != _startSettings.CountdownSeconds)
+        {
+            _startSettings.Choose(option.Seconds);
         }
     }
 

@@ -210,4 +210,11 @@
   <data name="DetailRests" xml:space="preserve"><value>repos et changements {0}</value></data>
   <data name="TemplateThirtyThirtyName" xml:space="preserve"><value>Intervalles 30/30</value></data>
   <data name="TemplateThirtyThirtyDescription" xml:space="preserve"><value>8 tours : 30 s de rameur à fond et 30 s de repos.</value></data>
+  <data name="StartButton" xml:space="preserve"><value>Commencer</value></data>
+  <data name="StartPressHint" xml:space="preserve"><value>Appuie sur Commencer une fois sur la machine ; le compte à rebours suit.</value></data>
+  <data name="StartOnFirstStroke" xml:space="preserve"><value>Prêt : le chrono démarre avec ton premier coup.</value></data>
+  <data name="CountdownSetting" xml:space="preserve"><value>Compte à rebours au départ</value></data>
+  <data name="CountdownOff" xml:space="preserve"><value>Aucun : le chrono démarre au premier coup</value></data>
+  <data name="CountdownSeconds" xml:space="preserve"><value>{0} secondes</value></data>
+  <data name="CountdownHint" xml:space="preserve"><value>Si tu pars avant la fin du compte à rebours, le chrono démarre avec ton premier coup. Une séance qui commence hors des machines a toujours au moins 3 secondes.</value></data>
 </root>
