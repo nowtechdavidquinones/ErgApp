@@ -27,6 +27,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
     private readonly Pm5LiveSampleBuilder _sampleBuilder = new();
     private readonly Pm5SegmentMeasurementBuilder _measurementBuilder = new();
     private readonly Pm5IntervalTracker _intervals = new();
+    private readonly Pm5SegmentDetailsRecorder _details = new();
     private readonly Lock _messagesLock = new();
     private readonly Lock _stateLock = new();
     private readonly CancellationTokenSource _lifetime = new();
@@ -192,7 +193,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         {
             _hasSegmentInProgress = false;
             _programmed = null;
-            partial = MeasureSegmentSoFar();
+            partial = MeasureSegmentSoFar() is SegmentMeasurement soFar ? _details.Complete(soFar) : null;
             _intervals.Stop();
         }
 
@@ -567,7 +568,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
                 _measurementBuilder.Apply(_latestAdditionalStatus2);
                 if (_sampleBuilder.Apply(_latestAdditionalStatus2) is ErgSample withCalories && _intervals.InCurrentInterval(withCalories) is ErgSample shownWithCalories)
                 {
-                    _samples.Writer.TryWrite(shownWithCalories);
+                    Show(shownWithCalories);
                 }
 
                 return;
@@ -576,7 +577,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
             ErgSample? sample = BuildSample(characteristicId, payload);
             if (sample is not null && _intervals.InCurrentInterval(sample) is ErgSample shown)
             {
-                _samples.Writer.TryWrite(shown);
+                Show(shown);
             }
         }
     }
@@ -609,6 +610,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
             {
                 _hasSegmentInProgress = true;
                 _closesOnFinishedStatus = false;
+                _details.Reset();
                 if (program.IsVariableInterval)
                 {
                     _intervals.Follow(segments);
@@ -828,14 +830,14 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         }
 
         FinishPiece();
-        _measurements.Writer.TryWrite(_measurementBuilder.Complete(summary));
+        _measurements.Writer.TryWrite(_details.Complete(_measurementBuilder.Complete(summary), summary));
     }
 
     private void DeliverIntervals(IReadOnlyList<SegmentMeasurement> closed)
     {
         foreach (SegmentMeasurement measurement in closed)
         {
-            _measurements.Writer.TryWrite(measurement);
+            _measurements.Writer.TryWrite(_details.Complete(measurement));
         }
 
         if (closed.Count > 0)
@@ -874,8 +876,18 @@ public sealed partial class Pm5ErgConnection : IErgConnection
 
         _hasSegmentInProgress = false;
         _closesOnFinishedStatus = false;
-        _measurements.Writer.TryWrite(finished);
+        _measurements.Writer.TryWrite(_details.Complete(finished));
         return true;
+    }
+
+    private void Show(ErgSample sample)
+    {
+        if (_hasSegmentInProgress)
+        {
+            _details.Observe(sample);
+        }
+
+        _samples.Writer.TryWrite(sample);
     }
 
     private Pm5Latest Latest() => new(_latestGeneralStatus, _latestAdditionalStatus, _latestAdditionalStatus2);

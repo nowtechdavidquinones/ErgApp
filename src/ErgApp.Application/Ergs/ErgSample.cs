@@ -37,4 +37,15 @@ public sealed record ErgSample
     public double? CurrentSpeedMetersPerSecond { get; }
 
     public int? Calories { get; }
+
+    /// <summary>Strokes so far in the segment, when the monitor counts them.</summary>
+    public int? StrokeCount { get; init; }
+
+    public int? DragFactor { get; init; }
+
+    /// <summary>The monitor's projection of the time a distance piece will take; none when it does not project.</summary>
+    public TimeSpan? ProjectedTime { get; init; }
+
+    /// <summary>The monitor's projection of the distance a timed piece will cover; none when it does not project.</summary>
+    public int? ProjectedDistanceMeters { get; init; }
 }

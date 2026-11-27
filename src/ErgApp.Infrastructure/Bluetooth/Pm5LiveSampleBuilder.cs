@@ -49,6 +49,12 @@ internal sealed class Pm5LiveSampleBuilder
             _strokeData?.StrokePowerWatts ?? 0,
             _additionalStatus?.HeartRate,
             _additionalStatus?.SpeedMetersPerSecond,
-            _additionalStatus2?.TotalCalories);
+            _additionalStatus2?.TotalCalories)
+        {
+            StrokeCount = _strokeData?.StrokeCount,
+            DragFactor = _generalStatus.DragFactor > 0 ? _generalStatus.DragFactor : null,
+            ProjectedTime = _strokeData?.ProjectedWorkTime is { Ticks: > 0 } projectedTime ? projectedTime : null,
+            ProjectedDistanceMeters = _strokeData?.ProjectedWorkDistanceMeters is > 0 and int projectedDistance ? projectedDistance : null,
+        };
     }
 }

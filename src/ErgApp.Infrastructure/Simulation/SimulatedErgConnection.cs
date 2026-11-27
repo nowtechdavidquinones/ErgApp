@@ -205,8 +205,16 @@ public sealed class SimulatedErgConnection : IErgConnection
     private ErgSample Sample()
     {
         double speed = _elapsed > TimeSpan.Zero ? _meters / _elapsed.TotalSeconds : 0;
-        return new ErgSample(_elapsed, Distance.FromMeters((int)_meters), _athlete.StrokeRate, _athlete.Watts, _athlete.HeartRate, speed, (int)_calories);
+        return new ErgSample(_elapsed, Distance.FromMeters((int)_meters), _athlete.StrokeRate, _athlete.Watts, _athlete.HeartRate, speed, (int)_calories)
+        {
+            StrokeCount = Strokes(),
+            DragFactor = SimulatedDragFactor,
+        };
     }
+
+    private const int SimulatedDragFactor = 120;
+
+    private int Strokes() => (int)(_elapsed.TotalMinutes * _athlete.StrokeRate);
 
     private SegmentMeasurement Measure()
     {
@@ -216,6 +224,9 @@ public sealed class SimulatedErgConnection : IErgConnection
             (int)_calories,
             _athlete.StrokeRate,
             _athlete.Watts,
-            _athlete.HeartRate);
+            _athlete.HeartRate)
+        {
+            Details = new SegmentDetails(Strokes(), _athlete.Watts, _athlete.HeartRate, SimulatedDragFactor),
+        };
     }
 }

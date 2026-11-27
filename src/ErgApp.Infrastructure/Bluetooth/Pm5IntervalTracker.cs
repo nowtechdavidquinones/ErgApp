@@ -17,6 +17,8 @@ internal sealed class Pm5IntervalTracker
     private readonly Pm5IntervalCounter _time = new(tolerance: 1);
     private readonly Pm5IntervalCounter _meters = new(tolerance: 5);
     private readonly Pm5IntervalCounter _calories = new(tolerance: 2);
+    private readonly Pm5IntervalCounter _strokes = new(tolerance: 2);
+    private int _lastStrokeTotal;
     private IReadOnlyList<ErgInterval> _intervals = [];
     private int _closed;
     private TimeSpan _closedTime;
@@ -45,6 +47,8 @@ internal sealed class Pm5IntervalTracker
         _time.Restart();
         _meters.Restart();
         _calories.Restart();
+        _strokes.Restart();
+        _lastStrokeTotal = 0;
     }
 
     public void Stop()
@@ -124,6 +128,7 @@ internal sealed class Pm5IntervalTracker
             _time.StartRest();
             _meters.StartRest();
             _calories.StartRest();
+            _strokes.StartRest();
         }
         else if (_isResting && !isResting)
         {
@@ -158,7 +163,20 @@ internal sealed class Pm5IntervalTracker
             sample.Watts,
             sample.HeartRate,
             sample.CurrentSpeedMetersPerSecond,
-            sample.Calories is int calories ? (int)_calories.InCurrentInterval(calories) : null);
+            sample.Calories is int calories ? (int)_calories.InCurrentInterval(calories) : null)
+        {
+            StrokeCount = sample.StrokeCount is int strokes ? StrokesInCurrentInterval(strokes) : null,
+            DragFactor = sample.DragFactor,
+            ProjectedTime = sample.ProjectedTime,
+            ProjectedDistanceMeters = sample.ProjectedDistanceMeters,
+        };
+    }
+
+    /// <summary>The split data carries no stroke count, so an interval closes at the total last seen.</summary>
+    private int StrokesInCurrentInterval(int total)
+    {
+        _lastStrokeTotal = total;
+        return (int)_strokes.InCurrentInterval(total);
     }
 
     /// <summary>The current interval so far, for a workout cut short by a time cap.</summary>
@@ -208,7 +226,10 @@ internal sealed class Pm5IntervalTracker
                 additional.TotalCalories,
                 additional.AverageStrokeRate,
                 additional.PowerWatts,
-                additional.WorkHeartRate),
+                additional.WorkHeartRate)
+            {
+                Details = new SegmentDetails(dragFactor: additional.AverageDragFactor),
+            },
             split.IntervalNumber));
     }
 
@@ -239,6 +260,7 @@ internal sealed class Pm5IntervalTracker
         _time.CloseInterval(_closedTime.TotalSeconds);
         _meters.CloseInterval(_closedMeters);
         _calories.CloseInterval(_closedCalories);
+        _strokes.CloseInterval(_lastStrokeTotal);
         if (Remaining == 0)
         {
             Stop();
