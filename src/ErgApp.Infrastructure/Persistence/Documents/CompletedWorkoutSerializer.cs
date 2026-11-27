@@ -74,7 +74,11 @@ internal static class CompletedWorkoutSerializer
             (segment.Target as DistanceTarget)?.Distance.Meters,
             (segment.Target as TimeTarget)?.Duration,
             (segment.Target as CaloriesTarget)?.Calories,
-            segment.HasRest ? segment.RestAfter : null);
+            segment.HasRest ? segment.RestAfter : null,
+            segment.TargetStrokeRate,
+            (segment.Split as DistanceTarget)?.Distance.Meters,
+            (segment.Split as TimeTarget)?.Duration,
+            (segment.Split as CaloriesTarget)?.Calories);
     }
 
     private static SegmentResultDocument ToDocument(SegmentResult result)
@@ -88,7 +92,11 @@ internal static class CompletedWorkoutSerializer
             measurement.Calories,
             measurement.AverageStrokeRate,
             measurement.AverageWatts,
-            measurement.AverageHeartRate);
+            measurement.AverageHeartRate,
+            measurement.Details.StrokeCount,
+            measurement.Details.MaximumWatts,
+            measurement.Details.MaximumHeartRate,
+            measurement.Details.DragFactor);
     }
 
     private static WorkoutPlan ToPlan(WorkoutPlanDocument document)
@@ -125,7 +133,15 @@ internal static class CompletedWorkoutSerializer
             _ => throw new InvalidWorkoutDocumentException("A stored segment must have exactly one target."),
         };
 
-        return new WorkoutSegment(activity, target, document.RestAfter ?? TimeSpan.Zero);
+        SegmentTarget? split = (document.SplitMeters, document.SplitDuration, document.SplitCalories) switch
+        {
+            ({ } meters, null, null) => new DistanceTarget(Distance.FromMeters(meters)),
+            (null, { } duration, null) => new TimeTarget(duration),
+            (null, null, { } calories) => new CaloriesTarget(calories),
+            _ => null,
+        };
+
+        return new WorkoutSegment(activity, target, document.RestAfter ?? TimeSpan.Zero) { TargetStrokeRate = document.TargetStrokeRate, Split = split };
     }
 
     private static SegmentResult ToResult(SegmentResultDocument document, WorkoutPlan plan, int position)
@@ -139,7 +155,10 @@ internal static class CompletedWorkoutSerializer
             document.Calories,
             document.AverageStrokeRate,
             document.AverageWatts,
-            document.AverageHeartRate);
+            document.AverageHeartRate)
+        {
+            Details = new SegmentDetails(document.StrokeCount, document.MaximumWatts, document.MaximumHeartRate, document.DragFactor),
+        };
 
         return new SegmentResult(planned.Segment, document.StartedAt, measurement, document.IsPartial);
     }

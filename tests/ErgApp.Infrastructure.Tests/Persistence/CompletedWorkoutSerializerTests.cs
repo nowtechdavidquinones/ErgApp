@@ -41,6 +41,19 @@ public sealed class CompletedWorkoutSerializerTests
     }
 
     [Fact]
+    public void Deserialize_KeepsSplitsTargetCadenceAndTheMonitorDetails()
+    {
+        CompletedWorkout original = StoredWorkouts.LongBikeWithSplitsCadenceAndDetails(s_evening);
+
+        CompletedWorkout restored = CompletedWorkoutSerializer.Deserialize(CompletedWorkoutSerializer.Serialize(original));
+
+        Assert.Equal(original.Plan.Segments[0], restored.Plan.Segments[0]);
+        Assert.Equal(85, restored.Plan.Segments[0].TargetStrokeRate);
+        Assert.Equal(original.Results[0].Measurement, restored.Results[0].Measurement);
+        Assert.Equal(10300, restored.Results[0].Measurement.Details.StrokeCount);
+    }
+
+    [Fact]
     public void Deserialize_AnInterruptedWorkout_StaysInterrupted()
     {
         CompletedWorkout original = StoredWorkouts.InterruptedAfterTwoSegments(s_evening);
