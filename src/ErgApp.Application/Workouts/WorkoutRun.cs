@@ -23,18 +23,22 @@ internal sealed partial class WorkoutRun
     private PlannedSegment? _pendingManualSegment;
     private DateTimeOffset _pendingManualStartedAt;
     private DateTimeOffset? _restEndsAt;
+    private readonly WorkoutStart? _start;
+    private CancellationTokenSource? _timeCap;
 
-    public WorkoutRun(WorkoutPlan plan, WorkoutErgs ergs, TimeProvider timeProvider, IProgress<WorkoutProgress>? progress, ILogger logger)
+    public WorkoutRun(WorkoutPlan plan, WorkoutErgs ergs, TimeProvider timeProvider, IProgress<WorkoutProgress>? progress, ILogger logger, WorkoutStart? start = null)
     {
         _plan = plan;
         _ergs = ergs;
         _timeProvider = timeProvider;
         _progress = progress;
         _logger = logger;
+        _start = start;
         ClockStartedAt = timeProvider.GetUtcNow();
     }
 
-    public DateTimeOffset ClockStartedAt { get; }
+    /// <summary>When the clock started: once the machines are ready, at the start signal, or earlier if the athlete set off first.</summary>
+    public DateTimeOffset ClockStartedAt { get; private set; }
 
     public IReadOnlyList<SegmentResult> Results => _results;
 
@@ -48,8 +52,11 @@ internal sealed partial class WorkoutRun
         }
 
         Report(_plan.SegmentAt(1));
+        ClockStartedAt = _start is null ? _timeProvider.GetUtcNow() : await _start.WaitAsync(cancellationToken);
+        LogClockStarted(_logger, ClockStartedAt);
 
-        using CancellationTokenSource? timeCap = _plan.Scoring.TimeCap is TimeSpan cap ? new CancellationTokenSource(cap, _timeProvider) : null;
+        using CancellationTokenSource? timeCap = _plan.Scoring.TimeCap is TimeSpan cap ? new CancellationTokenSource(TimeLeftOf(cap), _timeProvider) : null;
+        _timeCap = timeCap;
         using CancellationTokenSource stopWaiting = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeCap?.Token ?? CancellationToken.None);
 
         for (int position = 1; _plan.SegmentAt(position) is PlannedSegment current; position++)
@@ -151,9 +158,32 @@ internal sealed partial class WorkoutRun
         Report(next: null);
     }
 
+    private TimeSpan TimeLeftOf(TimeSpan cap)
+    {
+        TimeSpan left = ClockStartedAt + cap - _timeProvider.GetUtcNow();
+        return left > TimeSpan.Zero ? left : TimeSpan.FromMilliseconds(1);
+    }
+
+    /// <summary>An athlete who set off before the countdown ended starts the clock with their first stroke.</summary>
+    private void StartClockEarlierIfTheAthleteSetOffFirst(DateTimeOffset startedAt)
+    {
+        if (_results.Count > 0 || _pendingManualSegment is not null || startedAt >= ClockStartedAt)
+        {
+            return;
+        }
+
+        LogEarlyStart(_logger, ClockStartedAt - startedAt);
+        ClockStartedAt = startedAt;
+        if (_plan.Scoring.TimeCap is TimeSpan cap && _timeCap is { IsCancellationRequested: false } timeCap)
+        {
+            timeCap.CancelAfter(TimeLeftOf(cap));
+        }
+    }
+
     private void Record(PlannedSegment current, SegmentMeasurement measurement, DateTimeOffset finishedAt, bool isPartial)
     {
         DateTimeOffset startedAt = finishedAt - measurement.ElapsedTime;
+        StartClockEarlierIfTheAthleteSetOffFirst(startedAt);
         if (_pendingManualSegment is not null)
         {
             if (startedAt - _pendingManualStartedAt < s_shortestManualSegment)
@@ -304,6 +334,12 @@ internal sealed partial class WorkoutRun
         int completedSegments = _results.Count(result => !result.IsPartial);
         _progress?.Report(new WorkoutProgress(completedSegments, totalSegments, _results.LastOrDefault(), next, restEndsAt));
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Workout clock started at {StartedAt:O}.")]
+    private static partial void LogClockStarted(ILogger logger, DateTimeOffset startedAt);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "The athlete set off {Early} before the start signal; the clock starts with the first stroke.")]
+    private static partial void LogEarlyStart(ILogger logger, TimeSpan early);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "{Machine} takes {Count} segments in a row from position {Position} as one piece.")]
     private static partial void LogPieceProgrammed(ILogger logger, MachineType machine, int count, int position);

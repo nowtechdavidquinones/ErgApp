@@ -12,7 +12,8 @@ public sealed class RunWorkout(WorkoutPreparer preparer, WorkoutRunner runner, I
         WorkoutPlan plan,
         IReadOnlyDictionary<MachineType, DiscoveredErg> selectedErgs,
         WorkoutObservers observers,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        WorkoutStart? start = null)
     {
         ArgumentNullException.ThrowIfNull(observers);
         await using ConnectedErgs ergs = await preparer.ConnectAsync(plan, selectedErgs, cancellationToken);
@@ -21,7 +22,7 @@ public sealed class RunWorkout(WorkoutPreparer preparer, WorkoutRunner runner, I
         CompletedWorkout workout;
         try
         {
-            workout = await runner.RunAsync(plan, ergs.Connections, observers.Progress, cancellationToken);
+            workout = await runner.RunAsync(plan, ergs.Connections, observers.Progress, cancellationToken, start);
         }
         catch (WorkoutInterruptedException interruption) when (interruption.IncompleteWorkout is not null)
         {

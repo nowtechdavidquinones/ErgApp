@@ -39,6 +39,20 @@
             </Border>
 
             <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{x:Static strings:AppResources.CountdownSetting}" Style="{StaticResource Kicker}" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Countdowns}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="settings:CountdownOptionViewModel">
+                                <RadioButton GroupName="countdown" Content="{Binding Name}" IsChecked="{Binding IsSelected}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Label Text="{x:Static strings:AppResources.CountdownHint}" Style="{StaticResource Hint}" Margin="0,8,0,0" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="8">
                     <Label Text="{x:Static strings:AppResources.Testing}" Style="{StaticResource Kicker}" />
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">

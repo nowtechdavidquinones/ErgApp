@@ -100,7 +100,7 @@ public sealed class Pm5IntervalTrackerTests
         _tracker.OnSplit(Split(tenths: 1000, meters: 500, number: 1), s_nothing);
         _tracker.OnAdditionalSplit(AdditionalSplit(number: 1, calories: 30), s_nothing);
 
-        ErgSample live = _tracker.InCurrentInterval(Sample(seconds: 110, meters: 540, calories: 33));
+        ErgSample live = _tracker.InCurrentInterval(Sample(seconds: 110, meters: 540, calories: 33))!;
 
         Assert.Equal(TimeSpan.FromSeconds(10), live.ElapsedTime);
         Assert.Equal(Distance.FromMeters(40), live.Distance);

@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 using ErgApp.App.Resources.Strings;
 using ErgApp.App.Bluetooth;
 using ErgApp.App.Navigation;
+using ErgApp.App.Settings;
 using ErgApp.Application.Ergs;
 using ErgApp.Application.Workouts;
 using ErgApp.Domain.Machines;
@@ -29,7 +30,9 @@ public sealed partial class WorkoutViewModel : ObservableObject
     private readonly RunWorkout _runWorkout;
     private readonly INavigator _navigator;
     private readonly IWorkoutFeedback _feedback;
+    private readonly IStartSettings _startSettings;
     private readonly ILogger<WorkoutViewModel> _logger;
+    private WorkoutStart? _start;
     private readonly Dictionary<MachineType, DiscoveredErg> _chosenErgs = [];
     private readonly SortedSet<string> _reconnectingErgs = [];
 
@@ -40,9 +43,11 @@ public sealed partial class WorkoutViewModel : ObservableObject
         TimeProvider timeProvider,
         INavigator navigator,
         IWorkoutFeedback feedback,
+        IStartSettings startSettings,
         ILogger<WorkoutViewModel> logger)
     {
         _logger = logger;
+        _startSettings = startSettings;
         _scanner = scanner;
         _bluetoothReadiness = bluetoothReadiness;
         _timeProvider = timeProvider;
@@ -145,13 +150,22 @@ public sealed partial class WorkoutViewModel : ObservableObject
         {
             if (IsRunning)
             {
+                StartOnFirstStroke(sample);
                 Live.ShowSample(sample);
             }
         });
         using CancellationTokenSource clock = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 
         Summary.Clear();
-        Live.Start(plan);
+        _start = new WorkoutStart();
+        // Nothing on a machine marks the start of a segment done off the machines, so it always gets a countdown.
+        int countdown = _startSettings.CountdownSeconds;
+        if (plan.OneRound[0].Segment.IsManual)
+        {
+            countdown = Math.Max(countdown, MinimumCountdownSeconds);
+        }
+
+        Live.Start(plan, countdown);
         IsRunning = true;
         _feedback.KeepScreenOn(true);
         await _navigator.GoToAsync(Routes.Live);
@@ -169,7 +183,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         string outcome;
         try
         {
-            CompletedWorkout workout = await _runWorkout.ExecuteAsync(plan, selectedErgs, new WorkoutObservers(progress, connectionChanges, liveSamples, readiness), cancellationToken);
+            CompletedWorkout workout = await _runWorkout.ExecuteAsync(plan, selectedErgs, new WorkoutObservers(progress, connectionChanges, liveSamples, readiness), cancellationToken, _start);
             outcome = AppResources.WorkoutSaved;
             LogWorkoutSaved(_logger, workout.Results.Count);
             Summary.Show(workout);
@@ -228,14 +242,61 @@ public sealed partial class WorkoutViewModel : ObservableObject
 
     private bool HasPlan() => Editor.Plan is not null;
 
+    private const int MinimumCountdownSeconds = 3;
+
+    [RelayCommand]
+    private void BeginCountdown()
+    {
+        Live.BeginCountdown(_timeProvider.GetUtcNow());
+        if (Live.IsCountingDown)
+        {
+            _feedback.CountdownStep();
+        }
+    }
+
+    /// <summary>The athlete set off on the first machine before (or instead of) the countdown: the clock starts with that first stroke.</summary>
+    private void StartOnFirstStroke(ErgLiveSample live)
+    {
+        if (_start is not { HasStarted: false }
+            || Live.CurrentMachine != live.Machine
+            || Editor.Plan?.OneRound[0].Segment.Machine != live.Machine
+            || (live.Sample.ElapsedTime <= TimeSpan.Zero && live.Sample.Distance.Meters <= 0))
+        {
+            return;
+        }
+
+        StartClock(_timeProvider.GetUtcNow() - live.Sample.ElapsedTime);
+    }
+
+    private void StartClock(DateTimeOffset? at)
+    {
+        if (at is DateTimeOffset startedAt && _start is not null && _start.Go(startedAt))
+        {
+            Live.StartClock(startedAt);
+            LogClockStarted(_logger, startedAt);
+        }
+    }
+
     private async Task TickAsync(CancellationToken cancellationToken)
     {
-        using PeriodicTimer timer = new(TimeSpan.FromMilliseconds(500), _timeProvider);
+        using PeriodicTimer timer = new(TimeSpan.FromMilliseconds(250), _timeProvider);
         try
         {
             while (await timer.WaitForNextTickAsync(cancellationToken))
             {
-                if (Live.Tick(_timeProvider.GetUtcNow()))
+                LiveTick tick = Live.Tick(_timeProvider.GetUtcNow());
+                if (tick.HasFlag(LiveTick.CountdownStep))
+                {
+                    _feedback.CountdownStep();
+                }
+
+                if (tick.HasFlag(LiveTick.CountdownFinished))
+                {
+                    StartClock(Live.ClockStartedAt);
+                    _feedback.Go();
+                }
+
+                if (tick.HasFlag(LiveTick.RestEnded))
                 {
                     _feedback.MachineReady();
                 }
@@ -325,6 +386,9 @@ public sealed partial class WorkoutViewModel : ObservableObject
             ? Localized.Format(AppResources.Reconnecting, string.Join(", ", _reconnectingErgs))
             : change.State == ErgConnectionState.Connected ? Localized.Format(AppResources.Reconnected, erg) : string.Empty;
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Clock started at {StartedAt:O}.")]
+    private static partial void LogClockStarted(ILogger logger, DateTimeOffset startedAt);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Starting a workout of {SegmentCount} segments.")]
     private static partial void LogWorkoutStarting(ILogger logger, int segmentCount);

@@ -210,4 +210,11 @@
   <data name="DetailRests" xml:space="preserve"><value>rests and changes {0}</value></data>
   <data name="TemplateThirtyThirtyName" xml:space="preserve"><value>30/30 intervals</value></data>
   <data name="TemplateThirtyThirtyDescription" xml:space="preserve"><value>8 rounds: 30 s rowing hard, 30 s rest.</value></data>
+  <data name="StartButton" xml:space="preserve"><value>Start</value></data>
+  <data name="StartPressHint" xml:space="preserve"><value>Press Start once you're on the machine; the countdown follows.</value></data>
+  <data name="StartOnFirstStroke" xml:space="preserve"><value>Ready: the clock starts with your first stroke.</value></data>
+  <data name="CountdownSetting" xml:space="preserve"><value>Countdown at the start</value></data>
+  <data name="CountdownOff" xml:space="preserve"><value>None: the clock starts with the first stroke</value></data>
+  <data name="CountdownSeconds" xml:space="preserve"><value>{0} seconds</value></data>
+  <data name="CountdownHint" xml:space="preserve"><value>If you set off before the countdown ends, the clock starts with your first stroke. A workout that opens off the machines always has at least 3 seconds.</value></data>
 </root>
