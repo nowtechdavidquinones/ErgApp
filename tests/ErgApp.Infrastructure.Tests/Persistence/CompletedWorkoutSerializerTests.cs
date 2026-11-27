@@ -54,6 +54,21 @@ public sealed class CompletedWorkoutSerializerTests
     }
 
     [Fact]
+    public void Deserialize_AResultTypedInByHand_KeepsItsMarkAndPhoto()
+    {
+        CompletedWorkout original = new(StoredWorkouts.ForTime(s_evening).Id, StoredWorkouts.ForTime(s_evening).Plan, StoredWorkouts.ForTime(s_evening).Results, s_evening)
+        {
+            IsManualEntry = true,
+            PhotoFileName = "pm5.jpg",
+        };
+
+        CompletedWorkout restored = CompletedWorkoutSerializer.Deserialize(CompletedWorkoutSerializer.Serialize(original));
+
+        Assert.True(restored.IsManualEntry);
+        Assert.Equal("pm5.jpg", restored.PhotoFileName);
+    }
+
+    [Fact]
     public void Deserialize_AnInterruptedWorkout_StaysInterrupted()
     {
         CompletedWorkout original = StoredWorkouts.InterruptedAfterTwoSegments(s_evening);
