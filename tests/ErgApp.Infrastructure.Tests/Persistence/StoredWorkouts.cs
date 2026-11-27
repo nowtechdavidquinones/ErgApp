@@ -30,6 +30,13 @@ internal static class StoredWorkouts
         return Completed(plan, clockStartedAt, segments: 6, cutLast: true);
     }
 
+    public static CompletedWorkout ThirtyThirtyIntervals(DateTimeOffset clockStartedAt)
+    {
+        WorkoutSegment thirtyOn = new(MachineType.RowErg, new TimeTarget(TimeSpan.FromSeconds(30)), restAfter: TimeSpan.FromSeconds(30));
+        WorkoutPlan plan = new(WorkoutPlanId.New(), "30/30", [new WorkoutBlock([thirtyOn], rounds: 4)], new IntervalsScoring());
+        return Completed(plan, clockStartedAt, plan.OneRound.Count, cutLast: false);
+    }
+
     public static CompletedWorkout InterruptedAfterTwoSegments(DateTimeOffset clockStartedAt)
     {
         WorkoutPlan plan = new(WorkoutPlanId.New(), "Cortado", [new WorkoutBlock([s_ski, s_run, s_bike], rounds: 1)], new ForTimeScoring(TransitionTiming.Included));

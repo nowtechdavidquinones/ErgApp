@@ -32,6 +32,7 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
         ];
         OtherName = string.Empty;
         AmountText = string.Empty;
+        RestText = string.Empty;
         ChooseActivity(Activities[0]);
         ChooseTarget(Targets[0]);
     }
@@ -41,7 +42,7 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
     public IReadOnlyList<OptionViewModel> Targets { get; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsOtherActivity))]
+    [NotifyPropertyChangedFor(nameof(IsOtherActivity), nameof(IsMachineActivity))]
     public partial ActivityKind Activity { get; private set; }
 
     [ObservableProperty]
@@ -53,6 +54,12 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
 
     [ObservableProperty]
     public partial string AmountText { get; set; }
+
+    /// <summary>Optional rest after a machine segment, as m:ss or seconds.</summary>
+    [ObservableProperty]
+    public partial string RestText { get; set; }
+
+    public bool IsMachineActivity => Activity is ActivityKind.Row or ActivityKind.Ski or ActivityKind.Bike;
 
     public bool IsOtherActivity => Activity == ActivityKind.Other;
 
@@ -73,7 +80,9 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
     public bool TryBuild([NotNullWhen(true)] out WorkoutSegment? segment, [NotNullWhen(false)] out string? problem)
     {
         segment = null;
-        if (!TryBuildActivity(out SegmentActivity? activity, out problem) || !TryBuildTarget(out SegmentTarget? target, out problem))
+        if (!TryBuildActivity(out SegmentActivity? activity, out problem)
+            || !TryBuildTarget(out SegmentTarget? target, out problem)
+            || !TryBuildRest(activity, out TimeSpan rest, out problem))
         {
             return false;
         }
@@ -84,7 +93,34 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
             return false;
         }
 
-        segment = new WorkoutSegment(activity, target);
+        segment = new WorkoutSegment(activity, target, rest);
+        return true;
+    }
+
+    private bool TryBuildRest(SegmentActivity activity, out TimeSpan rest, [NotNullWhen(false)] out string? problem)
+    {
+        rest = TimeSpan.Zero;
+        problem = null;
+        string text = RestText.Trim();
+        if (activity is not ErgActivity || text.Length == 0)
+        {
+            return true;
+        }
+
+        bool isNumber = int.TryParse(text, NumberStyles.Integer, CultureInfo.CurrentCulture, out int seconds);
+        bool isRead = isNumber ? seconds >= 0 : TimeSpan.TryParseExact(text, s_timeFormats, CultureInfo.InvariantCulture, out rest);
+        if (isNumber && isRead)
+        {
+            rest = TimeSpan.FromSeconds(seconds);
+        }
+
+        if (!isRead || rest > WorkoutSegment.MaximumRest || rest.Ticks % TimeSpan.TicksPerSecond != 0)
+        {
+            rest = TimeSpan.Zero;
+            problem = AppResources.ProblemRest;
+            return false;
+        }
+
         return true;
     }
 

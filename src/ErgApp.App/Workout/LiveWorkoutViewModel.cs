@@ -20,6 +20,7 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
     private PlannedSegment? _current;
     private DateTimeOffset? _clockStartedAt;
     private bool _hasMovedThisSegment;
+    private DateTimeOffset? _restEndsAt;
 
     public LiveWorkoutViewModel()
     {
@@ -81,6 +82,13 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
     [ObservableProperty]
     public partial bool MustStopMachine { get; private set; }
 
+    /// <summary>The rest after the last segment is running: a countdown, and no «go» until it ends.</summary>
+    [ObservableProperty]
+    public partial bool IsResting { get; private set; }
+
+    [ObservableProperty]
+    public partial string RestText { get; private set; }
+
     public bool HasReadiness => ReadinessText.Length > 0;
 
     public MachineType? CurrentMachine => _current?.Segment.Machine;
@@ -120,7 +128,9 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(progress);
         _clockStartedAt ??= now;
+        _restEndsAt = progress.IsRestingAt(now) ? progress.RestEndsAt : null;
         ShowSegment(progress.Next);
+        ShowRest(now);
     }
 
     public void ShowSample(ErgLiveSample live)
@@ -161,15 +171,15 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         }
 
         ShowReadiness();
-        return change.Machine == CurrentMachine && change.Readiness == ErgReadiness.Ready && before != ErgReadiness.Ready;
+        return !IsResting && change.Machine == CurrentMachine && change.Readiness == ErgReadiness.Ready && before != ErgReadiness.Ready;
     }
 
     private void ShowReadiness()
     {
         ErgReadiness readiness = CurrentMachine is MachineType machine && _readiness.TryGetValue(machine, out ErgReadiness known) ? known : ErgReadiness.Idle;
         string machineName = CurrentMachine?.ToString() ?? string.Empty;
-        IsWaitingForMachine = readiness == ErgReadiness.Preparing;
-        IsMachineReady = readiness == ErgReadiness.Ready && !_hasMovedThisSegment;
+        IsWaitingForMachine = readiness == ErgReadiness.Preparing && !IsResting;
+        IsMachineReady = readiness == ErgReadiness.Ready && !_hasMovedThisSegment && !IsResting;
         MustStopMachine = readiness == ErgReadiness.StopToReprogram;
         ReadinessText = readiness switch
         {
@@ -191,12 +201,35 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         };
     }
 
-    public void Tick(DateTimeOffset now)
+    /// <summary>Moves the clocks on; true when a rest has just ended, so the athlete can be told to go.</summary>
+    public bool Tick(DateTimeOffset now)
     {
         if (_plan is not null && _clockStartedAt is DateTimeOffset startedAt && now >= startedAt)
         {
             TotalTime = WorkoutFormat.Time(now - startedAt);
         }
+
+        bool wasResting = IsResting;
+        ShowRest(now);
+        return wasResting && !IsResting;
+    }
+
+    private void ShowRest(DateTimeOffset now)
+    {
+        bool isResting = _restEndsAt is DateTimeOffset restEndsAt && now < restEndsAt;
+        RestText = isResting ? Localized.Format(AppResources.Resting, WorkoutFormat.Clock(_restEndsAt!.Value - now)) : string.Empty;
+        if (isResting == IsResting)
+        {
+            return;
+        }
+
+        IsResting = isResting;
+        if (!isResting)
+        {
+            _restEndsAt = null;
+        }
+
+        ShowReadiness();
     }
 
     public void Clear()
@@ -206,6 +239,9 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         _clockStartedAt = null;
         _readiness.Clear();
         _hasMovedThisSegment = false;
+        _restEndsAt = null;
+        IsResting = false;
+        RestText = string.Empty;
         IsFinished = false;
         ReadinessText = string.Empty;
         IsWaitingForMachine = false;

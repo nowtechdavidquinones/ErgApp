@@ -60,4 +60,32 @@ public sealed class Pm5IntervalCounterTests
 
         Assert.Equal(0, counter.InCurrentInterval(29.8));
     }
+
+    [Fact]
+    public void AfterARestThePm5Counted_TakesAwayWhatTheTotalGrewDuringIt()
+    {
+        Pm5IntervalCounter counter = new(tolerance: 1);
+        counter.InCurrentInterval(30);
+        counter.CloseInterval(30);
+        counter.StartRest();
+
+        counter.ResumeAfterRest(60);
+
+        Assert.Equal(5, counter.InCurrentInterval(65));
+        counter.CloseInterval(60);
+        Assert.Equal(2, counter.InCurrentInterval(92));
+    }
+
+    [Fact]
+    public void WhenTheTotalIsBackNearZeroAfterARest_ThePm5RestartsItAtEachInterval()
+    {
+        Pm5IntervalCounter counter = new(tolerance: 1);
+        counter.InCurrentInterval(30);
+        counter.CloseInterval(30);
+        counter.StartRest();
+
+        counter.ResumeAfterRest(0);
+
+        Assert.Equal(4, counter.InCurrentInterval(4));
+    }
 }

@@ -235,7 +235,10 @@ public sealed partial class WorkoutViewModel : ObservableObject
         {
             while (await timer.WaitForNextTickAsync(cancellationToken))
             {
-                Live.Tick(_timeProvider.GetUtcNow());
+                if (Live.Tick(_timeProvider.GetUtcNow()))
+                {
+                    _feedback.MachineReady();
+                }
             }
         }
         catch (OperationCanceledException)

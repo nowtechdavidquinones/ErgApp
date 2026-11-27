@@ -36,10 +36,20 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
     public WorkoutPlan? Plan { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsForTime), nameof(TimeCapPlaceholder))]
-    public partial bool IsAmrap { get; private set; }
+    [NotifyPropertyChangedFor(nameof(IsAmrap), nameof(IsForTime), nameof(IsIntervals), nameof(ShowsBlocks), nameof(ShowsTimeCap), nameof(TimeCapPlaceholder))]
+    public partial ScoringMode Mode { get; private set; }
 
-    public bool IsForTime => !IsAmrap;
+    public bool IsAmrap => Mode == ScoringMode.Amrap;
+
+    public bool IsForTime => Mode == ScoringMode.ForTime;
+
+    public bool IsIntervals => Mode == ScoringMode.Intervals;
+
+    /// <summary>An AMRAP is a single round repeated; the other modes have blocks with rounds.</summary>
+    public bool ShowsBlocks => !IsAmrap;
+
+    /// <summary>Intervals are about the work in each segment: there is no clock to cap.</summary>
+    public bool ShowsTimeCap => !IsIntervals;
 
     public bool HasSteps => Steps.Count > 0;
 
@@ -73,7 +83,12 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
                 Blocks.Add(editor);
             }
 
-            IsAmrap = plan.IsAmrap;
+            Mode = plan.Scoring switch
+            {
+                AmrapScoring => ScoringMode.Amrap,
+                IntervalsScoring => ScoringMode.Intervals,
+                _ => ScoringMode.ForTime,
+            };
             if (IsAmrap)
             {
                 MergeIntoOneRound();
@@ -126,15 +141,22 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
     [RelayCommand]
     private void ChooseForTime()
     {
-        IsAmrap = false;
+        Mode = ScoringMode.ForTime;
         Rebuild();
     }
 
     [RelayCommand]
     private void ChooseAmrap()
     {
-        IsAmrap = true;
+        Mode = ScoringMode.Amrap;
         MergeIntoOneRound();
+        Rebuild();
+    }
+
+    [RelayCommand]
+    private void ChooseIntervals()
+    {
+        Mode = ScoringMode.Intervals;
         Rebuild();
     }
 
@@ -180,7 +202,7 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
         for (int index = 0; index < Blocks.Count; index++)
         {
             Blocks[index].Number = index + 1;
-            Blocks[index].ShowsRounds = IsForTime;
+            Blocks[index].ShowsRounds = ShowsBlocks;
             Blocks[index].CanBeRemoved = Blocks.Count > 1;
         }
 
@@ -234,7 +256,7 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
             throw new FormatException(AppResources.NeedsMachineSegment);
         }
 
-        if (IsForTime && order[^1].IsManual)
+        if (!IsAmrap && order[^1].IsManual)
         {
             throw new FormatException(AppResources.ForTimeEndsManual);
         }
@@ -250,6 +272,11 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
 
     private WorkoutScoring BuildScoring()
     {
+        if (IsIntervals)
+        {
+            return new IntervalsScoring();
+        }
+
         bool hasTimeCap = int.TryParse(TimeCapMinutesText, NumberStyles.Integer, CultureInfo.CurrentCulture, out int minutes) && minutes > 0;
         if (!hasTimeCap && !string.IsNullOrWhiteSpace(TimeCapMinutesText))
         {
@@ -269,9 +296,13 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
 
     private static string Describe(WorkoutPlan plan)
     {
-        string scoring = plan.Scoring is AmrapScoring amrap
-            ? Localized.Format(AppResources.OverviewAmrap, amrap.Duration.TotalMinutes.ToString("0", CultureInfo.CurrentCulture))
-            : plan.Scoring.TimeCap is TimeSpan cap ? Localized.Format(AppResources.OverviewForTimeCap, cap.TotalMinutes.ToString("0", CultureInfo.CurrentCulture)) : AppResources.OverviewForTime;
+        string scoring = plan.Scoring switch
+        {
+            AmrapScoring amrap => Localized.Format(AppResources.OverviewAmrap, amrap.Duration.TotalMinutes.ToString("0", CultureInfo.CurrentCulture)),
+            IntervalsScoring => AppResources.ScoringIntervals,
+            { TimeCap: TimeSpan cap } => Localized.Format(AppResources.OverviewForTimeCap, cap.TotalMinutes.ToString("0", CultureInfo.CurrentCulture)),
+            _ => AppResources.OverviewForTime,
+        };
         int count = plan.OneRound.Count;
         string segments = (count == 1 ? AppResources.OneSegment : Localized.Format(AppResources.Segments, count)) + (plan.IsAmrap ? AppResources.PerRound : string.Empty);
         string machines = string.Join(", ", plan.RequiredMachines);

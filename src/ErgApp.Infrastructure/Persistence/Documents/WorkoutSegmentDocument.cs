@@ -7,4 +7,5 @@ internal sealed record WorkoutSegmentDocument(
     string? ManualActivity = null,
     int? Meters = null,
     TimeSpan? Duration = null,
-    int? Calories = null);
+    int? Calories = null,
+    TimeSpan? RestAfter = null);

@@ -37,7 +37,7 @@ public sealed class Pm5AdditionalSplitIntervalDataTests
     [Fact]
     public void Parse_WithoutTheMachineTypeByte_StillReadsTheRest()
     {
-        Pm5AdditionalSplitIntervalData data = Pm5AdditionalSplitIntervalData.Parse(Payload(162, 120)[..18]);
+        Pm5AdditionalSplitIntervalData data = Pm5AdditionalSplitIntervalData.Parse(Payload(162, 120).AsSpan(0, 18));
 
         Assert.Null(data.MachineType);
         Assert.Equal(3, data.IntervalNumber);

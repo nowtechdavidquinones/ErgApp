@@ -55,6 +55,7 @@ internal static class CompletedWorkoutSerializer
         {
             AmrapScoring amrap => new WorkoutScoringDocument(ScoringKind.Amrap, amrap.TransitionTiming, amrap.Duration),
             ForTimeScoring forTime => new WorkoutScoringDocument(ScoringKind.ForTime, forTime.TransitionTiming, forTime.TimeCap),
+            IntervalsScoring intervals => new WorkoutScoringDocument(ScoringKind.Intervals, intervals.TransitionTiming, null),
             _ => throw new NotSupportedException($"A {plan.Scoring.GetType().Name} cannot be stored."),
         };
 
@@ -72,7 +73,8 @@ internal static class CompletedWorkoutSerializer
             (segment.Activity as ManualActivity)?.Name,
             (segment.Target as DistanceTarget)?.Distance.Meters,
             (segment.Target as TimeTarget)?.Duration,
-            (segment.Target as CaloriesTarget)?.Calories);
+            (segment.Target as CaloriesTarget)?.Calories,
+            segment.HasRest ? segment.RestAfter : null);
     }
 
     private static SegmentResultDocument ToDocument(SegmentResult result)
@@ -95,6 +97,7 @@ internal static class CompletedWorkoutSerializer
         {
             ScoringKind.Amrap => new AmrapScoring(document.Scoring.TimeCap ?? throw new InvalidWorkoutDocumentException("A stored AMRAP has no time cap.")),
             ScoringKind.ForTime => new ForTimeScoring(document.Scoring.TransitionTiming, document.Scoring.TimeCap),
+            ScoringKind.Intervals => new IntervalsScoring(),
             _ => throw new InvalidWorkoutDocumentException($"Unknown stored scoring {document.Scoring.Kind}."),
         };
 
@@ -122,7 +125,7 @@ internal static class CompletedWorkoutSerializer
             _ => throw new InvalidWorkoutDocumentException("A stored segment must have exactly one target."),
         };
 
-        return new WorkoutSegment(activity, target);
+        return new WorkoutSegment(activity, target, document.RestAfter ?? TimeSpan.Zero);
     }
 
     private static SegmentResult ToResult(SegmentResultDocument document, WorkoutPlan plan, int position)

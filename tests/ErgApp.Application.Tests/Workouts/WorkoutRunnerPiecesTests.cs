@@ -120,6 +120,56 @@ public sealed class WorkoutRunnerPiecesTests
         Assert.Equal(2, workout.Score.CompletedRounds);
     }
 
+    [Fact]
+    public async Task RunAsync_IntervalsOnOneMachine_TheMonitorCountsTheRestsBetweenThemButNotAfterTheLast()
+    {
+        WorkoutSegment thirtyOn = new(MachineType.RowErg, new TimeTarget(TimeSpan.FromSeconds(30)), TimeSpan.FromSeconds(30));
+        WorkoutPlan plan = new(WorkoutPlanId.New(), "30/30", [new WorkoutBlock([thirtyOn], rounds: 3)], new IntervalsScoring());
+        await using FakeErgConnection row = Erg(MachineType.RowErg);
+        for (int round = 0; round < 3; round++)
+        {
+            row.WillComplete(Measurement(150));
+        }
+
+        await Runner().RunAsync(plan, [row], progress: null, CancellationToken.None);
+
+        Assert.Equal([TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30), TimeSpan.Zero], row.ProgrammedRests);
+    }
+
+    [Fact]
+    public async Task RunAsync_ARestBeforeAnotherMachine_IsReportedForThePhoneToCount()
+    {
+        WorkoutSegment ski = new(MachineType.SkiErg, new DistanceTarget(Distance.FromMeters(250)), TimeSpan.FromSeconds(45));
+        WorkoutPlan plan = ForTime(ski, Row(250));
+        await using FakeErgConnection skiErg = Erg(MachineType.SkiErg);
+        await using FakeErgConnection rowErg = Erg(MachineType.RowErg);
+        skiErg.WillComplete(Measurement(250));
+        rowErg.WillComplete(Measurement(250));
+        RecordingProgress<WorkoutProgress> progress = new();
+
+        await Runner().RunAsync(plan, [skiErg, rowErg], progress, CancellationToken.None);
+
+        Assert.Equal([TimeSpan.Zero], skiErg.ProgrammedRests);
+        WorkoutProgress afterSki = progress.Reports.Single(report => report.CompletedSegments == 1);
+        Assert.Equal(afterSki.LastResult!.FinishedAt + TimeSpan.FromSeconds(45), afterSki.RestEndsAt);
+        Assert.Null(progress.Reports[^1].RestEndsAt);
+    }
+
+    [Fact]
+    public async Task RunAsync_AManualSegmentAfterARest_StartsWhenTheRestEnds()
+    {
+        WorkoutSegment ski = new(MachineType.SkiErg, new DistanceTarget(Distance.FromMeters(250)), TimeSpan.FromSeconds(30));
+        WorkoutPlan plan = ForTime(ski, new WorkoutSegment(new ManualActivity("Burpees"), new TimeTarget(TimeSpan.FromMinutes(1))), Row(250));
+        await using FakeErgConnection skiErg = Erg(MachineType.SkiErg);
+        await using FakeErgConnection rowErg = Erg(MachineType.RowErg);
+        skiErg.WillComplete(Measurement(250));
+        rowErg.WillComplete(Measurement(250), restBefore: TimeSpan.FromMinutes(2));
+
+        CompletedWorkout workout = await Runner().RunAsync(plan, [skiErg, rowErg], progress: null, CancellationToken.None);
+
+        Assert.Equal(workout.Results[0].FinishedAt + TimeSpan.FromSeconds(30), workout.Results[1].StartedAt);
+    }
+
     private WorkoutRunner Runner() => new(_clock);
 
     private FakeErgConnection Erg(MachineType machine, int maximumSegments = 50)

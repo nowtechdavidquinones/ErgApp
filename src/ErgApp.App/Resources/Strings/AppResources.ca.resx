@@ -200,4 +200,14 @@
   <data name="ReadyGo" xml:space="preserve"><value>Ja! Comença a la {0}</value></data>
   <data name="ReadyStop" xml:space="preserve"><value>Atura la {0}: ha perdut l'entrenament i es torna a programar</value></data>
   <data name="WorkoutOver" xml:space="preserve"><value>Entrenament acabat!</value></data>
+  <data name="ScoringIntervals" xml:space="preserve"><value>Intervals</value></data>
+  <data name="RestPlaceholder" xml:space="preserve"><value>Descans després, m:ss (opcional)</value></data>
+  <data name="ProblemRest" xml:space="preserve"><value>Descans: de 0:00 a 10:00, en m:ss o en segons.</value></data>
+  <data name="RestShort" xml:space="preserve"><value>descans {0}</value></data>
+  <data name="Resting" xml:space="preserve"><value>Descans · {0}</value></data>
+  <data name="HeadlineIntervals" xml:space="preserve"><value>{0} m · {1} cal</value></data>
+  <data name="DetailWork" xml:space="preserve"><value>Treball {0}</value></data>
+  <data name="DetailRests" xml:space="preserve"><value>descansos i canvis {0}</value></data>
+  <data name="TemplateThirtyThirtyName" xml:space="preserve"><value>Intervals 30/30</value></data>
+  <data name="TemplateThirtyThirtyDescription" xml:space="preserve"><value>8 voltes: 30 s de rem a tope i 30 s de descans.</value></data>
 </root>
