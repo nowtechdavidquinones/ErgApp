@@ -8,12 +8,13 @@
              Shell.NavBarIsVisible="False"
              Title="{x:Static strings:AppResources.HistoryTitle}">
 
-    <Grid Padding="20,24,20,0" RowSpacing="14" RowDefinitions="Auto,Auto,Auto,*">
+    <Grid Padding="20,24,20,0" RowSpacing="14" RowDefinitions="Auto,Auto,Auto,Auto,*">
         <Image Grid.Row="0" Source="{AppThemeBinding Light=thre3ways_symbol_dark.png, Dark=thre3ways_symbol.png}" HeightRequest="28" HorizontalOptions="Start" />
         <Label Grid.Row="1" Text="{x:Static strings:AppResources.HistoryTitle}" Style="{StaticResource ScreenTitle}" />
         <Label Grid.Row="2" Text="{Binding Status}" Style="{StaticResource Hint}" />
+        <Button Grid.Row="3" Text="{x:Static strings:AppResources.ManualResultAdd}" Style="{StaticResource SecondaryButton}" Command="{Binding AddManualResultCommand}" />
 
-        <CollectionView Grid.Row="3" ItemsSource="{Binding Items}" SelectionMode="None">
+        <CollectionView Grid.Row="4" ItemsSource="{Binding Items}" SelectionMode="None">
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="history:HistoryItemViewModel">
                     <Border Style="{StaticResource Card}" Margin="0,0,0,12">
@@ -27,8 +28,10 @@
                             </Grid>
                             <Label Text="{Binding Summary.Headline}" Style="{StaticResource Figure}" FontSize="40" />
                             <Label Text="{Binding Machines}" FontFamily="BarlowCondensedExtraBold" FontSize="16" />
+                            <Label Text="{x:Static strings:AppResources.ManualResultBadge}" Style="{StaticResource Kicker}" IsVisible="{Binding IsManualEntry}" />
                             <Label Text="{Binding Summary.Detail}" Style="{StaticResource Hint}" />
                             <VerticalStackLayout Spacing="4" IsVisible="{Binding IsExpanded}" Margin="0,8,0,0">
+                                <Image Source="{Binding PhotoPath}" HeightRequest="220" Aspect="AspectFit" IsVisible="{Binding HasPhoto}" />
                                 <Label Text="{x:Static strings:AppResources.ByMachine}" Style="{StaticResource SectionTitle}" />
                                 <VerticalStackLayout Spacing="4" BindableLayout.ItemsSource="{Binding Summary.Machines}">
                                     <BindableLayout.ItemTemplate>

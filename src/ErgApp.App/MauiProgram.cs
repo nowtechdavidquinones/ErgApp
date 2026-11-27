@@ -1,3 +1,4 @@
+using ErgApp.App.ManualEntry;
 ﻿using ErgApp.App.Composition;
 using ErgApp.App.Diagnostics;
 using ErgApp.App.ErgTest;
@@ -33,6 +34,9 @@ public static class MauiProgram
         builder.Logging.AddProvider(new DiagnosticLoggerProvider(diagnosticLog));
         builder.Services.AddSingleton(Share.Default);
         builder.Services.AddSingleton(FileSystem.Current);
+        builder.Services.AddSingleton(MediaPicker.Default);
+        builder.Services.AddTransient<ManualResultViewModel>();
+        builder.Services.AddTransient<ManualResultPage>();
         builder.Services.AddTransient<DiagnosticsViewModel>();
         builder.Services.AddTransient<DiagnosticsPage>();
 

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
+             xmlns:manual="clr-namespace:ErgApp.App.ManualEntry"
+             xmlns:editor="clr-namespace:ErgApp.App.Workout.Editor"
+             x:Class="ErgApp.App.ManualEntry.ManualResultPage"
+             x:DataType="manual:ManualResultViewModel"
+             Title="{x:Static strings:AppResources.ManualResultTitle}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,24,20,24" Spacing="14">
+            <Label Text="{x:Static strings:AppResources.ManualResultTitle}" Style="{StaticResource ScreenTitle}" />
+            <Label Text="{x:Static strings:AppResources.ManualResultHint}" Style="{StaticResource Hint}" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="{x:Static strings:AppResources.Activity}" Style="{StaticResource SectionTitle}" />
+                    <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Machines}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="editor:OptionViewModel">
+                                <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+                                            <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                            <Setter Property="TextColor" Value="{StaticResource White}" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+                    <Entry Text="{Binding MetersText}" Keyboard="Numeric" Placeholder="{x:Static strings:AppResources.TargetMeters}" />
+                    <Entry Text="{Binding TimeText}" Keyboard="Text" Placeholder="{x:Static strings:AppResources.ManualTimePlaceholder}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Entry Grid.Column="0" Text="{Binding CaloriesText}" Keyboard="Numeric" Placeholder="{x:Static strings:AppResources.ManualCaloriesPlaceholder}" />
+                        <Entry Grid.Column="1" Text="{Binding StrokeRateText}" Keyboard="Numeric" Placeholder="{x:Static strings:AppResources.ManualRatePlaceholder}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="{x:Static strings:AppResources.ManualPhotoTitle}" Style="{StaticResource SectionTitle}" />
+                    <Image Source="{Binding PhotoPath}" HeightRequest="220" Aspect="AspectFit" IsVisible="{Binding HasPhoto}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button Grid.Column="0" Text="{x:Static strings:AppResources.ManualTakePhoto}" Style="{StaticResource SecondaryButton}" Command="{Binding TakePhotoCommand}" />
+                        <Button Grid.Column="1" Text="{x:Static strings:AppResources.ManualPickPhoto}" Style="{StaticResource SecondaryButton}" Command="{Binding PickPhotoCommand}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+            <Label Text="{Binding Problem}" Style="{StaticResource Alert}" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                <Button Grid.Column="0" Text="{x:Static strings:AppResources.Cancel}" Style="{StaticResource SecondaryButton}" Command="{Binding CancelCommand}" />
+                <Button Grid.Column="1" Text="{x:Static strings:AppResources.ManualSave}" Style="{StaticResource ActionButton}" Command="{Binding SaveCommand}" />
+            </Grid>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
