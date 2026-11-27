@@ -235,4 +235,6 @@
   <data name="SplitOnlyOnItsOwn" xml:space="preserve"><value>Splits only work in a workout made of a single segment.</value></data>
   <data name="TargetRatePlaceholder" xml:space="preserve"><value>Target cadence (optional)</value></data>
   <data name="SplitPlaceholder" xml:space="preserve"><value>Split (optional)</value></data>
+  <data name="NotesPlaceholder" xml:space="preserve"><value>Coach's note (optional, shown when it starts)</value></data>
+  <data name="ProblemNotes" xml:space="preserve"><value>A note has at most {0} characters.</value></data>
 </root>

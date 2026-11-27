@@ -235,4 +235,6 @@
   <data name="SplitOnlyOnItsOwn" xml:space="preserve"><value>Les splits ne valent que pour une séance d'un seul segment.</value></data>
   <data name="TargetRatePlaceholder" xml:space="preserve"><value>Cadence visée (facultatif)</value></data>
   <data name="SplitPlaceholder" xml:space="preserve"><value>Split (facultatif)</value></data>
+  <data name="NotesPlaceholder" xml:space="preserve"><value>Note du coach (facultatif, affichée au départ)</value></data>
+  <data name="ProblemNotes" xml:space="preserve"><value>Une note a au plus {0} caractères.</value></data>
 </root>

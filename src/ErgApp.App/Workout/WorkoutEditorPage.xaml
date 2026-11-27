@@ -78,6 +78,7 @@
                                                             <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
                                                                 <Label Text="{Binding Activity}" FontFamily="BarlowCondensedExtraBold" FontSize="17" />
                                                                 <Label Text="{Binding Target}" FontFamily="BarlowCondensedBlackItalic" FontSize="20" />
+                                                                <Label Text="{Binding Notes}" Style="{StaticResource Hint}" IsVisible="{Binding HasNotes}" />
                                                             </VerticalStackLayout>
                                                             <Button Grid.Column="2" Text="↑" Style="{StaticResource IconButton}" Command="{Binding MoveUpCommand}" IsEnabled="{Binding CanMoveUp}" />
                                                             <Button Grid.Column="3" Text="↓" Style="{StaticResource IconButton}" Command="{Binding MoveDownCommand}" IsEnabled="{Binding CanMoveDown}" />
@@ -134,6 +135,7 @@
                                                     <Entry Grid.Column="0" Text="{Binding Composer.TargetRateText}" Keyboard="Numeric" Placeholder="{x:Static strings:AppResources.TargetRatePlaceholder}" />
                                                     <Entry Grid.Column="1" Text="{Binding Composer.SplitText}" Keyboard="Text" Placeholder="{x:Static strings:AppResources.SplitPlaceholder}" />
                                                 </Grid>
+                                                <Entry Text="{Binding Composer.NotesText}" Keyboard="Text" MaxLength="200" Placeholder="{x:Static strings:AppResources.NotesPlaceholder}" />
                                                 <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                                                     <Button Grid.Column="0" Text="{x:Static strings:AppResources.Cancel}" Style="{StaticResource SecondaryButton}" Command="{Binding CancelComposingCommand}" />
                                                     <Button Grid.Column="1" Text="{x:Static strings:AppResources.Add}" Style="{StaticResource ActionButton}" Command="{Binding ConfirmSegmentCommand}" />

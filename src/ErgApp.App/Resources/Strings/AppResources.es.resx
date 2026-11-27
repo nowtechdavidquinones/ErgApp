@@ -235,4 +235,6 @@
   <data name="SplitOnlyOnItsOwn" xml:space="preserve"><value>Los splits solo valen en un entreno de un único tramo.</value></data>
   <data name="TargetRatePlaceholder" xml:space="preserve"><value>Cadencia objetivo (opcional)</value></data>
   <data name="SplitPlaceholder" xml:space="preserve"><value>Split (opcional)</value></data>
+  <data name="NotesPlaceholder" xml:space="preserve"><value>Nota del coach (opcional, sale al empezar)</value></data>
+  <data name="ProblemNotes" xml:space="preserve"><value>Una nota tiene como mucho {0} caracteres.</value></data>
 </root>

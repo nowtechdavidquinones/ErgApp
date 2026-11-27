@@ -35,6 +35,7 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
         RestText = string.Empty;
         TargetRateText = string.Empty;
         SplitText = string.Empty;
+        NotesText = string.Empty;
         ChooseActivity(Activities[0]);
         ChooseTarget(Targets[0]);
     }
@@ -68,6 +69,10 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
     /// <summary>Optional split, in the target's unit, for a workout of a single segment.</summary>
     [ObservableProperty]
     public partial string SplitText { get; set; }
+
+    /// <summary>Optional note from the coach, shown when the segment starts.</summary>
+    [ObservableProperty]
+    public partial string NotesText { get; set; }
 
     public bool IsMachineActivity => Activity is ActivityKind.Row or ActivityKind.Ski or ActivityKind.Bike;
 
@@ -110,7 +115,12 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
 
         try
         {
-            segment = new WorkoutSegment(activity, target, rest) { TargetStrokeRate = targetRate, Split = split };
+            segment = new WorkoutSegment(activity, target, rest) { TargetStrokeRate = targetRate, Split = split, Notes = NotesText };
+        }
+        catch (ArgumentOutOfRangeException exception) when (exception.ParamName == nameof(WorkoutSegment.Notes))
+        {
+            problem = Localized.Format(AppResources.ProblemNotes, WorkoutSegment.MaximumNotesLength);
+            return false;
         }
         catch (ArgumentOutOfRangeException exception) when (exception.ParamName == nameof(WorkoutSegment.Split))
         {

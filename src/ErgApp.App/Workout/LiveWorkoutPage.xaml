@@ -18,11 +18,15 @@
                         <Label Grid.Column="1" Text="{Binding Live.TotalTime}" Style="{StaticResource Figure}" FontSize="30" />
                     </Grid>
                     <Label Text="{Binding Live.Counter}" Style="{StaticResource SectionTitle}" />
+                    <ProgressBar Progress="{Binding Live.WorkoutProgress}" ProgressColor="{StaticResource Thre3Red}" HeightRequest="8" />
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <Label Grid.Column="0" Text="{Binding Live.CurrentActivity}" Style="{StaticResource ScreenTitle}" VerticalOptions="End" />
                         <Label Grid.Column="1" Text="{Binding Live.CurrentTarget}" Style="{StaticResource Figure}" FontSize="34" VerticalOptions="End" />
                     </Grid>
                     <Label Text="{Binding ConnectionNotice}" Style="{StaticResource Alert}" />
+                    <Border IsVisible="{Binding Live.HasNote}" Style="{StaticResource Card}" Padding="14,10">
+                        <Label Text="{Binding Live.NoteText}" FontFamily="BarlowSemiBold" FontSize="20" />
+                    </Border>
                     <Border IsVisible="{Binding Live.IsFinished}" BackgroundColor="{StaticResource Thre3Red}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,22">
                         <Label Text="{x:Static strings:AppResources.WorkoutOver}" TextColor="{StaticResource White}" FontFamily="BarlowBold" FontSize="40" HorizontalTextAlignment="Center" />
                     </Border>
