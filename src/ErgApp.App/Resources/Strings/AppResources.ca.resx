@@ -237,4 +237,9 @@
   <data name="SplitPlaceholder" xml:space="preserve"><value>Split (opcional)</value></data>
   <data name="NotesPlaceholder" xml:space="preserve"><value>Nota del coach (opcional, surt en començar)</value></data>
   <data name="ProblemNotes" xml:space="preserve"><value>Una nota té com a molt {0} caràcters.</value></data>
+  <data name="BatteryTitle" xml:space="preserve"><value>Bateria</value></data>
+  <data name="BatteryRestricted" xml:space="preserve"><value>Android pot pausar l'app per estalviar bateria.</value></data>
+  <data name="BatteryFree" xml:space="preserve"><value>L'app pot funcionar sense talls durant els entrenaments.</value></data>
+  <data name="BatteryOpen" xml:space="preserve"><value>Obrir ajustos de bateria</value></data>
+  <data name="BatteryHint" xml:space="preserve"><value>A la llista, tria Thre3ways i «No optimitzar», perquè el Bluetooth amb els monitors no es talli en un entrenament llarg.</value></data>
 </root>

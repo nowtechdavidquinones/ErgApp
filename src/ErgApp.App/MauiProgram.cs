@@ -58,6 +58,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IThemeSettings, ThemeSettings>();
         builder.Services.AddSingleton<ILanguageSettings, LanguageSettings>();
         builder.Services.AddSingleton<IStartSettings, StartSettings>();
+        builder.Services.AddSingleton<IBatteryOptimization, BatteryOptimization>();
         builder.Services.AddTransient<SettingsViewModel>();
         builder.Services.AddTransient<SettingsPage>();
 

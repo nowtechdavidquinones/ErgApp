@@ -237,4 +237,9 @@
   <data name="SplitPlaceholder" xml:space="preserve"><value>Split (facultatif)</value></data>
   <data name="NotesPlaceholder" xml:space="preserve"><value>Note du coach (facultatif, affichée au départ)</value></data>
   <data name="ProblemNotes" xml:space="preserve"><value>Une note a au plus {0} caractères.</value></data>
+  <data name="BatteryTitle" xml:space="preserve"><value>Batterie</value></data>
+  <data name="BatteryRestricted" xml:space="preserve"><value>Android peut mettre l'app en pause pour économiser la batterie.</value></data>
+  <data name="BatteryFree" xml:space="preserve"><value>L'app peut tourner sans coupure pendant les séances.</value></data>
+  <data name="BatteryOpen" xml:space="preserve"><value>Ouvrir les réglages de batterie</value></data>
+  <data name="BatteryHint" xml:space="preserve"><value>Dans la liste, choisis Thre3ways et « Ne pas optimiser », pour que le Bluetooth avec les moniteurs ne coupe jamais pendant une longue séance.</value></data>
 </root>
