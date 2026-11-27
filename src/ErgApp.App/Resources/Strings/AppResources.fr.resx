@@ -200,4 +200,14 @@
   <data name="ReadyGo" xml:space="preserve"><value>C'est parti ! Commence sur la {0}</value></data>
   <data name="ReadyStop" xml:space="preserve"><value>Arrête la {0} : elle a perdu la séance et elle est reprogrammée</value></data>
   <data name="WorkoutOver" xml:space="preserve"><value>Séance terminée !</value></data>
+  <data name="ScoringIntervals" xml:space="preserve"><value>Intervalles</value></data>
+  <data name="RestPlaceholder" xml:space="preserve"><value>Repos après, m:ss (facultatif)</value></data>
+  <data name="ProblemRest" xml:space="preserve"><value>Repos : de 0:00 à 10:00, en m:ss ou en secondes.</value></data>
+  <data name="RestShort" xml:space="preserve"><value>repos {0}</value></data>
+  <data name="Resting" xml:space="preserve"><value>Repos · {0}</value></data>
+  <data name="HeadlineIntervals" xml:space="preserve"><value>{0} m · {1} cal</value></data>
+  <data name="DetailWork" xml:space="preserve"><value>Travail {0}</value></data>
+  <data name="DetailRests" xml:space="preserve"><value>repos et changements {0}</value></data>
+  <data name="TemplateThirtyThirtyName" xml:space="preserve"><value>Intervalles 30/30</value></data>
+  <data name="TemplateThirtyThirtyDescription" xml:space="preserve"><value>8 tours : 30 s de rameur à fond et 30 s de repos.</value></data>
 </root>

@@ -19,7 +19,7 @@ public sealed partial class SegmentItemViewModel : ObservableObject
 
     public string Activity => WorkoutFormat.Activity(Segment);
 
-    public string Target => WorkoutFormat.Target(Segment.Target);
+    public string Target => WorkoutFormat.TargetWithRest(Segment);
 
     [ObservableProperty]
     public partial int Number { get; internal set; }

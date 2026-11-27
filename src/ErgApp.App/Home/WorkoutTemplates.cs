@@ -25,6 +25,10 @@ public static class WorkoutTemplates
             AppResources.TemplateRunRowName,
             AppResources.TemplateRunRowDescription,
             Plan(AppResources.TemplateRunRowName, new ForTimeScoring(TransitionTiming.Included), Block(3, Run(400), Row(500)))),
+        new(
+            AppResources.TemplateThirtyThirtyName,
+            AppResources.TemplateThirtyThirtyDescription,
+            Plan(AppResources.TemplateThirtyThirtyName, new IntervalsScoring(), Block(8, RowFor(TimeSpan.FromSeconds(30), rest: TimeSpan.FromSeconds(30))))),
     ];
 
     private static WorkoutPlan Plan(string name, WorkoutScoring scoring, params WorkoutBlock[] blocks)
@@ -35,6 +39,8 @@ public static class WorkoutTemplates
     private static WorkoutBlock Block(int rounds, params WorkoutSegment[] segments) => new(segments, rounds);
 
     private static WorkoutSegment Row(int meters) => new(MachineType.RowErg, new DistanceTarget(Distance.FromMeters(meters)));
+
+    private static WorkoutSegment RowFor(TimeSpan time, TimeSpan rest) => new(MachineType.RowErg, new TimeTarget(time), rest);
 
     private static WorkoutSegment Ski(int meters) => new(MachineType.SkiErg, new DistanceTarget(Distance.FromMeters(meters)));
 

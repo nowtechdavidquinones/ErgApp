@@ -17,7 +17,20 @@ public static class WorkoutFormat
 
     public static string Segment(WorkoutSegment segment)
     {
-        return $"{Activity(segment)} · {Target(segment.Target)}";
+        return $"{Activity(segment)} · {TargetWithRest(segment)}";
+    }
+
+    public static string TargetWithRest(WorkoutSegment segment)
+    {
+        ArgumentNullException.ThrowIfNull(segment);
+        return segment.HasRest ? $"{Target(segment.Target)} · {Localized.Format(AppResources.RestShort, Clock(segment.RestAfter))}" : Target(segment.Target);
+    }
+
+    /// <summary>A countdown or a rest: whole seconds, as m:ss.</summary>
+    public static string Clock(TimeSpan time)
+    {
+        TimeSpan whole = TimeSpan.FromSeconds(Math.Ceiling(Math.Max(0, time.TotalSeconds)));
+        return whole.ToString(whole >= TimeSpan.FromHours(1) ? @"h\:mm\:ss" : @"m\:ss", CultureInfo.InvariantCulture);
     }
 
     public static string Activity(WorkoutSegment segment)
