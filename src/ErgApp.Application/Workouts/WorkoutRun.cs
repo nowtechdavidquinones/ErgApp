@@ -22,6 +22,7 @@ internal sealed partial class WorkoutRun
     private readonly List<SegmentResult> _results = [];
     private PlannedSegment? _pendingManualSegment;
     private DateTimeOffset _pendingManualStartedAt;
+    private DateTimeOffset? _restEndsAt;
 
     public WorkoutRun(WorkoutPlan plan, WorkoutErgs ergs, TimeProvider timeProvider, IProgress<WorkoutProgress>? progress, ILogger logger)
     {
@@ -56,7 +57,7 @@ internal sealed partial class WorkoutRun
             if (current.Segment.IsManual)
             {
                 _pendingManualSegment = current;
-                _pendingManualStartedAt = LastFinishedAt;
+                _pendingManualStartedAt = _restEndsAt ?? LastFinishedAt;
                 continue;
             }
 
@@ -74,8 +75,11 @@ internal sealed partial class WorkoutRun
             }
 
             bool pieceGoesOn = TakeFinished(machine);
-            Record(current, measurement, _timeProvider.GetUtcNow(), isPartial: false);
-            Report(_plan.SegmentAt(position + 1));
+            DateTimeOffset finishedAt = _timeProvider.GetUtcNow();
+            Record(current, measurement, finishedAt, isPartial: false);
+            PlannedSegment? next = _plan.SegmentAt(position + 1);
+            _restEndsAt = next is not null && current.Segment.HasRest ? finishedAt + current.Segment.RestAfter : null;
+            Report(next, _restEndsAt);
             if (pieceGoesOn)
             {
                 // The machine already has the next segment: it goes on to it by itself, with no stop.
@@ -177,7 +181,10 @@ internal sealed partial class WorkoutRun
             return;
         }
 
-        await erg.ProgramSegmentsAsync([.. piece.Select(planned => new ErgInterval(planned.Segment.Target))], cancellationToken);
+        // Inside the piece the monitor counts the rests; after its last segment the phone does, as the athlete moves on.
+        await erg.ProgramSegmentsAsync(
+            [.. piece.Select((planned, index) => new ErgInterval(planned.Segment.Target, index < piece.Count - 1 ? planned.Segment.RestAfter : TimeSpan.Zero))],
+            cancellationToken);
         lock (_programmedLock)
         {
             _programmedSegments[machine] = new Queue<PlannedSegment>(piece);
@@ -291,11 +298,11 @@ internal sealed partial class WorkoutRun
         return null;
     }
 
-    private void Report(PlannedSegment? next)
+    private void Report(PlannedSegment? next, DateTimeOffset? restEndsAt = null)
     {
         int? totalSegments = _plan.IsAmrap ? null : _plan.OneRound.Count;
         int completedSegments = _results.Count(result => !result.IsPartial);
-        _progress?.Report(new WorkoutProgress(completedSegments, totalSegments, _results.LastOrDefault(), next));
+        _progress?.Report(new WorkoutProgress(completedSegments, totalSegments, _results.LastOrDefault(), next, restEndsAt));
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "{Machine} takes {Count} segments in a row from position {Position} as one piece.")]
