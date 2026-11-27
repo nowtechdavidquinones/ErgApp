@@ -25,6 +25,22 @@ public sealed class Pm5AdditionalStrokeDataTests
     }
 
     [Fact]
+    public void Parse_ReadsTheProjectionsInSecondsAndMeters()
+    {
+        byte[] payload = [.. s_olderFirmwarePayload];
+        payload[9] = 0xE0;
+        payload[10] = 0x01;
+        payload[12] = 0xD0;
+        payload[13] = 0x07;
+
+        Pm5AdditionalStrokeData strokeData = Pm5AdditionalStrokeData.Parse(payload);
+
+        Assert.Equal(TimeSpan.FromSeconds(480), strokeData.ProjectedWorkTime);
+        Assert.Equal(2000, strokeData.ProjectedWorkDistanceMeters);
+        Assert.Equal(0x9999, strokeData.CaloriesPerHour);
+    }
+
+    [Fact]
     public void Parse_WithTheLongerNewerFirmwareMessage_ReadsTheSameFields()
     {
         byte[] newerFirmwarePayload = [.. s_olderFirmwarePayload, 0x00, 0x00, 0x00];
