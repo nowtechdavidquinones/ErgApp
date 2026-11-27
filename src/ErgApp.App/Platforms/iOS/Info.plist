@@ -26,6 +26,10 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>bluetooth-central</string>
+	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Thre3ways usa la cámara para guardar una foto de la pantalla del PM5 cuando apuntas un resultado a mano.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

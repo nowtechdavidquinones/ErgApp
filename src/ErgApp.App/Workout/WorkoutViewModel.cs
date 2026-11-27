@@ -31,6 +31,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
     private readonly INavigator _navigator;
     private readonly IWorkoutFeedback _feedback;
     private readonly IStartSettings _startSettings;
+    private readonly IWorkoutKeepAlive _keepAlive;
     private readonly ILogger<WorkoutViewModel> _logger;
     private WorkoutStart? _start;
     private readonly Dictionary<MachineType, DiscoveredErg> _chosenErgs = [];
@@ -44,8 +45,10 @@ public sealed partial class WorkoutViewModel : ObservableObject
         INavigator navigator,
         IWorkoutFeedback feedback,
         IStartSettings startSettings,
+        IWorkoutKeepAlive keepAlive,
         ILogger<WorkoutViewModel> logger)
     {
+        _keepAlive = keepAlive;
         _logger = logger;
         _startSettings = startSettings;
         _scanner = scanner;
@@ -168,6 +171,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         Live.Start(plan, countdown);
         IsRunning = true;
         _feedback.KeepScreenOn(true);
+        _keepAlive.Hold();
         await _navigator.GoToAsync(Routes.Live);
         Task ticking = TickAsync(clock.Token);
         LastResultText = string.Empty;
@@ -227,6 +231,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
             Live.Clear();
             ConnectionNotice = string.Empty;
             _feedback.KeepScreenOn(false);
+            _keepAlive.Release();
         }
 
         Status = outcome;

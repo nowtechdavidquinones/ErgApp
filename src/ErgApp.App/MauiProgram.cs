@@ -63,6 +63,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ILanguageSettings, LanguageSettings>();
         builder.Services.AddSingleton<IStartSettings, StartSettings>();
         builder.Services.AddSingleton<IBatteryOptimization, BatteryOptimization>();
+        builder.Services.AddSingleton<IWorkoutKeepAlive, WorkoutKeepAlive>();
         builder.Services.AddTransient<SettingsViewModel>();
         builder.Services.AddTransient<SettingsPage>();
 

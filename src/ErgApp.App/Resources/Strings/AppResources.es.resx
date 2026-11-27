@@ -256,4 +256,6 @@
   <data name="ManualSave" xml:space="preserve"><value>Guardar resultado</value></data>
   <data name="ProblemManualTime" xml:space="preserve"><value>Escribe el tiempo como m:ss, por ejemplo 7:32.4.</value></data>
   <data name="ProblemPhoto" xml:space="preserve"><value>No se ha podido hacer la foto. Revisa el permiso de la cámara.</value></data>
+  <data name="WorkoutRunningTitle" xml:space="preserve"><value>Entreno en marcha</value></data>
+  <data name="WorkoutRunningText" xml:space="preserve"><value>Thre3ways sigue conectado a los monitores con la pantalla bloqueada.</value></data>
 </root>
