@@ -245,7 +245,13 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
         }
 
         EnsureManualSegmentsCanEnd(blocks);
-        return new WorkoutPlan(WorkoutPlanId.New(), AppResources.PlanDefaultName, blocks, BuildScoring());
+        WorkoutPlan plan = new(WorkoutPlanId.New(), AppResources.PlanDefaultName, blocks, BuildScoring());
+        if (plan.Segments.Any(segment => segment.Split is not null) && (plan.IsAmrap || plan.OneRound.Count > 1))
+        {
+            throw new FormatException(AppResources.SplitOnlyOnItsOwn);
+        }
+
+        return plan;
     }
 
     private void EnsureManualSegmentsCanEnd(List<WorkoutBlock> blocks)

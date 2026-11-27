@@ -134,6 +134,18 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
     public partial string HeartRate { get; private set; }
 
     [ObservableProperty]
+    public partial string StrokeCount { get; private set; }
+
+    [ObservableProperty]
+    public partial string DragFactor { get; private set; }
+
+    [ObservableProperty]
+    public partial string ProjectionLabel { get; private set; }
+
+    [ObservableProperty]
+    public partial string Projection { get; private set; }
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsManual))]
     public partial bool IsOnMachine { get; private set; }
 
@@ -180,6 +192,14 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         Watts = sample.Watts.ToString(CultureInfo.CurrentCulture);
         StrokeRate = sample.StrokeRate.ToString(CultureInfo.CurrentCulture);
         HeartRate = sample.HeartRate?.ToString(CultureInfo.CurrentCulture) ?? NoFigure;
+        StrokeCount = sample.StrokeCount?.ToString(CultureInfo.CurrentCulture) ?? NoFigure;
+        DragFactor = sample.DragFactor?.ToString(CultureInfo.CurrentCulture) ?? NoFigure;
+        Projection = _current!.Segment.Target switch
+        {
+            DistanceTarget when sample.ProjectedTime is TimeSpan projectedTime => WorkoutFormat.Clock(projectedTime),
+            TimeTarget when sample.ProjectedDistanceMeters is int projectedMeters => projectedMeters.ToString("N0", CultureInfo.CurrentCulture),
+            _ => NoFigure,
+        };
         if (!_hasMovedThisSegment && (sample.ElapsedTime > TimeSpan.Zero || sample.Distance.Meters > 0))
         {
             _hasMovedThisSegment = true;
@@ -332,6 +352,7 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         CurrentPaceLabel = string.Empty;
         RemainingLabel = string.Empty;
         StrokeRateLabel = AppResources.StrokeRate;
+        ProjectionLabel = AppResources.ProjectedTime;
         TotalTime = WorkoutFormat.Time(TimeSpan.Zero);
         Counter = string.Empty;
         CurrentActivity = string.Empty;
@@ -371,7 +392,9 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         IsOnMachine = current.Segment.Machine is not null;
         PaceLabel = current.Segment.Machine is MachineType machine ? Localized.Format(AppResources.AveragePace, machine.PaceReferenceDistance().Meters) : AppResources.ManualSegmentHint;
         CurrentPaceLabel = current.Segment.Machine is MachineType onMachine ? Localized.Format(AppResources.CurrentPace, onMachine.PaceReferenceDistance().Meters) : string.Empty;
-        StrokeRateLabel = current.Segment.Machine == MachineType.BikeErg ? AppResources.Cadence : AppResources.StrokeRate;
+        string rateLabel = current.Segment.Machine == MachineType.BikeErg ? AppResources.Cadence : AppResources.StrokeRate;
+        StrokeRateLabel = current.Segment.TargetStrokeRate is int targetRate ? Localized.Format(AppResources.RateWithTarget, rateLabel, targetRate) : rateLabel;
+        ProjectionLabel = current.Segment.Target is TimeTarget ? AppResources.ProjectedMeters : AppResources.ProjectedTime;
         RemainingLabel = current.Segment.Target switch
         {
             TimeTarget => AppResources.TimeLeft,
@@ -392,5 +415,8 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         Watts = NoFigure;
         StrokeRate = NoFigure;
         HeartRate = NoFigure;
+        StrokeCount = NoFigure;
+        DragFactor = NoFigure;
+        Projection = NoFigure;
     }
 }

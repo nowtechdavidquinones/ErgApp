@@ -217,4 +217,22 @@
   <data name="CountdownOff" xml:space="preserve"><value>None: the clock starts with the first stroke</value></data>
   <data name="CountdownSeconds" xml:space="preserve"><value>{0} seconds</value></data>
   <data name="CountdownHint" xml:space="preserve"><value>If you set off before the countdown ends, the clock starts with your first stroke. A workout that opens off the machines always has at least 3 seconds.</value></data>
+  <data name="RateWithTarget" xml:space="preserve"><value>{0} · target {1}</value></data>
+  <data name="ProjectedTime" xml:space="preserve"><value>Projected time</value></data>
+  <data name="ProjectedMeters" xml:space="preserve"><value>Projected meters</value></data>
+  <data name="StrokeCountLabel" xml:space="preserve"><value>Strokes</value></data>
+  <data name="DragFactorLabel" xml:space="preserve"><value>Drag factor</value></data>
+  <data name="RateShort" xml:space="preserve"><value>{0}/min</value></data>
+  <data name="SplitShort" xml:space="preserve"><value>splits of {0}</value></data>
+  <data name="DetailStrokes" xml:space="preserve"><value>{0} strokes</value></data>
+  <data name="DetailPerStroke" xml:space="preserve"><value>{0} m/stroke</value></data>
+  <data name="DetailMaximumWatts" xml:space="preserve"><value>max {0} W</value></data>
+  <data name="DetailAverageHeartRate" xml:space="preserve"><value>avg HR {0}</value></data>
+  <data name="DetailMaximumHeartRate" xml:space="preserve"><value>max HR {0}</value></data>
+  <data name="DetailDragFactor" xml:space="preserve"><value>DF {0}</value></data>
+  <data name="ProblemTargetRate" xml:space="preserve"><value>Target cadence: from {0} to {1}.</value></data>
+  <data name="ProblemSplit" xml:space="preserve"><value>Split: same unit as the target, at least 0:20 or 100 m and no more than 50 splits.</value></data>
+  <data name="SplitOnlyOnItsOwn" xml:space="preserve"><value>Splits only work in a workout made of a single segment.</value></data>
+  <data name="TargetRatePlaceholder" xml:space="preserve"><value>Target cadence (optional)</value></data>
+  <data name="SplitPlaceholder" xml:space="preserve"><value>Split (optional)</value></data>
 </root>

@@ -33,6 +33,8 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
         OtherName = string.Empty;
         AmountText = string.Empty;
         RestText = string.Empty;
+        TargetRateText = string.Empty;
+        SplitText = string.Empty;
         ChooseActivity(Activities[0]);
         ChooseTarget(Targets[0]);
     }
@@ -58,6 +60,14 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
     /// <summary>Optional rest after a machine segment, as m:ss or seconds.</summary>
     [ObservableProperty]
     public partial string RestText { get; set; }
+
+    /// <summary>Optional cadence to hold on a machine.</summary>
+    [ObservableProperty]
+    public partial string TargetRateText { get; set; }
+
+    /// <summary>Optional split, in the target's unit, for a workout of a single segment.</summary>
+    [ObservableProperty]
+    public partial string SplitText { get; set; }
 
     public bool IsMachineActivity => Activity is ActivityKind.Row or ActivityKind.Ski or ActivityKind.Bike;
 
@@ -93,7 +103,69 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
             return false;
         }
 
-        segment = new WorkoutSegment(activity, target, rest);
+        if (!TryReadTargetRate(activity, out int? targetRate, out problem) || !TryReadSplit(activity, target, out SegmentTarget? split, out problem))
+        {
+            return false;
+        }
+
+        try
+        {
+            segment = new WorkoutSegment(activity, target, rest) { TargetStrokeRate = targetRate, Split = split };
+        }
+        catch (ArgumentOutOfRangeException exception) when (exception.ParamName == nameof(WorkoutSegment.Split))
+        {
+            problem = AppResources.ProblemSplit;
+            return false;
+        }
+
+        return true;
+    }
+
+    private bool TryReadTargetRate(SegmentActivity activity, out int? targetRate, [NotNullWhen(false)] out string? problem)
+    {
+        targetRate = null;
+        problem = null;
+        string text = TargetRateText.Trim();
+        if (activity is not ErgActivity { Machine: MachineType machine } || text.Length == 0)
+        {
+            return true;
+        }
+
+        int maximum = ErgTargetLimits.MaximumStrokeRateOn(machine);
+        if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.CurrentCulture, out int rate) || rate < WorkoutSegment.MinimumTargetStrokeRate || rate > maximum)
+        {
+            problem = Localized.Format(AppResources.ProblemTargetRate, WorkoutSegment.MinimumTargetStrokeRate, maximum);
+            return false;
+        }
+
+        targetRate = rate;
+        return true;
+    }
+
+    private bool TryReadSplit(SegmentActivity activity, SegmentTarget target, out SegmentTarget? split, [NotNullWhen(false)] out string? problem)
+    {
+        split = null;
+        problem = null;
+        string text = SplitText.Trim();
+        if (activity is not ErgActivity || text.Length == 0)
+        {
+            return true;
+        }
+
+        split = target switch
+        {
+            TimeTarget when TryReadDuration(text, out TimeSpan duration) => new TimeTarget(duration),
+            CaloriesTarget when TryReadPositive(text, out int calories) => new CaloriesTarget(calories),
+            DistanceTarget when TryReadPositive(text, out int meters) => new DistanceTarget(Distance.FromMeters(meters)),
+            _ => null,
+        };
+        if (split is null || !ErgTargetLimits.AllowsSplit(target, split))
+        {
+            split = null;
+            problem = AppResources.ProblemSplit;
+            return false;
+        }
+
         return true;
     }
 

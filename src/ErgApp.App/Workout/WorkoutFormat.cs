@@ -23,7 +23,62 @@ public static class WorkoutFormat
     public static string TargetWithRest(WorkoutSegment segment)
     {
         ArgumentNullException.ThrowIfNull(segment);
-        return segment.HasRest ? $"{Target(segment.Target)} · {Localized.Format(AppResources.RestShort, Clock(segment.RestAfter))}" : Target(segment.Target);
+        List<string> parts = [Target(segment.Target)];
+        if (segment.TargetStrokeRate is int rate)
+        {
+            parts.Add(Localized.Format(AppResources.RateShort, rate));
+        }
+
+        if (segment.Split is SegmentTarget split)
+        {
+            parts.Add(Localized.Format(AppResources.SplitShort, Target(split)));
+        }
+
+        if (segment.HasRest)
+        {
+            parts.Add(Localized.Format(AppResources.RestShort, Clock(segment.RestAfter)));
+        }
+
+        return string.Join(" · ", parts);
+    }
+
+    /// <summary>The extras the monitor reported about a segment, for the summary; empty when it reported none.</summary>
+    public static string Details(SegmentMeasurement measurement)
+    {
+        ArgumentNullException.ThrowIfNull(measurement);
+        SegmentDetails details = measurement.Details;
+        List<string> parts = [];
+        if (details.StrokeCount is int strokes)
+        {
+            parts.Add(Localized.Format(AppResources.DetailStrokes, strokes));
+        }
+
+        if (measurement.DistancePerStroke is double perStroke)
+        {
+            parts.Add(Localized.Format(AppResources.DetailPerStroke, perStroke.ToString("0.0", CultureInfo.CurrentCulture)));
+        }
+
+        if (details.MaximumWatts is int maximumWatts)
+        {
+            parts.Add(Localized.Format(AppResources.DetailMaximumWatts, maximumWatts));
+        }
+
+        if (measurement.AverageHeartRate is int averageHeartRate)
+        {
+            parts.Add(Localized.Format(AppResources.DetailAverageHeartRate, averageHeartRate));
+        }
+
+        if (details.MaximumHeartRate is int maximumHeartRate)
+        {
+            parts.Add(Localized.Format(AppResources.DetailMaximumHeartRate, maximumHeartRate));
+        }
+
+        if (details.DragFactor is int dragFactor)
+        {
+            parts.Add(Localized.Format(AppResources.DetailDragFactor, dragFactor));
+        }
+
+        return string.Join(" · ", parts);
     }
 
     /// <summary>A countdown or a rest: whole seconds, as m:ss.</summary>
@@ -77,7 +132,13 @@ public static class WorkoutFormat
                 Time(measurement.ElapsedTime),
                 Pace(result.AveragePace),
                 measurement.AverageStrokeRate,
-                measurement.AverageWatts) + partial;
+                measurement.AverageWatts) + DetailsSuffix(measurement) + partial;
+    }
+
+    private static string DetailsSuffix(SegmentMeasurement measurement)
+    {
+        string details = Details(measurement);
+        return details.Length == 0 ? string.Empty : $" · {details}";
     }
 
     public static string Work(SegmentWork work)
