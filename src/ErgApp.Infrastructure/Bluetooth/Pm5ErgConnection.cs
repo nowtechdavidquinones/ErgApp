@@ -565,18 +565,18 @@ public sealed partial class Pm5ErgConnection : IErgConnection
             {
                 _latestAdditionalStatus2 = Pm5AdditionalStatus2.Parse(payload);
                 _measurementBuilder.Apply(_latestAdditionalStatus2);
-                if (_sampleBuilder.Apply(_latestAdditionalStatus2) is ErgSample withCalories)
+                if (_sampleBuilder.Apply(_latestAdditionalStatus2) is ErgSample withCalories && _intervals.InCurrentInterval(withCalories) is ErgSample shownWithCalories)
                 {
-                    _samples.Writer.TryWrite(_intervals.InCurrentInterval(withCalories));
+                    _samples.Writer.TryWrite(shownWithCalories);
                 }
 
                 return;
             }
 
             ErgSample? sample = BuildSample(characteristicId, payload);
-            if (sample is not null)
+            if (sample is not null && _intervals.InCurrentInterval(sample) is ErgSample shown)
             {
-                _samples.Writer.TryWrite(_intervals.InCurrentInterval(sample));
+                _samples.Writer.TryWrite(shown);
             }
         }
     }
@@ -885,6 +885,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         if (characteristicId == Pm5Uuids.GeneralStatus)
         {
             _latestGeneralStatus = Pm5GeneralStatus.Parse(payload);
+            _intervals.OnGeneralStatus(_latestGeneralStatus, _latestAdditionalStatus2);
             ReleaseStatusWaiters(_latestGeneralStatus);
             NoticeDroppedWorkout(_latestGeneralStatus);
             CloseSegmentFinishedWhileDisconnected();

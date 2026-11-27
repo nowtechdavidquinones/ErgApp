@@ -25,6 +25,7 @@ internal sealed class Pm5IntervalTracker
     private int? _lastClosedNumber;
     private Pm5SplitIntervalData? _split;
     private Pm5AdditionalSplitIntervalData? _additionalSplit;
+    private bool _isResting;
 
     public bool IsFollowing => _intervals.Count > 0;
 
@@ -40,6 +41,7 @@ internal sealed class Pm5IntervalTracker
         _lastClosedNumber = null;
         _split = null;
         _additionalSplit = null;
+        _isResting = false;
         _time.Restart();
         _meters.Restart();
         _calories.Restart();
@@ -108,11 +110,45 @@ internal sealed class Pm5IntervalTracker
         return closed;
     }
 
-    public ErgSample InCurrentInterval(ErgSample sample)
+    /// <summary>Watches the rests the PM5 counts between intervals: nothing is shown during them, and the next interval starts from what the totals hold when they end.</summary>
+    public void OnGeneralStatus(Pm5GeneralStatus status, Pm5AdditionalStatus2? additionalStatus2)
+    {
+        if (!IsFollowing)
+        {
+            return;
+        }
+
+        bool isResting = status.WorkoutState == Pm5WorkoutState.IntervalRest;
+        if (!_isResting && isResting)
+        {
+            _time.StartRest();
+            _meters.StartRest();
+            _calories.StartRest();
+        }
+        else if (_isResting && !isResting)
+        {
+            _time.ResumeAfterRest(status.ElapsedTime.TotalSeconds);
+            _meters.ResumeAfterRest(status.DistanceMeters);
+            if (additionalStatus2 is not null)
+            {
+                _calories.ResumeAfterRest(additionalStatus2.TotalCalories);
+            }
+        }
+
+        _isResting = isResting;
+    }
+
+    /// <summary>The live figures of the current interval; none while the PM5 counts a rest.</summary>
+    public ErgSample? InCurrentInterval(ErgSample sample)
     {
         if (!IsFollowing)
         {
             return sample;
+        }
+
+        if (_isResting)
+        {
+            return null;
         }
 
         return new ErgSample(
@@ -128,7 +164,7 @@ internal sealed class Pm5IntervalTracker
     /// <summary>The current interval so far, for a workout cut short by a time cap.</summary>
     public SegmentMeasurement? CurrentIntervalSoFar(Pm5Latest latest)
     {
-        if (!IsFollowing || latest.GeneralStatus is not Pm5GeneralStatus status)
+        if (!IsFollowing || _isResting || latest.GeneralStatus is not Pm5GeneralStatus status)
         {
             return null;
         }

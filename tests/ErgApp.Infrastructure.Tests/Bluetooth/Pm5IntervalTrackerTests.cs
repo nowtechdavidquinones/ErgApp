@@ -108,6 +108,23 @@ public sealed class Pm5IntervalTrackerTests
     }
 
     [Fact]
+    public void LiveFigures_DuringARestThePm5Counts_AreNotShownAndTheNextIntervalStartsFromZero()
+    {
+        _tracker.Follow([new ErgInterval(new TimeTarget(TimeSpan.FromSeconds(30)), TimeSpan.FromSeconds(30)), new ErgInterval(new TimeTarget(TimeSpan.FromSeconds(30)))]);
+        _tracker.InCurrentInterval(Sample(seconds: 30, meters: 150, calories: 8));
+        _tracker.OnSplit(Split(tenths: 300, meters: 150, number: 1), s_nothing);
+        _tracker.OnAdditionalSplit(AdditionalSplit(number: 1, calories: 8), s_nothing);
+
+        _tracker.OnGeneralStatus(Status(seconds: 45, tenthsOfMeter: 1500, Pm5WorkoutState.IntervalRest), null);
+        Assert.Null(_tracker.InCurrentInterval(Sample(seconds: 45, meters: 150, calories: 8)));
+        _tracker.OnGeneralStatus(Status(seconds: 60, tenthsOfMeter: 1500, Pm5WorkoutState.IntervalWorkTime), null);
+
+        ErgSample live = _tracker.InCurrentInterval(Sample(seconds: 66, meters: 180, calories: 9))!;
+        Assert.Equal(TimeSpan.FromSeconds(6), live.ElapsedTime);
+        Assert.Equal(Distance.FromMeters(30), live.Distance);
+    }
+
+    [Fact]
     public void LiveFigures_WhenNotFollowingIntervals_AreLeftAsThePm5SendsThem()
     {
         ErgSample sample = Sample(seconds: 110, meters: 540, calories: 33);
@@ -122,6 +139,11 @@ public sealed class Pm5IntervalTrackerTests
     private static Pm5AdditionalSplitIntervalData AdditionalSplit(byte number, byte heartRate = 150, ushort calories = 32)
     {
         return Pm5AdditionalSplitIntervalData.Parse(Pm5Payloads.AdditionalSplitIntervalData(averageStrokeRate: 28, workHeartRate: heartRate, calories: calories, powerWatts: 280, intervalNumber: number));
+    }
+
+    private static Pm5GeneralStatus Status(int seconds, int tenthsOfMeter, Pm5WorkoutState state)
+    {
+        return Pm5GeneralStatus.Parse(Pm5Payloads.GeneralStatus(elapsedHundredths: seconds * 100, distanceTenths: tenthsOfMeter, workoutState: (byte)state, workoutType: (byte)Pm5WorkoutType.VariableInterval));
     }
 
     private static ErgSample Sample(double seconds, int meters, int calories)
