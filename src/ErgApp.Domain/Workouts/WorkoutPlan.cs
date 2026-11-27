@@ -57,6 +57,8 @@ public sealed class WorkoutPlan
 
     public bool IsAmrap => Scoring is AmrapScoring;
 
+    public bool IsIntervals => Scoring is IntervalsScoring;
+
     public IReadOnlyList<MachineType> RequiredMachines => [.. OneRound.Select(planned => planned.Segment.Machine).OfType<MachineType>().Distinct()];
 
     public IEnumerable<PlannedSegment> Sequence()
