@@ -14,7 +14,14 @@ public interface IErgConnection : IErgConnectionStatus, IAsyncDisposable
 
     event EventHandler<ErgReadiness>? ReadinessChanged;
 
-    Task ProgramSegmentAsync(SegmentTarget target, CancellationToken cancellationToken);
+    /// <summary>How many segments in a row the machine takes in one program; with 1 it is programmed segment by segment.</summary>
+    int MaximumSegmentsPerProgram { get; }
+
+    /// <summary>
+    /// Programs consecutive segments as one piece: the machine goes from one to the next on its own, and each segment's
+    /// measurement comes out of <see cref="WaitForSegmentMeasurementAsync"/> in order.
+    /// </summary>
+    Task ProgramSegmentsAsync(IReadOnlyList<ErgInterval> segments, CancellationToken cancellationToken);
 
     IAsyncEnumerable<ErgSample> ReadSamplesAsync(CancellationToken cancellationToken);
 

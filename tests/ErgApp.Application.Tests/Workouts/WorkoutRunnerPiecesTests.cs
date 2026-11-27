@@ -1,0 +1,145 @@
+using ErgApp.Application.Tests.Fakes;
+using ErgApp.Application.Workouts;
+using ErgApp.Domain.Machines;
+using ErgApp.Domain.Measures;
+using ErgApp.Domain.Results;
+using ErgApp.Domain.Workouts;
+
+using Microsoft.Extensions.Time.Testing;
+
+namespace ErgApp.Application.Tests.Workouts;
+
+/// <summary>Consecutive segments on the same machine go to it as one piece, so the athlete never stops between them.</summary>
+public sealed class WorkoutRunnerPiecesTests
+{
+    private static readonly DateTimeOffset s_start = new(2026, 11, 27, 17, 0, 0, TimeSpan.Zero);
+
+    private readonly FakeTimeProvider _clock = new(s_start);
+    private readonly List<string> _activity = [];
+
+    [Fact]
+    public async Task RunAsync_MixedMachinesWithRepeats_GroupsOnlyTheSegmentsThatFollowEachOtherOnOneMachine()
+    {
+        WorkoutPlan plan = ForTime(Row(200), Ski(150), Ski(150), Row(200), Bike(1000), Bike(800));
+        await using FakeErgConnection row = Erg(MachineType.RowErg);
+        await using FakeErgConnection ski = Erg(MachineType.SkiErg);
+        await using FakeErgConnection bike = Erg(MachineType.BikeErg);
+        row.WillComplete(Measurement(200));
+        ski.WillComplete(Measurement(150));
+        ski.WillComplete(Measurement(150));
+        row.WillComplete(Measurement(200));
+        bike.WillComplete(Measurement(1000));
+        bike.WillComplete(Measurement(800));
+
+        CompletedWorkout workout = await Runner().RunAsync(plan, [row, ski, bike], progress: null, CancellationToken.None);
+
+        Assert.Equal(6, workout.Results.Count);
+        Assert.Equal([1, 1], row.PieceSizes);
+        Assert.Equal([2], ski.PieceSizes);
+        Assert.Equal([2], bike.PieceSizes);
+        Assert.Equal([plan.Segments[4].Target, plan.Segments[5].Target], bike.ProgrammedTargets);
+    }
+
+    [Fact]
+    public async Task RunAsync_SingleMachineWorkout_GoesToTheMachineAllAtOnceLikeIntervals()
+    {
+        WorkoutPlan plan = ForTime(Bike(1000), Bike(500), Bike(250));
+        await using FakeErgConnection bike = Erg(MachineType.BikeErg);
+        bike.WillComplete(Measurement(1000));
+        bike.WillComplete(Measurement(500));
+        bike.WillComplete(Measurement(250));
+
+        CompletedWorkout workout = await Runner().RunAsync(plan, [bike], progress: null, CancellationToken.None);
+
+        Assert.Equal(3, workout.Results.Count);
+        Assert.Equal(["BikeErg programmed 3", "BikeErg finished", "BikeErg finished", "BikeErg finished"], _activity);
+    }
+
+    [Fact]
+    public async Task RunAsync_RoundsOfOneSegmentOnOneMachine_AreOnePiece()
+    {
+        WorkoutPlan plan = new(WorkoutPlanId.New(), "4 x 500", [new WorkoutBlock([Row(500)], rounds: 4)], new ForTimeScoring(TransitionTiming.Included));
+        await using FakeErgConnection row = Erg(MachineType.RowErg);
+        for (int round = 0; round < 4; round++)
+        {
+            row.WillComplete(Measurement(500));
+        }
+
+        CompletedWorkout workout = await Runner().RunAsync(plan, [row], progress: null, CancellationToken.None);
+
+        Assert.Equal(4, workout.Results.Count);
+        Assert.Equal([4], row.PieceSizes);
+    }
+
+    [Fact]
+    public async Task RunAsync_WhenTheMachineTakesOneSegmentAtATime_StillProgramsThemOneAfterAnother()
+    {
+        WorkoutPlan plan = ForTime(Row(500), Row(500));
+        await using FakeErgConnection row = Erg(MachineType.RowErg, maximumSegments: 1);
+        row.WillComplete(Measurement(500));
+        row.WillComplete(Measurement(500));
+
+        await Runner().RunAsync(plan, [row], progress: null, CancellationToken.None);
+
+        Assert.Equal([1, 1], row.PieceSizes);
+    }
+
+    [Fact]
+    public async Task RunAsync_LongerThanWhatTheMachineTakes_SplitsIntoPiecesOfItsMaximum()
+    {
+        WorkoutPlan plan = ForTime(Row(100), Row(100), Row(100), Row(100), Row(100));
+        await using FakeErgConnection row = Erg(MachineType.RowErg, maximumSegments: 2);
+        for (int segment = 0; segment < 5; segment++)
+        {
+            row.WillComplete(Measurement(100));
+        }
+
+        await Runner().RunAsync(plan, [row], progress: null, CancellationToken.None);
+
+        Assert.Equal([2, 2, 1], row.PieceSizes);
+    }
+
+    [Fact]
+    public async Task RunAsync_AmrapOnASingleMachine_SendsABatchAndTheTimeCapEndsIt()
+    {
+        WorkoutPlan plan = new(WorkoutPlanId.New(), "AMRAP bici", [new WorkoutBlock([new WorkoutSegment(MachineType.BikeErg, new CaloriesTarget(10))], rounds: 1)], new AmrapScoring(TimeSpan.FromMinutes(5)));
+        await using FakeErgConnection bike = Erg(MachineType.BikeErg);
+        bike.WillComplete(new SegmentMeasurement(Distance.FromMeters(400), TimeSpan.FromMinutes(2), 10, 70, 250, null));
+        bike.WillComplete(new SegmentMeasurement(Distance.FromMeters(400), TimeSpan.FromMinutes(2), 10, 70, 250, null));
+        bike.WillNeverFinish();
+        bike.WhenTerminatedWillReport(new SegmentMeasurement(Distance.FromMeters(150), TimeSpan.FromMinutes(1), 4, 70, 240, null));
+
+        Task<CompletedWorkout> running = Runner().RunAsync(plan, [bike], progress: null, CancellationToken.None);
+        await bike.WaitingForever;
+        _clock.Advance(TimeSpan.FromMinutes(1));
+        CompletedWorkout workout = await running;
+
+        Assert.Equal([50], bike.PieceSizes);
+        Assert.Equal(3, workout.Results.Count);
+        Assert.True(workout.Results[^1].IsPartial);
+        Assert.Equal(2, workout.Score.CompletedRounds);
+    }
+
+    private WorkoutRunner Runner() => new(_clock);
+
+    private FakeErgConnection Erg(MachineType machine, int maximumSegments = 50)
+    {
+        return new FakeErgConnection(machine, _clock, activityLog: _activity) { MaximumSegmentsPerProgram = maximumSegments };
+    }
+
+    private static WorkoutPlan ForTime(params WorkoutSegment[] segments)
+    {
+        return new WorkoutPlan(WorkoutPlanId.New(), "Box", [new WorkoutBlock(segments, rounds: 1)], new ForTimeScoring(TransitionTiming.Included));
+    }
+
+    private static WorkoutSegment Row(int meters) => new(MachineType.RowErg, new DistanceTarget(Distance.FromMeters(meters)));
+
+    private static WorkoutSegment Ski(int meters) => new(MachineType.SkiErg, new DistanceTarget(Distance.FromMeters(meters)));
+
+    private static WorkoutSegment Bike(int meters) => new(MachineType.BikeErg, new DistanceTarget(Distance.FromMeters(meters)));
+
+    private static SegmentMeasurement Measurement(int meters)
+    {
+        return new SegmentMeasurement(Distance.FromMeters(meters), TimeSpan.FromSeconds(meters / 4.0), 10, 28, 200, null);
+    }
+}

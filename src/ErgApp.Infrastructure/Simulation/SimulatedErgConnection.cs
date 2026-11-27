@@ -52,9 +52,14 @@ public sealed class SimulatedErgConnection : IErgConnection
 
     public ErgConnectionState State => Volatile.Read(ref _isDisposed) == 1 ? ErgConnectionState.Disconnected : ErgConnectionState.Connected;
 
-    public async Task ProgramSegmentAsync(SegmentTarget target, CancellationToken cancellationToken)
+    /// <summary>Like a PM5 with variable intervals.</summary>
+    public int MaximumSegmentsPerProgram => 50;
+
+    public async Task ProgramSegmentsAsync(IReadOnlyList<ErgInterval> segments, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(segments);
+        ArgumentOutOfRangeException.ThrowIfZero(segments.Count);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(segments.Count, MaximumSegmentsPerProgram);
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _isDisposed) == 1, this);
         await StopSegmentAsync();
         lock (_progressLock)
@@ -66,7 +71,7 @@ public sealed class SimulatedErgConnection : IErgConnection
 
         _segment = new CancellationTokenSource();
         ChangeReadiness(ErgReadiness.Preparing);
-        _running = RowAsync(target, _segment.Token);
+        _running = RowAsync([.. segments.Select(segment => segment.Target)], _segment.Token);
     }
 
     public IAsyncEnumerable<ErgSample> ReadSamplesAsync(CancellationToken cancellationToken)
@@ -131,26 +136,38 @@ public sealed class SimulatedErgConnection : IErgConnection
         ReadinessChanged?.Invoke(this, readiness);
     }
 
-    private async Task RowAsync(SegmentTarget target, CancellationToken cancellationToken)
+    private async Task RowAsync(IReadOnlyList<SegmentTarget> targets, CancellationToken cancellationToken)
     {
         await Task.Delay(StartDelay, _timeProvider, cancellationToken);
         ChangeReadiness(ErgReadiness.Ready);
-        while (true)
+        foreach (SegmentTarget target in targets)
         {
-            await Task.Delay(Tick, _timeProvider, cancellationToken);
-            lock (_progressLock)
+            while (!await RowTickAsync(target, cancellationToken))
             {
-                Advance();
-                if (HasReached(target))
-                {
-                    ClampTo(target);
-                    _samples.Writer.TryWrite(Sample());
-                    _measurements.Writer.TryWrite(Measure());
-                    return;
-                }
-
-                _samples.Writer.TryWrite(Sample());
             }
+        }
+    }
+
+    /// <summary>One tick of rowing; true when it finishes the segment, which then starts the next one from zero.</summary>
+    private async Task<bool> RowTickAsync(SegmentTarget target, CancellationToken cancellationToken)
+    {
+        await Task.Delay(Tick, _timeProvider, cancellationToken);
+        lock (_progressLock)
+        {
+            Advance();
+            if (!HasReached(target))
+            {
+                _samples.Writer.TryWrite(Sample());
+                return false;
+            }
+
+            ClampTo(target);
+            _samples.Writer.TryWrite(Sample());
+            _measurements.Writer.TryWrite(Measure());
+            _elapsed = TimeSpan.Zero;
+            _meters = 0;
+            _calories = 0;
+            return true;
         }
     }
 

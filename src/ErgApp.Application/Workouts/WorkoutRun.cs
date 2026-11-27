@@ -16,7 +16,7 @@ internal sealed partial class WorkoutRun
     private readonly TimeProvider _timeProvider;
     private readonly IProgress<WorkoutProgress>? _progress;
     private readonly ILogger _logger;
-    private readonly Dictionary<MachineType, PlannedSegment> _programmedSegments = [];
+    private readonly Dictionary<MachineType, Queue<PlannedSegment>> _programmedSegments = [];
     private readonly Dictionary<MachineType, Task> _programming = [];
     private readonly Lock _programmedLock = new();
     private readonly List<SegmentResult> _results = [];
@@ -43,7 +43,7 @@ internal sealed partial class WorkoutRun
     {
         foreach (MachineType machine in _plan.RequiredMachines)
         {
-            await ProgramNextSegmentAsync(machine, afterPosition: 0, cancellationToken);
+            await ProgramNextPieceAsync(machine, afterPosition: 0, cancellationToken);
         }
 
         Report(_plan.SegmentAt(1));
@@ -73,14 +73,19 @@ internal sealed partial class WorkoutRun
                 return;
             }
 
-            ForgetProgrammed(machine);
+            bool pieceGoesOn = TakeFinished(machine);
             Record(current, measurement, _timeProvider.GetUtcNow(), isPartial: false);
             Report(_plan.SegmentAt(position + 1));
+            if (pieceGoesOn)
+            {
+                // The machine already has the next segment: it goes on to it by itself, with no stop.
+                continue;
+            }
 
             // The athlete is already on the next machine, which was programmed earlier; this one is reprogrammed meanwhile.
             lock (_programmedLock)
             {
-                _programming[machine] = ProgramNextSegmentAsync(machine, current.Position, cancellationToken);
+                _programming[machine] = ProgramNextPieceAsync(machine, current.Position, cancellationToken);
             }
         }
 
@@ -163,18 +168,45 @@ internal sealed partial class WorkoutRun
         _results.Add(new SegmentResult(current.Segment, startedAt, measurement, isPartial));
     }
 
-    private async Task ProgramNextSegmentAsync(MachineType machine, int afterPosition, CancellationToken cancellationToken)
+    private async Task ProgramNextPieceAsync(MachineType machine, int afterPosition, CancellationToken cancellationToken)
     {
-        PlannedSegment? next = NextSegmentFor(machine, afterPosition);
-        if (next is null)
+        IErgConnection erg = _ergs.For(machine);
+        List<PlannedSegment> piece = NextPieceFor(machine, afterPosition, erg.MaximumSegmentsPerProgram);
+        if (piece.Count == 0)
         {
             return;
         }
 
-        await _ergs.For(machine).ProgramSegmentAsync(next.Segment.Target, cancellationToken);
+        await erg.ProgramSegmentsAsync([.. piece.Select(planned => new ErgInterval(planned.Segment.Target))], cancellationToken);
         lock (_programmedLock)
         {
-            _programmedSegments[machine] = next;
+            _programmedSegments[machine] = new Queue<PlannedSegment>(piece);
+        }
+
+        if (piece.Count > 1)
+        {
+            LogPieceProgrammed(_logger, machine, piece.Count, piece[0].Position);
+        }
+    }
+
+    /// <summary>Marks the machine's current segment as done; true when the machine already has the next one of its piece.</summary>
+    private bool TakeFinished(MachineType machine)
+    {
+        lock (_programmedLock)
+        {
+            if (!_programmedSegments.TryGetValue(machine, out Queue<PlannedSegment>? piece))
+            {
+                return false;
+            }
+
+            piece.TryDequeue(out _);
+            if (piece.Count > 0)
+            {
+                return true;
+            }
+
+            _programmedSegments.Remove(machine);
+            return false;
         }
     }
 
@@ -212,6 +244,33 @@ internal sealed partial class WorkoutRun
         }
     }
 
+    /// <summary>
+    /// The machine's next segment and the ones that follow it straight away on the same machine, with nothing in between:
+    /// they go to the machine together so the athlete never has to stop between them. An AMRAP on a single machine has no end,
+    /// so it goes in batches of what the machine takes.
+    /// </summary>
+    private List<PlannedSegment> NextPieceFor(MachineType machine, int afterPosition, int maximumSegments)
+    {
+        List<PlannedSegment> piece = [];
+        if (NextSegmentFor(machine, afterPosition) is not PlannedSegment first)
+        {
+            return piece;
+        }
+
+        piece.Add(first);
+        for (int position = first.Position + 1; piece.Count < maximumSegments; position++)
+        {
+            if (_plan.SegmentAt(position) is not PlannedSegment following || following.Segment.Machine != machine)
+            {
+                break;
+            }
+
+            piece.Add(following);
+        }
+
+        return piece;
+    }
+
     private PlannedSegment? NextSegmentFor(MachineType machine, int afterPosition)
     {
         int lastPositionToCheck = afterPosition + _plan.OneRound.Count;
@@ -238,6 +297,9 @@ internal sealed partial class WorkoutRun
         int completedSegments = _results.Count(result => !result.IsPartial);
         _progress?.Report(new WorkoutProgress(completedSegments, totalSegments, _results.LastOrDefault(), next));
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "{Machine} takes {Count} segments in a row from position {Position} as one piece.")]
+    private static partial void LogPieceProgrammed(ILogger logger, MachineType machine, int count, int position);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "A machine could not be programmed while the workout was ending.")]
     private static partial void LogPendingProgrammingFailed(ILogger logger, Exception exception);

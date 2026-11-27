@@ -225,8 +225,13 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
 
     private void ShowSegment(PlannedSegment? current)
     {
+        // On the same machine, already going, the monitor moves on to the next segment by itself: no «go» to show.
+        bool goesOnWithoutStopping = _current?.Segment.Machine is MachineType previous
+            && current?.Segment.Machine == previous
+            && _readiness.TryGetValue(previous, out ErgReadiness readiness)
+            && readiness == ErgReadiness.Ready;
         _current = current;
-        _hasMovedThisSegment = false;
+        _hasMovedThisSegment = goesOnWithoutStopping;
         ResetFigures();
         ShowReadiness();
         IsFinished = _plan is not null && current is null;

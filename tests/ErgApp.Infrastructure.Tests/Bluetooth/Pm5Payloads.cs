@@ -77,6 +77,40 @@ internal static class Pm5Payloads
         ];
     }
 
+    public static byte[] SplitIntervalData(int intervalTenths, int intervalMeters, byte intervalNumber, int elapsedHundredths = 0, int distanceTenths = 0)
+    {
+        return
+        [
+            .. ThreeBytes(elapsedHundredths),
+            .. ThreeBytes(distanceTenths),
+            .. ThreeBytes(intervalTenths),
+            .. ThreeBytes(intervalMeters),
+            0x00, 0x00,
+            0x00, 0x00,
+            0x01,
+            intervalNumber,
+        ];
+    }
+
+    public static byte[] AdditionalSplitIntervalData(byte averageStrokeRate, byte workHeartRate, ushort calories, ushort powerWatts, byte intervalNumber)
+    {
+        return
+        [
+            0x00, 0x00, 0x00,
+            averageStrokeRate,
+            workHeartRate,
+            0x00,
+            0x00, 0x00,
+            (byte)calories, (byte)(calories >> 8),
+            0x00, 0x00,
+            0x00, 0x00,
+            (byte)powerWatts, (byte)(powerWatts >> 8),
+            0x78,
+            intervalNumber,
+            0x00,
+        ];
+    }
+
     private static byte[] ThreeBytes(int value)
     {
         return [(byte)value, (byte)(value >> 8), (byte)(value >> 16)];

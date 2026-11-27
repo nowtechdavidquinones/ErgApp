@@ -18,14 +18,19 @@ internal static class Pm5DeviceSetup
             await RequiredCharacteristicAsync(rowingService, Pm5Uuids.AdditionalStrokeData, serialNumber, cancellationToken),
             await RequiredCharacteristicAsync(rowingService, Pm5Uuids.EndOfWorkoutSummary, serialNumber, cancellationToken),
             await RequiredCharacteristicAsync(controlService, Pm5Uuids.ControlReceive, serialNumber, cancellationToken),
-            await NotifyingOrNoneAsync(controlService, Pm5Uuids.ControlTransmit, cancellationToken));
+            await NotifyingOrNoneAsync(controlService, Pm5Uuids.ControlTransmit, cancellationToken),
+            await NotifyingOrNoneAsync(rowingService, Pm5Uuids.SplitIntervalData, cancellationToken),
+            await NotifyingOrNoneAsync(rowingService, Pm5Uuids.AdditionalSplitIntervalData, cancellationToken));
         ICharacteristic sampleRate = await RequiredCharacteristicAsync(rowingService, Pm5Uuids.SampleRate, serialNumber, cancellationToken);
 
         await sampleRate.WriteAsync([(byte)Pm5SampleRate.EveryQuarterSecond], cancellationToken);
         return characteristics;
     }
 
-    /// <summary>The specification lists the transmit characteristic as READ; it is only listened to when the PM5 offers notifications on it.</summary>
+    /// <summary>
+    /// Optional characteristics are only listened to when the PM5 offers notifications on them: the specification lists the
+    /// transmit one as READ, and without the split/interval data the PM5 is programmed one segment at a time.
+    /// </summary>
     private static async Task<ICharacteristic?> NotifyingOrNoneAsync(IService service, Guid id, CancellationToken cancellationToken)
     {
         ICharacteristic? characteristic = await service.GetCharacteristicAsync(id, cancellationToken);

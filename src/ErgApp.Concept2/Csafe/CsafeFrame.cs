@@ -35,6 +35,20 @@ public static class CsafeFrame
         return [.. frame];
     }
 
+    /// <summary>Whether these contents, once stuffed and framed, stay within the 120-byte limit of the PM physical link.</summary>
+    public static bool Fits(ReadOnlySpan<byte> contents)
+    {
+        byte checksum = 0;
+        int length = 2;
+        foreach (byte value in contents)
+        {
+            checksum ^= value;
+            length += StuffedLength(value);
+        }
+
+        return length + StuffedLength(checksum) <= MaximumFrameLength;
+    }
+
     /// <summary>
     /// The PM5 receive characteristic takes up to 20 bytes per write, so a longer frame is sent as consecutive pieces;
     /// the PM rebuilds the frame from its start and stop flags.
@@ -99,6 +113,8 @@ public static class CsafeFrame
         contents = [.. unstuffed.Take(unstuffed.Count - 1)];
         return true;
     }
+
+    private static int StuffedLength(byte value) => value is >= FirstReservedByte and <= LastReservedByte ? 2 : 1;
 
     private static void AppendStuffed(List<byte> frame, byte value)
     {

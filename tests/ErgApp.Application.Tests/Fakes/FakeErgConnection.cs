@@ -74,10 +74,7 @@ internal sealed class FakeErgConnection(
     public Task<SegmentMeasurement?> TerminateSegmentAsync(CancellationToken cancellationToken)
     {
         _activityLog.Add($"{Machine} terminated");
-        if (_pendingSegments > 0)
-        {
-            _pendingSegments--;
-        }
+        _pendingSegments = 0;
 
         return Task.FromResult(_terminations.TryDequeue(out SegmentMeasurement? partial) ? partial : null);
     }
@@ -95,13 +92,23 @@ internal sealed class FakeErgConnection(
         HeldReprogramming = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
     }
 
-    public Task ProgramSegmentAsync(SegmentTarget target, CancellationToken cancellationToken)
+    public int MaximumSegmentsPerProgram { get; set; } = 1;
+
+    public List<int> PieceSizes { get; } = [];
+
+    public Task ProgramSegmentsAsync(IReadOnlyList<ErgInterval> segments, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        if (segments.Count > MaximumSegmentsPerProgram)
+        {
+            throw new InvalidOperationException($"{Machine} takes at most {MaximumSegmentsPerProgram} segments at once.");
+        }
+
         bool isReprogramming = _programmedTargets.Count > 0;
-        _programmedTargets.Add(target);
-        _pendingSegments++;
-        _activityLog.Add($"{Machine} programmed");
+        _programmedTargets.AddRange(segments.Select(segment => segment.Target));
+        PieceSizes.Add(segments.Count);
+        _pendingSegments += segments.Count;
+        _activityLog.Add(segments.Count == 1 ? $"{Machine} programmed" : $"{Machine} programmed {segments.Count}");
         return isReprogramming && HeldReprogramming is not null ? HeldReprogramming.Task : Task.CompletedTask;
     }
 
