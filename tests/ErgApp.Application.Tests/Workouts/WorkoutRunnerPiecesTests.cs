@@ -170,6 +170,31 @@ public sealed class WorkoutRunnerPiecesTests
         Assert.Equal(workout.Results[0].FinishedAt + TimeSpan.FromSeconds(30), workout.Results[1].StartedAt);
     }
 
+    [Fact]
+    public async Task RunAsync_AWorkoutOfASingleSegment_GetsItsSplitOrAnAutomaticOne()
+    {
+        WorkoutSegment bike = new(MachineType.BikeErg, new TimeTarget(TimeSpan.FromHours(2)));
+        await using FakeErgConnection bikeErg = Erg(MachineType.BikeErg);
+        bikeErg.WillComplete(Measurement(60000));
+
+        await Runner().RunAsync(ForTime(bike), [bikeErg], progress: null, CancellationToken.None);
+
+        Assert.Equal([new TimeTarget(TimeSpan.FromMinutes(5))], bikeErg.ProgrammedSplits);
+    }
+
+    [Fact]
+    public async Task RunAsync_AWorkoutOfSeveralSegments_HasNoSplits()
+    {
+        await using FakeErgConnection row = Erg(MachineType.RowErg);
+        await using FakeErgConnection ski = Erg(MachineType.SkiErg);
+        row.WillComplete(Measurement(2000));
+        ski.WillComplete(Measurement(1000));
+
+        await Runner().RunAsync(ForTime(Row(2000), Ski(1000)), [row, ski], progress: null, CancellationToken.None);
+
+        Assert.Equal([null], row.ProgrammedSplits);
+    }
+
     private WorkoutRunner Runner() => new(_clock);
 
     private FakeErgConnection Erg(MachineType machine, int maximumSegments = 50)
