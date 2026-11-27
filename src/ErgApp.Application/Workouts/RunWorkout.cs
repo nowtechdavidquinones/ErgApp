@@ -20,9 +20,20 @@ public sealed class RunWorkout(WorkoutPreparer preparer, WorkoutRunner runner, I
         using IDisposable connectionReporting = ErgConnectionReporter.Start(ergs.Connections, observers.ConnectionChanges, observers.Readiness);
         await using IAsyncDisposable sampleReporting = ErgSampleReporter.Start(ergs.Connections, observers.LiveSamples);
         CompletedWorkout workout;
+        CompletedWorkoutId? kept = null;
         try
         {
-            workout = await runner.RunAsync(plan, ergs.Connections, observers.Progress, cancellationToken, start);
+            workout = await runner.RunAsync(plan, ergs.Connections, observers.Progress, cancellationToken, start, async soFar =>
+            {
+                await repository.SaveAsync(soFar, CancellationToken.None);
+                kept = soFar.Id;
+            });
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested && kept is CompletedWorkoutId discarded)
+        {
+            // Cancelling means the athlete does not want this workout: what was kept along the way goes too.
+            await repository.DeleteAsync(discarded, CancellationToken.None);
+            throw;
         }
         catch (WorkoutInterruptedException interruption) when (interruption.IncompleteWorkout is not null)
         {

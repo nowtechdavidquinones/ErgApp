@@ -9,4 +9,6 @@ public interface ICompletedWorkoutRepository
     Task<CompletedWorkout?> FindAsync(CompletedWorkoutId id, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<CompletedWorkout>> ListAsync(CancellationToken cancellationToken);
+
+    Task DeleteAsync(CompletedWorkoutId id, CancellationToken cancellationToken);
 }
