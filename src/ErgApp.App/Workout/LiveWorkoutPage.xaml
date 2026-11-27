@@ -26,6 +26,12 @@
                     <Border IsVisible="{Binding Live.IsFinished}" BackgroundColor="{StaticResource Thre3Red}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,22">
                         <Label Text="{x:Static strings:AppResources.WorkoutOver}" TextColor="{StaticResource White}" FontFamily="BarlowBold" FontSize="40" HorizontalTextAlignment="Center" />
                     </Border>
+                    <Button Text="{x:Static strings:AppResources.StartButton}" Style="{StaticResource ActionButton}" FontSize="30" HeightRequest="76" Command="{Binding BeginCountdownCommand}" IsVisible="{Binding Live.ShowsStartButton}" IsEnabled="{Binding Live.CanPressStart}" />
+                    <Label Text="{x:Static strings:AppResources.StartPressHint}" Style="{StaticResource Hint}" IsVisible="{Binding Live.ShowsStartButton}" />
+                    <Border IsVisible="{Binding Live.IsCountingDown}" BackgroundColor="{StaticResource Thre3Red}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,10">
+                        <Label Text="{Binding Live.CountdownText}" TextColor="{StaticResource White}" FontFamily="BarlowCondensedBlackItalic" FontSize="96" HorizontalTextAlignment="Center" />
+                    </Border>
+                    <Label Text="{x:Static strings:AppResources.StartOnFirstStroke}" Style="{StaticResource Hint}" IsVisible="{Binding Live.HasStartHint}" />
                     <Border IsVisible="{Binding Live.IsResting}" BackgroundColor="{StaticResource RestBlue}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,18">
                         <Label Text="{Binding Live.RestText}" TextColor="{StaticResource White}" FontFamily="BarlowBold" FontSize="34" HorizontalTextAlignment="Center" />
                     </Border>

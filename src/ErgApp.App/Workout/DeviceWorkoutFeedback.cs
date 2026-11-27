@@ -7,6 +7,7 @@ public sealed partial class DeviceWorkoutFeedback(IVibration vibration, IDeviceD
     private static readonly TimeSpan s_segmentBuzz = TimeSpan.FromMilliseconds(400);
     private static readonly TimeSpan s_readyBuzz = TimeSpan.FromMilliseconds(150);
     private static readonly TimeSpan s_endBuzz = TimeSpan.FromMilliseconds(700);
+    private static readonly TimeSpan s_countdownBuzz = TimeSpan.FromMilliseconds(80);
 
     public void KeepScreenOn(bool keepOn)
     {
@@ -23,6 +24,18 @@ public sealed partial class DeviceWorkoutFeedback(IVibration vibration, IDeviceD
     public void SegmentStarted() => Vibrate(s_segmentBuzz);
 
     public void MachineReady() => _ = BuzzAsync(s_readyBuzz, times: 2);
+
+    public void CountdownStep()
+    {
+        WorkoutSound.PlayCountdownStep(logger);
+        Vibrate(s_countdownBuzz);
+    }
+
+    public void Go()
+    {
+        WorkoutSound.PlayGo(logger);
+        _ = BuzzAsync(s_readyBuzz, times: 2);
+    }
 
     public void WorkoutEnded()
     {

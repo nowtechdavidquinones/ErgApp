@@ -21,6 +21,9 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
     private DateTimeOffset? _clockStartedAt;
     private bool _hasMovedThisSegment;
     private DateTimeOffset? _restEndsAt;
+    private int _countdownSeconds;
+    private DateTimeOffset? _countdownEndsAt;
+    private int _countdownLeft;
 
     public LiveWorkoutViewModel()
     {
@@ -89,6 +92,28 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
     [ObservableProperty]
     public partial string RestText { get; private set; }
 
+    /// <summary>The machines are set up for the first segment and the clock has not started yet.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsStartButton), nameof(HasStartHint))]
+    public partial bool IsWaitingToStart { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsStartButton))]
+    public partial bool IsCountingDown { get; private set; }
+
+    [ObservableProperty]
+    public partial string CountdownText { get; private set; }
+
+    /// <summary>Start can be pressed once the first machine is ready, or straight away when the workout opens off the machines.</summary>
+    [ObservableProperty]
+    public partial bool CanPressStart { get; private set; }
+
+    public bool UsesCountdown => _countdownSeconds > 0;
+
+    public bool ShowsStartButton => IsWaitingToStart && UsesCountdown && !IsCountingDown;
+
+    public bool HasStartHint => IsWaitingToStart && !UsesCountdown;
+
     public bool HasReadiness => ReadinessText.Length > 0;
 
     public MachineType? CurrentMachine => _current?.Segment.Machine;
@@ -114,11 +139,14 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
 
     public bool IsManual => !IsOnMachine && _current is not null;
 
-    public void Start(WorkoutPlan plan)
+    public void Start(WorkoutPlan plan, int countdownSeconds = 0)
     {
         ArgumentNullException.ThrowIfNull(plan);
+        ArgumentOutOfRangeException.ThrowIfNegative(countdownSeconds);
         _plan = plan;
         _clockStartedAt = null;
+        _countdownSeconds = countdownSeconds;
+        OnPropertyChanged(nameof(UsesCountdown));
         ShowSegment(plan.SegmentAt(1));
         Counter = AppResources.ConnectingMachines;
         TotalTime = WorkoutFormat.Time(TimeSpan.Zero);
@@ -127,7 +155,7 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
     public void ShowProgress(WorkoutProgress progress, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(progress);
-        _clockStartedAt ??= now;
+        IsWaitingToStart = _clockStartedAt is null && !progress.IsFinished;
         _restEndsAt = progress.IsRestingAt(now) ? progress.RestEndsAt : null;
         ShowSegment(progress.Next);
         ShowRest(now);
@@ -178,8 +206,10 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
     {
         ErgReadiness readiness = CurrentMachine is MachineType machine && _readiness.TryGetValue(machine, out ErgReadiness known) ? known : ErgReadiness.Idle;
         string machineName = CurrentMachine?.ToString() ?? string.Empty;
+        bool startsWithCountdown = IsWaitingToStart && UsesCountdown;
+        CanPressStart = IsWaitingToStart && (readiness == ErgReadiness.Ready || _current?.Segment.IsManual == true);
         IsWaitingForMachine = readiness == ErgReadiness.Preparing && !IsResting;
-        IsMachineReady = readiness == ErgReadiness.Ready && !_hasMovedThisSegment && !IsResting;
+        IsMachineReady = readiness == ErgReadiness.Ready && !_hasMovedThisSegment && !IsResting && !startsWithCountdown;
         MustStopMachine = readiness == ErgReadiness.StopToReprogram;
         ReadinessText = readiness switch
         {
@@ -201,18 +231,65 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         };
     }
 
-    /// <summary>Moves the clocks on; true when a rest has just ended, so the athlete can be told to go.</summary>
-    public bool Tick(DateTimeOffset now)
+    public void BeginCountdown(DateTimeOffset now)
+    {
+        if (!ShowsStartButton || !CanPressStart)
+        {
+            return;
+        }
+
+        _countdownEndsAt = now + TimeSpan.FromSeconds(_countdownSeconds);
+        _countdownLeft = _countdownSeconds;
+        CountdownText = _countdownSeconds.ToString(CultureInfo.CurrentCulture);
+        IsCountingDown = true;
+    }
+
+    /// <summary>The workout clock starts now: the countdown ended or the athlete set off.</summary>
+    public void StartClock(DateTimeOffset at)
+    {
+        if (_clockStartedAt is not null)
+        {
+            return;
+        }
+
+        _clockStartedAt = at;
+        _countdownEndsAt = null;
+        IsCountingDown = false;
+        IsWaitingToStart = false;
+        ShowReadiness();
+    }
+
+    /// <summary>Moves the clocks on and says what that brought: a rest that ended, a countdown second, the end of the countdown.</summary>
+    public LiveTick Tick(DateTimeOffset now)
     {
         if (_plan is not null && _clockStartedAt is DateTimeOffset startedAt && now >= startedAt)
         {
             TotalTime = WorkoutFormat.Time(now - startedAt);
         }
 
+        LiveTick tick = LiveTick.None;
+        if (_countdownEndsAt is DateTimeOffset countdownEndsAt)
+        {
+            int left = (int)Math.Ceiling((countdownEndsAt - now).TotalSeconds);
+            if (left <= 0)
+            {
+                StartClock(countdownEndsAt);
+                tick |= LiveTick.CountdownFinished;
+            }
+            else if (left != _countdownLeft)
+            {
+                _countdownLeft = left;
+                CountdownText = left.ToString(CultureInfo.CurrentCulture);
+                tick |= LiveTick.CountdownStep;
+            }
+        }
+
         bool wasResting = IsResting;
         ShowRest(now);
-        return wasResting && !IsResting;
+        return wasResting && !IsResting ? tick | LiveTick.RestEnded : tick;
     }
+
+    public DateTimeOffset? ClockStartedAt => _clockStartedAt;
 
     private void ShowRest(DateTimeOffset now)
     {
@@ -242,6 +319,11 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         _restEndsAt = null;
         IsResting = false;
         RestText = string.Empty;
+        _countdownEndsAt = null;
+        IsCountingDown = false;
+        IsWaitingToStart = false;
+        CanPressStart = false;
+        CountdownText = string.Empty;
         IsFinished = false;
         ReadinessText = string.Empty;
         IsWaitingForMachine = false;
