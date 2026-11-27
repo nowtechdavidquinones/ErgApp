@@ -52,8 +52,8 @@ public sealed class WorkoutForegroundService : Service
 
     private Notification BuildNotification()
     {
-        string title = Resources.Strings.AppResources.WorkoutRunningTitle;
-        string text = Resources.Strings.AppResources.WorkoutRunningText;
+        string title = global::ErgApp.App.Resources.Strings.AppResources.WorkoutRunningTitle;
+        string text = global::ErgApp.App.Resources.Strings.AppResources.WorkoutRunningText;
         Intent? open = PackageManager?.GetLaunchIntentForPackage(PackageName ?? string.Empty);
         PendingIntent? tap = open is null ? null : PendingIntent.GetActivity(this, 0, open, PendingIntentFlags.Immutable | PendingIntentFlags.UpdateCurrent);
         if (OperatingSystem.IsAndroidVersionAtLeast(26))
