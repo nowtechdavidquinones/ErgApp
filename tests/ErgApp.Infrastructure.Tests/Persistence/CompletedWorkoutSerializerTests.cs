@@ -29,6 +29,18 @@ public sealed class CompletedWorkoutSerializerTests
     }
 
     [Fact]
+    public void Deserialize_IntervalsWithRests_KeepTheirRestsAndScoring()
+    {
+        CompletedWorkout original = StoredWorkouts.ThirtyThirtyIntervals(s_evening);
+
+        CompletedWorkout restored = CompletedWorkoutSerializer.Deserialize(CompletedWorkoutSerializer.Serialize(original));
+
+        AssertSameWorkout(original, restored);
+        Assert.IsType<Domain.Workouts.IntervalsScoring>(restored.Plan.Scoring);
+        Assert.All(restored.Plan.Segments, segment => Assert.Equal(TimeSpan.FromSeconds(30), segment.RestAfter));
+    }
+
+    [Fact]
     public void Deserialize_AnInterruptedWorkout_StaysInterrupted()
     {
         CompletedWorkout original = StoredWorkouts.InterruptedAfterTwoSegments(s_evening);
