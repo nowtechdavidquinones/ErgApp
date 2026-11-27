@@ -54,6 +54,22 @@ public sealed class SimulatedErgsTests
     }
 
     [Fact]
+    public async Task SeveralSegmentsInOneProgram_EndOneAfterAnotherEachFromZero()
+    {
+        await using IErgConnection bike = await ConnectAsync("SIM-BIKE");
+
+        await bike.ProgramSegmentsAsync(
+            [new ErgInterval(new DistanceTarget(Distance.FromMeters(300))), new ErgInterval(new DistanceTarget(Distance.FromMeters(200)))],
+            CancellationToken.None);
+        SegmentMeasurement first = await AdvanceTimeUntilAsync(bike.WaitForSegmentMeasurementAsync(CancellationToken.None));
+        SegmentMeasurement second = await AdvanceTimeUntilAsync(bike.WaitForSegmentMeasurementAsync(CancellationToken.None));
+
+        Assert.Equal(Distance.FromMeters(300), first.Distance);
+        Assert.Equal(Distance.FromMeters(200), second.Distance);
+        Assert.True(second.ElapsedTime < first.ElapsedTime);
+    }
+
+    [Fact]
     public async Task AProgrammedCaloriesTarget_EndsAtThoseCalories()
     {
         await using IErgConnection bike = await ConnectAsync("SIM-BIKE");
