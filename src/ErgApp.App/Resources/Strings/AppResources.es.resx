@@ -217,4 +217,22 @@
   <data name="CountdownOff" xml:space="preserve"><value>Sin cuenta atrás: el reloj arranca con la primera palada</value></data>
   <data name="CountdownSeconds" xml:space="preserve"><value>{0} segundos</value></data>
   <data name="CountdownHint" xml:space="preserve"><value>Si arrancas antes de que acabe la cuenta atrás, el reloj empieza con tu primera palada. Un entreno que empieza fuera de las máquinas siempre tiene al menos 3 segundos.</value></data>
+  <data name="RateWithTarget" xml:space="preserve"><value>{0} · objetivo {1}</value></data>
+  <data name="ProjectedTime" xml:space="preserve"><value>Tiempo previsto</value></data>
+  <data name="ProjectedMeters" xml:space="preserve"><value>Metros previstos</value></data>
+  <data name="StrokeCountLabel" xml:space="preserve"><value>Paladas</value></data>
+  <data name="DragFactorLabel" xml:space="preserve"><value>Drag factor</value></data>
+  <data name="RateShort" xml:space="preserve"><value>{0}/min</value></data>
+  <data name="SplitShort" xml:space="preserve"><value>splits de {0}</value></data>
+  <data name="DetailStrokes" xml:space="preserve"><value>{0} paladas</value></data>
+  <data name="DetailPerStroke" xml:space="preserve"><value>{0} m/palada</value></data>
+  <data name="DetailMaximumWatts" xml:space="preserve"><value>máx {0} W</value></data>
+  <data name="DetailAverageHeartRate" xml:space="preserve"><value>pulso medio {0}</value></data>
+  <data name="DetailMaximumHeartRate" xml:space="preserve"><value>pulso máx {0}</value></data>
+  <data name="DetailDragFactor" xml:space="preserve"><value>DF {0}</value></data>
+  <data name="ProblemTargetRate" xml:space="preserve"><value>Cadencia objetivo: de {0} a {1}.</value></data>
+  <data name="ProblemSplit" xml:space="preserve"><value>Split: en la misma unidad que el objetivo, de al menos 0:20 o 100 m y sin pasar de 50 splits.</value></data>
+  <data name="SplitOnlyOnItsOwn" xml:space="preserve"><value>Los splits solo valen en un entreno de un único tramo.</value></data>
+  <data name="TargetRatePlaceholder" xml:space="preserve"><value>Cadencia objetivo (opcional)</value></data>
+  <data name="SplitPlaceholder" xml:space="preserve"><value>Split (opcional)</value></data>
 </root>

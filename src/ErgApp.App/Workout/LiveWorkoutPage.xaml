@@ -55,7 +55,7 @@
                         </VerticalStackLayout>
                     </Grid>
                     <Label Text="{Binding Live.PaceLabel}" Style="{StaticResource SectionTitle}" FontSize="12" IsVisible="{Binding Live.IsManual}" />
-                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="10" IsVisible="{Binding Live.IsOnMachine}">
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="10" IsVisible="{Binding Live.IsOnMachine}">
                         <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource Card}" Padding="14,12">
                             <VerticalStackLayout Spacing="2">
                                 <Label Text="{Binding Live.RemainingLabel}" Style="{StaticResource SectionTitle}" FontSize="12" />
@@ -96,6 +96,24 @@
                             <VerticalStackLayout Spacing="2">
                                 <Label Text="{x:Static strings:AppResources.HeartRateBpm}" Style="{StaticResource SectionTitle}" FontSize="12" />
                                 <Label Text="{Binding Live.HeartRate}" Style="{StaticResource Figure}" FontSize="30" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Row="3" Grid.Column="1" Style="{StaticResource Card}" Padding="14,12">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{x:Static strings:AppResources.StrokeCountLabel}" Style="{StaticResource SectionTitle}" FontSize="12" />
+                                <Label Text="{Binding Live.StrokeCount}" Style="{StaticResource Figure}" FontSize="30" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Row="4" Grid.Column="0" Style="{StaticResource Card}" Padding="14,12">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{x:Static strings:AppResources.DragFactorLabel}" Style="{StaticResource SectionTitle}" FontSize="12" />
+                                <Label Text="{Binding Live.DragFactor}" Style="{StaticResource Figure}" FontSize="30" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Row="4" Grid.Column="1" Style="{StaticResource Card}" Padding="14,12">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{Binding Live.ProjectionLabel}" Style="{StaticResource SectionTitle}" FontSize="12" />
+                                <Label Text="{Binding Live.Projection}" Style="{StaticResource Figure}" FontSize="30" />
                             </VerticalStackLayout>
                         </Border>
                     </Grid>

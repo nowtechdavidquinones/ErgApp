@@ -41,6 +41,11 @@ public sealed record SegmentMeasurement
 
     public int? AverageHeartRate { get; }
 
+    public SegmentDetails Details { get; init; } = SegmentDetails.None;
+
+    /// <summary>Meters per stroke, when the monitor counted the strokes.</summary>
+    public double? DistancePerStroke => Details.StrokeCount is int strokes && Distance.Meters > 0 ? (double)Distance.Meters / strokes : null;
+
     public static SegmentMeasurement ForManualActivity(TimeSpan elapsedTime)
     {
         return new SegmentMeasurement(Distance.Zero, elapsedTime, calories: 0, averageStrokeRate: 0, averageWatts: 0, averageHeartRate: null);

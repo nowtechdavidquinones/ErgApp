@@ -32,7 +32,8 @@ internal sealed record Pm5SegmentProgram(IReadOnlyList<byte[]> Frames, Pm5Workou
 
         if (segments is [{ RestAfter.Ticks: 0 } single])
         {
-            return new Pm5SegmentProgram([Fixed(single.Target)], FixedTypeFor(single.Target));
+            SegmentTarget split = single.Split is SegmentTarget chosen && ErgTargetLimits.AllowsSplit(single.Target, chosen) ? chosen : single.Target;
+            return new Pm5SegmentProgram([Fixed(single.Target, split)], FixedTypeFor(single.Target));
         }
 
         return new Pm5SegmentProgram(Pm5WorkoutProgram.VariableIntervals([.. segments.Select(Interval)]), Pm5WorkoutType.VariableInterval);
@@ -42,16 +43,16 @@ internal sealed record Pm5SegmentProgram(IReadOnlyList<byte[]> Frames, Pm5Workou
     {
         ArgumentNullException.ThrowIfNull(target);
         EnsureWithinPm5Limits(target, machine);
-        return Fixed(target);
+        return Fixed(target, target);
     }
 
     public static Pm5WorkoutType WorkoutTypeFor(SegmentTarget target) => FixedTypeFor(target);
 
-    private static byte[] Fixed(SegmentTarget target) => target switch
+    private static byte[] Fixed(SegmentTarget target, SegmentTarget split) => (target, split) switch
     {
-        DistanceTarget distance => Pm5WorkoutProgram.FixedDistance(distance.Distance.Meters, distance.Distance.Meters),
-        TimeTarget time => Pm5WorkoutProgram.FixedTime(time.Duration, time.Duration),
-        CaloriesTarget calories => Pm5WorkoutProgram.FixedCalories(calories.Calories, calories.Calories),
+        (DistanceTarget distance, DistanceTarget part) => Pm5WorkoutProgram.FixedDistance(distance.Distance.Meters, part.Distance.Meters),
+        (TimeTarget time, TimeTarget part) => Pm5WorkoutProgram.FixedTime(time.Duration, part.Duration),
+        (CaloriesTarget calories, CaloriesTarget part) => Pm5WorkoutProgram.FixedCalories(calories.Calories, part.Calories),
         _ => throw new NotSupportedException($"The PM5 cannot be programmed with a {target.GetType().Name}."),
     };
 

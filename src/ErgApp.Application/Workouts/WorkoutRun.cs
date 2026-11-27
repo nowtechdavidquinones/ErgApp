@@ -213,7 +213,7 @@ internal sealed partial class WorkoutRun
 
         // Inside the piece the monitor counts the rests; after its last segment the phone does, as the athlete moves on.
         await erg.ProgramSegmentsAsync(
-            [.. piece.Select((planned, index) => new ErgInterval(planned.Segment.Target, index < piece.Count - 1 ? planned.Segment.RestAfter : TimeSpan.Zero))],
+            [.. piece.Select((planned, index) => new ErgInterval(planned.Segment.Target, index < piece.Count - 1 ? planned.Segment.RestAfter : TimeSpan.Zero, SplitFor(planned.Segment)))],
             cancellationToken);
         lock (_programmedLock)
         {
@@ -224,6 +224,16 @@ internal sealed partial class WorkoutRun
         {
             LogPieceProgrammed(_logger, machine, piece.Count, piece[0].Position);
         }
+    }
+
+    /// <summary>
+    /// Splits are for a workout of a single segment, as in ErgZone: the one chosen, or an automatic one so a long piece shows
+    /// splits on the monitor. In any other workout each segment is a single split.
+    /// </summary>
+    private SegmentTarget? SplitFor(WorkoutSegment segment)
+    {
+        bool isOnItsOwn = !_plan.IsAmrap && _plan.OneRound.Count == 1 && segment.Machine is not null;
+        return isOnItsOwn ? segment.Split ?? ErgTargetLimits.AutomaticSplitFor(segment.Target, segment.Machine!.Value) : null;
     }
 
     /// <summary>Marks the machine's current segment as done; true when the machine already has the next one of its piece.</summary>

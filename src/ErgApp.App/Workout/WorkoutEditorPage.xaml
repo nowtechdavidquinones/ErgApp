@@ -130,6 +130,10 @@
                                                     <Label Grid.Column="1" Text="{Binding Composer.AmountUnit}" VerticalOptions="Center" Style="{StaticResource Hint}" />
                                                 </Grid>
                                                 <Entry Text="{Binding Composer.RestText}" Keyboard="Text" Placeholder="{x:Static strings:AppResources.RestPlaceholder}" IsVisible="{Binding Composer.IsMachineActivity}" />
+                                                <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding Composer.IsMachineActivity}">
+                                                    <Entry Grid.Column="0" Text="{Binding Composer.TargetRateText}" Keyboard="Numeric" Placeholder="{x:Static strings:AppResources.TargetRatePlaceholder}" />
+                                                    <Entry Grid.Column="1" Text="{Binding Composer.SplitText}" Keyboard="Text" Placeholder="{x:Static strings:AppResources.SplitPlaceholder}" />
+                                                </Grid>
                                                 <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                                                     <Button Grid.Column="0" Text="{x:Static strings:AppResources.Cancel}" Style="{StaticResource SecondaryButton}" Command="{Binding CancelComposingCommand}" />
                                                     <Button Grid.Column="1" Text="{x:Static strings:AppResources.Add}" Style="{StaticResource ActionButton}" Command="{Binding ConfirmSegmentCommand}" />

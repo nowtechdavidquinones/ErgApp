@@ -98,6 +98,8 @@ internal sealed class FakeErgConnection(
 
     public List<TimeSpan> ProgrammedRests { get; } = [];
 
+    public List<SegmentTarget?> ProgrammedSplits { get; } = [];
+
     public Task ProgramSegmentsAsync(IReadOnlyList<ErgInterval> segments, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -110,6 +112,7 @@ internal sealed class FakeErgConnection(
         _programmedTargets.AddRange(segments.Select(segment => segment.Target));
         PieceSizes.Add(segments.Count);
         ProgrammedRests.AddRange(segments.Select(segment => segment.RestAfter));
+        ProgrammedSplits.AddRange(segments.Select(segment => segment.Split));
         _pendingSegments += segments.Count;
         _activityLog.Add(segments.Count == 1 ? $"{Machine} programmed" : $"{Machine} programmed {segments.Count}");
         return isReprogramming && HeldReprogramming is not null ? HeldReprogramming.Task : Task.CompletedTask;

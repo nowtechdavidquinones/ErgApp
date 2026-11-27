@@ -56,6 +56,22 @@ public sealed class Pm5SegmentProgramTests
     }
 
     [Fact]
+    public void For_OneSegmentWithASplit_ProgramsThatSplit()
+    {
+        Pm5SegmentProgram program = Pm5SegmentProgram.For([new ErgInterval(new TimeTarget(TimeSpan.FromHours(2)), split: new TimeTarget(TimeSpan.FromMinutes(5)))], MachineType.BikeErg);
+
+        Assert.Equal([Pm5WorkoutProgram.FixedTime(TimeSpan.FromHours(2), TimeSpan.FromMinutes(5))], program.Frames);
+    }
+
+    [Fact]
+    public void For_OneSegmentWithASplitOutsideTheSpecification_KeepsASingleSplit()
+    {
+        Pm5SegmentProgram program = Pm5SegmentProgram.For([new ErgInterval(new DistanceTarget(Distance.FromMeters(500)), split: new DistanceTarget(Distance.FromMeters(50)))], MachineType.RowErg);
+
+        Assert.Equal([Pm5WorkoutProgram.FixedDistance(500, 500)], program.Frames);
+    }
+
+    [Fact]
     public void For_OneSegmentWithARestThePm5Counts_IsAVariableInterval()
     {
         Pm5SegmentProgram program = Pm5SegmentProgram.For([new ErgInterval(new TimeTarget(TimeSpan.FromSeconds(30)), TimeSpan.FromSeconds(30))], MachineType.RowErg);

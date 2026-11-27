@@ -45,6 +45,38 @@ public sealed record WorkoutSegment
 
     public bool HasRest => RestAfter > TimeSpan.Zero;
 
+    /// <summary>Optional cadence to hold: strokes, pulls or revolutions per minute, shown next to the real one.</summary>
+    public int? TargetStrokeRate
+    {
+        get;
+        init
+        {
+            if (value is int rate && (Machine is not MachineType machine || rate < MinimumTargetStrokeRate || rate > ErgTargetLimits.MaximumStrokeRateOn(machine)))
+            {
+                throw new ArgumentOutOfRangeException(nameof(TargetStrokeRate), value, "A target cadence is for a machine segment, from 10 up to what that machine allows.");
+            }
+
+            field = value;
+        }
+    }
+
+    /// <summary>Optional split for a workout made of this single segment: the PM5 shows and logs it split by split.</summary>
+    public SegmentTarget? Split
+    {
+        get;
+        init
+        {
+            if (value is not null && (Machine is null || !ErgTargetLimits.AllowsSplit(Target, value)))
+            {
+                throw new ArgumentOutOfRangeException(nameof(Split), value, "A split is for a machine segment: the same kind as its target, at least 0:20 or 100 m and at most 50 of them.");
+            }
+
+            field = value;
+        }
+    }
+
+    public const int MinimumTargetStrokeRate = 10;
+
     public MachineType? Machine => (Activity as ErgActivity)?.Machine;
 
     public bool IsManual => Activity is ManualActivity;

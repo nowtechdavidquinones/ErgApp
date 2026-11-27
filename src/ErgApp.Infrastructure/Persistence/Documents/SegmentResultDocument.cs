@@ -8,4 +8,8 @@ internal sealed record SegmentResultDocument(
     int Calories,
     int AverageStrokeRate,
     int AverageWatts,
-    int? AverageHeartRate = null);
+    int? AverageHeartRate = null,
+    int? StrokeCount = null,
+    int? MaximumWatts = null,
+    int? MaximumHeartRate = null,
+    int? DragFactor = null);

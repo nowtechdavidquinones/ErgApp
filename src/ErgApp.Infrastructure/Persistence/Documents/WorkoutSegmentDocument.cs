@@ -8,4 +8,8 @@ internal sealed record WorkoutSegmentDocument(
     int? Meters = null,
     TimeSpan? Duration = null,
     int? Calories = null,
-    TimeSpan? RestAfter = null);
+    TimeSpan? RestAfter = null,
+    int? TargetStrokeRate = null,
+    int? SplitMeters = null,
+    TimeSpan? SplitDuration = null,
+    int? SplitCalories = null);

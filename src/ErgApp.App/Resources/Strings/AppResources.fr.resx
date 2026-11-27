@@ -217,4 +217,22 @@
   <data name="CountdownOff" xml:space="preserve"><value>Aucun : le chrono démarre au premier coup</value></data>
   <data name="CountdownSeconds" xml:space="preserve"><value>{0} secondes</value></data>
   <data name="CountdownHint" xml:space="preserve"><value>Si tu pars avant la fin du compte à rebours, le chrono démarre avec ton premier coup. Une séance qui commence hors des machines a toujours au moins 3 secondes.</value></data>
+  <data name="RateWithTarget" xml:space="preserve"><value>{0} · objectif {1}</value></data>
+  <data name="ProjectedTime" xml:space="preserve"><value>Temps prévu</value></data>
+  <data name="ProjectedMeters" xml:space="preserve"><value>Mètres prévus</value></data>
+  <data name="StrokeCountLabel" xml:space="preserve"><value>Coups</value></data>
+  <data name="DragFactorLabel" xml:space="preserve"><value>Drag factor</value></data>
+  <data name="RateShort" xml:space="preserve"><value>{0}/min</value></data>
+  <data name="SplitShort" xml:space="preserve"><value>splits de {0}</value></data>
+  <data name="DetailStrokes" xml:space="preserve"><value>{0} coups</value></data>
+  <data name="DetailPerStroke" xml:space="preserve"><value>{0} m/coup</value></data>
+  <data name="DetailMaximumWatts" xml:space="preserve"><value>max {0} W</value></data>
+  <data name="DetailAverageHeartRate" xml:space="preserve"><value>FC moy. {0}</value></data>
+  <data name="DetailMaximumHeartRate" xml:space="preserve"><value>FC max {0}</value></data>
+  <data name="DetailDragFactor" xml:space="preserve"><value>DF {0}</value></data>
+  <data name="ProblemTargetRate" xml:space="preserve"><value>Cadence visée : de {0} à {1}.</value></data>
+  <data name="ProblemSplit" xml:space="preserve"><value>Split : même unité que l'objectif, au moins 0:20 ou 100 m et pas plus de 50 splits.</value></data>
+  <data name="SplitOnlyOnItsOwn" xml:space="preserve"><value>Les splits ne valent que pour une séance d'un seul segment.</value></data>
+  <data name="TargetRatePlaceholder" xml:space="preserve"><value>Cadence visée (facultatif)</value></data>
+  <data name="SplitPlaceholder" xml:space="preserve"><value>Split (facultatif)</value></data>
 </root>

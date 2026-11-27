@@ -37,6 +37,17 @@ internal static class StoredWorkouts
         return Completed(plan, clockStartedAt, plan.OneRound.Count, cutLast: false);
     }
 
+    public static CompletedWorkout LongBikeWithSplitsCadenceAndDetails(DateTimeOffset clockStartedAt)
+    {
+        WorkoutSegment bike = new(MachineType.BikeErg, new TimeTarget(TimeSpan.FromHours(2))) { TargetStrokeRate = 85, Split = new TimeTarget(TimeSpan.FromMinutes(10)) };
+        WorkoutPlan plan = new(WorkoutPlanId.New(), "2 h bici", [new WorkoutBlock([bike], rounds: 1)], new ForTimeScoring(TransitionTiming.Included));
+        SegmentMeasurement measurement = new SegmentMeasurement(Distance.FromMeters(60000), TimeSpan.FromHours(2), 1500, 86, 210, 140)
+        {
+            Details = new SegmentDetails(strokeCount: 10300, maximumWatts: 480, maximumHeartRate: 171, dragFactor: 95),
+        };
+        return new CompletedWorkout(CompletedWorkoutId.New(), plan, [new SegmentResult(bike, clockStartedAt, measurement)], clockStartedAt);
+    }
+
     public static CompletedWorkout InterruptedAfterTwoSegments(DateTimeOffset clockStartedAt)
     {
         WorkoutPlan plan = new(WorkoutPlanId.New(), "Cortado", [new WorkoutBlock([s_ski, s_run, s_bike], rounds: 1)], new ForTimeScoring(TransitionTiming.Included));
