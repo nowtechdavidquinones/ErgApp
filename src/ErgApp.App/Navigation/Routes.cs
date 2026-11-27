@@ -12,4 +12,6 @@ public static class Routes
     public const string ErgTest = "ergtest";
 
     public const string Diagnostics = "diagnostics";
+
+    public const string ManualResult = "manualresult";
 }

@@ -47,6 +47,12 @@ public sealed class CompletedWorkout
 
     public bool IsInterrupted { get; }
 
+    /// <summary>Typed in by hand from the monitor's screen, for when Bluetooth could not be used.</summary>
+    public bool IsManualEntry { get; init; }
+
+    /// <summary>The photo of the monitor's screen that backs a result typed in by hand, if one was taken.</summary>
+    public string? PhotoFileName { get; init; }
+
     public DateTimeOffset FinishedAt => Results[^1].FinishedAt;
 
     public TimeSpan ElapsedTime => FinishedAt - StartedAt;

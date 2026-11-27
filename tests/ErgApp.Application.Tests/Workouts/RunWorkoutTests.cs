@@ -87,6 +87,42 @@ public sealed class RunWorkoutTests
     }
 
     [Fact]
+    public async Task ExecuteAsync_KeepsWhatIsDoneAfterEverySegmentSoAClosedAppDoesNotLoseIt()
+    {
+        await using FakeErgConnection ski = new(MachineType.SkiErg, _clock, s_skiDevice.SerialNumber);
+        await using FakeErgConnection row = new(MachineType.RowErg, _clock, s_rowDevice.SerialNumber);
+        ski.WillComplete(Measurement());
+        row.WillNeverFinish();
+        ConnectBoth(ski, row);
+        using CancellationTokenSource stop = new();
+
+        Task<CompletedWorkout> running = Execute(stop.Token);
+        await row.WaitingForever;
+
+        CompletedWorkout kept = Assert.Single(_repository.Saved);
+        Assert.True(kept.IsInterrupted);
+        Assert.Single(kept.Results);
+        await stop.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => running);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_TheFinishedWorkoutReplacesWhatWasKeptAlongTheWay()
+    {
+        await using FakeErgConnection ski = new(MachineType.SkiErg, _clock, s_skiDevice.SerialNumber);
+        await using FakeErgConnection row = new(MachineType.RowErg, _clock, s_rowDevice.SerialNumber);
+        ski.WillComplete(Measurement());
+        row.WillComplete(Measurement());
+        ConnectBoth(ski, row);
+
+        CompletedWorkout workout = await Execute(CancellationToken.None);
+
+        Assert.Same(workout, Assert.Single(_repository.Saved));
+        Assert.False(workout.IsInterrupted);
+        Assert.Equal(3, _repository.SaveCount);
+    }
+
+    [Fact]
     public async Task ExecuteAsync_WhenCancelled_ClosesTheConnectionsAndSavesNothing()
     {
         await using FakeErgConnection ski = new(MachineType.SkiErg, _clock, s_skiDevice.SerialNumber);

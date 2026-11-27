@@ -21,6 +21,10 @@ public sealed partial class SegmentItemViewModel : ObservableObject
 
     public string Target => WorkoutFormat.TargetWithRest(Segment);
 
+    public string Notes => Segment.Notes ?? string.Empty;
+
+    public bool HasNotes => Segment.Notes is not null;
+
     [ObservableProperty]
     public partial int Number { get; internal set; }
 

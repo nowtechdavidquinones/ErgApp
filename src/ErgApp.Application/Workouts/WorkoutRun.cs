@@ -24,10 +24,19 @@ internal sealed partial class WorkoutRun
     private DateTimeOffset _pendingManualStartedAt;
     private DateTimeOffset? _restEndsAt;
     private readonly WorkoutStart? _start;
+    private readonly Func<CompletedWorkout, Task>? _keepSoFar;
     private CancellationTokenSource? _timeCap;
 
-    public WorkoutRun(WorkoutPlan plan, WorkoutErgs ergs, TimeProvider timeProvider, IProgress<WorkoutProgress>? progress, ILogger logger, WorkoutStart? start = null)
+    public WorkoutRun(
+        WorkoutPlan plan,
+        WorkoutErgs ergs,
+        TimeProvider timeProvider,
+        IProgress<WorkoutProgress>? progress,
+        ILogger logger,
+        WorkoutStart? start = null,
+        Func<CompletedWorkout, Task>? keepSoFar = null)
     {
+        _keepSoFar = keepSoFar;
         _plan = plan;
         _ergs = ergs;
         _timeProvider = timeProvider;
@@ -36,6 +45,9 @@ internal sealed partial class WorkoutRun
         _start = start;
         ClockStartedAt = timeProvider.GetUtcNow();
     }
+
+    /// <summary>The same id from the first saved segment to the end, so the workout kept so far is replaced, not duplicated.</summary>
+    public CompletedWorkoutId Id { get; } = CompletedWorkoutId.New();
 
     /// <summary>When the clock started: once the machines are ready, at the start signal, or earlier if the athlete set off first.</summary>
     public DateTimeOffset ClockStartedAt { get; private set; }
@@ -87,6 +99,7 @@ internal sealed partial class WorkoutRun
             PlannedSegment? next = _plan.SegmentAt(position + 1);
             _restEndsAt = next is not null && current.Segment.HasRest ? finishedAt + current.Segment.RestAfter : null;
             Report(next, _restEndsAt);
+            await KeepSoFarAsync();
             if (pieceGoesOn)
             {
                 // The machine already has the next segment: it goes on to it by itself, with no stop.
@@ -156,6 +169,24 @@ internal sealed partial class WorkoutRun
         }
 
         Report(next: null);
+    }
+
+    /// <summary>Saves what is done after every segment, so a closed or crashed app does not lose it.</summary>
+    private async Task KeepSoFarAsync()
+    {
+        if (_keepSoFar is null || _results.Count == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            await _keepSoFar(new CompletedWorkout(Id, _plan, _results, ClockStartedAt, isInterrupted: true));
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            LogKeepSoFarFailed(_logger, exception);
+        }
     }
 
     private TimeSpan TimeLeftOf(TimeSpan cap)
@@ -344,6 +375,9 @@ internal sealed partial class WorkoutRun
         int completedSegments = _results.Count(result => !result.IsPartial);
         _progress?.Report(new WorkoutProgress(completedSegments, totalSegments, _results.LastOrDefault(), next, restEndsAt));
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not keep the workout done so far; it goes on.")]
+    private static partial void LogKeepSoFarFailed(ILogger logger, Exception exception);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Workout clock started at {StartedAt:O}.")]
     private static partial void LogClockStarted(ILogger logger, DateTimeOffset startedAt);

@@ -26,6 +26,10 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Thre3ways usa la cámara para guardar una foto de la pantalla del PM5 cuando apuntas un resultado a mano.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Thre3ways usa tus fotos para adjuntar la pantalla del PM5 a un resultado apuntado a mano.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>ErgApp usa Bluetooth para conectarse a los monitores PM5 de tus máquinas Concept2.</string>
 	<key>UIApplicationSceneManifest</key>

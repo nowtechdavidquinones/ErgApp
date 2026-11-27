@@ -235,4 +235,25 @@
   <data name="SplitOnlyOnItsOwn" xml:space="preserve"><value>Les splits ne valent que pour une séance d'un seul segment.</value></data>
   <data name="TargetRatePlaceholder" xml:space="preserve"><value>Cadence visée (facultatif)</value></data>
   <data name="SplitPlaceholder" xml:space="preserve"><value>Split (facultatif)</value></data>
+  <data name="NotesPlaceholder" xml:space="preserve"><value>Note du coach (facultatif, affichée au départ)</value></data>
+  <data name="ProblemNotes" xml:space="preserve"><value>Une note a au plus {0} caractères.</value></data>
+  <data name="BatteryTitle" xml:space="preserve"><value>Batterie</value></data>
+  <data name="BatteryRestricted" xml:space="preserve"><value>Android peut mettre l'app en pause pour économiser la batterie.</value></data>
+  <data name="BatteryFree" xml:space="preserve"><value>L'app peut tourner sans coupure pendant les séances.</value></data>
+  <data name="BatteryOpen" xml:space="preserve"><value>Ouvrir les réglages de batterie</value></data>
+  <data name="BatteryHint" xml:space="preserve"><value>Dans la liste, choisis Thre3ways et « Ne pas optimiser », pour que le Bluetooth avec les moniteurs ne coupe jamais pendant une longue séance.</value></data>
+  <data name="ManualResultTitle" xml:space="preserve"><value>Résultat à la main</value></data>
+  <data name="ManualResultName" xml:space="preserve"><value>Résultat à la main</value></data>
+  <data name="ManualResultAdd" xml:space="preserve"><value>Ajouter un résultat à la main</value></data>
+  <data name="ManualResultBadge" xml:space="preserve"><value>À la main</value></data>
+  <data name="ManualResultHint" xml:space="preserve"><value>Si le Bluetooth a échoué, recopie ce qu'affiche l'écran du PM5 et ajoute une photo.</value></data>
+  <data name="ManualTimePlaceholder" xml:space="preserve"><value>Temps, m:ss.f</value></data>
+  <data name="ManualCaloriesPlaceholder" xml:space="preserve"><value>Calories (facultatif)</value></data>
+  <data name="ManualRatePlaceholder" xml:space="preserve"><value>Coups/min (facultatif)</value></data>
+  <data name="ManualPhotoTitle" xml:space="preserve"><value>Photo de l'écran du PM5</value></data>
+  <data name="ManualTakePhoto" xml:space="preserve"><value>Prendre une photo</value></data>
+  <data name="ManualPickPhoto" xml:space="preserve"><value>Depuis la galerie</value></data>
+  <data name="ManualSave" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="ProblemManualTime" xml:space="preserve"><value>Indique le temps en m:ss, par exemple 7:32.4.</value></data>
+  <data name="ProblemPhoto" xml:space="preserve"><value>Impossible de prendre la photo. Vérifie l'autorisation de l'appareil photo.</value></data>
 </root>

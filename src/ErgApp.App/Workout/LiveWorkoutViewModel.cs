@@ -24,6 +24,10 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
     private int _countdownSeconds;
     private DateTimeOffset? _countdownEndsAt;
     private int _countdownLeft;
+    private DateTimeOffset? _noteShownUntil;
+    private PlannedSegment? _notedSegment;
+    private bool _noteWaitsForStart;
+    private static readonly TimeSpan s_noteTime = TimeSpan.FromSeconds(10);
 
     public LiveWorkoutViewModel()
     {
@@ -136,6 +140,17 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
     [ObservableProperty]
     public partial string StrokeCount { get; private set; }
 
+    /// <summary>The coach's note for the segment just started; it goes away by itself after 10 seconds.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNote))]
+    public partial string NoteText { get; private set; }
+
+    public bool HasNote => NoteText.Length > 0;
+
+    /// <summary>How much of the workout is done, from 0 to 1: segments done, or the clock for an AMRAP.</summary>
+    [ObservableProperty]
+    public partial double WorkoutProgress { get; private set; }
+
     [ObservableProperty]
     public partial string DragFactor { get; private set; }
 
@@ -169,7 +184,13 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(progress);
         IsWaitingToStart = _clockStartedAt is null && !progress.IsFinished;
         _restEndsAt = progress.IsRestingAt(now) ? progress.RestEndsAt : null;
+        if (progress.TotalSegments is int total && total > 0)
+        {
+            WorkoutProgress = Math.Clamp((double)progress.CompletedSegments / total, 0, 1);
+        }
+
         ShowSegment(progress.Next);
+        ShowNote(progress.Next, now);
         ShowRest(now);
     }
 
@@ -274,6 +295,12 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
 
         _clockStartedAt = at;
         _countdownEndsAt = null;
+        if (_noteWaitsForStart)
+        {
+            _noteWaitsForStart = false;
+            _noteShownUntil = at + s_noteTime;
+        }
+
         IsCountingDown = false;
         IsWaitingToStart = false;
         ShowReadiness();
@@ -304,12 +331,37 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
             }
         }
 
+        if (_plan?.Scoring is AmrapScoring amrap && _clockStartedAt is DateTimeOffset amrapStart)
+        {
+            WorkoutProgress = Math.Clamp((now - amrapStart) / amrap.Duration, 0, 1);
+        }
+
+        if (_noteShownUntil is DateTimeOffset until && now >= until)
+        {
+            _noteShownUntil = null;
+            NoteText = string.Empty;
+        }
+
         bool wasResting = IsResting;
         ShowRest(now);
         return wasResting && !IsResting ? tick | LiveTick.RestEnded : tick;
     }
 
     public DateTimeOffset? ClockStartedAt => _clockStartedAt;
+
+    /// <summary>The note shows when the segment starts: right away, or once the clock starts for the first one.</summary>
+    private void ShowNote(PlannedSegment? segment, DateTimeOffset now)
+    {
+        if (segment is null || ReferenceEquals(segment, _notedSegment))
+        {
+            return;
+        }
+
+        _notedSegment = segment;
+        NoteText = segment.Segment.Notes ?? string.Empty;
+        _noteWaitsForStart = HasNote && _clockStartedAt is null;
+        _noteShownUntil = HasNote && !_noteWaitsForStart ? now + s_noteTime : null;
+    }
 
     private void ShowRest(DateTimeOffset now)
     {
@@ -343,6 +395,11 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         IsCountingDown = false;
         IsWaitingToStart = false;
         CanPressStart = false;
+        _noteShownUntil = null;
+        _noteWaitsForStart = false;
+        _notedSegment = null;
+        NoteText = string.Empty;
+        WorkoutProgress = 0;
         CountdownText = string.Empty;
         IsFinished = false;
         ReadinessText = string.Empty;

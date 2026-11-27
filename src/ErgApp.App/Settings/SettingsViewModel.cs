@@ -13,9 +13,12 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly INavigator _navigator;
     private readonly ILanguageSettings _languageSettings;
     private readonly IStartSettings _startSettings;
+    private readonly IBatteryOptimization _battery;
 
-    public SettingsViewModel(IThemeSettings themeSettings, ISimulationSettings simulationSettings, INavigator navigator, ILanguageSettings languageSettings, IAppInfo appInfo, IStartSettings startSettings)
+    public SettingsViewModel(IThemeSettings themeSettings, ISimulationSettings simulationSettings, INavigator navigator, ILanguageSettings languageSettings, IAppInfo appInfo, IStartSettings startSettings, IBatteryOptimization battery)
     {
+        _battery = battery;
+        RefreshBattery();
         ArgumentNullException.ThrowIfNull(appInfo);
         VersionText = Localized.Format(AppResources.AppVersion, appInfo.VersionString, appInfo.BuildString);
         _navigator = navigator;
@@ -48,6 +51,20 @@ public sealed partial class SettingsViewModel : ObservableObject
     public IReadOnlyList<LanguageOptionViewModel> Languages { get; }
 
     public IReadOnlyList<CountdownOptionViewModel> Countdowns { get; }
+
+    public bool ShowsBattery => _battery.IsSupported;
+
+    [ObservableProperty]
+    public partial string BatteryStatus { get; private set; }
+
+    /// <summary>Settings may come back from the phone's battery screen with a new state.</summary>
+    public void RefreshBattery()
+    {
+        BatteryStatus = _battery.IsRestricted ? AppResources.BatteryRestricted : AppResources.BatteryFree;
+    }
+
+    [RelayCommand]
+    private void OpenBatterySettings() => _battery.OpenSettings();
 
     public string VersionText { get; }
 

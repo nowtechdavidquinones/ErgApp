@@ -124,4 +124,17 @@ public sealed class WorkoutSegmentTests
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new WorkoutSegment(MachineType.RowErg, new DistanceTarget(Distance.FromMeters(2000))) { Split = new DistanceTarget(Distance.FromMeters(50)) });
     }
+
+    [Fact]
+    public void Notes_AreTrimmedAndEmptyMeansNone()
+    {
+        Assert.Equal("Ritmo 1:50", new WorkoutSegment(MachineType.RowErg, s_fiveHundredMeters) { Notes = "  Ritmo 1:50 " }.Notes);
+        Assert.Null(new WorkoutSegment(MachineType.RowErg, s_fiveHundredMeters) { Notes = "   " }.Notes);
+    }
+
+    [Fact]
+    public void Notes_LongerThan200Characters_Throw()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new WorkoutSegment(MachineType.RowErg, s_fiveHundredMeters) { Notes = new string('a', 201) });
+    }
 }

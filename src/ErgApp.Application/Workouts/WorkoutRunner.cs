@@ -16,9 +16,10 @@ public sealed class WorkoutRunner(TimeProvider timeProvider, ILogger<WorkoutRunn
         IEnumerable<IErgConnection> connections,
         IProgress<WorkoutProgress>? progress,
         CancellationToken cancellationToken,
-        WorkoutStart? start = null)
+        WorkoutStart? start = null,
+        Func<CompletedWorkout, Task>? keepSoFar = null)
     {
-        WorkoutRun run = new(plan, new WorkoutErgs(plan, connections), timeProvider, progress, _logger, start);
+        WorkoutRun run = new(plan, new WorkoutErgs(plan, connections), timeProvider, progress, _logger, start, keepSoFar);
         try
         {
             await run.ExecuteAsync(cancellationToken);
@@ -27,7 +28,7 @@ public sealed class WorkoutRunner(TimeProvider timeProvider, ILogger<WorkoutRunn
         {
             CompletedWorkout? incomplete = run.Results.Count == 0
                 ? null
-                : new CompletedWorkout(CompletedWorkoutId.New(), plan, run.Results, run.ClockStartedAt, isInterrupted: true);
+                : new CompletedWorkout(run.Id, plan, run.Results, run.ClockStartedAt, isInterrupted: true);
             throw new WorkoutInterruptedException(plan, incomplete, connectionLost);
         }
         finally
@@ -40,6 +41,6 @@ public sealed class WorkoutRunner(TimeProvider timeProvider, ILogger<WorkoutRunn
             throw new InvalidOperationException("The time cap ended the workout before any segment started.");
         }
 
-        return new CompletedWorkout(CompletedWorkoutId.New(), plan, run.Results, run.ClockStartedAt);
+        return new CompletedWorkout(run.Id, plan, run.Results, run.ClockStartedAt);
     }
 }

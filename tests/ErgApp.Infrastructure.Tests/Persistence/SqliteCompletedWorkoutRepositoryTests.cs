@@ -64,6 +64,19 @@ public sealed class SqliteCompletedWorkoutRepositoryTests : IDisposable
     }
 
     [Fact]
+    public async Task DeleteAsync_RemovesOnlyThatWorkout()
+    {
+        CompletedWorkout kept = StoredWorkouts.ForTime(s_morning);
+        CompletedWorkout discarded = StoredWorkouts.InterruptedAfterTwoSegments(s_morning.AddHours(1));
+        await _repository.SaveAsync(kept, CancellationToken.None);
+        await _repository.SaveAsync(discarded, CancellationToken.None);
+
+        await _repository.DeleteAsync(discarded.Id, CancellationToken.None);
+
+        Assert.Equal([kept.Id], (await _repository.ListAsync(CancellationToken.None)).Select(workout => workout.Id));
+    }
+
+    [Fact]
     public async Task SaveAsync_TheSameWorkoutTwice_KeepsOneCopy()
     {
         CompletedWorkout workout = StoredWorkouts.ForTime(s_morning);

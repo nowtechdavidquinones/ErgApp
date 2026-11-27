@@ -18,12 +18,14 @@ public sealed partial class HomeViewModel : ObservableObject
     private static readonly TimeSpan s_week = TimeSpan.FromDays(7);
 
     private readonly ICompletedWorkoutRepository _repository;
+    private readonly IFileSystem _fileSystem;
     private readonly WorkoutViewModel _session;
     private readonly INavigator _navigator;
     private readonly TimeProvider _timeProvider;
 
-    public HomeViewModel(ICompletedWorkoutRepository repository, WorkoutViewModel session, INavigator navigator, TimeProvider timeProvider)
+    public HomeViewModel(ICompletedWorkoutRepository repository, WorkoutViewModel session, INavigator navigator, TimeProvider timeProvider, IFileSystem fileSystem)
     {
+        _fileSystem = fileSystem;
         _repository = repository;
         _session = session;
         _navigator = navigator;
@@ -82,7 +84,7 @@ public sealed partial class HomeViewModel : ObservableObject
         LastWorkout.Clear();
         if (workouts.Count > 0)
         {
-            LastWorkout.Add(new HistoryItemViewModel(workouts[0]));
+            LastWorkout.Add(new HistoryItemViewModel(workouts[0], _fileSystem));
         }
 
         HasWorkouts = workouts.Count > 0;

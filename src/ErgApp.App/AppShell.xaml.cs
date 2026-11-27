@@ -1,3 +1,4 @@
+using ErgApp.App.ManualEntry;
 using ErgApp.App.Diagnostics;
 using ErgApp.App.ErgTest;
 using ErgApp.App.Navigation;
@@ -14,6 +15,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(Routes.Summary, typeof(WorkoutSummaryPage));
         Routing.RegisterRoute(Routes.ErgTest, typeof(ErgTestPage));
         Routing.RegisterRoute(Routes.Diagnostics, typeof(DiagnosticsPage));
+        Routing.RegisterRoute(Routes.ManualResult, typeof(ManualResultPage));
     }
 
     public AppShell()

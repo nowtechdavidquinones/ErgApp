@@ -235,4 +235,25 @@
   <data name="SplitOnlyOnItsOwn" xml:space="preserve"><value>Els splits només valen en un entrenament d'un únic tram.</value></data>
   <data name="TargetRatePlaceholder" xml:space="preserve"><value>Cadència objectiu (opcional)</value></data>
   <data name="SplitPlaceholder" xml:space="preserve"><value>Split (opcional)</value></data>
+  <data name="NotesPlaceholder" xml:space="preserve"><value>Nota del coach (opcional, surt en començar)</value></data>
+  <data name="ProblemNotes" xml:space="preserve"><value>Una nota té com a molt {0} caràcters.</value></data>
+  <data name="BatteryTitle" xml:space="preserve"><value>Bateria</value></data>
+  <data name="BatteryRestricted" xml:space="preserve"><value>Android pot pausar l'app per estalviar bateria.</value></data>
+  <data name="BatteryFree" xml:space="preserve"><value>L'app pot funcionar sense talls durant els entrenaments.</value></data>
+  <data name="BatteryOpen" xml:space="preserve"><value>Obrir ajustos de bateria</value></data>
+  <data name="BatteryHint" xml:space="preserve"><value>A la llista, tria Thre3ways i «No optimitzar», perquè el Bluetooth amb els monitors no es talli en un entrenament llarg.</value></data>
+  <data name="ManualResultTitle" xml:space="preserve"><value>Resultat a mà</value></data>
+  <data name="ManualResultName" xml:space="preserve"><value>Resultat a mà</value></data>
+  <data name="ManualResultAdd" xml:space="preserve"><value>Afegir un resultat a mà</value></data>
+  <data name="ManualResultBadge" xml:space="preserve"><value>A mà</value></data>
+  <data name="ManualResultHint" xml:space="preserve"><value>Si el Bluetooth ha fallat, copia el que marca la pantalla del PM5 i afegeix-hi una foto.</value></data>
+  <data name="ManualTimePlaceholder" xml:space="preserve"><value>Temps, m:ss.f</value></data>
+  <data name="ManualCaloriesPlaceholder" xml:space="preserve"><value>Calories (opcional)</value></data>
+  <data name="ManualRatePlaceholder" xml:space="preserve"><value>Palades/min (opcional)</value></data>
+  <data name="ManualPhotoTitle" xml:space="preserve"><value>Foto de la pantalla del PM5</value></data>
+  <data name="ManualTakePhoto" xml:space="preserve"><value>Fer foto</value></data>
+  <data name="ManualPickPhoto" xml:space="preserve"><value>De la galeria</value></data>
+  <data name="ManualSave" xml:space="preserve"><value>Desar resultat</value></data>
+  <data name="ProblemManualTime" xml:space="preserve"><value>Escriu el temps com m:ss, per exemple 7:32.4.</value></data>
+  <data name="ProblemPhoto" xml:space="preserve"><value>No s'ha pogut fer la foto. Revisa el permís de la càmera.</value></data>
 </root>

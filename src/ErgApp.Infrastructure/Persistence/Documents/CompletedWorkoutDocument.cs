@@ -6,4 +6,6 @@ internal sealed record CompletedWorkoutDocument(
     DateTimeOffset StartedAt,
     WorkoutPlanDocument Plan,
     IReadOnlyList<SegmentResultDocument> Results,
-    bool IsInterrupted = false);
+    bool IsInterrupted = false,
+    bool IsManualEntry = false,
+    string? PhotoFileName = null);

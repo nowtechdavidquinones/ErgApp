@@ -52,6 +52,15 @@
                 </VerticalStackLayout>
             </Border>
 
+            <Border Style="{StaticResource Card}" IsVisible="{Binding ShowsBattery}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{x:Static strings:AppResources.BatteryTitle}" Style="{StaticResource Kicker}" />
+                    <Label Text="{Binding BatteryStatus}" FontFamily="BarlowSemiBold" FontSize="17" />
+                    <Button Text="{x:Static strings:AppResources.BatteryOpen}" Style="{StaticResource SecondaryButton}" Command="{Binding OpenBatterySettingsCommand}" />
+                    <Label Text="{x:Static strings:AppResources.BatteryHint}" Style="{StaticResource Hint}" />
+                </VerticalStackLayout>
+            </Border>
+
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="8">
                     <Label Text="{x:Static strings:AppResources.Testing}" Style="{StaticResource Kicker}" />

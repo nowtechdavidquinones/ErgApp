@@ -20,7 +20,9 @@ internal static class CompletedWorkoutSerializer
             workout.StartedAt,
             ToDocument(workout.Plan),
             [.. workout.Results.Select(ToDocument)],
-            workout.IsInterrupted);
+            workout.IsInterrupted,
+            workout.IsManualEntry,
+            workout.PhotoFileName);
 
         return JsonSerializer.Serialize(document, PersistenceJsonContext.Default.CompletedWorkoutDocument);
     }
@@ -41,7 +43,11 @@ internal static class CompletedWorkoutSerializer
 
             WorkoutPlan plan = ToPlan(document.Plan);
             IEnumerable<SegmentResult> results = document.Results.Select((result, index) => ToResult(result, plan, index + 1));
-            return new CompletedWorkout(new CompletedWorkoutId(document.Id), plan, results, document.StartedAt, document.IsInterrupted);
+            return new CompletedWorkout(new CompletedWorkoutId(document.Id), plan, results, document.StartedAt, document.IsInterrupted)
+            {
+                IsManualEntry = document.IsManualEntry,
+                PhotoFileName = document.PhotoFileName,
+            };
         }
         catch (Exception exception) when (exception is JsonException or ArgumentException or NotSupportedException)
         {
@@ -78,7 +84,8 @@ internal static class CompletedWorkoutSerializer
             segment.TargetStrokeRate,
             (segment.Split as DistanceTarget)?.Distance.Meters,
             (segment.Split as TimeTarget)?.Duration,
-            (segment.Split as CaloriesTarget)?.Calories);
+            (segment.Split as CaloriesTarget)?.Calories,
+            segment.Notes);
     }
 
     private static SegmentResultDocument ToDocument(SegmentResult result)
@@ -141,7 +148,7 @@ internal static class CompletedWorkoutSerializer
             _ => null,
         };
 
-        return new WorkoutSegment(activity, target, document.RestAfter ?? TimeSpan.Zero) { TargetStrokeRate = document.TargetStrokeRate, Split = split };
+        return new WorkoutSegment(activity, target, document.RestAfter ?? TimeSpan.Zero) { TargetStrokeRate = document.TargetStrokeRate, Split = split, Notes = document.Notes };
     }
 
     private static SegmentResult ToResult(SegmentResultDocument document, WorkoutPlan plan, int position)
