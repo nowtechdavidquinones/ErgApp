@@ -88,4 +88,40 @@ public sealed class WorkoutSegmentTests
 
         Assert.NotEqual(new WorkoutSegment(MachineType.RowErg, new TimeTarget(TimeSpan.FromSeconds(30))), withRest);
     }
+
+    [Fact]
+    public void TargetStrokeRate_WithinWhatTheMachineAllows_IsKept()
+    {
+        WorkoutSegment segment = new(MachineType.BikeErg, new TimeTarget(TimeSpan.FromMinutes(2))) { TargetStrokeRate = 90 };
+
+        Assert.Equal(90, segment.TargetStrokeRate);
+    }
+
+    [Theory]
+    [InlineData(9)]
+    [InlineData(61)]
+    public void TargetStrokeRate_OutsideTenToWhatTheRowerAllows_Throws(int rate)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new WorkoutSegment(MachineType.RowErg, new TimeTarget(TimeSpan.FromMinutes(2))) { TargetStrokeRate = rate });
+    }
+
+    [Fact]
+    public void TargetStrokeRate_OnAManualSegment_Throws()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new WorkoutSegment(new ManualActivity("Correr"), new TimeTarget(TimeSpan.FromMinutes(2))) { TargetStrokeRate = 30 });
+    }
+
+    [Fact]
+    public void Split_OfTheSameKindAndWithinTheLimits_IsKept()
+    {
+        WorkoutSegment segment = new(MachineType.RowErg, new DistanceTarget(Distance.FromMeters(2000))) { Split = new DistanceTarget(Distance.FromMeters(500)) };
+
+        Assert.Equal(new DistanceTarget(Distance.FromMeters(500)), segment.Split);
+    }
+
+    [Fact]
+    public void Split_ShorterThanTheSpecificationAllows_Throws()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new WorkoutSegment(MachineType.RowErg, new DistanceTarget(Distance.FromMeters(2000))) { Split = new DistanceTarget(Distance.FromMeters(50)) });
+    }
 }
