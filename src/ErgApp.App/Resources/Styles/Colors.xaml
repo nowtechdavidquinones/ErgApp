@@ -8,6 +8,7 @@
     <Color x:Key="White">#FFFFFF</Color>
     <Color x:Key="ReadyGreen">#14A44D</Color>
     <Color x:Key="WaitAmber">#F2A900</Color>
+    <Color x:Key="RestBlue">#2563EB</Color>
 
     <Color x:Key="DarkCard">#1F1F22</Color>
     <Color x:Key="DarkCardBorder">#2A2A2E</Color>

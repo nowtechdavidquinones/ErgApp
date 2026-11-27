@@ -37,7 +37,9 @@ public sealed partial class WorkoutSummaryViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(workout);
         WorkoutScore score = workout.Score;
         Kicker = workout.IsInterrupted ? AppResources.WorkoutIncomplete : score.IsFinished ? AppResources.WorkoutCompleted : AppResources.TimeCapReached;
-        Headline = score.IsFinished
+        Headline = score.IsFinished && workout.Plan.IsIntervals
+            ? Localized.Format(AppResources.HeadlineIntervals, workout.TotalDistance.Meters, workout.TotalCalories)
+            : score.IsFinished
             ? WorkoutFormat.Time(score.Time)
             : workout.Plan.IsAmrap
                 ? Localized.Format(AppResources.HeadlineAmrap, score.CompletedRounds, score.CompletedSegmentsInRound)
@@ -45,8 +47,8 @@ public sealed partial class WorkoutSummaryViewModel : ObservableObject
         Detail = string.Join(
             " · ",
             [
-                Localized.Format(AppResources.DetailTotal, WorkoutFormat.Time(workout.TotalTime)),
-                Localized.Format(AppResources.DetailTransitions, WorkoutFormat.Time(workout.TransitionTime)),
+                Localized.Format(workout.Plan.IsIntervals ? AppResources.DetailWork : AppResources.DetailTotal, WorkoutFormat.Time(workout.TotalTime)),
+                Localized.Format(workout.Plan.IsIntervals ? AppResources.DetailRests : AppResources.DetailTransitions, WorkoutFormat.Time(workout.TransitionTime)),
                 $"{workout.TotalDistance.Meters} m",
                 $"{workout.TotalCalories} cal",
             ]);
