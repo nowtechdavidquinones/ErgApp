@@ -77,6 +77,24 @@ public sealed record WorkoutSegment
 
     public const int MinimumTargetStrokeRate = 10;
 
+    public const int MaximumNotesLength = 200;
+
+    /// <summary>The coach's note, shown when the segment starts; at most 200 characters, as in ErgZone.</summary>
+    public string? Notes
+    {
+        get;
+        init
+        {
+            string? notes = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+            if (notes?.Length > MaximumNotesLength)
+            {
+                throw new ArgumentOutOfRangeException(nameof(Notes), notes.Length, "A note has at most 200 characters.");
+            }
+
+            field = notes;
+        }
+    }
+
     public MachineType? Machine => (Activity as ErgActivity)?.Machine;
 
     public bool IsManual => Activity is ManualActivity;

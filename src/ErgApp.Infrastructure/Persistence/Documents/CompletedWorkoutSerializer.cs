@@ -78,7 +78,8 @@ internal static class CompletedWorkoutSerializer
             segment.TargetStrokeRate,
             (segment.Split as DistanceTarget)?.Distance.Meters,
             (segment.Split as TimeTarget)?.Duration,
-            (segment.Split as CaloriesTarget)?.Calories);
+            (segment.Split as CaloriesTarget)?.Calories,
+            segment.Notes);
     }
 
     private static SegmentResultDocument ToDocument(SegmentResult result)
@@ -141,7 +142,7 @@ internal static class CompletedWorkoutSerializer
             _ => null,
         };
 
-        return new WorkoutSegment(activity, target, document.RestAfter ?? TimeSpan.Zero) { TargetStrokeRate = document.TargetStrokeRate, Split = split };
+        return new WorkoutSegment(activity, target, document.RestAfter ?? TimeSpan.Zero) { TargetStrokeRate = document.TargetStrokeRate, Split = split, Notes = document.Notes };
     }
 
     private static SegmentResult ToResult(SegmentResultDocument document, WorkoutPlan plan, int position)

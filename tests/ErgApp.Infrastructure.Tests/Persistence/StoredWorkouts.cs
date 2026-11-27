@@ -39,7 +39,7 @@ internal static class StoredWorkouts
 
     public static CompletedWorkout LongBikeWithSplitsCadenceAndDetails(DateTimeOffset clockStartedAt)
     {
-        WorkoutSegment bike = new(MachineType.BikeErg, new TimeTarget(TimeSpan.FromHours(2))) { TargetStrokeRate = 85, Split = new TimeTarget(TimeSpan.FromMinutes(10)) };
+        WorkoutSegment bike = new(MachineType.BikeErg, new TimeTarget(TimeSpan.FromHours(2))) { TargetStrokeRate = 85, Split = new TimeTarget(TimeSpan.FromMinutes(10)), Notes = "Zona 2, nariz" };
         WorkoutPlan plan = new(WorkoutPlanId.New(), "2 h bici", [new WorkoutBlock([bike], rounds: 1)], new ForTimeScoring(TransitionTiming.Included));
         SegmentMeasurement measurement = new SegmentMeasurement(Distance.FromMeters(60000), TimeSpan.FromHours(2), 1500, 86, 210, 140)
         {
