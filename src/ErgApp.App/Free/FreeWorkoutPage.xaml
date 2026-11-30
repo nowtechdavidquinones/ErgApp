@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
+             xmlns:free="clr-namespace:ErgApp.App.Free"
+             xmlns:ergs="clr-namespace:ErgApp.Application.Ergs;assembly=ErgApp.Application"
+             x:Class="ErgApp.App.Free.FreeWorkoutPage"
+             x:DataType="free:FreeWorkoutViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             Title="{x:Static strings:AppResources.FreeWorkoutName}">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Padding="8,10,16,4">
+            <Button Grid.Column="0" Text="‹" FontSize="30" Padding="0" WidthRequest="44" HeightRequest="44" BackgroundColor="Transparent" BorderWidth="0"
+                    TextColor="{AppThemeBinding Light={StaticResource Thre3Black}, Dark={StaticResource White}}"
+                    Command="{Binding BackCommand}" SemanticProperties.Description="{x:Static strings:AppResources.Back}" />
+            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                <Label Text="{x:Static strings:AppResources.FreeKicker}" Style="{StaticResource Kicker}" TextColor="{StaticResource WaitAmber}" />
+                <Label Text="{Binding MachineText}" FontFamily="BarlowSemiBold" FontSize="15" IsVisible="{Binding IsLive}" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="16,8,16,24" Spacing="14">
+
+                <VerticalStackLayout Spacing="12" IsVisible="{Binding IsChoosing}">
+                    <Label Text="{x:Static strings:AppResources.FreeTitle}" Style="{StaticResource ScreenTitle}" />
+                    <Label Text="{x:Static strings:AppResources.FreeExplain}" Style="{StaticResource Hint}" />
+                    <Border Style="{StaticResource Card}" IsVisible="{Binding HasWork}">
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <VerticalStackLayout Grid.Column="0">
+                                <Label Text="{x:Static strings:AppResources.Meters}" Style="{StaticResource SectionTitle}" FontSize="12" />
+                                <Label Text="{Binding Meters}" Style="{StaticResource Figure}" FontSize="30" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1">
+                                <Label Text="{x:Static strings:AppResources.Time}" Style="{StaticResource SectionTitle}" FontSize="12" />
+                                <Label Text="{Binding TotalTime}" Style="{StaticResource Figure}" FontSize="30" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                    <Button Text="{x:Static strings:AppResources.SearchPm5}" Style="{StaticResource SecondaryButton}" Command="{Binding ScanCommand}" />
+                    <Label Text="{Binding Status}" Style="{StaticResource Hint}" />
+                    <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding FoundErgs}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="ergs:DiscoveredErg">
+                                <Button Text="{Binding SerialNumber, StringFormat='PM5 {0}'}" Style="{StaticResource SecondaryButton}" HeightRequest="56"
+                                        Command="{Binding ChooseCommand, Source={RelativeSource AncestorType={x:Type free:FreeWorkoutViewModel}}, x:DataType=free:FreeWorkoutViewModel}"
+                                        CommandParameter="{Binding .}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <ActivityIndicator IsRunning="{Binding IsConnecting}" IsVisible="{Binding IsConnecting}" Color="{StaticResource Thre3Red}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="14" IsVisible="{Binding IsLive}">
+                    <VerticalStackLayout HorizontalOptions="Center" Padding="0,8,0,0">
+                        <Label Text="{x:Static strings:AppResources.Time}" Style="{StaticResource Hint}" HorizontalTextAlignment="Center" />
+                        <Label Text="{Binding TotalTime}" FontFamily="BarlowCondensedBlackItalic" FontSize="88" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+                        <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource Card}" Padding="14,12">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{x:Static strings:AppResources.Meters}" Style="{StaticResource SectionTitle}" FontSize="12" />
+                                <Label Text="{Binding Meters}" Style="{StaticResource Figure}" FontSize="38" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource Card}" Padding="14,12">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{Binding PaceLabel}" Style="{StaticResource SectionTitle}" FontSize="12" />
+                                <Label Text="{Binding Pace}" Style="{StaticResource Figure}" FontSize="38" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource Card}" Padding="14,12">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{Binding StrokeRateLabel}" Style="{StaticResource SectionTitle}" FontSize="12" />
+                                <Label Text="{Binding StrokeRate}" Style="{StaticResource Figure}" FontSize="38" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}" Padding="14,12">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{x:Static strings:AppResources.HeartRateBpm}" Style="{StaticResource SectionTitle}" FontSize="12" />
+                                <Label Text="{Binding HeartRate}" Style="{StaticResource Figure}" FontSize="38" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="6">
+                        <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center">
+                            <Label Text="{Binding Watts}" FontFamily="BarlowSemiBold" FontSize="18" HorizontalTextAlignment="Center" />
+                            <Label Text="{x:Static strings:AppResources.Watts}" Style="{StaticResource Hint}" FontSize="12" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center">
+                            <Label Text="{Binding Calories}" FontFamily="BarlowSemiBold" FontSize="18" HorizontalTextAlignment="Center" />
+                            <Label Text="{x:Static strings:AppResources.Calories}" Style="{StaticResource Hint}" FontSize="12" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center">
+                            <Label Text="{Binding StrokeCount}" FontFamily="BarlowSemiBold" FontSize="18" HorizontalTextAlignment="Center" />
+                            <Label Text="{x:Static strings:AppResources.StrokeCountLabel}" Style="{StaticResource Hint}" FontSize="12" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="3" HorizontalOptions="Center">
+                            <Label Text="{Binding DragFactor}" FontFamily="BarlowSemiBold" FontSize="18" HorizontalTextAlignment="Center" />
+                            <Label Text="{x:Static strings:AppResources.DragFactorLabel}" Style="{StaticResource Hint}" FontSize="12" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Grid>
+                    <Label Text="{Binding PiecesText}" FontFamily="BarlowSemiBold" HorizontalTextAlignment="Center" />
+                    <Label Text="{Binding Status}" Style="{StaticResource Hint}" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="16" IsVisible="{Binding IsSaved}" Padding="0,40,0,0">
+                    <Label Text="{x:Static strings:AppResources.FreeDoneTitle}" Style="{StaticResource ScreenTitle}" HorizontalTextAlignment="Center" />
+                    <Label Text="{Binding SavedText}" FontFamily="BarlowSemiBold" FontSize="20" HorizontalTextAlignment="Center" />
+                    <Button Text="{x:Static strings:AppResources.Done}" Style="{StaticResource ActionButton}" Command="{Binding DoneCommand}" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="12" Padding="16,10,16,16" IsVisible="{Binding IsLive}">
+            <Button Grid.Column="0" Text="{x:Static strings:AppResources.FreeChangeMachine}" Style="{StaticResource SecondaryButton}" HeightRequest="56" Command="{Binding ChangeMachineCommand}" />
+            <Button Grid.Column="1" Text="{x:Static strings:AppResources.FreeFinish}" Style="{StaticResource ActionButton}" HeightRequest="56" Command="{Binding FinishCommand}" />
+        </Grid>
+        <Grid Grid.Row="2" Padding="16,10,16,16" IsVisible="{Binding ShowsFinishWhileChoosing}">
+            <Button Text="{x:Static strings:AppResources.FreeFinish}" Style="{StaticResource ActionButton}" HeightRequest="56" Command="{Binding FinishCommand}" />
+        </Grid>
+    </Grid>
+</ContentPage>

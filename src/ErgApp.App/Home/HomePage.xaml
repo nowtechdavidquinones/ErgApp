@@ -22,7 +22,10 @@
                 </VerticalStackLayout>
             </Border>
 
-            <Button Text="{x:Static strings:AppResources.HomeCreateWorkout}" Style="{StaticResource ActionButton}" Command="{Binding CreateWorkoutCommand}" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button Grid.Column="0" Text="{x:Static strings:AppResources.HomeFreeWorkout}" Style="{StaticResource SecondaryButton}" Command="{Binding FreeWorkoutCommand}" />
+                <Button Grid.Column="1" Text="{x:Static strings:AppResources.HomeCreateWorkout}" Style="{StaticResource ActionButton}" Command="{Binding CreateWorkoutCommand}" />
+            </Grid>
 
             <Label Text="{x:Static strings:AppResources.HomeTemplates}" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
             <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Templates}">
