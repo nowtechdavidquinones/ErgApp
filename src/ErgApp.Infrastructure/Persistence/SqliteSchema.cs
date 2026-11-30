@@ -16,6 +16,13 @@ internal static class SqliteSchema
         );
         CREATE INDEX ix_completed_workouts_started_at ON completed_workouts (started_at_unix_ms DESC);
         """,
+        """
+        CREATE TABLE saved_workouts (
+            id TEXT NOT NULL PRIMARY KEY,
+            saved_at_unix_ms INTEGER NOT NULL,
+            document TEXT NOT NULL
+        );
+        """,
     ];
 
     public static int CurrentVersion => s_migrations.Length;
