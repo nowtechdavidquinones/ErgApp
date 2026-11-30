@@ -313,4 +313,8 @@
   <data name="FreeSaved" xml:space="preserve"><value>{0} m en {1}. C'est dans ton historique.</value></data>
   <data name="FreeNothingDone" xml:space="preserve"><value>Rien n'a été fait, donc rien n'a été enregistré.</value></data>
   <data name="FreeSaveFailed" xml:space="preserve"><value>Impossible d'enregistrer la séance. Touche de nouveau Terminer.</value></data>
+  <data name="HomeFreeWorkoutHint" xml:space="preserve"><value>Connecte et cumule</value></data>
+  <data name="HomeCreateWorkoutHint" xml:space="preserve"><value>Segments et machines</value></data>
+  <data name="HomeMyWorkoutsHint" xml:space="preserve"><value>Enregistrées et modèles</value></data>
+  <data name="HomeManualResultHint" xml:space="preserve"><value>Avec une photo du PM5</value></data>
 </root>

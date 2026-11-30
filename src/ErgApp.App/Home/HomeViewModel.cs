@@ -30,14 +30,11 @@ public sealed partial class HomeViewModel : ObservableObject
         _session = session;
         _navigator = navigator;
         _timeProvider = timeProvider;
-        Templates = [.. WorkoutTemplates.All.Select(template => new TemplateViewModel(template, UseTemplateAsync))];
         Greeting = string.Empty;
         WeekWorkouts = "0";
         WeekMeters = "0";
         WeekTime = WorkoutFormat.Time(TimeSpan.Zero);
     }
-
-    public IReadOnlyList<TemplateViewModel> Templates { get; }
 
     public ObservableCollection<HistoryItemViewModel> LastWorkout { get; } = [];
 
@@ -94,15 +91,15 @@ public sealed partial class HomeViewModel : ObservableObject
     private Task FreeWorkoutAsync() => _navigator.GoToAsync(Routes.Free);
 
     [RelayCommand]
+    private Task MyWorkoutsAsync() => _navigator.GoToAsync(Routes.Workouts);
+
+    [RelayCommand]
+    private Task ManualResultAsync() => _navigator.GoToAsync(Routes.ManualResult);
+
+    [RelayCommand]
     private Task CreateWorkoutAsync()
     {
         _session.NewWorkout();
-        return _navigator.GoToAsync(Routes.Train);
-    }
-
-    private Task UseTemplateAsync(WorkoutTemplate template)
-    {
-        _session.StartFrom(template.Plan);
         return _navigator.GoToAsync(Routes.Train);
     }
 }

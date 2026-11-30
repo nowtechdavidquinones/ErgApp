@@ -22,30 +22,48 @@
                 </VerticalStackLayout>
             </Border>
 
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                <Button Grid.Column="0" Text="{x:Static strings:AppResources.HomeFreeWorkout}" Style="{StaticResource SecondaryButton}" Command="{Binding FreeWorkoutCommand}" />
-                <Button Grid.Column="1" Text="{x:Static strings:AppResources.HomeCreateWorkout}" Style="{StaticResource ActionButton}" Command="{Binding CreateWorkoutCommand}" />
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource Card}" Padding="14,12" MinimumHeightRequest="96">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding FreeWorkoutCommand}" />
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="4" SemanticProperties.Description="{x:Static strings:AppResources.HomeFreeWorkout}">
+                        <Label Text="▶" FontFamily="BarlowSemiBold" FontSize="22" TextColor="{StaticResource WaitAmber}" />
+                        <Label Text="{x:Static strings:AppResources.HomeFreeWorkout}" FontFamily="BarlowSemiBold" FontSize="16" />
+                        <Label Text="{x:Static strings:AppResources.HomeFreeWorkoutHint}" Style="{StaticResource Hint}" FontSize="12" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource Card}" Padding="14,12" MinimumHeightRequest="96">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding CreateWorkoutCommand}" />
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="4" SemanticProperties.Description="{x:Static strings:AppResources.HomeCreateWorkout}">
+                        <Label Text="+" FontFamily="BarlowSemiBold" FontSize="22" TextColor="{StaticResource Thre3Red}" />
+                        <Label Text="{x:Static strings:AppResources.HomeCreateWorkout}" FontFamily="BarlowSemiBold" FontSize="16" />
+                        <Label Text="{x:Static strings:AppResources.HomeCreateWorkoutHint}" Style="{StaticResource Hint}" FontSize="12" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource Card}" Padding="14,12" MinimumHeightRequest="96">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding MyWorkoutsCommand}" />
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="4" SemanticProperties.Description="{x:Static strings:AppResources.MyWorkoutsTitle}">
+                        <Label Text="≡" FontFamily="BarlowSemiBold" FontSize="22" TextColor="{AppThemeBinding Light={StaticResource Thre3Black}, Dark={StaticResource White}}" />
+                        <Label Text="{x:Static strings:AppResources.MyWorkoutsTitle}" FontFamily="BarlowSemiBold" FontSize="16" />
+                        <Label Text="{x:Static strings:AppResources.HomeMyWorkoutsHint}" Style="{StaticResource Hint}" FontSize="12" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}" Padding="14,12" MinimumHeightRequest="96">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ManualResultCommand}" />
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="4" SemanticProperties.Description="{x:Static strings:AppResources.ManualResultTitle}">
+                        <Label Text="✎" FontFamily="BarlowSemiBold" FontSize="22" TextColor="{AppThemeBinding Light={StaticResource Thre3Black}, Dark={StaticResource White}}" />
+                        <Label Text="{x:Static strings:AppResources.ManualResultTitle}" FontFamily="BarlowSemiBold" FontSize="16" />
+                        <Label Text="{x:Static strings:AppResources.HomeManualResultHint}" Style="{StaticResource Hint}" FontSize="12" />
+                    </VerticalStackLayout>
+                </Border>
             </Grid>
-
-            <Label Text="{x:Static strings:AppResources.HomeTemplates}" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
-            <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Templates}">
-                <BindableLayout.ItemTemplate>
-                    <DataTemplate x:DataType="home:TemplateViewModel">
-                        <Border Style="{StaticResource Card}" Padding="16,12">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding UseCommand}" />
-                            </Border.GestureRecognizers>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                    <Label Text="{Binding Name}" FontFamily="BarlowCondensedExtraBold" FontSize="20" TextTransform="Uppercase" />
-                                    <Label Text="{Binding Description}" Style="{StaticResource Hint}" />
-                                </VerticalStackLayout>
-                                <Label Grid.Column="1" Text="›" FontSize="30" TextColor="{StaticResource Thre3Red}" VerticalOptions="Center" />
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </BindableLayout.ItemTemplate>
-            </VerticalStackLayout>
 
             <Label Text="{x:Static strings:AppResources.HomeThisWeek}" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
             <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
