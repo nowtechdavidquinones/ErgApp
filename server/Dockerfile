@@ -1,0 +1,15 @@
+# Built from the repository root so the server can use the shared projects:
+#   docker build -f server/Dockerfile -t ergapp-server .
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /repo
+COPY global.json Directory.Build.props .editorconfig ./
+COPY server/ server/
+RUN dotnet publish server/src/ErgApp.Server.Api/ErgApp.Server.Api.csproj --configuration Release --output /app
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+WORKDIR /app
+COPY --from=build /app ./
+ENV ASPNETCORE_HTTP_PORTS=8080
+EXPOSE 8080
+USER $APP_UID
+ENTRYPOINT ["dotnet", "ErgApp.Server.Api.dll"]

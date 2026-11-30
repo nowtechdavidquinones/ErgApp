@@ -1,0 +1,8 @@
+**/bin/
+**/obj/
+**/*.db
+**/.env
+.git/
+.github/
+src/ErgApp.App/
+tests/
