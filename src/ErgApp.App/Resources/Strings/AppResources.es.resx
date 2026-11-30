@@ -293,4 +293,24 @@
   <data name="LiveCards" xml:space="preserve"><value>Tarjetas</value></data>
   <data name="LiveTable" xml:space="preserve"><value>Tabla</value></data>
   <data name="LivePaceColumn" xml:space="preserve"><value>Ritmo</value></data>
+  <data name="HomeFreeWorkout" xml:space="preserve"><value>Entreno libre</value></data>
+  <data name="FreeWorkoutName" xml:space="preserve"><value>Entreno libre</value></data>
+  <data name="FreeKicker" xml:space="preserve"><value>ENTRENO LIBRE</value></data>
+  <data name="FreeTitle" xml:space="preserve"><value>Elige un monitor</value></data>
+  <data name="FreeExplain" xml:space="preserve"><value>Conéctate a un PM5 y haz lo que quieras: sin programa, todo suma. Puedes cambiar de máquina por el camino.</value></data>
+  <data name="FreeNoneFound" xml:space="preserve"><value>No se ha encontrado ningún PM5. Despierta el monitor y vuelve a buscar.</value></data>
+  <data name="FreeChooseHint" xml:space="preserve"><value>Toca el PM5 que vas a usar; su número sale en la pantalla del monitor.</value></data>
+  <data name="FreeConnecting" xml:space="preserve"><value>Conectando con el PM5 {0}…</value></data>
+  <data name="FreeConnectFailed" xml:space="preserve"><value>No se ha podido conectar con el PM5 {0}. Vuelve a probar o elige otro.</value></data>
+  <data name="FreeMachine" xml:space="preserve"><value>{0} · PM5 {1}</value></data>
+  <data name="FreeGoHint" xml:space="preserve"><value>Empieza cuando quieras: el monitor cuenta desde tu primera palada.</value></data>
+  <data name="FreePace" xml:space="preserve"><value>Ritmo</value></data>
+  <data name="FreePieces" xml:space="preserve"><value>{0} piezas</value></data>
+  <data name="FreeChangeMachine" xml:space="preserve"><value>Cambiar máquina</value></data>
+  <data name="FreeFinish" xml:space="preserve"><value>Terminar</value></data>
+  <data name="FreeFinishFirst" xml:space="preserve"><value>Toca Terminar primero para guardar lo que has hecho.</value></data>
+  <data name="FreeDoneTitle" xml:space="preserve"><value>Guardado</value></data>
+  <data name="FreeSaved" xml:space="preserve"><value>{0} m en {1}. Ya está en tu historial.</value></data>
+  <data name="FreeNothingDone" xml:space="preserve"><value>No se ha hecho nada, así que no se ha guardado nada.</value></data>
+  <data name="FreeSaveFailed" xml:space="preserve"><value>No se ha podido guardar el entreno. Toca Terminar otra vez.</value></data>
 </root>

@@ -2,6 +2,7 @@ using ErgApp.App.ManualEntry;
 ﻿using ErgApp.App.Composition;
 using ErgApp.App.Diagnostics;
 using ErgApp.App.ErgTest;
+using ErgApp.App.Free;
 using ErgApp.App.History;
 using ErgApp.App.Home;
 using ErgApp.App.MyWorkouts;
@@ -55,6 +56,8 @@ public static class MauiProgram
         builder.Services.AddTransient<WorkoutMachinesPage>();
         builder.Services.AddTransient<LiveWorkoutPage>();
         builder.Services.AddTransient<WorkoutSummaryPage>();
+        builder.Services.AddSingleton<FreeWorkoutViewModel>();
+        builder.Services.AddTransient<FreeWorkoutPage>();
         builder.Services.AddTransient<MyWorkoutsViewModel>();
         builder.Services.AddTransient<MyWorkoutsPage>();
         builder.Services.AddTransient<HomeViewModel>();

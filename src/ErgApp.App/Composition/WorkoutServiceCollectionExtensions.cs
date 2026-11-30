@@ -1,4 +1,5 @@
 using ErgApp.Application.CompletedWorkouts;
+using ErgApp.Application.FreeWorkouts;
 using ErgApp.Application.SavedWorkouts;
 using ErgApp.Application.Workouts;
 using ErgApp.Infrastructure.Persistence;
@@ -20,6 +21,7 @@ public static class WorkoutServiceCollectionExtensions
         services.AddTransient<WorkoutRunner>();
         services.AddTransient<RunWorkout>();
         services.AddTransient<AddManualResult>();
+        services.AddTransient<FreeWorkout>();
         return services;
     }
 }

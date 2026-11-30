@@ -7,6 +7,7 @@ public static class Routes
     public const string Train = "editor";
     public const string History = "//history";
     public const string Settings = "//settings";
+    public const string Free = "free";
     public const string Machines = "machines";
     public const string Live = "live";
     public const string Summary = "summary";

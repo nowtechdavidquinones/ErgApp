@@ -293,4 +293,24 @@
   <data name="LiveCards" xml:space="preserve"><value>Cartes</value></data>
   <data name="LiveTable" xml:space="preserve"><value>Tableau</value></data>
   <data name="LivePaceColumn" xml:space="preserve"><value>Allure</value></data>
+  <data name="HomeFreeWorkout" xml:space="preserve"><value>Séance libre</value></data>
+  <data name="FreeWorkoutName" xml:space="preserve"><value>Séance libre</value></data>
+  <data name="FreeKicker" xml:space="preserve"><value>SÉANCE LIBRE</value></data>
+  <data name="FreeTitle" xml:space="preserve"><value>Choisis un moniteur</value></data>
+  <data name="FreeExplain" xml:space="preserve"><value>Connecte-toi à un PM5 et fais ce que tu veux : sans programme, tout s'additionne. Tu peux changer de machine en route.</value></data>
+  <data name="FreeNoneFound" xml:space="preserve"><value>Aucun PM5 trouvé. Réveille le moniteur et cherche de nouveau.</value></data>
+  <data name="FreeChooseHint" xml:space="preserve"><value>Touche le PM5 que tu vas utiliser ; son numéro est sur l'écran du moniteur.</value></data>
+  <data name="FreeConnecting" xml:space="preserve"><value>Connexion au PM5 {0}…</value></data>
+  <data name="FreeConnectFailed" xml:space="preserve"><value>Impossible de se connecter au PM5 {0}. Réessaie ou choisis-en un autre.</value></data>
+  <data name="FreeMachine" xml:space="preserve"><value>{0} · PM5 {1}</value></data>
+  <data name="FreeGoHint" xml:space="preserve"><value>Commence quand tu veux : le moniteur compte dès ton premier coup.</value></data>
+  <data name="FreePace" xml:space="preserve"><value>Allure</value></data>
+  <data name="FreePieces" xml:space="preserve"><value>{0} morceaux</value></data>
+  <data name="FreeChangeMachine" xml:space="preserve"><value>Changer de machine</value></data>
+  <data name="FreeFinish" xml:space="preserve"><value>Terminer</value></data>
+  <data name="FreeFinishFirst" xml:space="preserve"><value>Touche d'abord Terminer pour enregistrer ce que tu as fait.</value></data>
+  <data name="FreeDoneTitle" xml:space="preserve"><value>Enregistré</value></data>
+  <data name="FreeSaved" xml:space="preserve"><value>{0} m en {1}. C'est dans ton historique.</value></data>
+  <data name="FreeNothingDone" xml:space="preserve"><value>Rien n'a été fait, donc rien n'a été enregistré.</value></data>
+  <data name="FreeSaveFailed" xml:space="preserve"><value>Impossible d'enregistrer la séance. Touche de nouveau Terminer.</value></data>
 </root>
