@@ -278,4 +278,16 @@
   <data name="EditorEditSegment" xml:space="preserve"><value>Edit segment</value></data>
   <data name="EditorSaved" xml:space="preserve"><value>Saved in My workouts: {0}</value></data>
   <data name="EditorSaveFailed" xml:space="preserve"><value>The workout could not be saved. Try again.</value></data>
+  <data name="TabWorkouts" xml:space="preserve"><value>Workouts</value></data>
+  <data name="MyWorkoutsTitle" xml:space="preserve"><value>My workouts</value></data>
+  <data name="MyWorkoutsSearch" xml:space="preserve"><value>Search</value></data>
+  <data name="MyWorkoutsAll" xml:space="preserve"><value>All</value></data>
+  <data name="MyWorkoutsFavorites" xml:space="preserve"><value>Favourites</value></data>
+  <data name="MyWorkoutsSeveral" xml:space="preserve"><value>Several</value></data>
+  <data name="MyWorkoutsLastDone" xml:space="preserve"><value>Last: {0} · {1}</value></data>
+  <data name="MyWorkoutsNeverDone" xml:space="preserve"><value>Not done yet</value></data>
+  <data name="MyWorkoutsEmpty" xml:space="preserve"><value>Nothing saved yet. Create a workout with + and save it, or start from a template.</value></data>
+  <data name="MyWorkoutsNoMatch" xml:space="preserve"><value>No workout matches.</value></data>
+  <data name="MyWorkoutsLoadFailed" xml:space="preserve"><value>Your workouts could not be read.</value></data>
+  <data name="MyWorkoutsSwipeHint" xml:space="preserve"><value>Swipe left on a workout to delete it.</value></data>
 </root>

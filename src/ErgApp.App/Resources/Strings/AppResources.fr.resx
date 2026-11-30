@@ -278,4 +278,16 @@
   <data name="EditorEditSegment" xml:space="preserve"><value>Modifier le segment</value></data>
   <data name="EditorSaved" xml:space="preserve"><value>Enregistré dans Mes séances : {0}</value></data>
   <data name="EditorSaveFailed" xml:space="preserve"><value>Impossible d'enregistrer la séance. Réessaie.</value></data>
+  <data name="TabWorkouts" xml:space="preserve"><value>Séances</value></data>
+  <data name="MyWorkoutsTitle" xml:space="preserve"><value>Mes séances</value></data>
+  <data name="MyWorkoutsSearch" xml:space="preserve"><value>Rechercher</value></data>
+  <data name="MyWorkoutsAll" xml:space="preserve"><value>Toutes</value></data>
+  <data name="MyWorkoutsFavorites" xml:space="preserve"><value>Favoris</value></data>
+  <data name="MyWorkoutsSeveral" xml:space="preserve"><value>Plusieurs</value></data>
+  <data name="MyWorkoutsLastDone" xml:space="preserve"><value>Dernière : {0} · {1}</value></data>
+  <data name="MyWorkoutsNeverDone" xml:space="preserve"><value>Pas encore faite</value></data>
+  <data name="MyWorkoutsEmpty" xml:space="preserve"><value>Rien d'enregistré pour l'instant. Crée une séance avec + et enregistre-la, ou pars d'un modèle.</value></data>
+  <data name="MyWorkoutsNoMatch" xml:space="preserve"><value>Aucune séance ne correspond.</value></data>
+  <data name="MyWorkoutsLoadFailed" xml:space="preserve"><value>Impossible de lire tes séances.</value></data>
+  <data name="MyWorkoutsSwipeHint" xml:space="preserve"><value>Glisse une séance vers la gauche pour la supprimer.</value></data>
 </root>

@@ -332,7 +332,7 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
         return new ForTimeScoring(transitionTiming, hasTimeCap ? TimeSpan.FromMinutes(minutes) : null);
     }
 
-    private static string Describe(WorkoutPlan plan)
+    internal static string Describe(WorkoutPlan plan)
     {
         string scoring = plan.Scoring switch
         {

@@ -278,4 +278,16 @@
   <data name="EditorEditSegment" xml:space="preserve"><value>Editar tramo</value></data>
   <data name="EditorSaved" xml:space="preserve"><value>Guardado en Mis entrenos: {0}</value></data>
   <data name="EditorSaveFailed" xml:space="preserve"><value>No se ha podido guardar el entreno. Vuelve a intentarlo.</value></data>
+  <data name="TabWorkouts" xml:space="preserve"><value>Entrenos</value></data>
+  <data name="MyWorkoutsTitle" xml:space="preserve"><value>Mis entrenos</value></data>
+  <data name="MyWorkoutsSearch" xml:space="preserve"><value>Buscar</value></data>
+  <data name="MyWorkoutsAll" xml:space="preserve"><value>Todos</value></data>
+  <data name="MyWorkoutsFavorites" xml:space="preserve"><value>Favoritos</value></data>
+  <data name="MyWorkoutsSeveral" xml:space="preserve"><value>Varias</value></data>
+  <data name="MyWorkoutsLastDone" xml:space="preserve"><value>Último: {0} · {1}</value></data>
+  <data name="MyWorkoutsNeverDone" xml:space="preserve"><value>Sin hacer todavía</value></data>
+  <data name="MyWorkoutsEmpty" xml:space="preserve"><value>Aún no tienes nada guardado. Crea un entreno con + y guárdalo, o empieza desde una plantilla.</value></data>
+  <data name="MyWorkoutsNoMatch" xml:space="preserve"><value>Ningún entreno coincide.</value></data>
+  <data name="MyWorkoutsLoadFailed" xml:space="preserve"><value>No se han podido leer tus entrenos.</value></data>
+  <data name="MyWorkoutsSwipeHint" xml:space="preserve"><value>Desliza un entreno a la izquierda para eliminarlo.</value></data>
 </root>

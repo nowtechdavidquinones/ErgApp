@@ -3,7 +3,8 @@ namespace ErgApp.App.Navigation;
 public static class Routes
 {
     public const string Home = "//home";
-    public const string Train = "//train";
+    public const string Workouts = "//workouts";
+    public const string Train = "editor";
     public const string History = "//history";
     public const string Settings = "//settings";
     public const string Machines = "machines";

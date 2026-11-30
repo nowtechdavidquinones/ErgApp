@@ -6,8 +6,8 @@
     xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
     xmlns:history="clr-namespace:ErgApp.App.History"
     xmlns:home="clr-namespace:ErgApp.App.Home"
+    xmlns:mine="clr-namespace:ErgApp.App.MyWorkouts"
     xmlns:settings="clr-namespace:ErgApp.App.Settings"
-    xmlns:workout="clr-namespace:ErgApp.App.Workout"
     Title="Thre3ways">
 
     <TabBar>
@@ -17,10 +17,10 @@
             ContentTemplate="{DataTemplate home:HomePage}"
             Route="home" />
         <ShellContent
-            Title="{x:Static strings:AppResources.TabTrain}"
+            Title="{x:Static strings:AppResources.TabWorkouts}"
             Icon="tab_train.png"
-            ContentTemplate="{DataTemplate workout:WorkoutEditorPage}"
-            Route="train" />
+            ContentTemplate="{DataTemplate mine:MyWorkoutsPage}"
+            Route="workouts" />
         <ShellContent
             Title="{x:Static strings:AppResources.TabHistory}"
             Icon="tab_history.png"

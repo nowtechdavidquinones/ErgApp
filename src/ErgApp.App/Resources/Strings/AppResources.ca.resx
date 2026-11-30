@@ -278,4 +278,16 @@
   <data name="EditorEditSegment" xml:space="preserve"><value>Editar tram</value></data>
   <data name="EditorSaved" xml:space="preserve"><value>Desat a Els meus entrenaments: {0}</value></data>
   <data name="EditorSaveFailed" xml:space="preserve"><value>No s'ha pogut desar l'entrenament. Torna-ho a provar.</value></data>
+  <data name="TabWorkouts" xml:space="preserve"><value>Entrenaments</value></data>
+  <data name="MyWorkoutsTitle" xml:space="preserve"><value>Els meus entrenaments</value></data>
+  <data name="MyWorkoutsSearch" xml:space="preserve"><value>Cercar</value></data>
+  <data name="MyWorkoutsAll" xml:space="preserve"><value>Tots</value></data>
+  <data name="MyWorkoutsFavorites" xml:space="preserve"><value>Preferits</value></data>
+  <data name="MyWorkoutsSeveral" xml:space="preserve"><value>Diverses</value></data>
+  <data name="MyWorkoutsLastDone" xml:space="preserve"><value>Últim: {0} · {1}</value></data>
+  <data name="MyWorkoutsNeverDone" xml:space="preserve"><value>Encara sense fer</value></data>
+  <data name="MyWorkoutsEmpty" xml:space="preserve"><value>Encara no tens res desat. Crea un entrenament amb + i desa'l, o comença des d'una plantilla.</value></data>
+  <data name="MyWorkoutsNoMatch" xml:space="preserve"><value>Cap entrenament coincideix.</value></data>
+  <data name="MyWorkoutsLoadFailed" xml:space="preserve"><value>No s'han pogut llegir els teus entrenaments.</value></data>
+  <data name="MyWorkoutsSwipeHint" xml:space="preserve"><value>Llisca un entrenament cap a l'esquerra per eliminar-lo.</value></data>
 </root>

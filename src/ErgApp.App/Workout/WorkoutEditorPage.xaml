@@ -7,11 +7,14 @@
              x:Class="ErgApp.App.Workout.WorkoutEditorPage"
              x:DataType="workout:WorkoutViewModel"
              Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
              Title="{Binding EditorTitle}">
 
     <Grid RowDefinitions="Auto,*,Auto">
         <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Padding="8,10,12,4">
-            <BoxView Grid.Column="0" WidthRequest="44" HeightRequest="44" Color="Transparent" />
+            <Button Grid.Column="0" Text="‹" FontSize="30" Padding="0" WidthRequest="44" HeightRequest="44" BackgroundColor="Transparent" BorderWidth="0"
+                    TextColor="{AppThemeBinding Light={StaticResource Thre3Black}, Dark={StaticResource White}}"
+                    Command="{Binding BackCommand}" SemanticProperties.Description="{x:Static strings:AppResources.Back}" />
             <Label Grid.Column="1" Text="{Binding EditorTitle}" FontFamily="BarlowSemiBold" FontSize="18" HorizontalOptions="Center" VerticalOptions="Center" />
             <Button Grid.Column="2" Text="{x:Static strings:AppResources.Save}" FontFamily="BarlowSemiBold" FontSize="16" Padding="12,0" HeightRequest="44" BackgroundColor="Transparent" BorderWidth="0"
                     TextColor="{StaticResource Thre3Red}" Command="{Binding SaveCommand}" />
