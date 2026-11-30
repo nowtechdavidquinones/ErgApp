@@ -15,6 +15,9 @@ public interface IWorkoutFeedback
     /// <summary>The countdown is over: go! A longer beep and two buzzes.</summary>
     void Go();
 
+    /// <summary>Something the athlete asked for is done, such as saving a workout: one short buzz, no sound.</summary>
+    void Confirm();
+
     /// <summary>The whole workout is over: long buzzes and a sound, unmistakable even mid-effort.</summary>
     void WorkoutEnded();
 }

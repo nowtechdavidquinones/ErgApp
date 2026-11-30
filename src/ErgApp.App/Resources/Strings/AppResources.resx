@@ -317,4 +317,5 @@
   <data name="HomeCreateWorkoutHint" xml:space="preserve"><value>Segments and machines</value></data>
   <data name="HomeMyWorkoutsHint" xml:space="preserve"><value>Saved and templates</value></data>
   <data name="HomeManualResultHint" xml:space="preserve"><value>With a photo of the PM5</value></data>
+  <data name="SavedCheck" xml:space="preserve"><value>Saved ✓</value></data>
 </root>

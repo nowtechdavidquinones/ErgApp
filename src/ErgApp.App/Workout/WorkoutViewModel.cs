@@ -104,6 +104,17 @@ public sealed partial class WorkoutViewModel : ObservableObject
     [ObservableProperty]
     public partial string EditorNotice { get; private set; }
 
+    /// <summary>The notice shows as a banner at the top of the editor; a saved one goes away by itself after a few seconds.</summary>
+    [ObservableProperty]
+    public partial bool ShowsEditorNotice { get; private set; }
+
+    [ObservableProperty]
+    public partial bool EditorNoticeIsError { get; private set; }
+
+    /// <summary>The Save button shows that the workout was saved.</summary>
+    [ObservableProperty]
+    public partial bool JustSaved { get; private set; }
+
     public bool IsNotRunning => !IsRunning;
 
     /// <summary>A blank workout in the editor.</summary>
@@ -132,6 +143,8 @@ public sealed partial class WorkoutViewModel : ObservableObject
     {
         EditorTitle = title;
         EditorNotice = string.Empty;
+        ShowsEditorNotice = false;
+        JustSaved = false;
     }
 
     [RelayCommand(CanExecute = nameof(HasPlan))]
@@ -141,14 +154,25 @@ public sealed partial class WorkoutViewModel : ObservableObject
         try
         {
             await _library.SaveAsync(plan, cancellationToken);
-            EditorTitle = AppResources.EditorEditTitle;
-            EditorNotice = Localized.Format(AppResources.EditorSaved, plan.Name);
         }
         catch (Exception exception) when (exception is not OperationCanceledException and not OutOfMemoryException)
         {
             LogSaveFailed(_logger, exception);
             EditorNotice = AppResources.EditorSaveFailed;
+            EditorNoticeIsError = true;
+            ShowsEditorNotice = true;
+            return;
         }
+
+        EditorTitle = AppResources.EditorEditTitle;
+        EditorNotice = Localized.Format(AppResources.EditorSaved, plan.Name);
+        EditorNoticeIsError = false;
+        ShowsEditorNotice = true;
+        JustSaved = true;
+        _feedback.Confirm();
+        await Task.Delay(TimeSpan.FromSeconds(3), _timeProvider, CancellationToken.None);
+        ShowsEditorNotice = false;
+        JustSaved = false;
     }
 
     [RelayCommand]
