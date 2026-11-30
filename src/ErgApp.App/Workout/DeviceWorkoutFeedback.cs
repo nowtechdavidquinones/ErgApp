@@ -25,6 +25,8 @@ public sealed partial class DeviceWorkoutFeedback(IVibration vibration, IDeviceD
 
     public void MachineReady() => _ = BuzzAsync(s_readyBuzz, times: 2);
 
+    public void Confirm() => Vibrate(s_countdownBuzz);
+
     public void CountdownStep()
     {
         WorkoutSound.PlayCountdownStep(logger);

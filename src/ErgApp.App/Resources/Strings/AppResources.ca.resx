@@ -317,4 +317,5 @@
   <data name="HomeCreateWorkoutHint" xml:space="preserve"><value>Trams i màquines</value></data>
   <data name="HomeMyWorkoutsHint" xml:space="preserve"><value>Desats i plantilles</value></data>
   <data name="HomeManualResultHint" xml:space="preserve"><value>Amb foto del PM5</value></data>
+  <data name="SavedCheck" xml:space="preserve"><value>Desat ✓</value></data>
 </root>
