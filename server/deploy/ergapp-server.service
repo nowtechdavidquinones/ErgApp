@@ -1,0 +1,29 @@
+# Runs the published server as a Linux service:
+#   dotnet publish server/src/ErgApp.Server.Api -c Release -o /opt/ergapp-server
+#   sudo cp server/deploy/ergapp-server.service /etc/systemd/system/
+#   sudo systemctl enable --now ergapp-server
+# The connection string goes in /etc/ergapp-server.env (readable only by root and the service user):
+#   Database__Provider=PostgreSql
+#   Database__ConnectionString=Host=localhost;Database=ergapp;Username=ergapp;Password=...
+[Unit]
+Description=Thre3ways server
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=notify
+User=ergapp
+WorkingDirectory=/opt/ergapp-server
+ExecStart=/usr/bin/dotnet /opt/ergapp-server/ErgApp.Server.Api.dll
+EnvironmentFile=/etc/ergapp-server.env
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=ASPNETCORE_URLS=http://127.0.0.1:8080
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

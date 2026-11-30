@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ErgApp.Server.Api/ErgApp.Server.Api.csproj" />
+    <Project Path="src/ErgApp.Server.Infrastructure/ErgApp.Server.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ErgApp.Server.Tests/ErgApp.Server.Tests.csproj" />
+  </Folder>
+</Solution>
