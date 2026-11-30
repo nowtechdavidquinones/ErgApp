@@ -258,4 +258,36 @@
   <data name="ProblemPhoto" xml:space="preserve"><value>Impossible de prendre la photo. Vérifie l'autorisation de l'appareil photo.</value></data>
   <data name="WorkoutRunningTitle" xml:space="preserve"><value>Séance en cours</value></data>
   <data name="WorkoutRunningText" xml:space="preserve"><value>Thre3ways reste connecté aux moniteurs écran verrouillé.</value></data>
+  <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Delete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Back" xml:space="preserve"><value>Retour</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Monter</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Descendre</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>Dupliquer</value></data>
+  <data name="EditorNewTitle" xml:space="preserve"><value>Nouvelle séance</value></data>
+  <data name="EditorEditTitle" xml:space="preserve"><value>Modifier la séance</value></data>
+  <data name="EditorNamePlaceholder" xml:space="preserve"><value>Nom (facultatif)</value></data>
+  <data name="EditorColumnMachine" xml:space="preserve"><value>Machine</value></data>
+  <data name="EditorColumnRest" xml:space="preserve"><value>Repos</value></data>
+  <data name="EditorJoinsPrevious" xml:space="preserve"><value>Enchaîné, sans arrêt</value></data>
+  <data name="QuickAddRow" xml:space="preserve"><value>+ Rameur 500 m</value></data>
+  <data name="QuickAddSki" xml:space="preserve"><value>+ Ski 250 m</value></data>
+  <data name="QuickAddBike" xml:space="preserve"><value>+ Vélo 1000 m</value></data>
+  <data name="QuickAddRepeat" xml:space="preserve"><value>Répéter le dernier</value></data>
+  <data name="EditorNewSegment" xml:space="preserve"><value>Nouveau segment</value></data>
+  <data name="EditorEditSegment" xml:space="preserve"><value>Modifier le segment</value></data>
+  <data name="EditorSaved" xml:space="preserve"><value>Enregistré dans Mes séances : {0}</value></data>
+  <data name="EditorSaveFailed" xml:space="preserve"><value>Impossible d'enregistrer la séance. Réessaie.</value></data>
+  <data name="TabWorkouts" xml:space="preserve"><value>Séances</value></data>
+  <data name="MyWorkoutsTitle" xml:space="preserve"><value>Mes séances</value></data>
+  <data name="MyWorkoutsSearch" xml:space="preserve"><value>Rechercher</value></data>
+  <data name="MyWorkoutsAll" xml:space="preserve"><value>Toutes</value></data>
+  <data name="MyWorkoutsFavorites" xml:space="preserve"><value>Favoris</value></data>
+  <data name="MyWorkoutsSeveral" xml:space="preserve"><value>Plusieurs</value></data>
+  <data name="MyWorkoutsLastDone" xml:space="preserve"><value>Dernière : {0} · {1}</value></data>
+  <data name="MyWorkoutsNeverDone" xml:space="preserve"><value>Pas encore faite</value></data>
+  <data name="MyWorkoutsEmpty" xml:space="preserve"><value>Rien d'enregistré pour l'instant. Crée une séance avec + et enregistre-la, ou pars d'un modèle.</value></data>
+  <data name="MyWorkoutsNoMatch" xml:space="preserve"><value>Aucune séance ne correspond.</value></data>
+  <data name="MyWorkoutsLoadFailed" xml:space="preserve"><value>Impossible de lire tes séances.</value></data>
+  <data name="MyWorkoutsSwipeHint" xml:space="preserve"><value>Glisse une séance vers la gauche pour la supprimer.</value></data>
 </root>

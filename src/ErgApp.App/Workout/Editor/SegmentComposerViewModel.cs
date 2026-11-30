@@ -74,6 +74,13 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
     [ObservableProperty]
     public partial string NotesText { get; set; }
 
+    /// <summary>The composer changes a segment already in the table instead of adding one.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAdding))]
+    public partial bool IsEditing { get; internal set; }
+
+    public bool IsAdding => !IsEditing;
+
     public bool IsMachineActivity => Activity is ActivityKind.Row or ActivityKind.Ski or ActivityKind.Bike;
 
     public bool IsOtherActivity => Activity == ActivityKind.Other;
@@ -91,6 +98,34 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
         TargetKind.Calories => "cal",
         _ => "m",
     };
+
+    /// <summary>Fills the composer with a segment of the table, to change it.</summary>
+    public void Load(WorkoutSegment segment)
+    {
+        ArgumentNullException.ThrowIfNull(segment);
+        ActivityKind activity = segment.Activity switch
+        {
+            ErgActivity { Machine: MachineType.RowErg } => ActivityKind.Row,
+            ErgActivity { Machine: MachineType.SkiErg } => ActivityKind.Ski,
+            ErgActivity { Machine: MachineType.BikeErg } => ActivityKind.Bike,
+            ManualActivity manual when manual.Name == AppResources.ActivityRun => ActivityKind.Run,
+            _ => ActivityKind.Other,
+        };
+        ChooseActivity(Activities[(int)activity]);
+        OtherName = activity == ActivityKind.Other && segment.Activity is ManualActivity other ? other.Name : string.Empty;
+        TargetKind target = segment.Target switch
+        {
+            TimeTarget => TargetKind.Time,
+            CaloriesTarget => TargetKind.Calories,
+            _ => TargetKind.Meters,
+        };
+        ChooseTarget(Targets[(int)target]);
+        AmountText = Amount(segment.Target);
+        RestText = segment.HasRest ? WorkoutFormat.Clock(segment.RestAfter) : string.Empty;
+        TargetRateText = segment.TargetStrokeRate?.ToString(CultureInfo.CurrentCulture) ?? string.Empty;
+        SplitText = segment.Split is SegmentTarget split ? Amount(split) : string.Empty;
+        NotesText = segment.Notes ?? string.Empty;
+    }
 
     public bool TryBuild([NotNullWhen(true)] out WorkoutSegment? segment, [NotNullWhen(false)] out string? problem)
     {
@@ -307,6 +342,17 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
         }
 
         return TimeSpan.TryParseExact(text, s_timeFormats, CultureInfo.InvariantCulture, out duration) && duration > TimeSpan.Zero;
+    }
+
+    private static string Amount(SegmentTarget target)
+    {
+        return target switch
+        {
+            DistanceTarget distance => distance.Distance.Meters.ToString(CultureInfo.CurrentCulture),
+            CaloriesTarget calories => calories.Calories.ToString(CultureInfo.CurrentCulture),
+            TimeTarget time => WorkoutFormat.Clock(time.Duration),
+            _ => string.Empty,
+        };
     }
 
     private static bool TryReadPositive(string text, out int value)

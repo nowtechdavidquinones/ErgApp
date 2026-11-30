@@ -258,4 +258,36 @@
   <data name="ProblemPhoto" xml:space="preserve"><value>The photo could not be taken. Check the camera permission.</value></data>
   <data name="WorkoutRunningTitle" xml:space="preserve"><value>Workout in progress</value></data>
   <data name="WorkoutRunningText" xml:space="preserve"><value>Thre3ways stays connected to the monitors with the screen locked.</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Back" xml:space="preserve"><value>Back</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="EditorNewTitle" xml:space="preserve"><value>New workout</value></data>
+  <data name="EditorEditTitle" xml:space="preserve"><value>Edit workout</value></data>
+  <data name="EditorNamePlaceholder" xml:space="preserve"><value>Name (optional)</value></data>
+  <data name="EditorColumnMachine" xml:space="preserve"><value>Machine</value></data>
+  <data name="EditorColumnRest" xml:space="preserve"><value>Rest</value></data>
+  <data name="EditorJoinsPrevious" xml:space="preserve"><value>Straight on, no stop</value></data>
+  <data name="QuickAddRow" xml:space="preserve"><value>+ Row 500 m</value></data>
+  <data name="QuickAddSki" xml:space="preserve"><value>+ Ski 250 m</value></data>
+  <data name="QuickAddBike" xml:space="preserve"><value>+ Bike 1000 m</value></data>
+  <data name="QuickAddRepeat" xml:space="preserve"><value>Repeat last</value></data>
+  <data name="EditorNewSegment" xml:space="preserve"><value>New segment</value></data>
+  <data name="EditorEditSegment" xml:space="preserve"><value>Edit segment</value></data>
+  <data name="EditorSaved" xml:space="preserve"><value>Saved in My workouts: {0}</value></data>
+  <data name="EditorSaveFailed" xml:space="preserve"><value>The workout could not be saved. Try again.</value></data>
+  <data name="TabWorkouts" xml:space="preserve"><value>Workouts</value></data>
+  <data name="MyWorkoutsTitle" xml:space="preserve"><value>My workouts</value></data>
+  <data name="MyWorkoutsSearch" xml:space="preserve"><value>Search</value></data>
+  <data name="MyWorkoutsAll" xml:space="preserve"><value>All</value></data>
+  <data name="MyWorkoutsFavorites" xml:space="preserve"><value>Favourites</value></data>
+  <data name="MyWorkoutsSeveral" xml:space="preserve"><value>Several</value></data>
+  <data name="MyWorkoutsLastDone" xml:space="preserve"><value>Last: {0} · {1}</value></data>
+  <data name="MyWorkoutsNeverDone" xml:space="preserve"><value>Not done yet</value></data>
+  <data name="MyWorkoutsEmpty" xml:space="preserve"><value>Nothing saved yet. Create a workout with + and save it, or start from a template.</value></data>
+  <data name="MyWorkoutsNoMatch" xml:space="preserve"><value>No workout matches.</value></data>
+  <data name="MyWorkoutsLoadFailed" xml:space="preserve"><value>Your workouts could not be read.</value></data>
+  <data name="MyWorkoutsSwipeHint" xml:space="preserve"><value>Swipe left on a workout to delete it.</value></data>
 </root>

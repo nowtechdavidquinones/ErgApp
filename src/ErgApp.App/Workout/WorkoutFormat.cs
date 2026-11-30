@@ -1,6 +1,7 @@
 using System.Globalization;
 
 using ErgApp.App.Resources.Strings;
+using ErgApp.Domain.Machines;
 using ErgApp.Domain.Measures;
 using ErgApp.Domain.Results;
 using ErgApp.Domain.Workouts;
@@ -86,6 +87,17 @@ public static class WorkoutFormat
     {
         TimeSpan whole = TimeSpan.FromSeconds(Math.Ceiling(Math.Max(0, time.TotalSeconds)));
         return whole.ToString(whole >= TimeSpan.FromHours(1) ? @"h\:mm\:ss" : @"m\:ss", CultureInfo.InvariantCulture);
+    }
+
+    public static string MachineName(MachineType machine)
+    {
+        return machine switch
+        {
+            MachineType.RowErg => AppResources.ActivityRow,
+            MachineType.SkiErg => AppResources.ActivitySki,
+            MachineType.BikeErg => AppResources.ActivityBike,
+            _ => machine.ToString(),
+        };
     }
 
     public static string Activity(WorkoutSegment segment)

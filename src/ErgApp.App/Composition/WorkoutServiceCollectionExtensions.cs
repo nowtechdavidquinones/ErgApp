@@ -1,4 +1,5 @@
 using ErgApp.Application.CompletedWorkouts;
+using ErgApp.Application.SavedWorkouts;
 using ErgApp.Application.Workouts;
 using ErgApp.Infrastructure.Persistence;
 
@@ -13,6 +14,8 @@ public static class WorkoutServiceCollectionExtensions
         services.AddSingleton(new SqliteDatabaseOptions(Path.Combine(FileSystem.AppDataDirectory, "ergapp.db")));
         services.AddSingleton<SqliteDatabase>();
         services.AddSingleton<ICompletedWorkoutRepository, SqliteCompletedWorkoutRepository>();
+        services.AddSingleton<ISavedWorkoutRepository, SqliteSavedWorkoutRepository>();
+        services.AddTransient<WorkoutLibrary>();
         services.AddTransient<WorkoutPreparer>();
         services.AddTransient<WorkoutRunner>();
         services.AddTransient<RunWorkout>();
