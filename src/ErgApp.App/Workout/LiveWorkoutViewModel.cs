@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Globalization;
 
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -7,6 +8,7 @@ using ErgApp.Application.Ergs;
 using ErgApp.Application.Workouts;
 using ErgApp.Domain.Machines;
 using ErgApp.Domain.Measures;
+using ErgApp.Domain.Results;
 using ErgApp.Domain.Workouts;
 
 namespace ErgApp.App.Workout;
@@ -27,12 +29,24 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
     private DateTimeOffset? _noteShownUntil;
     private PlannedSegment? _notedSegment;
     private bool _noteWaitsForStart;
+    private int _finishedPosition;
+    private int _shownRound;
     private static readonly TimeSpan s_noteTime = TimeSpan.FromSeconds(10);
 
     public LiveWorkoutViewModel()
     {
         Clear();
     }
+
+    /// <summary>Every segment of the workout (one round of an AMRAP), for the table view.</summary>
+    public ObservableCollection<LiveRowViewModel> Rows { get; } = [];
+
+    /// <summary>The athlete chose to see the whole workout as a table instead of the big figures of one segment.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsCardView))]
+    public partial bool IsTableView { get; set; }
+
+    public bool IsCardView => !IsTableView;
 
     [ObservableProperty]
     public partial string TotalTime { get; private set; }
@@ -174,7 +188,16 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         _clockStartedAt = null;
         _countdownSeconds = countdownSeconds;
         OnPropertyChanged(nameof(UsesCountdown));
+        Rows.Clear();
+        _finishedPosition = 0;
+        _shownRound = 0;
+        foreach (PlannedSegment planned in plan.OneRound)
+        {
+            Rows.Add(new LiveRowViewModel(planned.Position, planned.Segment));
+        }
+
         ShowSegment(plan.SegmentAt(1));
+        ShowRows(progress: null);
         Counter = AppResources.ConnectingMachines;
         TotalTime = WorkoutFormat.Time(TimeSpan.Zero);
     }
@@ -190,6 +213,7 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         }
 
         ShowSegment(progress.Next);
+        ShowRows(progress);
         ShowNote(progress.Next, now);
         ShowRest(now);
     }
@@ -221,6 +245,7 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
             TimeTarget when sample.ProjectedDistanceMeters is int projectedMeters => projectedMeters.ToString("N0", CultureInfo.CurrentCulture),
             _ => NoFigure,
         };
+        RowOf(_current!)?.ShowLive(sample);
         if (!_hasMovedThisSegment && (sample.ElapsedTime > TimeSpan.Zero || sample.Distance.Meters > 0))
         {
             _hasMovedThisSegment = true;
@@ -381,9 +406,57 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         ShowReadiness();
     }
 
+    /// <summary>The table follows the workout: the segment just finished gets its result, the next one is marked, and a new AMRAP round starts clean.</summary>
+    private void ShowRows(WorkoutProgress? progress)
+    {
+        if (_plan is null)
+        {
+            return;
+        }
+
+        if (progress?.LastResult is SegmentResult last && progress.CompletedSegments != _finishedPosition
+            && _plan.SegmentAt(progress.CompletedSegments) is PlannedSegment finished)
+        {
+            _finishedPosition = progress.CompletedSegments;
+            if (RoundOf(finished) == _shownRound)
+            {
+                RowOf(finished)?.Finish(last);
+            }
+        }
+
+        if (_current is null)
+        {
+            return;
+        }
+
+        int round = RoundOf(_current);
+        if (round != _shownRound)
+        {
+            _shownRound = round;
+            foreach (LiveRowViewModel row in Rows)
+            {
+                row.Reset();
+            }
+        }
+
+        RowOf(_current)?.MakeCurrent();
+    }
+
+    /// <summary>Which pass through the table a segment is in: always the first, except in an AMRAP.</summary>
+    private int RoundOf(PlannedSegment planned) => _plan is { OneRound.Count: > 0 } plan ? (planned.Position - 1) / plan.OneRound.Count : 0;
+
+    private LiveRowViewModel? RowOf(PlannedSegment planned)
+    {
+        int index = _plan is { OneRound.Count: > 0 } plan ? (planned.Position - 1) % plan.OneRound.Count : -1;
+        return index >= 0 && index < Rows.Count ? Rows[index] : null;
+    }
+
     public void Clear()
     {
         _plan = null;
+        Rows.Clear();
+        _finishedPosition = 0;
+        _shownRound = 0;
         _current = null;
         _clockStartedAt = null;
         _readiness.Clear();

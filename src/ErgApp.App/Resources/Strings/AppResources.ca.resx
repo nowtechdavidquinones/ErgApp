@@ -290,4 +290,7 @@
   <data name="MyWorkoutsNoMatch" xml:space="preserve"><value>Cap entrenament coincideix.</value></data>
   <data name="MyWorkoutsLoadFailed" xml:space="preserve"><value>No s'han pogut llegir els teus entrenaments.</value></data>
   <data name="MyWorkoutsSwipeHint" xml:space="preserve"><value>Llisca un entrenament cap a l'esquerra per eliminar-lo.</value></data>
+  <data name="LiveCards" xml:space="preserve"><value>Targetes</value></data>
+  <data name="LiveTable" xml:space="preserve"><value>Taula</value></data>
+  <data name="LivePaceColumn" xml:space="preserve"><value>Ritme</value></data>
 </root>

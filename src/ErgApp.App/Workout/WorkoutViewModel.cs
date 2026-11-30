@@ -34,6 +34,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
     private readonly IStartSettings _startSettings;
     private readonly IWorkoutKeepAlive _keepAlive;
     private readonly WorkoutLibrary _library;
+    private readonly ILiveViewSettings _liveViewSettings;
     private readonly ILogger<WorkoutViewModel> _logger;
     private WorkoutStart? _start;
     private readonly Dictionary<MachineType, DiscoveredErg> _chosenErgs = [];
@@ -49,8 +50,10 @@ public sealed partial class WorkoutViewModel : ObservableObject
         IStartSettings startSettings,
         IWorkoutKeepAlive keepAlive,
         WorkoutLibrary library,
+        ILiveViewSettings liveViewSettings,
         ILogger<WorkoutViewModel> logger)
     {
+        _liveViewSettings = liveViewSettings;
         _library = library;
         _keepAlive = keepAlive;
         _logger = logger;
@@ -151,6 +154,18 @@ public sealed partial class WorkoutViewModel : ObservableObject
     [RelayCommand]
     private Task BackAsync() => _navigator.GoToAsync("..");
 
+    [RelayCommand]
+    private void ShowTable() => ChooseLiveView(table: true);
+
+    [RelayCommand]
+    private void ShowCards() => ChooseLiveView(table: false);
+
+    private void ChooseLiveView(bool table)
+    {
+        Live.IsTableView = table;
+        _liveViewSettings.Choose(table);
+    }
+
     [RelayCommand(CanExecute = nameof(HasPlan))]
     private Task GoToMachinesAsync() => _navigator.GoToAsync(Routes.Machines);
 
@@ -228,6 +243,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         }
 
         Live.Start(plan, countdown);
+        Live.IsTableView = _liveViewSettings.PrefersTable;
         IsRunning = true;
         _feedback.KeepScreenOn(true);
         _keepAlive.Hold();
