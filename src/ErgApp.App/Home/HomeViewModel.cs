@@ -91,11 +91,15 @@ public sealed partial class HomeViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private Task CreateWorkoutAsync() => _navigator.GoToAsync(Routes.Train);
+    private Task CreateWorkoutAsync()
+    {
+        _session.NewWorkout();
+        return _navigator.GoToAsync(Routes.Train);
+    }
 
     private Task UseTemplateAsync(WorkoutTemplate template)
     {
-        _session.LoadPlan(template.Plan);
+        _session.StartFrom(template.Plan);
         return _navigator.GoToAsync(Routes.Train);
     }
 }

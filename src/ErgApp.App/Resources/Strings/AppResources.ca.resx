@@ -258,4 +258,24 @@
   <data name="ProblemPhoto" xml:space="preserve"><value>No s'ha pogut fer la foto. Revisa el permís de la càmera.</value></data>
   <data name="WorkoutRunningTitle" xml:space="preserve"><value>Entrenament en marxa</value></data>
   <data name="WorkoutRunningText" xml:space="preserve"><value>Thre3ways segueix connectat als monitors amb la pantalla bloquejada.</value></data>
+  <data name="Save" xml:space="preserve"><value>Desar</value></data>
+  <data name="Delete" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="Back" xml:space="preserve"><value>Tornar</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Pujar</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Baixar</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>Duplicar</value></data>
+  <data name="EditorNewTitle" xml:space="preserve"><value>Nou entrenament</value></data>
+  <data name="EditorEditTitle" xml:space="preserve"><value>Editar entrenament</value></data>
+  <data name="EditorNamePlaceholder" xml:space="preserve"><value>Nom (opcional)</value></data>
+  <data name="EditorColumnMachine" xml:space="preserve"><value>Màquina</value></data>
+  <data name="EditorColumnRest" xml:space="preserve"><value>Desc.</value></data>
+  <data name="EditorJoinsPrevious" xml:space="preserve"><value>Seguit, sense parar</value></data>
+  <data name="QuickAddRow" xml:space="preserve"><value>+ Rem 500 m</value></data>
+  <data name="QuickAddSki" xml:space="preserve"><value>+ Ski 250 m</value></data>
+  <data name="QuickAddBike" xml:space="preserve"><value>+ Bici 1000 m</value></data>
+  <data name="QuickAddRepeat" xml:space="preserve"><value>Repetir l'últim</value></data>
+  <data name="EditorNewSegment" xml:space="preserve"><value>Nou tram</value></data>
+  <data name="EditorEditSegment" xml:space="preserve"><value>Editar tram</value></data>
+  <data name="EditorSaved" xml:space="preserve"><value>Desat a Els meus entrenaments: {0}</value></data>
+  <data name="EditorSaveFailed" xml:space="preserve"><value>No s'ha pogut desar l'entrenament. Torna-ho a provar.</value></data>
 </root>

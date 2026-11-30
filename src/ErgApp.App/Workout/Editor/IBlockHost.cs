@@ -10,6 +10,8 @@ internal interface IBlockHost
 
     void StartComposing(BlockEditorViewModel block);
 
+    void StartEditing(BlockEditorViewModel block, SegmentItemViewModel item);
+
     void StopComposing();
 
     void ShowProblem(string problem);

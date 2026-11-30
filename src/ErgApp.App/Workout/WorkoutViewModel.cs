@@ -10,6 +10,7 @@ using ErgApp.App.Bluetooth;
 using ErgApp.App.Navigation;
 using ErgApp.App.Settings;
 using ErgApp.Application.Ergs;
+using ErgApp.Application.SavedWorkouts;
 using ErgApp.Application.Workouts;
 using ErgApp.Domain.Machines;
 using ErgApp.Domain.Measures;
@@ -32,6 +33,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
     private readonly IWorkoutFeedback _feedback;
     private readonly IStartSettings _startSettings;
     private readonly IWorkoutKeepAlive _keepAlive;
+    private readonly WorkoutLibrary _library;
     private readonly ILogger<WorkoutViewModel> _logger;
     private WorkoutStart? _start;
     private readonly Dictionary<MachineType, DiscoveredErg> _chosenErgs = [];
@@ -46,8 +48,10 @@ public sealed partial class WorkoutViewModel : ObservableObject
         IWorkoutFeedback feedback,
         IStartSettings startSettings,
         IWorkoutKeepAlive keepAlive,
+        WorkoutLibrary library,
         ILogger<WorkoutViewModel> logger)
     {
+        _library = library;
         _keepAlive = keepAlive;
         _logger = logger;
         _startSettings = startSettings;
@@ -62,6 +66,8 @@ public sealed partial class WorkoutViewModel : ObservableObject
         Status = AppResources.MachinesInitialStatus;
         LastResultText = string.Empty;
         ConnectionNotice = string.Empty;
+        EditorTitle = AppResources.EditorNewTitle;
+        EditorNotice = string.Empty;
     }
 
     public WorkoutEditorViewModel Editor { get; }
@@ -88,9 +94,62 @@ public sealed partial class WorkoutViewModel : ObservableObject
     [ObservableProperty]
     public partial string ConnectionNotice { get; set; }
 
+    [ObservableProperty]
+    public partial string EditorTitle { get; private set; }
+
+    /// <summary>A short note under the editor, such as that the workout was saved.</summary>
+    [ObservableProperty]
+    public partial string EditorNotice { get; private set; }
+
     public bool IsNotRunning => !IsRunning;
 
-    public void LoadPlan(WorkoutPlan plan) => Editor.Load(plan);
+    /// <summary>A blank workout in the editor.</summary>
+    public void NewWorkout()
+    {
+        Editor.New();
+        Show(AppResources.EditorNewTitle);
+    }
+
+    /// <summary>A template or an old workout as the start of a new one, which saving keeps apart from the original.</summary>
+    public void StartFrom(WorkoutPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        Editor.Load(new WorkoutPlan(WorkoutPlanId.New(), plan.Name, plan.Blocks, plan.Scoring));
+        Show(AppResources.EditorNewTitle);
+    }
+
+    /// <summary>A saved workout in the editor: saving it again replaces it.</summary>
+    public void Edit(WorkoutPlan plan)
+    {
+        Editor.Load(plan);
+        Show(AppResources.EditorEditTitle);
+    }
+
+    private void Show(string title)
+    {
+        EditorTitle = title;
+        EditorNotice = string.Empty;
+    }
+
+    [RelayCommand(CanExecute = nameof(HasPlan))]
+    private async Task SaveAsync(CancellationToken cancellationToken)
+    {
+        WorkoutPlan plan = Editor.Plan!;
+        try
+        {
+            await _library.SaveAsync(plan, cancellationToken);
+            EditorTitle = AppResources.EditorEditTitle;
+            EditorNotice = Localized.Format(AppResources.EditorSaved, plan.Name);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException and not OutOfMemoryException)
+        {
+            LogSaveFailed(_logger, exception);
+            EditorNotice = AppResources.EditorSaveFailed;
+        }
+    }
+
+    [RelayCommand]
+    private Task BackAsync() => _navigator.GoToAsync("..");
 
     [RelayCommand(CanExecute = nameof(HasPlan))]
     private Task GoToMachinesAsync() => _navigator.GoToAsync(Routes.Machines);
@@ -99,7 +158,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
     private Task FinishAsync() => _navigator.GoToAsync(Routes.Home);
 
     [RelayCommand]
-    private Task TrainAgainAsync() => _navigator.GoToAsync(Routes.Train);
+    private Task TrainAgainAsync() => _navigator.GoToAsync("../..");
 
     [RelayCommand]
     private async Task ScanAsync()
@@ -321,6 +380,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
     {
         RefreshAssignments();
         GoToMachinesCommand.NotifyCanExecuteChanged();
+        SaveCommand.NotifyCanExecuteChanged();
         StartCommand.NotifyCanExecuteChanged();
     }
 
@@ -391,6 +451,9 @@ public sealed partial class WorkoutViewModel : ObservableObject
             ? Localized.Format(AppResources.Reconnecting, string.Join(", ", _reconnectingErgs))
             : change.State == ErgConnectionState.Connected ? Localized.Format(AppResources.Reconnected, erg) : string.Empty;
     }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "The workout could not be saved.")]
+    private static partial void LogSaveFailed(ILogger logger, Exception exception);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Clock started at {StartedAt:O}.")]
     private static partial void LogClockStarted(ILogger logger, DateTimeOffset startedAt);

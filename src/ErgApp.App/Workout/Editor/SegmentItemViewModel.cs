@@ -1,10 +1,12 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using ErgApp.Domain.Machines;
 using ErgApp.Domain.Workouts;
 
 namespace ErgApp.App.Workout.Editor;
 
+/// <summary>A row of the segment table: what is done, how much, and the rest after it.</summary>
 public sealed partial class SegmentItemViewModel : ObservableObject
 {
     private readonly BlockEditorViewModel _block;
@@ -17,9 +19,30 @@ public sealed partial class SegmentItemViewModel : ObservableObject
 
     public WorkoutSegment Segment { get; }
 
-    public string Activity => WorkoutFormat.Activity(Segment);
+    /// <summary>row, ski, bike or manual: the page paints each machine its own colour.</summary>
+    public string MachineKey => Segment.Machine switch
+    {
+        MachineType.RowErg => "row",
+        MachineType.SkiErg => "ski",
+        MachineType.BikeErg => "bike",
+        _ => "manual",
+    };
 
-    public string Target => WorkoutFormat.TargetWithRest(Segment);
+    public string Badge => Segment.Machine switch
+    {
+        MachineType.RowErg => "R",
+        MachineType.SkiErg => "S",
+        MachineType.BikeErg => "B",
+        _ => "M",
+    };
+
+    public string Activity => Segment.Machine is MachineType machine ? WorkoutFormat.MachineName(machine) : WorkoutFormat.Activity(Segment);
+
+    public string Target => WorkoutFormat.Target(Segment.Target);
+
+    public string Rest => Segment.HasRest ? WorkoutFormat.Clock(Segment.RestAfter) : "—";
+
+    public bool HasRest => Segment.HasRest;
 
     public string Notes => Segment.Notes ?? string.Empty;
 
@@ -33,6 +56,13 @@ public sealed partial class SegmentItemViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool CanMoveDown { get; internal set; }
+
+    /// <summary>It follows a segment on the same machine: both go to the PM5 together and the athlete does not stop.</summary>
+    [ObservableProperty]
+    public partial bool JoinsPrevious { get; internal set; }
+
+    [RelayCommand]
+    private void Edit() => _block.Edit(this);
 
     [RelayCommand]
     private void MoveUp() => _block.Move(this, -1);

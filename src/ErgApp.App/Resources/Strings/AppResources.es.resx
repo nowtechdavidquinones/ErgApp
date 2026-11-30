@@ -258,4 +258,24 @@
   <data name="ProblemPhoto" xml:space="preserve"><value>No se ha podido hacer la foto. Revisa el permiso de la cámara.</value></data>
   <data name="WorkoutRunningTitle" xml:space="preserve"><value>Entreno en marcha</value></data>
   <data name="WorkoutRunningText" xml:space="preserve"><value>Thre3ways sigue conectado a los monitores con la pantalla bloqueada.</value></data>
+  <data name="Save" xml:space="preserve"><value>Guardar</value></data>
+  <data name="Delete" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="Back" xml:space="preserve"><value>Volver</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Subir</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Bajar</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>Duplicar</value></data>
+  <data name="EditorNewTitle" xml:space="preserve"><value>Nuevo entreno</value></data>
+  <data name="EditorEditTitle" xml:space="preserve"><value>Editar entreno</value></data>
+  <data name="EditorNamePlaceholder" xml:space="preserve"><value>Nombre (opcional)</value></data>
+  <data name="EditorColumnMachine" xml:space="preserve"><value>Máquina</value></data>
+  <data name="EditorColumnRest" xml:space="preserve"><value>Desc.</value></data>
+  <data name="EditorJoinsPrevious" xml:space="preserve"><value>Seguido, sin parar</value></data>
+  <data name="QuickAddRow" xml:space="preserve"><value>+ Remo 500 m</value></data>
+  <data name="QuickAddSki" xml:space="preserve"><value>+ Ski 250 m</value></data>
+  <data name="QuickAddBike" xml:space="preserve"><value>+ Bici 1000 m</value></data>
+  <data name="QuickAddRepeat" xml:space="preserve"><value>Repetir último</value></data>
+  <data name="EditorNewSegment" xml:space="preserve"><value>Nuevo tramo</value></data>
+  <data name="EditorEditSegment" xml:space="preserve"><value>Editar tramo</value></data>
+  <data name="EditorSaved" xml:space="preserve"><value>Guardado en Mis entrenos: {0}</value></data>
+  <data name="EditorSaveFailed" xml:space="preserve"><value>No se ha podido guardar el entreno. Vuelve a intentarlo.</value></data>
 </root>

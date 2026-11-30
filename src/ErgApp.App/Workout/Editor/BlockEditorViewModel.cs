@@ -4,6 +4,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 using ErgApp.App.Resources.Strings;
+using ErgApp.Domain.Machines;
+using ErgApp.Domain.Measures;
 using ErgApp.Domain.Workouts;
 
 namespace ErgApp.App.Workout.Editor;
@@ -11,6 +13,7 @@ namespace ErgApp.App.Workout.Editor;
 public sealed partial class BlockEditorViewModel : ObservableObject
 {
     private readonly IBlockHost _host;
+    private SegmentItemViewModel? _editing;
 
     internal BlockEditorViewModel(IBlockHost host)
     {
@@ -50,6 +53,8 @@ public sealed partial class BlockEditorViewModel : ObservableObject
 
     public bool IsEmpty => Segments.Count == 0;
 
+    public bool HasSegments => Segments.Count > 0;
+
     internal WorkoutBlock? ToBlock(bool singleRound)
     {
         return Segments.Count == 0 ? null : new WorkoutBlock(Segments.Select(item => item.Segment), singleRound ? 1 : Rounds);
@@ -77,6 +82,12 @@ public sealed partial class BlockEditorViewModel : ObservableObject
 
         Segments.Move(from, to);
         Changed();
+    }
+
+    internal void Edit(SegmentItemViewModel item)
+    {
+        _host.StartEditing(this, item);
+        _editing = item;
     }
 
     internal void Duplicate(SegmentItemViewModel item)
@@ -113,10 +124,80 @@ public sealed partial class BlockEditorViewModel : ObservableObject
     private void Remove() => _host.Remove(this);
 
     [RelayCommand]
-    private void StartComposing() => _host.StartComposing(this);
+    private void StartComposing()
+    {
+        _editing = null;
+        _host.StartComposing(this);
+    }
 
     [RelayCommand]
-    private void CancelComposing() => _host.StopComposing();
+    private void CancelComposing()
+    {
+        _editing = null;
+        _host.StopComposing();
+    }
+
+    /// <summary>The usual segments go in with one tap, and the last one can be repeated.</summary>
+    [RelayCommand]
+    private void QuickAdd(string? kind)
+    {
+        WorkoutSegment? segment = kind switch
+        {
+            "row" => new WorkoutSegment(MachineType.RowErg, new DistanceTarget(Distance.FromMeters(500))),
+            "ski" => new WorkoutSegment(MachineType.SkiErg, new DistanceTarget(Distance.FromMeters(250))),
+            "bike" => new WorkoutSegment(MachineType.BikeErg, new DistanceTarget(Distance.FromMeters(1000))),
+            "repeat" => Segments.Count > 0 ? Segments[^1].Segment : null,
+            _ => null,
+        };
+        if (segment is null)
+        {
+            return;
+        }
+
+        Segments.Add(new SegmentItemViewModel(segment, this));
+        Changed();
+    }
+
+    [RelayCommand]
+    private void MoveEditingUp()
+    {
+        if (_editing is SegmentItemViewModel item)
+        {
+            Move(item, -1);
+        }
+    }
+
+    [RelayCommand]
+    private void MoveEditingDown()
+    {
+        if (_editing is SegmentItemViewModel item)
+        {
+            Move(item, 1);
+        }
+    }
+
+    [RelayCommand]
+    private void DuplicateEditing()
+    {
+        if (_editing is SegmentItemViewModel item)
+        {
+            _editing = null;
+            _host.StopComposing();
+            Duplicate(item);
+        }
+    }
+
+    [RelayCommand]
+    private void DeleteEditing()
+    {
+        if (_editing is SegmentItemViewModel item)
+        {
+            _editing = null;
+            Segments.Remove(item);
+            _host.StopComposing();
+            Changed();
+        }
+    }
 
     [RelayCommand]
     private void ConfirmSegment()
@@ -127,7 +208,18 @@ public sealed partial class BlockEditorViewModel : ObservableObject
             return;
         }
 
-        Segments.Add(new SegmentItemViewModel(segment, this));
+        SegmentItemViewModel built = new(segment, this);
+        int index = _editing is null ? -1 : Segments.IndexOf(_editing);
+        if (index >= 0)
+        {
+            Segments[index] = built;
+        }
+        else
+        {
+            Segments.Add(built);
+        }
+
+        _editing = null;
         _host.StopComposing();
         Changed();
     }
@@ -148,5 +240,6 @@ public sealed partial class BlockEditorViewModel : ObservableObject
         }
 
         OnPropertyChanged(nameof(IsEmpty));
+        OnPropertyChanged(nameof(HasSegments));
     }
 }

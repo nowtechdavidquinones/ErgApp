@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 
 using ErgApp.App.Resources.Strings;
 using ErgApp.App.Workout.Editor;
+using ErgApp.Domain.Machines;
 using ErgApp.Domain.Workouts;
 
 namespace ErgApp.App.Workout;
@@ -14,9 +15,11 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
 {
 
     private bool _isLoading;
+    private WorkoutPlanId _planId = WorkoutPlanId.New();
 
     public WorkoutEditorViewModel()
     {
+        Name = string.Empty;
         TimeCapMinutesText = string.Empty;
         CountTransitions = true;
         Problem = AppResources.EmptyPlanHint;
@@ -30,8 +33,6 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
     public ObservableCollection<BlockEditorViewModel> Blocks { get; } = [];
 
     public SegmentComposerViewModel Composer { get; } = new();
-
-    public ObservableCollection<string> Steps { get; } = [];
 
     public WorkoutPlan? Plan { get; private set; }
 
@@ -51,9 +52,9 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
     /// <summary>Intervals are about the work in each segment: there is no clock to cap.</summary>
     public bool ShowsTimeCap => !IsIntervals;
 
-    public bool HasSteps => Steps.Count > 0;
-
-    public bool ShowsAmrapRepeat => IsAmrap && HasSteps;
+    /// <summary>The workout keeps its name and id while it is edited, so saving it again replaces it and its results stay linked to it.</summary>
+    [ObservableProperty]
+    public partial string Name { get; set; }
 
     public string TimeCapPlaceholder => IsAmrap ? AppResources.TimeCapAmrap : AppResources.TimeCapOptional;
 
@@ -75,6 +76,8 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
         _isLoading = true;
         try
         {
+            _planId = plan.Id;
+            Name = plan.Name;
             Blocks.Clear();
             foreach (WorkoutBlock block in plan.Blocks)
             {
@@ -118,14 +121,23 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
 
     void IBlockHost.StartComposing(BlockEditorViewModel block)
     {
+        Composer.IsEditing = false;
         foreach (BlockEditorViewModel candidate in Blocks)
         {
             candidate.IsComposing = ReferenceEquals(candidate, block);
         }
     }
 
+    void IBlockHost.StartEditing(BlockEditorViewModel block, SegmentItemViewModel item)
+    {
+        ((IBlockHost)this).StartComposing(block);
+        Composer.Load(item.Segment);
+        Composer.IsEditing = true;
+    }
+
     void IBlockHost.StopComposing()
     {
+        Composer.IsEditing = false;
         foreach (BlockEditorViewModel block in Blocks)
         {
             block.IsComposing = false;
@@ -133,6 +145,8 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
     }
 
     void IBlockHost.ShowProblem(string problem) => Problem = problem;
+
+    partial void OnNameChanged(string value) => Rebuild();
 
     partial void OnTimeCapMinutesTextChanged(string value) => Rebuild();
 
@@ -184,11 +198,26 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
         ((IBlockHost)this).StartComposing(block);
     }
 
-    [RelayCommand]
-    private void Clear()
+    /// <summary>A blank workout, with an id of its own.</summary>
+    public void New()
     {
-        Blocks.Clear();
-        Blocks.Add(new BlockEditorViewModel(this));
+        _isLoading = true;
+        try
+        {
+            ((IBlockHost)this).StopComposing();
+            _planId = WorkoutPlanId.New();
+            Name = string.Empty;
+            Mode = ScoringMode.ForTime;
+            TimeCapMinutesText = string.Empty;
+            CountTransitions = true;
+            Blocks.Clear();
+            Blocks.Add(new BlockEditorViewModel(this));
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+
         Rebuild();
     }
 
@@ -222,18 +251,20 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
         }
 
         Overview = Plan is null ? string.Empty : Describe(Plan);
-        Steps.Clear();
-        foreach (PlannedSegment planned in Plan?.OneRound ?? [])
-        {
-            string segment = WorkoutFormat.Segment(planned.Segment);
-            int rounds = Plan!.Blocks[planned.Block - 1].Rounds;
-            string step = rounds > 1 ? Localized.Format(AppResources.StepRound, segment, planned.Round, rounds) : segment;
-            Steps.Add(Localized.Format(AppResources.StepLine, planned.Position, step));
-        }
-
-        OnPropertyChanged(nameof(HasSteps));
-        OnPropertyChanged(nameof(ShowsAmrapRepeat));
+        MarkSegmentsThatJoinThePrevious();
         PlanChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Consecutive segments on one machine go to the PM5 as one piece; the table says so.</summary>
+    private void MarkSegmentsThatJoinThePrevious()
+    {
+        MachineType? previous = null;
+        foreach (SegmentItemViewModel item in Blocks.SelectMany(block => block.Segments))
+        {
+            MachineType? machine = item.Segment.Machine;
+            item.JoinsPrevious = machine is not null && machine == previous;
+            previous = machine;
+        }
     }
 
     private WorkoutPlan BuildPlan()
@@ -245,7 +276,8 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
         }
 
         EnsureManualSegmentsCanEnd(blocks);
-        WorkoutPlan plan = new(WorkoutPlanId.New(), AppResources.PlanDefaultName, blocks, BuildScoring());
+        string name = string.IsNullOrWhiteSpace(Name) ? AppResources.PlanDefaultName : Name.Trim();
+        WorkoutPlan plan = new(_planId, name, blocks, BuildScoring());
         if (plan.Segments.Any(segment => segment.Split is not null) && (plan.IsAmrap || plan.OneRound.Count > 1))
         {
             throw new FormatException(AppResources.SplitOnlyOnItsOwn);
@@ -311,7 +343,7 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
         };
         int count = plan.OneRound.Count;
         string segments = (count == 1 ? AppResources.OneSegment : Localized.Format(AppResources.Segments, count)) + (plan.IsAmrap ? AppResources.PerRound : string.Empty);
-        string machines = string.Join(", ", plan.RequiredMachines);
+        string machines = string.Join(", ", plan.RequiredMachines.Select(WorkoutFormat.MachineName));
         return $"{scoring} · {segments} · {machines}";
     }
 }
