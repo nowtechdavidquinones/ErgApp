@@ -1,0 +1,6 @@
+# Local development database and secrets: never in the repository.
+*.db
+*.db-shm
+*.db-wal
+.env
+appsettings.*.local.json
