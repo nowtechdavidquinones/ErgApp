@@ -22,6 +22,13 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(Routes.Account, typeof(Account.AccountPage));
         Routing.RegisterRoute(Routes.Wod, typeof(Wods.WodPage));
         Routing.RegisterRoute(Routes.Challenge, typeof(Challenges.ChallengePage));
+        Routing.RegisterRoute(Routes.BoxAdmin, typeof(Admin.BoxAdminPage));
+        Routing.RegisterRoute(Routes.WodPlanner, typeof(Admin.WodPlannerPage));
+        Routing.RegisterRoute(Routes.WodEdit, typeof(Admin.WodEditPage));
+        Routing.RegisterRoute(Routes.ChallengesAdmin, typeof(Admin.ChallengesAdminPage));
+        Routing.RegisterRoute(Routes.ChallengeEdit, typeof(Admin.ChallengeEditPage));
+        Routing.RegisterRoute(Routes.Review, typeof(Admin.ReviewPage));
+        Routing.RegisterRoute(Routes.Members, typeof(Admin.MembersPage));
     }
 
     public AppShell()

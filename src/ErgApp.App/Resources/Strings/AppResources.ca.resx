@@ -455,4 +455,122 @@
   <data name="ProfileSaved" xml:space="preserve"><value>Perfil desat.</value></data>
   <data name="ProfileBadYear" xml:space="preserve"><value>Escriu l'any amb quatre xifres, p. ex. 1990.</value></data>
   <data name="ProfileRejected" xml:space="preserve"><value>El servidor no ha acceptat el perfil: revisa l'any.</value></data>
+  <data name="AdminOpen" xml:space="preserve"><value>Gestionar el box</value></data>
+  <data name="AdminTitle" xml:space="preserve"><value>Gestionar el box</value></data>
+  <data name="AdminNoRole" xml:space="preserve"><value>Aquest compte no és coach ni gestiona cap box.</value></data>
+  <data name="AdminRoleAthlete" xml:space="preserve"><value>Atleta</value></data>
+  <data name="AdminRoleCoach" xml:space="preserve"><value>Coach</value></data>
+  <data name="AdminRoleManager" xml:space="preserve"><value>Gestor</value></data>
+  <data name="AdminRoleBoth" xml:space="preserve"><value>Coach i gestor</value></data>
+  <data name="AdminCoachSection" xml:space="preserve"><value>COACH</value></data>
+  <data name="AdminCoachKicker" xml:space="preserve"><value>COACH</value></data>
+  <data name="AdminManageSection" xml:space="preserve"><value>GESTIÓ</value></data>
+  <data name="AdminPlanWods" xml:space="preserve"><value>Planificar WODs</value></data>
+  <data name="AdminChallenges" xml:space="preserve"><value>Reptes</value></data>
+  <data name="AdminReview" xml:space="preserve"><value>Revisar resultats</value></data>
+  <data name="AdminMembers" xml:space="preserve"><value>Membres</value></data>
+  <data name="AdminPendingCount" xml:space="preserve"><value>{0} resultats a mà per revisar</value></data>
+  <data name="AdminBoxName" xml:space="preserve"><value>Nom del box</value></data>
+  <data name="AdminTimeZone" xml:space="preserve"><value>Zona horària (p. ex. Europe/Madrid)</value></data>
+  <data name="AdminSaved" xml:space="preserve"><value>Desat.</value></data>
+  <data name="AdminOnlineHint" xml:space="preserve"><value>Gestionar el box necessita connexió: cada canvi va directe al servidor, que comprova qui ho pot fer.</value></data>
+  <data name="AdminOffline" xml:space="preserve"><value>Sense connexió: torna-ho a provar quan tinguis xarxa.</value></data>
+  <data name="AdminWodHasResults" xml:space="preserve"><value>Algú ja ha fet aquest WOD: només canvien el títol, les notes o un tancament més tard.</value></data>
+  <data name="AdminChallengeStarted" xml:space="preserve"><value>El repte ja ha començat: només canvien el nom, les notes i un final més tard.</value></data>
+  <data name="AdminDailyTaken" xml:space="preserve"><value>Aquest dia ja té WOD diari: posa'l com a extra o tria un altre dia.</value></data>
+  <data name="AdminBadWindow" xml:space="preserve"><value>Revisa les hores: ha de tancar després d'obrir.</value></data>
+  <data name="AdminInvalidWod" xml:space="preserve"><value>El servidor no ha acceptat el WOD ({0}).</value></data>
+  <data name="AdminInvalidChallenge" xml:space="preserve"><value>El servidor no ha acceptat el repte ({0}).</value></data>
+  <data name="AdminLastManager" xml:space="preserve"><value>El box es quedaria sense ningú que el gestioni: dona el rol a una altra persona primer.</value></data>
+  <data name="AdminAlreadyMember" xml:space="preserve"><value>Aquesta persona ja és al box.</value></data>
+  <data name="AdminInvalidEmail" xml:space="preserve"><value>Revisa el correu.</value></data>
+  <data name="AdminInvalidName" xml:space="preserve"><value>Revisa el nom.</value></data>
+  <data name="AdminForbidden" xml:space="preserve"><value>El teu rol al box no ho permet.</value></data>
+  <data name="AdminInvalidTimeZone" xml:space="preserve"><value>Zona horària desconeguda: escriu-la com Europe/Madrid.</value></data>
+  <data name="AdminInOtherBoxes" xml:space="preserve"><value>Aquest compte també és en altres boxes: només l'administrador de la plataforma en pot restablir la contrasenya.</value></data>
+  <data name="AdminNotFound" xml:space="preserve"><value>Ja no existeix: torna a carregar.</value></data>
+  <data name="AdminNotPending" xml:space="preserve"><value>Un altre coach ja l'ha revisat.</value></data>
+  <data name="AdminRejected" xml:space="preserve"><value>El servidor ha dit que no ({0}).</value></data>
+  <data name="AdminPreviousWeek" xml:space="preserve"><value>Setmana anterior</value></data>
+  <data name="AdminNextWeek" xml:space="preserve"><value>Setmana següent</value></data>
+  <data name="AdminAddWod" xml:space="preserve"><value>+ WOD</value></data>
+  <data name="AdminNoDaily" xml:space="preserve"><value>Sense WOD diari</value></data>
+  <data name="AdminPlannerHint" xml:space="preserve"><value>Toca un WOD per canviar-lo. Quan algú ja l'ha fet, només canvia el text o un tancament més tard.</value></data>
+  <data name="AdminWodTitle" xml:space="preserve"><value>WOD</value></data>
+  <data name="AdminWodName" xml:space="preserve"><value>Títol</value></data>
+  <data name="AdminWodNotes" xml:space="preserve"><value>Notes per als atletes</value></data>
+  <data name="AdminWodWorkout" xml:space="preserve"><value>ENTRENO</value></data>
+  <data name="AdminPickPlan" xml:space="preserve"><value>Tria un entreno de Els meus entrenos</value></data>
+  <data name="AdminCurrentPlan" xml:space="preserve"><value>Ara: {0}</value></data>
+  <data name="AdminWodPlanHint" xml:space="preserve"><value>Munta l'entreno a l'editor i desa'l a Els meus entrenos; aquí el tries. Els atletes no el poden canviar.</value></data>
+  <data name="AdminWodDay" xml:space="preserve"><value>DIA</value></data>
+  <data name="AdminWodKind" xml:space="preserve"><value>TIPUS</value></data>
+  <data name="AdminWodAttempts" xml:space="preserve"><value>INTENTS</value></data>
+  <data name="AdminWodWindow" xml:space="preserve"><value>OBERT</value></data>
+  <data name="AdminWindowDay" xml:space="preserve"><value>Tot el dia</value></data>
+  <data name="AdminWindowHours" xml:space="preserve"><value>Unes hores</value></data>
+  <data name="AdminWindowDayAndHalf" xml:space="preserve"><value>Dia i mig</value></data>
+  <data name="AdminWindowTwoDays" xml:space="preserve"><value>Dos dies</value></data>
+  <data name="AdminOpens" xml:space="preserve"><value>Obre</value></data>
+  <data name="AdminCloses" xml:space="preserve"><value>Tanca</value></data>
+  <data name="AdminWodFrozenHint" xml:space="preserve"><value>Un WOD diari per dia; extres, els que vulguis. «Un sol intent» compta només el primer resultat.</value></data>
+  <data name="AdminNeedTitle" xml:space="preserve"><value>Posa-li un títol al WOD.</value></data>
+  <data name="AdminDeleteWodQuestion" xml:space="preserve"><value>Esborrar aquest WOD? No es pot desfer.</value></data>
+  <data name="AdminNewChallenge" xml:space="preserve"><value>+ Nou repte</value></data>
+  <data name="AdminNoChallenges" xml:space="preserve"><value>Encara no hi ha reptes.</value></data>
+  <data name="AdminChallengeOver" xml:space="preserve"><value>Acabat</value></data>
+  <data name="AdminNoGoal" xml:space="preserve"><value>sense objectiu</value></data>
+  <data name="AdminChallengeTitle" xml:space="preserve"><value>Repte</value></data>
+  <data name="AdminChallengeName" xml:space="preserve"><value>Nom</value></data>
+  <data name="AdminPeriod" xml:space="preserve"><value>PERÍODE</value></data>
+  <data name="AdminThisWeek" xml:space="preserve"><value>Aquesta setmana</value></data>
+  <data name="AdminThisMonth" xml:space="preserve"><value>Aquest mes</value></data>
+  <data name="AdminNextSevenDays" xml:space="preserve"><value>Propers 7 dies</value></data>
+  <data name="AdminNextThirtyDays" xml:space="preserve"><value>Propers 30 dies</value></data>
+  <data name="AdminThisYear" xml:space="preserve"><value>Aquest any</value></data>
+  <data name="AdminFrom" xml:space="preserve"><value>Des de</value></data>
+  <data name="AdminTo" xml:space="preserve"><value>Fins a</value></data>
+  <data name="AdminChallengeMetric" xml:space="preserve"><value>QUÈ COMPTA</value></data>
+  <data name="AdminMetricMeters" xml:space="preserve"><value>Metres</value></data>
+  <data name="AdminMetricCalories" xml:space="preserve"><value>Calories</value></data>
+  <data name="AdminMetricTime" xml:space="preserve"><value>Temps</value></data>
+  <data name="AdminChallengeMachines" xml:space="preserve"><value>MÀQUINES</value></data>
+  <data name="AdminGoal" xml:space="preserve"><value>OBJECTIU PER ATLETA</value></data>
+  <data name="AdminGoalHint" xml:space="preserve"><value>Metres, calories o hores segons el que compti. Buit: sense objectiu, només classificació.</value></data>
+  <data name="AdminBadGoal" xml:space="preserve"><value>L'objectiu ha de ser un nombre més gran que zero.</value></data>
+  <data name="AdminChallengeFrozenHint" xml:space="preserve"><value>Quan comença només canvien el nom, les notes i un final més tard, perquè no es mogui el progrés de ningú.</value></data>
+  <data name="AdminDeleteChallengeQuestion" xml:space="preserve"><value>Esborrar aquest repte i la seva classificació? No es pot desfer.</value></data>
+  <data name="AdminReviewHint" xml:space="preserve"><value>Els resultats a mà compten quan un coach els aprova. Mira la foto del monitor si n'hi ha.</value></data>
+  <data name="AdminNothingPending" xml:space="preserve"><value>Res per revisar.</value></data>
+  <data name="AdminShowPhoto" xml:space="preserve"><value>Veure foto</value></data>
+  <data name="AdminPhotoMissing" xml:space="preserve"><value>No s'ha pogut carregar la foto.</value></data>
+  <data name="AdminOwnResult" xml:space="preserve"><value>És teu: el revisa un altre coach.</value></data>
+  <data name="AdminReviewNote" xml:space="preserve"><value>Nota (obligatòria per rebutjar)</value></data>
+  <data name="AdminApprove" xml:space="preserve"><value>Aprovar</value></data>
+  <data name="AdminReject" xml:space="preserve"><value>Rebutjar</value></data>
+  <data name="AdminRejectNeedsNote" xml:space="preserve"><value>Escriu una nota perquè l'atleta sàpiga per què.</value></data>
+  <data name="AdminYou" xml:space="preserve"><value>tu</value></data>
+  <data name="AdminAddMember" xml:space="preserve"><value>Afegir membre</value></data>
+  <data name="AdminMemberName" xml:space="preserve"><value>Nom (opcional)</value></data>
+  <data name="AdminMemberCoach" xml:space="preserve"><value>Coach</value></data>
+  <data name="AdminMemberManager" xml:space="preserve"><value>Gestiona el box</value></data>
+  <data name="AdminAddHint" xml:space="preserve"><value>Un compte nou rep una contrasenya temporal, que es mostra un sol cop aquí. Qui ja té compte només s'hi uneix.</value></data>
+  <data name="AdminExistingAccountAdded" xml:space="preserve"><value>Afegit: ja tenia compte i manté la seva contrasenya.</value></data>
+  <data name="AdminPasswordFor" xml:space="preserve"><value>Contrasenya temporal de {0}</value></data>
+  <data name="AdminPasswordHint" xml:space="preserve"><value>Només es mostra ara: dona-la en persona. En entrar l'haurà de canviar.</value></data>
+  <data name="AdminCopy" xml:space="preserve"><value>Copiar</value></data>
+  <data name="AdminPasswordDone" xml:space="preserve"><value>Fet</value></data>
+  <data name="AdminPasswordCopied" xml:space="preserve"><value>Copiada.</value></data>
+  <data name="AdminSuspended" xml:space="preserve"><value>Suspès</value></data>
+  <data name="AdminMakeCoach" xml:space="preserve"><value>Fer coach</value></data>
+  <data name="AdminTakeCoach" xml:space="preserve"><value>Treure coach</value></data>
+  <data name="AdminMakeManager" xml:space="preserve"><value>Donar gestió del box</value></data>
+  <data name="AdminTakeManager" xml:space="preserve"><value>Treure gestió</value></data>
+  <data name="AdminSuspend" xml:space="preserve"><value>Suspendre</value></data>
+  <data name="AdminReactivate" xml:space="preserve"><value>Reactivar</value></data>
+  <data name="AdminSuspendQuestion" xml:space="preserve"><value>Suspendre aquest membre? Es tanquen les seves sessions i no podrà fer servir el box fins que el reactivis.</value></data>
+  <data name="AdminResetPassword" xml:space="preserve"><value>Restablir contrasenya</value></data>
+  <data name="AdminResetQuestion" xml:space="preserve"><value>Donar una contrasenya temporal nova? L'actual i les seves sessions deixen de funcionar.</value></data>
+  <data name="AdminRemove" xml:space="preserve"><value>Treure del box</value></data>
+  <data name="AdminRemoveQuestion" xml:space="preserve"><value>Treure aquest membre del box? Els seus resultats continuen sent seus, però surt de les classificacions del box.</value></data>
 </root>

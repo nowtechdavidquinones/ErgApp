@@ -22,4 +22,18 @@ public static class Routes
     public const string Wod = "wod";
 
     public const string Challenge = "challenge";
+
+    public const string BoxAdmin = "boxadmin";
+
+    public const string WodPlanner = "wodplanner";
+
+    public const string WodEdit = "wodedit";
+
+    public const string ChallengesAdmin = "challengesadmin";
+
+    public const string ChallengeEdit = "challengeedit";
+
+    public const string Review = "review";
+
+    public const string Members = "members";
 }
