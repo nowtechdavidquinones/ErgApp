@@ -429,4 +429,30 @@
   <data name="HistoryRepeat" xml:space="preserve"><value>Refaire</value></data>
   <data name="HistorySaveAsMine" xml:space="preserve"><value>Garder comme ma séance</value></data>
   <data name="HistorySavedAsMine" xml:space="preserve"><value>« {0} » enregistrée dans Mes séances.</value></data>
+  <data name="HomeChallenges" xml:space="preserve"><value>DÉFIS</value></data>
+  <data name="ChallengeKicker" xml:space="preserve"><value>DÉFI DE LA BOX</value></data>
+  <data name="ChallengeStartsIn" xml:space="preserve"><value>{0} · commence dans {1} jours</value></data>
+  <data name="ChallengeDaysLeft" xml:space="preserve"><value>{0} · encore {1} jours</value></data>
+  <data name="ChallengeLastDay" xml:space="preserve"><value>{0} · dernier jour</value></data>
+  <data name="ChallengeNotStarted" xml:space="preserve"><value>Pas encore commencé</value></data>
+  <data name="ChallengeOfGoal" xml:space="preserve"><value>{0} sur {1}</value></data>
+  <data name="ChallengePlace" xml:space="preserve"><value>{0}e</value></data>
+  <data name="ChallengeYours" xml:space="preserve"><value>TON TOTAL</value></data>
+  <data name="ChallengeHowItCounts" xml:space="preserve"><value>Tout ce que tu partages avec ta box sur ces machines et ces jours s'additionne, WOD compris. Ce qui est fait hors réseau compte dès l'envoi.</value></data>
+  <data name="ChallengeNobodyYet" xml:space="preserve"><value>Personne n'a encore rien ajouté.</value></data>
+  <data name="ProfileTitle" xml:space="preserve"><value>PROFIL POUR LES CLASSEMENTS</value></data>
+  <data name="ProfileHint" xml:space="preserve"><value>Sert uniquement à filtrer les classements comme ceux de Concept2 (sexe, âge, poids). Chaque champ est facultatif.</value></data>
+  <data name="ProfileSex" xml:space="preserve"><value>Sexe</value></data>
+  <data name="ProfileBirthYear" xml:space="preserve"><value>Année de naissance</value></data>
+  <data name="ProfileWeight" xml:space="preserve"><value>Catégorie de poids</value></data>
+  <data name="ProfileWeightHint" xml:space="preserve"><value>Poids léger : femmes jusqu'à 61,5 kg, hommes jusqu'à 75 kg.</value></data>
+  <data name="ProfileNotSaid" xml:space="preserve"><value>Non précisé</value></data>
+  <data name="ProfileWoman" xml:space="preserve"><value>Femme</value></data>
+  <data name="ProfileMan" xml:space="preserve"><value>Homme</value></data>
+  <data name="ProfileLight" xml:space="preserve"><value>Léger</value></data>
+  <data name="ProfileHeavy" xml:space="preserve"><value>Lourd</value></data>
+  <data name="ProfileSave" xml:space="preserve"><value>Enregistrer le profil</value></data>
+  <data name="ProfileSaved" xml:space="preserve"><value>Profil enregistré.</value></data>
+  <data name="ProfileBadYear" xml:space="preserve"><value>Écris l'année sur quatre chiffres, p. ex. 1990.</value></data>
+  <data name="ProfileRejected" xml:space="preserve"><value>Le serveur n'a pas accepté le profil : vérifie l'année.</value></data>
 </root>

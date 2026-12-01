@@ -429,4 +429,30 @@
   <data name="HistoryRepeat" xml:space="preserve"><value>Repeat</value></data>
   <data name="HistorySaveAsMine" xml:space="preserve"><value>Save as mine</value></data>
   <data name="HistorySavedAsMine" xml:space="preserve"><value>«{0}» saved in My workouts.</value></data>
+  <data name="HomeChallenges" xml:space="preserve"><value>CHALLENGES</value></data>
+  <data name="ChallengeKicker" xml:space="preserve"><value>BOX CHALLENGE</value></data>
+  <data name="ChallengeStartsIn" xml:space="preserve"><value>{0} · starts in {1} days</value></data>
+  <data name="ChallengeDaysLeft" xml:space="preserve"><value>{0} · {1} days left</value></data>
+  <data name="ChallengeLastDay" xml:space="preserve"><value>{0} · last day</value></data>
+  <data name="ChallengeNotStarted" xml:space="preserve"><value>Not started yet</value></data>
+  <data name="ChallengeOfGoal" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="ChallengePlace" xml:space="preserve"><value>place {0}</value></data>
+  <data name="ChallengeYours" xml:space="preserve"><value>YOUR TOTAL</value></data>
+  <data name="ChallengeHowItCounts" xml:space="preserve"><value>Everything shared with your box on these machines and days adds up, WODs included. Workouts done without network count once they are sent.</value></data>
+  <data name="ChallengeNobodyYet" xml:space="preserve"><value>Nobody has added anything yet.</value></data>
+  <data name="ProfileTitle" xml:space="preserve"><value>PROFILE FOR RANKINGS</value></data>
+  <data name="ProfileHint" xml:space="preserve"><value>Only used to filter rankings like Concept2's (sex, age group, weight class). Each field is optional.</value></data>
+  <data name="ProfileSex" xml:space="preserve"><value>Sex</value></data>
+  <data name="ProfileBirthYear" xml:space="preserve"><value>Year of birth</value></data>
+  <data name="ProfileWeight" xml:space="preserve"><value>Weight class</value></data>
+  <data name="ProfileWeightHint" xml:space="preserve"><value>Lightweight: women up to 61.5 kg, men up to 75 kg.</value></data>
+  <data name="ProfileNotSaid" xml:space="preserve"><value>Not said</value></data>
+  <data name="ProfileWoman" xml:space="preserve"><value>Woman</value></data>
+  <data name="ProfileMan" xml:space="preserve"><value>Man</value></data>
+  <data name="ProfileLight" xml:space="preserve"><value>Lightweight</value></data>
+  <data name="ProfileHeavy" xml:space="preserve"><value>Heavyweight</value></data>
+  <data name="ProfileSave" xml:space="preserve"><value>Save profile</value></data>
+  <data name="ProfileSaved" xml:space="preserve"><value>Profile saved.</value></data>
+  <data name="ProfileBadYear" xml:space="preserve"><value>Write the year with four digits, e.g. 1990.</value></data>
+  <data name="ProfileRejected" xml:space="preserve"><value>The server did not accept the profile: check the year.</value></data>
 </root>

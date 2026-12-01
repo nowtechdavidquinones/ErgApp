@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
              xmlns:account="clr-namespace:ErgApp.App.Account"
+             xmlns:editor="clr-namespace:ErgApp.App.Workout.Editor"
              x:Class="ErgApp.App.Account.AccountPage"
              x:DataType="account:AccountViewModel"
              Title="{x:Static strings:AppResources.AccountTitle}">
@@ -69,6 +70,51 @@
                     <Button Text="{x:Static strings:AppResources.AccountSendNow}" Style="{StaticResource SecondaryButton}" Command="{Binding SendResultsCommand}" />
                     <Label Text="{x:Static strings:AppResources.AccountResultsHint}" Style="{StaticResource Hint}" FontSize="13" />
                     <Label Text="{x:Static strings:AppResources.AccountOfflineHint}" Style="{StaticResource Hint}" FontSize="13" Margin="0,6,0,0" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- The profile the rankings filter by. -->
+            <Border Style="{StaticResource Card}" IsVisible="{Binding IsSignedIn}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{x:Static strings:AppResources.ProfileTitle}" Style="{StaticResource Kicker}" />
+                    <Label Text="{x:Static strings:AppResources.ProfileHint}" Style="{StaticResource Hint}" FontSize="13" />
+                    <Label Text="{x:Static strings:AppResources.ProfileSex}" Style="{StaticResource Hint}" />
+                    <HorizontalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Sexes}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="editor:OptionViewModel">
+                                <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+                                            <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                            <Setter Property="TextColor" Value="{StaticResource White}" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </HorizontalStackLayout>
+                    <Label Text="{x:Static strings:AppResources.ProfileBirthYear}" Style="{StaticResource Hint}" />
+                    <Entry Text="{Binding BirthYearText}" Keyboard="Numeric" Placeholder="1990" />
+                    <Label Text="{x:Static strings:AppResources.ProfileWeight}" Style="{StaticResource Hint}" />
+                    <HorizontalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Weights}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="editor:OptionViewModel">
+                                <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+                                            <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                            <Setter Property="TextColor" Value="{StaticResource White}" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </HorizontalStackLayout>
+                    <Label Text="{x:Static strings:AppResources.ProfileWeightHint}" Style="{StaticResource Hint}" FontSize="12" />
+                    <Button Text="{x:Static strings:AppResources.ProfileSave}" Style="{StaticResource SecondaryButton}" Command="{Binding SaveProfileCommand}" />
+                    <Label Text="{Binding ProfileStatus}" Style="{StaticResource Hint}" />
                 </VerticalStackLayout>
             </Border>
 

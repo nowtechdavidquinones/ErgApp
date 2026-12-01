@@ -8,6 +8,7 @@ using ErgApp.App.Resources.Strings;
 using ErgApp.App.History;
 using ErgApp.App.Navigation;
 using ErgApp.App.Workout;
+using ErgApp.App.Challenges;
 using ErgApp.App.Wods;
 using ErgApp.Application.Cloud;
 using ErgApp.Application.CompletedWorkouts;
@@ -26,9 +27,22 @@ public sealed partial class HomeViewModel : ObservableObject
     private readonly TimeProvider _timeProvider;
     private readonly BoxToday _box;
     private readonly WodSelection _selection;
+    private readonly BoxChallenges _challenges;
+    private readonly ChallengeSelection _challengeSelection;
 
-    public HomeViewModel(ICompletedWorkoutRepository repository, WorkoutViewModel session, INavigator navigator, TimeProvider timeProvider, IFileSystem fileSystem, BoxToday box, WodSelection selection)
+    public HomeViewModel(
+        ICompletedWorkoutRepository repository,
+        WorkoutViewModel session,
+        INavigator navigator,
+        TimeProvider timeProvider,
+        IFileSystem fileSystem,
+        BoxToday box,
+        WodSelection selection,
+        BoxChallenges challenges,
+        ChallengeSelection challengeSelection)
     {
+        _challenges = challenges;
+        _challengeSelection = challengeSelection;
         _box = box;
         _selection = selection;
         WodsStatus = string.Empty;
@@ -60,6 +74,12 @@ public sealed partial class HomeViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool IsSignedOut { get; private set; }
+
+    /// <summary>The box's challenges that are on or coming, with the athlete's progress.</summary>
+    public ObservableCollection<ChallengeCardViewModel> Challenges { get; } = [];
+
+    [ObservableProperty]
+    public partial bool HasChallenges { get; private set; }
 
     [ObservableProperty]
     public partial string Greeting { get; private set; }
@@ -109,6 +129,35 @@ public sealed partial class HomeViewModel : ObservableObject
 
         HasWorkouts = workouts.Count > 0;
         await LoadWodsAsync(cancellationToken);
+        await LoadChallengesAsync(cancellationToken);
+    }
+
+    private async Task LoadChallengesAsync(CancellationToken cancellationToken)
+    {
+        ChallengesToday today;
+        try
+        {
+            today = await _challenges.LoadAsync(cancellationToken);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException and not OutOfMemoryException)
+        {
+            today = ChallengesToday.None;
+        }
+
+        DateOnly day = DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime);
+        Challenges.Clear();
+        foreach ((CloudChallenge challenge, CloudChallengeStanding? standing) in today.Challenges)
+        {
+            Challenges.Add(new ChallengeCardViewModel(challenge, standing, day, OpenChallengeAsync));
+        }
+
+        HasChallenges = Challenges.Count > 0;
+    }
+
+    private Task OpenChallengeAsync(CloudChallenge challenge)
+    {
+        _challengeSelection.Current = challenge;
+        return _navigator.GoToAsync(Routes.Challenge);
     }
 
     private async Task LoadWodsAsync(CancellationToken cancellationToken)
