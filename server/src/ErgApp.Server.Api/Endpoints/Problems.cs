@@ -23,6 +23,8 @@ internal static class Problems
             AccountError.RegistrationClosed => (StatusCodes.Status403Forbidden, ErrorCodes.RegistrationClosed),
             AccountError.EmailTaken => (StatusCodes.Status409Conflict, ErrorCodes.EmailTaken),
             AccountError.AlreadyMember => (StatusCodes.Status409Conflict, ErrorCodes.AlreadyMember),
+            AccountError.LastAdmin => (StatusCodes.Status409Conflict, ErrorCodes.LastAdmin),
+            AccountError.ReasonRequired => (StatusCodes.Status400BadRequest, ErrorCodes.ReasonRequired),
             _ => (StatusCodes.Status400BadRequest, "error"),
         };
         return Code(status, code, details);

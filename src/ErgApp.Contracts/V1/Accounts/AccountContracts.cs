@@ -49,4 +49,6 @@ public static class ErrorCodes
     public const string RegistrationClosed = "registration_closed";
     public const string EmailTaken = "email_taken";
     public const string AlreadyMember = "already_member";
+    public const string LastAdmin = "last_admin";
+    public const string ReasonRequired = "reason_required";
 }

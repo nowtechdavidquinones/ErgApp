@@ -19,6 +19,14 @@ internal sealed class EfAccountStore(ErgAppDbContext database) : IAccountStore
 
     public Task<bool> AnyBoxAsync(CancellationToken cancellationToken) => database.Set<Box>().AnyAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<BoxMember>> MembersOfAsync(Guid boxId, CancellationToken cancellationToken)
+    {
+        return await database.Set<Membership>()
+            .Where(membership => membership.BoxId == boxId)
+            .Join(database.Set<UserAccount>(), membership => membership.UserId, user => user.Id, (membership, user) => new BoxMember(membership, user))
+            .ToListAsync(cancellationToken);
+    }
+
     public Task<Membership?> FindMembershipAsync(Guid boxId, Guid userId, CancellationToken cancellationToken)
         => database.Set<Membership>().FirstOrDefaultAsync(membership => membership.BoxId == boxId && membership.UserId == userId, cancellationToken);
 
@@ -50,6 +58,8 @@ internal sealed class EfAccountStore(ErgAppDbContext database) : IAccountStore
     public void Add(Session session) => database.Add(session);
 
     public void Add(AuditEntry entry) => database.Add(entry);
+
+    public void Remove(Membership membership) => database.Remove(membership);
 
     public Task SaveChangesAsync(CancellationToken cancellationToken) => database.SaveChangesAsync(cancellationToken);
 }

@@ -2,6 +2,8 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 
 using ErgApp.Contracts.V1.Accounts;
+using ErgApp.Contracts.V1.Boxes;
+using ErgApp.Contracts.V1.Platform;
 
 namespace ErgApp.Contracts.V1;
 
@@ -17,4 +19,10 @@ namespace ErgApp.Contracts.V1;
 [JsonSerializable(typeof(AccountResponse))]
 [JsonSerializable(typeof(CreateMemberRequest))]
 [JsonSerializable(typeof(CreatedMemberResponse))]
+[JsonSerializable(typeof(BoxResponse))]
+[JsonSerializable(typeof(IReadOnlyList<MemberResponse>))]
+[JsonSerializable(typeof(RenameBoxRequest))]
+[JsonSerializable(typeof(ChangeRoleRequest))]
+[JsonSerializable(typeof(PlatformAccountResponse))]
+[JsonSerializable(typeof(PlatformActionRequest))]
 public sealed partial class ContractsJsonContext : JsonSerializerContext;

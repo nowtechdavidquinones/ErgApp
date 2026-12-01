@@ -82,6 +82,8 @@ internal static class ServerHosting
             Predicate = check => check.Tags.Contains(PersistenceServiceCollectionExtensions.ReadinessTag),
         }).DisableRateLimiting().AllowAnonymous();
         app.MapAccountEndpoints();
+        app.MapBoxEndpoints();
+        app.MapPlatformEndpoints();
 
         return app;
     }

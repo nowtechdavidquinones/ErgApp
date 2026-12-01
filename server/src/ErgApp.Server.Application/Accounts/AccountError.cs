@@ -22,4 +22,10 @@ public enum AccountError
     RegistrationClosed,
     EmailTaken,
     AlreadyMember,
+
+    /// <summary>The box would be left without an admin.</summary>
+    LastAdmin,
+
+    /// <summary>A platform admin's action needs a reason for the audit.</summary>
+    ReasonRequired,
 }

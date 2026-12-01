@@ -98,7 +98,7 @@ internal static class AccountEndpoints
         return Results.Ok(new TokensResponse(signedIn.AccessToken, signedIn.AccessTokenExpiresAt, signedIn.RefreshToken, signedIn.SessionId, signedIn.MustChangePassword));
     }
 
-    private static IResult Done(Outcome<bool> outcome) => outcome.Succeeded ? Results.NoContent() : Problems.For(outcome.Error!.Value);
+    internal static IResult Done(Outcome<bool> outcome) => outcome.Succeeded ? Results.NoContent() : Problems.For(outcome.Error!.Value);
 }
 
 internal static class RoleNames
