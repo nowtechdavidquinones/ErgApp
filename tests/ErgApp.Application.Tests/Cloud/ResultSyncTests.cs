@@ -1,0 +1,212 @@
+using ErgApp.Application.Cloud;
+using ErgApp.Application.Tests.Fakes;
+using ErgApp.Domain.Machines;
+using ErgApp.Domain.Measures;
+using ErgApp.Domain.Results;
+using ErgApp.Domain.Workouts;
+
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Time.Testing;
+
+namespace ErgApp.Application.Tests.Cloud;
+
+public sealed class ResultSyncTests : IDisposable
+{
+    private static readonly Guid s_box = Guid.NewGuid();
+
+    private readonly FakeTimeProvider _clock = new(new DateTimeOffset(2026, 12, 1, 18, 0, 0, TimeSpan.Zero));
+    private readonly FakeCompletedWorkoutRepository _workouts = new();
+    private readonly MemoryLog _log = new();
+    private readonly FakeResults _results = new();
+    private readonly SessionStore _store = new();
+    private readonly CloudConnection _cloud;
+    private readonly ResultSync _sync;
+
+    public ResultSyncTests()
+    {
+        _cloud = new CloudConnection(new NoRefresh(), _store, new CloudOptions("Pixel"), _clock, NullLogger<CloudConnection>.Instance);
+        _sync = new ResultSync(_cloud, _workouts, _log, _results, new Photos(), _clock, NullLogger<ResultSync>.Instance);
+    }
+
+    [Fact]
+    public async Task WithoutASession_NothingLeavesThePhone_AndEverythingWaits()
+    {
+        await _workouts.SaveAsync(Row(_clock.GetUtcNow()), CancellationToken.None);
+
+        SyncReport report = await _sync.SyncAsync(CancellationToken.None);
+
+        Assert.Equal(new SyncReport(0, 1, 0, CloudProblem.NotSignedIn), report);
+        Assert.Empty(_results.Sent);
+    }
+
+    [Fact]
+    public async Task ResultsSinceSigningIn_GoToTheBox_OlderOnesGoUpPrivate_AndNothingGoesTwice()
+    {
+        CompletedWorkout before = Row(_clock.GetUtcNow().AddDays(-3));
+        SignedIn();
+        CompletedWorkout after = Row(_clock.GetUtcNow().AddMinutes(5));
+        await _workouts.SaveAsync(before, CancellationToken.None);
+        await _workouts.SaveAsync(after, CancellationToken.None);
+
+        SyncReport first = await _sync.SyncAsync(CancellationToken.None);
+        SyncReport second = await _sync.SyncAsync(CancellationToken.None);
+
+        Assert.Equal([(before.Id, (Guid?)null), (after.Id, s_box)], _results.Sent);
+        Assert.Equal(new SyncReport(2, 0, 0, CloudProblem.None), first);
+        Assert.Equal(first, second);
+    }
+
+    [Fact]
+    public async Task WithoutNetwork_ItWaits_ALittleLongerEachTime()
+    {
+        SignedIn();
+        CompletedWorkout workout = Row(_clock.GetUtcNow());
+        await _workouts.SaveAsync(workout, CancellationToken.None);
+        _results.Failure = new CloudApiException(CloudFailure.Unreachable, null, "Sin red.");
+
+        SyncReport offline = await _sync.SyncAsync(CancellationToken.None);
+        await _sync.SyncAsync(CancellationToken.None);
+        int triedRightAway = _results.Tries;
+        _clock.Advance(TimeSpan.FromMinutes(1));
+        _results.Failure = null;
+        SyncReport back = await _sync.SyncAsync(CancellationToken.None);
+
+        Assert.Equal(CloudProblem.Unreachable, offline.Problem);
+        Assert.Equal(1, triedRightAway);
+        Assert.Equal(new SyncReport(1, 0, 0, CloudProblem.None), back);
+    }
+
+    [Fact]
+    public async Task WhatTheServerRefusesForGood_IsMarkedWithWhy_AndNotSentAgain()
+    {
+        SignedIn();
+        CompletedWorkout workout = Row(_clock.GetUtcNow());
+        await _workouts.SaveAsync(workout, CancellationToken.None);
+        _results.Failure = new CloudApiException(CloudFailure.Rejected, "invalid_result", "No.", details: ["impossible_pace"]);
+
+        SyncReport report = await _sync.SyncAsync(CancellationToken.None);
+        await _sync.SyncAsync(CancellationToken.None);
+
+        Assert.Equal(new SyncReport(0, 0, 1, CloudProblem.None), report);
+        Assert.Equal("invalid_result:impossible_pace", (await _log.ListAsync(CancellationToken.None))[workout.Id].Problem);
+        Assert.Equal(1, _results.Tries);
+    }
+
+    [Fact]
+    public async Task WhenTheBoxNoLongerTakesIt_ItGoesUpPrivate()
+    {
+        SignedIn();
+        CompletedWorkout workout = Row(_clock.GetUtcNow().AddMinutes(1));
+        await _workouts.SaveAsync(workout, CancellationToken.None);
+        _results.RefuseBox = true;
+
+        SyncReport report = await _sync.SyncAsync(CancellationToken.None);
+
+        Assert.Equal(1, report.Uploaded);
+        Assert.Equal((workout.Id, (Guid?)null), Assert.Single(_results.Sent));
+    }
+
+    public void Dispose()
+    {
+        _sync.Dispose();
+        _cloud.Dispose();
+    }
+
+    private void SignedIn() => _store.Session = new CloudSession(
+        new Uri("https://box.thre3ways.com/"),
+        new CloudTokens("access", _clock.GetUtcNow().AddHours(1), "refresh", Guid.NewGuid(), false),
+        new CloudAccount(Guid.NewGuid(), "ana@box.com", "Ana", [new CloudBox(s_box, "Thre3ways", false, false, false)]))
+    {
+        LinkedAt = _clock.GetUtcNow(),
+    };
+
+    private static CompletedWorkout Row(DateTimeOffset startedAt)
+    {
+        WorkoutSegment segment = new(MachineType.RowErg, new DistanceTarget(Distance.FromMeters(500)));
+        WorkoutPlan plan = new(WorkoutPlanId.New(), "500 m", [new WorkoutBlock([segment], rounds: 1)], new ForTimeScoring(TransitionTiming.Included));
+        SegmentMeasurement measurement = new(Distance.FromMeters(500), TimeSpan.FromSeconds(100), 30, 28, 250, null);
+        return new CompletedWorkout(CompletedWorkoutId.New(), plan, [new SegmentResult(segment, startedAt, measurement)], startedAt);
+    }
+
+    private sealed class FakeResults : ICloudResults
+    {
+        public List<(CompletedWorkoutId Id, Guid? Box)> Sent { get; } = [];
+
+        public CloudApiException? Failure { get; set; }
+
+        public bool RefuseBox { get; set; }
+
+        public int Tries { get; private set; }
+
+        public Task UploadAsync(Uri server, string accessToken, CompletedWorkout workout, Guid? boxId, CancellationToken cancellationToken)
+        {
+            Tries++;
+            if (Failure is not null)
+            {
+                throw Failure;
+            }
+
+            if (RefuseBox && boxId is not null)
+            {
+                throw new CloudApiException(CloudFailure.Rejected, "suspended_in_box", "No.");
+            }
+
+            Sent.Add((workout.Id, boxId));
+            return Task.CompletedTask;
+        }
+
+        public Task UploadPhotoAsync(Uri server, string accessToken, CompletedWorkoutId workoutId, Stream photo, string contentType, CancellationToken cancellationToken)
+            => Task.CompletedTask;
+    }
+
+    private sealed class MemoryLog : IResultUploadLog
+    {
+        private readonly Dictionary<CompletedWorkoutId, ResultUpload> _uploads = [];
+
+        public Task<IReadOnlyDictionary<CompletedWorkoutId, ResultUpload>> ListAsync(CancellationToken cancellationToken)
+            => Task.FromResult<IReadOnlyDictionary<CompletedWorkoutId, ResultUpload>>(new Dictionary<CompletedWorkoutId, ResultUpload>(_uploads));
+
+        public Task SaveAsync(ResultUpload upload, CancellationToken cancellationToken)
+        {
+            _uploads[upload.WorkoutId] = upload;
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class SessionStore : ICloudSessionStore
+    {
+        public CloudSession? Session { get; set; }
+
+        public Task<CloudSession?> LoadAsync(CancellationToken cancellationToken) => Task.FromResult(Session);
+
+        public Task SaveAsync(CloudSession session, CancellationToken cancellationToken)
+        {
+            Session = session;
+            return Task.CompletedTask;
+        }
+
+        public Task ClearAsync(CancellationToken cancellationToken)
+        {
+            Session = null;
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class NoRefresh : ICloudApi
+    {
+        public Task<CloudTokens> SignInAsync(Uri server, string email, string password, string device, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<CloudTokens> RefreshAsync(Uri server, string refreshToken, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<CloudAccount> MeAsync(Uri server, string accessToken, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<CloudTokens> ChangePasswordAsync(Uri server, string accessToken, string currentPassword, string newPassword, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task SignOutAsync(Uri server, string accessToken, CancellationToken cancellationToken) => throw new NotSupportedException();
+    }
+
+    private sealed class Photos : IResultPhotoFiles
+    {
+        public Stream? Open(string fileName) => null;
+    }
+}

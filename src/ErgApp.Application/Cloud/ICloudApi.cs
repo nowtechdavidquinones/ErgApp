@@ -42,17 +42,21 @@ public sealed class CloudApiException : Exception
     {
     }
 
-    public CloudApiException(CloudFailure failure, string? code, string message, Exception? innerException = null)
+    public CloudApiException(CloudFailure failure, string? code, string message, Exception? innerException = null, IReadOnlyList<string>? details = null)
         : base(message, innerException)
     {
         Failure = failure;
         Code = code;
+        Details = details ?? [];
     }
 
     public CloudFailure Failure { get; }
 
     /// <summary>The server's stable code (<c>invalid_credentials</c>, <c>blocked</c>…), when it gave one.</summary>
     public string? Code { get; }
+
+    /// <summary>What exactly was wrong, when the server says (<c>impossible_pace</c>, <c>wod_closed</c>…).</summary>
+    public IReadOnlyList<string> Details { get; } = [];
 }
 
 /// <summary>Where the session lives on the phone: secure storage, never a plain file.</summary>

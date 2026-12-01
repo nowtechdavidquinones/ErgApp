@@ -1,0 +1,196 @@
+using ErgApp.Application.CompletedWorkouts;
+using ErgApp.Domain.Results;
+
+using Microsoft.Extensions.Logging;
+
+namespace ErgApp.Application.Cloud;
+
+/// <summary>How a round of sending went: what is up, what waits, what the server refused, and why it stopped.</summary>
+public sealed record SyncReport(int Uploaded, int Pending, int Rejected, CloudProblem Problem);
+
+/// <summary>
+/// Sends the phone's finished workouts to the server, oldest first, whenever it is asked (after a workout, when the
+/// network comes back, when the app opens). Workouts are always saved on the phone first; this never blocks or loses
+/// them. Without network it waits and tries again later, a little later each time. What the server refuses for good
+/// (impossible values, for instance) is marked with the reason and not sent again. Results done since the phone signed
+/// in are shared with the athlete's box; older ones go up private.
+/// </summary>
+public sealed partial class ResultSync(
+    CloudConnection cloud,
+    ICompletedWorkoutRepository workouts,
+    IResultUploadLog log,
+    ICloudResults results,
+    IResultPhotoFiles photos,
+    TimeProvider timeProvider,
+    ILogger<ResultSync> logger) : IDisposable
+{
+    private static readonly TimeSpan[] s_backoff =
+    [
+        TimeSpan.FromMinutes(1),
+        TimeSpan.FromMinutes(5),
+        TimeSpan.FromMinutes(15),
+        TimeSpan.FromHours(1),
+        TimeSpan.FromHours(6),
+    ];
+
+    private static readonly string[] s_boxRefusals = ["forbidden", "box_suspended", "suspended_in_box"];
+
+    private readonly SemaphoreSlim _running = new(1, 1);
+
+    /// <summary>Raised after a round that changed anything.</summary>
+    public event EventHandler? Changed;
+
+    public async Task<SyncReport> SyncAsync(CancellationToken cancellationToken)
+    {
+        await _running.WaitAsync(cancellationToken);
+        try
+        {
+            return await RoundAsync(cancellationToken);
+        }
+        finally
+        {
+            _running.Release();
+        }
+    }
+
+    public void Dispose() => _running.Dispose();
+
+    private static string ProblemOf(CloudApiException exception)
+        => exception.Details.Count > 0 ? $"{exception.Code}:{string.Join(',', exception.Details)}" : exception.Code ?? "rejected";
+
+    private async Task<SyncReport> RoundAsync(CancellationToken cancellationToken)
+    {
+        Dictionary<CompletedWorkoutId, ResultUpload> uploads = new(await log.ListAsync(cancellationToken));
+        IReadOnlyList<CompletedWorkout> all = await workouts.ListAsync(cancellationToken);
+        CloudSession? session = await cloud.ReadySessionAsync(cancellationToken);
+        if (session is null)
+        {
+            return Report(all, uploads, CloudProblem.NotSignedIn);
+        }
+
+        Guid? box = session.Account!.Boxes.FirstOrDefault(candidate => !candidate.IsSuspended)?.BoxId;
+        DateTimeOffset now = timeProvider.GetUtcNow();
+        bool changed = false;
+        CloudProblem stopped = CloudProblem.None;
+        foreach (CompletedWorkout workout in all.OrderBy(workout => workout.StartedAt))
+        {
+            ResultUpload upload = uploads.GetValueOrDefault(workout.Id) ?? new ResultUpload(workout.Id, UploadState.Pending);
+            bool needsResult = upload.State == UploadState.Pending;
+            bool needsPhoto = upload.State == UploadState.Uploaded && upload.PhotoPending;
+            if ((!needsResult && !needsPhoto) || upload.NextAttemptAt > now)
+            {
+                continue;
+            }
+
+            try
+            {
+                if (needsResult)
+                {
+                    upload = await SendResultAsync(workout, workout.StartedAt >= session.LinkedAt ? box : null, now, cancellationToken);
+                }
+
+                if (upload.PhotoPending)
+                {
+                    upload = await SendPhotoAsync(workout, upload, cancellationToken);
+                }
+            }
+            catch (CloudSignedOutException signedOut)
+            {
+                stopped = signedOut.Reason;
+                break;
+            }
+            catch (CloudApiException exception) when (exception.Failure == CloudFailure.Unreachable)
+            {
+                // No network or no server: everything waits for the next round.
+                upload = upload with { Attempts = upload.Attempts + 1, NextAttemptAt = now + s_backoff[Math.Min(upload.Attempts, s_backoff.Length - 1)] };
+                await log.SaveAsync(upload, cancellationToken);
+                uploads[workout.Id] = upload;
+                stopped = CloudProblem.Unreachable;
+                changed = true;
+                break;
+            }
+
+            await log.SaveAsync(upload, cancellationToken);
+            uploads[workout.Id] = upload;
+            changed = true;
+        }
+
+        if (changed)
+        {
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        return Report(all, uploads, stopped);
+    }
+
+    private async Task<ResultUpload> SendResultAsync(CompletedWorkout workout, Guid? box, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        bool hasPhoto = workout.IsManualEntry && !string.IsNullOrEmpty(workout.PhotoFileName);
+        try
+        {
+            await cloud.CallAsync((server, token, call) => SendAsync(server, token, workout, box, call), cancellationToken);
+        }
+        catch (CloudApiException refused) when (refused.Failure == CloudFailure.Rejected && box is not null && s_boxRefusals.Contains(refused.Code))
+        {
+            // The box no longer takes it (suspended, no longer a member): it still goes up, private.
+            LogSentPrivate(logger, workout.Id.Value, refused.Code);
+            await cloud.CallAsync((server, token, call) => SendAsync(server, token, workout, null, call), cancellationToken);
+        }
+        catch (CloudApiException refused) when (refused.Failure == CloudFailure.Rejected)
+        {
+            LogRefused(logger, workout.Id.Value, refused.Code, string.Join(',', refused.Details));
+            return new ResultUpload(workout.Id, UploadState.Rejected, Problem: ProblemOf(refused));
+        }
+
+        return new ResultUpload(workout.Id, UploadState.Uploaded, UploadedAt: now, PhotoPending: hasPhoto);
+    }
+
+    private async Task<ResultUpload> SendPhotoAsync(CompletedWorkout workout, ResultUpload upload, CancellationToken cancellationToken)
+    {
+        Stream? photo = photos.Open(workout.PhotoFileName!);
+        if (photo is null)
+        {
+            return upload with { PhotoPending = false };
+        }
+
+        await using (photo)
+        {
+            try
+            {
+                await cloud.CallAsync(
+                    async (server, token, call) =>
+                    {
+                        photo.Position = 0;
+                        await results.UploadPhotoAsync(server, token, workout.Id, photo, "image/jpeg", call);
+                        return true;
+                    },
+                    cancellationToken);
+            }
+            catch (CloudApiException refused) when (refused.Failure == CloudFailure.Rejected)
+            {
+                LogRefused(logger, workout.Id.Value, refused.Code, "photo");
+            }
+        }
+
+        return upload with { PhotoPending = false };
+    }
+
+    private async Task<bool> SendAsync(Uri server, string token, CompletedWorkout workout, Guid? box, CancellationToken cancellationToken)
+    {
+        await results.UploadAsync(server, token, workout, box, cancellationToken);
+        return true;
+    }
+
+    private static SyncReport Report(IReadOnlyList<CompletedWorkout> all, Dictionary<CompletedWorkoutId, ResultUpload> uploads, CloudProblem problem)
+    {
+        int uploaded = all.Count(workout => uploads.GetValueOrDefault(workout.Id)?.State == UploadState.Uploaded);
+        int rejected = all.Count(workout => uploads.GetValueOrDefault(workout.Id)?.State == UploadState.Rejected);
+        return new SyncReport(uploaded, all.Count - uploaded - rejected, rejected, problem);
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The server refused result {ResultId}: {Code} {Details}. It stays on the phone.")]
+    private static partial void LogRefused(ILogger logger, Guid resultId, string? code, string details);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "The box refused result {ResultId} ({Code}); it went up private.")]
+    private static partial void LogSentPrivate(ILogger logger, Guid resultId, string? code);
+}

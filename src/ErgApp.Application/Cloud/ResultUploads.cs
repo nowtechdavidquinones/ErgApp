@@ -1,0 +1,47 @@
+using ErgApp.Domain.Results;
+
+namespace ErgApp.Application.Cloud;
+
+public enum UploadState
+{
+    /// <summary>Not on the server yet: it goes up as soon as there is a session and network.</summary>
+    Pending,
+
+    Uploaded,
+
+    /// <summary>The server said no for a reason that will not change by trying again; it stays on the phone.</summary>
+    Rejected,
+}
+
+/// <summary>Where a finished workout stands with the server. The workout itself never leaves the phone's storage.</summary>
+public sealed record ResultUpload(
+    CompletedWorkoutId WorkoutId,
+    UploadState State,
+    int Attempts = 0,
+    DateTimeOffset? NextAttemptAt = null,
+    string? Problem = null,
+    DateTimeOffset? UploadedAt = null,
+    bool PhotoPending = false);
+
+/// <summary>The phone's record of what went up, kept next to the workouts.</summary>
+public interface IResultUploadLog
+{
+    Task<IReadOnlyDictionary<CompletedWorkoutId, ResultUpload>> ListAsync(CancellationToken cancellationToken);
+
+    Task SaveAsync(ResultUpload upload, CancellationToken cancellationToken);
+}
+
+/// <summary>Sends results to the server. Sending one again is harmless: the server keeps it by its id.</summary>
+public interface ICloudResults
+{
+    Task UploadAsync(Uri server, string accessToken, CompletedWorkout workout, Guid? boxId, CancellationToken cancellationToken);
+
+    Task UploadPhotoAsync(Uri server, string accessToken, CompletedWorkoutId workoutId, Stream photo, string contentType, CancellationToken cancellationToken);
+}
+
+/// <summary>The photos of results typed in by hand, stored on the phone by file name.</summary>
+public interface IResultPhotoFiles
+{
+    /// <summary>The photo, or null if it is no longer there.</summary>
+    Stream? Open(string fileName);
+}
