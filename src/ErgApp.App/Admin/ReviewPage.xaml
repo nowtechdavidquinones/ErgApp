@@ -39,6 +39,33 @@
                     </DataTemplate>
                 </BindableLayout.ItemTemplate>
             </VerticalStackLayout>
+
+            <Label Text="{x:Static strings:AppResources.AdminFlaggedTitle}" Style="{StaticResource SectionTitle}" Margin="0,12,0,0" IsVisible="{Binding HasFlagged}" />
+            <Label Text="{x:Static strings:AppResources.AdminFlaggedHint}" Style="{StaticResource Hint}" FontSize="13" IsVisible="{Binding HasFlagged}" />
+            <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Flagged}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="admin:FlaggedResultViewModel">
+                        <Border Style="{StaticResource Card}">
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="{Binding Athlete}" Style="{StaticResource Kicker}" />
+                                <Label Text="{Binding Name}" Style="{StaticResource Figure}" FontSize="20" />
+                                <Label Text="{Binding ResultText}" FontFamily="BarlowSemiBold" />
+                                <Label Text="{Binding WhenText}" Style="{StaticResource Hint}" FontSize="13" />
+                                <Label Text="{Binding Reasons}" TextColor="{StaticResource Thre3Red}" FontSize="14" />
+                                <Label Text="{x:Static strings:AppResources.AdminOwnResult}" Style="{StaticResource Hint}" IsVisible="{Binding IsMine}" />
+                                <VerticalStackLayout Spacing="6" IsVisible="{Binding CanDecide}">
+                                    <Entry Text="{Binding NoteText}" Placeholder="{x:Static strings:AppResources.AdminReviewNote}" />
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                        <Button Grid.Column="0" Text="{x:Static strings:AppResources.AdminResultValid}" Style="{StaticResource ActionButton}" Command="{Binding ValidCommand}" />
+                                        <Button Grid.Column="1" Text="{x:Static strings:AppResources.AdminDisqualify}" Style="{StaticResource SecondaryButton}" Command="{Binding DisqualifyCommand}" />
+                                    </Grid>
+                                </VerticalStackLayout>
+                                <Label Text="{Binding Status}" Style="{StaticResource Alert}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

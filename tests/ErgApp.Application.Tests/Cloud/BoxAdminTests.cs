@@ -126,6 +126,10 @@ public sealed class BoxAdminTests : IDisposable
 
         public Task ReviewAsync(Uri server, string accessToken, Guid boxId, Guid resultId, bool approve, string? note, CancellationToken cancellationToken) => throw new NotSupportedException();
 
+        public Task<IReadOnlyList<CloudFlaggedResult>> FlaggedAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task JudgeAsync(Uri server, string accessToken, Guid boxId, Guid resultId, bool valid, string? note, CancellationToken cancellationToken) => throw new NotSupportedException();
+
         public Task<byte[]?> PhotoAsync(Uri server, string accessToken, Guid resultId, CancellationToken cancellationToken) => throw new NotSupportedException();
     }
 }

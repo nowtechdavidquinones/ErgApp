@@ -56,6 +56,7 @@ public sealed class ResultSyncTests : IDisposable
         Assert.Equal([(before.Id, (Guid?)null), (after.Id, s_box)], _results.Sent);
         Assert.Equal(new SyncReport(2, 0, 0, CloudProblem.None), first);
         Assert.Equal(first, second);
+        Assert.Equal([_store.Session!.Tokens.SessionId], _results.KeySentFor);
     }
 
     [Fact]
@@ -285,6 +286,20 @@ public sealed class ResultSyncTests : IDisposable
         public Task LikeAsync(Uri server, string accessToken, Guid resultId, bool liked, CancellationToken cancellationToken) => Task.CompletedTask;
 
         public List<(CompletedWorkoutId Id, bool Hidden)> HiddenSent { get; } = [];
+
+        public List<Guid> KeySentFor { get; } = [];
+
+        public Task RegisterDeviceKeyAsync(Uri server, string accessToken, Guid sessionId, CancellationToken cancellationToken)
+        {
+            if (Failure is { Failure: CloudFailure.Unreachable })
+            {
+                Tries++;
+                throw Failure;
+            }
+
+            KeySentFor.Add(sessionId);
+            return Task.CompletedTask;
+        }
 
         public List<(bool Scaled, bool Hidden)> Flags { get; } = [];
 

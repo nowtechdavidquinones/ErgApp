@@ -748,4 +748,16 @@
   <data name="NoticeJustNow" xml:space="preserve"><value>ara</value></data>
   <data name="NoticeMinutesAgo" xml:space="preserve"><value>{0} min</value></data>
   <data name="NoticeHoursAgo" xml:space="preserve"><value>{0} h</value></data>
+  <data name="AdminFlaggedTitle" xml:space="preserve"><value>Resultats marcats</value></data>
+  <data name="AdminFlaggedHint" xml:space="preserve"><value>Llegits del monitor, però alguna cosa no quadra. Continuen comptant fins que decideixis: vàlid, o fora de les classificacions amb una nota per a l'atleta.</value></data>
+  <data name="AdminResultValid" xml:space="preserve"><value>És vàlid</value></data>
+  <data name="AdminDisqualify" xml:space="preserve"><value>Desqualificar</value></data>
+  <data name="SuspicionWattsPace" xml:space="preserve"><value>Pocs watts per a aquest ritme</value></data>
+  <data name="SuspicionRecordPace" xml:space="preserve"><value>Més ràpid que el rècord mundial</value></data>
+  <data name="SuspicionStrokes" xml:space="preserve"><value>Més palades de les que permet el ritme</value></data>
+  <data name="SuspicionStrokeLength" xml:space="preserve"><value>Massa metres per palada</value></data>
+  <data name="SuspicionMaximumWatts" xml:space="preserve"><value>Watts màxims per sota de la mitjana</value></data>
+  <data name="SuspicionHeartRate" xml:space="preserve"><value>Pols màxim per sota de la mitjana</value></data>
+  <data name="SuspicionUnsigned" xml:space="preserve"><value>Enviat sense la signatura del mòbil amb què va entrar</value></data>
+  <data name="SuspicionBadSignature" xml:space="preserve"><value>La signatura del mòbil no quadra amb el resultat</value></data>
 </root>

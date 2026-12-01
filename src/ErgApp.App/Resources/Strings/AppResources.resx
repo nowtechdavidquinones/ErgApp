@@ -748,4 +748,16 @@
   <data name="NoticeJustNow" xml:space="preserve"><value>now</value></data>
   <data name="NoticeMinutesAgo" xml:space="preserve"><value>{0} min</value></data>
   <data name="NoticeHoursAgo" xml:space="preserve"><value>{0} h</value></data>
+  <data name="AdminFlaggedTitle" xml:space="preserve"><value>Flagged results</value></data>
+  <data name="AdminFlaggedHint" xml:space="preserve"><value>Read from the monitor but something doesn't add up. They still count until you decide: valid, or out of the rankings with a note for the athlete.</value></data>
+  <data name="AdminResultValid" xml:space="preserve"><value>It's valid</value></data>
+  <data name="AdminDisqualify" xml:space="preserve"><value>Disqualify</value></data>
+  <data name="SuspicionWattsPace" xml:space="preserve"><value>Too few watts for that pace</value></data>
+  <data name="SuspicionRecordPace" xml:space="preserve"><value>Faster than the world record</value></data>
+  <data name="SuspicionStrokes" xml:space="preserve"><value>More strokes than the rate allows</value></data>
+  <data name="SuspicionStrokeLength" xml:space="preserve"><value>Too many metres per stroke</value></data>
+  <data name="SuspicionMaximumWatts" xml:space="preserve"><value>Maximum watts below the average</value></data>
+  <data name="SuspicionHeartRate" xml:space="preserve"><value>Maximum heart rate below the average</value></data>
+  <data name="SuspicionUnsigned" xml:space="preserve"><value>Sent without the signature of the phone that signed in</value></data>
+  <data name="SuspicionBadSignature" xml:space="preserve"><value>The phone's signature doesn't match the result</value></data>
 </root>

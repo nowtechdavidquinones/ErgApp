@@ -47,6 +47,12 @@ public interface ICloudResults
     /// <summary>A page of the account's results, newest first, rebuilt as workouts; the next page starts before <c>Next</c>.</summary>
     Task<CloudHistoryPage> HistoryPageAsync(Uri server, string accessToken, DateTimeOffset? before, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Gives the server this phone's public key for the session, once, so the results it sends from now on come signed.
+    /// Does nothing when it already has it, or when this app does not sign.
+    /// </summary>
+    Task RegisterDeviceKeyAsync(Uri server, string accessToken, Guid sessionId, CancellationToken cancellationToken);
+
     /// <summary>Keeps one of the athlete's results out of every ranking, or shows it again.</summary>
     Task HideAsync(Uri server, string accessToken, CompletedWorkoutId workoutId, bool hidden, CancellationToken cancellationToken);
 

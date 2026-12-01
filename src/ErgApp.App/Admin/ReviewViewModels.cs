@@ -32,6 +32,12 @@ public sealed partial class ReviewViewModel : ObservableObject
 
     public ObservableCollection<PendingResultViewModel> Results { get; } = [];
 
+    /// <summary>Results read from the monitor that looked wrong: the coach says they are fine or takes them out of the rankings.</summary>
+    public ObservableCollection<FlaggedResultViewModel> Flagged { get; } = [];
+
+    [ObservableProperty]
+    public partial bool HasFlagged { get; private set; }
+
     [ObservableProperty]
     public partial string Status { get; private set; }
 
@@ -55,6 +61,29 @@ public sealed partial class ReviewViewModel : ObservableObject
         }
 
         Status = pending.Succeeded ? (Results.Count == 0 ? AppResources.AdminNothingPending : string.Empty) : AdminText.Of(pending);
+
+        CloudReply<IReadOnlyList<CloudFlaggedResult>> flagged = await _admin.RunAsync((api, server, token, call) => api.FlaggedAsync(server, token, box.BoxId, call), cancellationToken);
+        Flagged.Clear();
+        foreach (CloudFlaggedResult result in (flagged.Value ?? []).OrderBy(result => result.StartedAt))
+        {
+            Flagged.Add(new FlaggedResultViewModel(result, result.UserId == me, this));
+        }
+
+        HasFlagged = Flagged.Count > 0;
+    }
+
+    internal async Task<string?> JudgeAsync(FlaggedResultViewModel row, bool valid, string? note, CancellationToken cancellationToken)
+    {
+        Guid boxId = _selection.BoxId;
+        CloudReply<bool> judged = await _admin.RunAsync((api, server, token, call) => api.JudgeAsync(server, token, boxId, row.Id, valid, note, call), cancellationToken);
+        if (!judged.Succeeded)
+        {
+            return AdminText.Of(judged);
+        }
+
+        Flagged.Remove(row);
+        HasFlagged = Flagged.Count > 0;
+        return null;
     }
 
     internal async Task<string?> DecideAsync(PendingResultViewModel row, bool approve, string? note, CancellationToken cancellationToken)
@@ -154,6 +183,81 @@ public sealed partial class PendingResultViewModel : ObservableObject
         }
 
         Status = await _review.DecideAsync(this, approve: false, Note(), cancellationToken) ?? string.Empty;
+    }
+
+    private string? Note() => string.IsNullOrWhiteSpace(NoteText) ? null : NoteText.Trim();
+}
+
+/// <summary>A result that looked wrong, and why, in words.</summary>
+public sealed partial class FlaggedResultViewModel : ObservableObject
+{
+    private readonly ReviewViewModel _review;
+
+    public FlaggedResultViewModel(CloudFlaggedResult result, bool isMine, ReviewViewModel review)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        _review = review;
+        Id = result.Id;
+        Athlete = isMine ? AppResources.AdminYou : result.DisplayName;
+        Name = result.Name;
+        WhenText = result.StartedAt.ToLocalTime().ToString("ddd d MMM · HH:mm", CultureInfo.CurrentCulture);
+        ResultText = $"{WorkoutFormat.Time(result.TotalTime)} · {result.TotalMeters.ToString("N0", CultureInfo.CurrentCulture)} m";
+        Reasons = string.Join("\n", result.Suspicions.Select(ReasonOf));
+        IsMine = isMine;
+        NoteText = Status = string.Empty;
+    }
+
+    public Guid Id { get; }
+
+    public string Athlete { get; }
+
+    public string Name { get; }
+
+    public string WhenText { get; }
+
+    public string ResultText { get; }
+
+    /// <summary>Why it looks wrong, one line each.</summary>
+    public string Reasons { get; }
+
+    /// <summary>The coach's own result: shown, but another coach decides it.</summary>
+    public bool IsMine { get; }
+
+    public bool CanDecide => !IsMine;
+
+    [ObservableProperty]
+    public partial string NoteText { get; set; }
+
+    [ObservableProperty]
+    public partial string Status { get; private set; }
+
+    public static string ReasonOf(string code) => code switch
+    {
+        "watts_pace" => AppResources.SuspicionWattsPace,
+        "record_pace" => AppResources.SuspicionRecordPace,
+        "strokes" => AppResources.SuspicionStrokes,
+        "stroke_length" => AppResources.SuspicionStrokeLength,
+        "max_watts" => AppResources.SuspicionMaximumWatts,
+        "heart_rate" => AppResources.SuspicionHeartRate,
+        "unsigned" => AppResources.SuspicionUnsigned,
+        "bad_signature" => AppResources.SuspicionBadSignature,
+        _ => code,
+    };
+
+    [RelayCommand]
+    private async Task ValidAsync(CancellationToken cancellationToken)
+        => Status = await _review.JudgeAsync(this, valid: true, Note(), cancellationToken) ?? string.Empty;
+
+    [RelayCommand]
+    private async Task DisqualifyAsync(CancellationToken cancellationToken)
+    {
+        if (Note() is null)
+        {
+            Status = AppResources.AdminRejectNeedsNote;
+            return;
+        }
+
+        Status = await _review.JudgeAsync(this, valid: false, Note(), cancellationToken) ?? string.Empty;
     }
 
     private string? Note() => string.IsNullOrWhiteSpace(NoteText) ? null : NoteText.Trim();
