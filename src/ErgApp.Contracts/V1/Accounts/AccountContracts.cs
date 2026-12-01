@@ -17,20 +17,20 @@ public sealed record SessionResponse(Guid Id, string Device, DateTimeOffset Crea
 
 public sealed record AccountResponse(Guid Id, string Email, string DisplayName, bool MustChangePassword, bool IsPlatformAdmin, IReadOnlyList<BoxMembershipResponse> Boxes);
 
-/// <summary>A box the user belongs to; <see cref="Role"/> is <see cref="BoxRoles"/>.</summary>
-public sealed record BoxMembershipResponse(Guid BoxId, string Name, string Role);
+/// <summary>
+/// A box the user belongs to and what they can do there. Managing and coaching are two separate permissions; the
+/// user cannot use the box while they are suspended in it or the whole box is suspended.
+/// </summary>
+public sealed record BoxMembershipResponse(Guid BoxId, string Name, bool CanManage, bool IsCoach, bool IsSuspended, bool BoxIsSuspended);
 
-public sealed record CreateMemberRequest(string Email, string? DisplayName, string Role);
+/// <summary>Someone who manages the box adds a person, with the permissions they will have in it.</summary>
+public sealed record CreateMemberRequest(string Email, string? DisplayName, bool CanManage, bool IsCoach);
 
 /// <summary>The temporary password is shown once; none when the person already had an account.</summary>
 public sealed record CreatedMemberResponse(Guid UserId, string Email, string? TemporaryPassword);
 
-public static class BoxRoles
-{
-    public const string Athlete = "athlete";
-    public const string Coach = "coach";
-    public const string Admin = "admin";
-}
+/// <summary>A temporary password, shown only once; its owner must replace it at the next sign-in.</summary>
+public sealed record TemporaryPasswordResponse(string TemporaryPassword);
 
 /// <summary>The <c>code</c> of an error answer, so the app can say what went wrong in the athlete's language.</summary>
 public static class ErrorCodes
@@ -45,10 +45,12 @@ public static class ErrorCodes
     public const string WeakPassword = "weak_password";
     public const string InvalidEmail = "invalid_email";
     public const string InvalidName = "invalid_name";
-    public const string InvalidRole = "invalid_role";
     public const string RegistrationClosed = "registration_closed";
     public const string EmailTaken = "email_taken";
     public const string AlreadyMember = "already_member";
-    public const string LastAdmin = "last_admin";
+    public const string LastManager = "last_manager";
+    public const string BoxSuspended = "box_suspended";
+    public const string SuspendedInBox = "suspended_in_box";
+    public const string InOtherBoxes = "in_other_boxes";
     public const string ReasonRequired = "reason_required";
 }

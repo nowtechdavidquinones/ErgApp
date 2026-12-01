@@ -1,4 +1,5 @@
 using ErgApp.Server.Application.Accounts;
+using ErgApp.Server.Application.Boxes;
 using ErgApp.Server.Domain.Accounts;
 
 namespace ErgApp.Server.Tests.Accounts;
@@ -6,13 +7,13 @@ namespace ErgApp.Server.Tests.Accounts;
 public sealed class BoxAccountTests
 {
     [Fact]
-    public async Task AnAdmin_CreatesAnAccountWithATemporaryPasswordThatMustBeChanged()
+    public async Task AManager_CreatesAnAccountWithATemporaryPasswordThatMustBeChanged()
     {
         await using AccountsHarness harness = new();
         (Guid boxId, _) = await harness.BoxWithAdminAsync();
         Caller admin = await harness.SignedInCallerAsync("admin@box.com");
 
-        CreatedAccount created = (await Create(harness, admin, boxId, "ana@box.com", BoxRole.Athlete)).Value!;
+        CreatedAccount created = (await Create(harness, admin, boxId, "ana@box.com", BoxPermissions.None)).Value!;
         Outcome<SignedIn> anaSignsIn = await harness.SignInAsync("ana@box.com", created.TemporaryPassword!);
 
         Assert.Equal(16, created.TemporaryPassword!.Length);
@@ -21,43 +22,43 @@ public sealed class BoxAccountTests
     }
 
     [Fact]
-    public async Task AnAdmin_CannotCreateAccountsInAnotherBox()
+    public async Task AManager_CannotCreateAccountsInAnotherBox()
     {
         await using AccountsHarness harness = new();
         await harness.BoxWithAdminAsync();
         (Guid otherBox, _) = await harness.BoxWithAdminAsync("Otro box", "otro@box.com");
         Caller admin = await harness.SignedInCallerAsync("admin@box.com");
 
-        Outcome<CreatedAccount> outcome = await Create(harness, admin, otherBox, "ana@box.com", BoxRole.Athlete);
+        Outcome<CreatedAccount> outcome = await Create(harness, admin, otherBox, "ana@box.com", BoxPermissions.None);
 
         Assert.Equal(AccountError.NotFound, outcome.Error);
         Assert.Null(await harness.WithStoreAsync(store => store.FindUserByEmailAsync(EmailAddress.Create("ana@box.com"), CancellationToken.None)));
     }
 
     [Theory]
-    [InlineData(BoxRole.Athlete)]
-    [InlineData(BoxRole.Coach)]
-    public async Task OnlyAnAdmin_CreatesAccounts(BoxRole role)
+    [InlineData(BoxPermissions.None)]
+    [InlineData(BoxPermissions.Coach)]
+    public async Task OnlyAManager_CreatesAccounts(BoxPermissions permissions)
     {
         await using AccountsHarness harness = new();
         (Guid boxId, _) = await harness.BoxWithAdminAsync();
         Caller admin = await harness.SignedInCallerAsync("admin@box.com");
-        CreatedAccount member = (await Create(harness, admin, boxId, "coach@box.com", role)).Value!;
+        CreatedAccount member = (await Create(harness, admin, boxId, "coach@box.com", permissions)).Value!;
         Caller notAdmin = await harness.FirstSignInAsync("coach@box.com", member.TemporaryPassword!);
 
-        Outcome<CreatedAccount> outcome = await Create(harness, notAdmin, boxId, "ana@box.com", BoxRole.Athlete);
+        Outcome<CreatedAccount> outcome = await Create(harness, notAdmin, boxId, "ana@box.com", BoxPermissions.None);
 
         Assert.Equal(AccountError.Forbidden, outcome.Error);
     }
 
     [Fact]
-    public async Task AnAdminWithATemporaryPassword_MustChangeItFirst()
+    public async Task AManagerWithATemporaryPassword_MustChangeItFirst()
     {
         await using AccountsHarness harness = new();
-        Outcome<CreatedBox> box = await harness.RunAsync<CreateBoxWithAdmin, Outcome<CreatedBox>>(create => create.ExecuteAsync("Box", "nuevo@box.com", "Nuevo", CancellationToken.None));
+        Outcome<CreatedBox> box = await harness.RunAsync<CreateBoxWithManager, Outcome<CreatedBox>>(create => create.ExecuteAsync("Box", "nuevo@box.com", "Nuevo", null, "test", CancellationToken.None));
         Caller admin = await harness.SignedInCallerAsync("nuevo@box.com", box.Value!.TemporaryPassword!);
 
-        Outcome<CreatedAccount> outcome = await Create(harness, admin, box.Value.BoxId, "ana@box.com", BoxRole.Athlete);
+        Outcome<CreatedAccount> outcome = await Create(harness, admin, box.Value.BoxId, "ana@box.com", BoxPermissions.None);
 
         Assert.Equal(AccountError.MustChangePassword, outcome.Error);
     }
@@ -70,15 +71,15 @@ public sealed class BoxAccountTests
         (Guid secondBox, _) = await harness.BoxWithAdminAsync("Otro box", "otro@box.com");
         Caller firstAdmin = await harness.SignedInCallerAsync("admin@box.com");
         Caller secondAdmin = await harness.SignedInCallerAsync("otro@box.com");
-        CreatedAccount ana = (await Create(harness, firstAdmin, firstBox, "ana@box.com", BoxRole.Athlete)).Value!;
+        CreatedAccount ana = (await Create(harness, firstAdmin, firstBox, "ana@box.com", BoxPermissions.None)).Value!;
 
-        CreatedAccount again = (await Create(harness, secondAdmin, secondBox, "Ana@Box.com", BoxRole.Coach)).Value!;
+        CreatedAccount again = (await Create(harness, secondAdmin, secondBox, "Ana@Box.com", BoxPermissions.Coach)).Value!;
         Caller anaCaller = await harness.SignedInCallerAsync("ana@box.com", ana.TemporaryPassword!);
         AccountView view = (await harness.RunAsync<MyAccount, Outcome<AccountView>>(account => account.ExecuteAsync(anaCaller, CancellationToken.None))).Value!;
 
         Assert.Equal(ana.UserId, again.UserId);
         Assert.Null(again.TemporaryPassword);
-        Assert.Equal([(firstBox, BoxRole.Athlete), (secondBox, BoxRole.Coach)], view.Boxes.Select(box => (box.BoxId, box.Role)).OrderBy(pair => pair.Item2));
+        Assert.Equal([(firstBox, BoxPermissions.None), (secondBox, BoxPermissions.Coach)], view.Boxes.Select(box => (box.BoxId, box.Permissions)).OrderBy(pair => pair.Item2));
     }
 
     [Fact]
@@ -87,9 +88,9 @@ public sealed class BoxAccountTests
         await using AccountsHarness harness = new();
         (Guid boxId, _) = await harness.BoxWithAdminAsync();
         Caller admin = await harness.SignedInCallerAsync("admin@box.com");
-        await Create(harness, admin, boxId, "ana@box.com", BoxRole.Athlete);
+        await Create(harness, admin, boxId, "ana@box.com", BoxPermissions.None);
 
-        Assert.Equal(AccountError.AlreadyMember, (await Create(harness, admin, boxId, "ana@box.com", BoxRole.Coach)).Error);
+        Assert.Equal(AccountError.AlreadyMember, (await Create(harness, admin, boxId, "ana@box.com", BoxPermissions.Coach)).Error);
     }
 
     [Theory]
@@ -101,7 +102,7 @@ public sealed class BoxAccountTests
         (Guid boxId, _) = await harness.BoxWithAdminAsync();
         Caller admin = await harness.SignedInCallerAsync("admin@box.com");
 
-        Outcome<CreatedAccount> outcome = await harness.RunAsync<CreateBoxAccount, Outcome<CreatedAccount>>(create => create.ExecuteAsync(admin, boxId, email, name, BoxRole.Athlete, CancellationToken.None));
+        Outcome<CreatedAccount> outcome = await harness.RunAsync<CreateBoxAccount, Outcome<CreatedAccount>>(create => create.ExecuteAsync(admin, boxId, email, name, BoxPermissions.None, CancellationToken.None));
 
         Assert.Equal(expected, outcome.Error);
     }
@@ -129,6 +130,6 @@ public sealed class BoxAccountTests
         Assert.Equal(AccountError.EmailTaken, twice.Error);
     }
 
-    private static Task<Outcome<CreatedAccount>> Create(AccountsHarness harness, Caller admin, Guid boxId, string email, BoxRole role)
-        => harness.RunAsync<CreateBoxAccount, Outcome<CreatedAccount>>(create => create.ExecuteAsync(admin, boxId, email, "Ana", role, CancellationToken.None));
+    private static Task<Outcome<CreatedAccount>> Create(AccountsHarness harness, Caller admin, Guid boxId, string email, BoxPermissions permissions)
+        => harness.RunAsync<CreateBoxAccount, Outcome<CreatedAccount>>(create => create.ExecuteAsync(admin, boxId, email, "Ana", permissions, CancellationToken.None));
 }

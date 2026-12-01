@@ -6,48 +6,56 @@ using ErgApp.Server.Domain.Auditing;
 namespace ErgApp.Server.Application.Boxes;
 
 /// <summary>
-/// A box's own management: everyone in it sees the box and its members; only its admins rename it, change roles and
-/// remove people. Anyone may leave. A box never ends up without an admin.
+/// A box's own management. Every member sees the box and its members; those with the manage permission rename it,
+/// give permissions, suspend, reactivate and remove people, and reset the password of someone who is only in this box.
+/// Anyone may leave. A box never ends up without someone active who can manage it.
 /// </summary>
-public sealed class ManageBox(IAccountStore store, BoxAccess access, TimeProvider timeProvider)
+public sealed class ManageBox(
+    IAccountStore store,
+    BoxAccess access,
+    IPasswordHasher hasher,
+    ITemporaryPasswords temporaryPasswords,
+    ISessionCache cache,
+    TimeProvider timeProvider)
 {
     public async Task<Outcome<BoxView>> DetailsAsync(Caller caller, Guid boxId, CancellationToken cancellationToken)
     {
-        Outcome<Membership> mine = await access.RequireAsync(caller, boxId, BoxRole.Athlete, cancellationToken);
+        Outcome<BoxCaller> mine = await access.RequireAsync(caller, boxId, BoxPermissions.None, cancellationToken);
         if (!mine.Succeeded)
         {
             return Outcome.Fail<BoxView>(mine.Error!.Value);
         }
 
-        Box box = (await store.FindBoxAsync(boxId, cancellationToken))!;
+        Box box = mine.Value!.Box;
         IReadOnlyList<BoxMember> members = await store.MembersOfAsync(boxId, cancellationToken);
-        return Outcome.Success(new BoxView(box.Id, box.Name, mine.Value!.Role, members.Count, box.CreatedAt));
+        return Outcome.Success(new BoxView(box.Id, box.Name, mine.Value.Membership.Permissions, members.Count, box.CreatedAt));
     }
 
     public async Task<Outcome<IReadOnlyList<MemberView>>> MembersAsync(Caller caller, Guid boxId, CancellationToken cancellationToken)
     {
-        Outcome<Membership> mine = await access.RequireAsync(caller, boxId, BoxRole.Athlete, cancellationToken);
+        Outcome<BoxCaller> mine = await access.RequireAsync(caller, boxId, BoxPermissions.None, cancellationToken);
         if (!mine.Succeeded)
         {
             return Outcome.Fail<IReadOnlyList<MemberView>>(mine.Error!.Value);
         }
 
-        bool showEmails = mine.Value!.CanAtLeast(BoxRole.Admin);
+        bool showEmails = mine.Value!.Membership.Has(BoxPermissions.Manage);
         IReadOnlyList<BoxMember> members = await store.MembersOfAsync(boxId, cancellationToken);
         return Outcome.Success<IReadOnlyList<MemberView>>([.. members
-            .OrderByDescending(member => member.Membership.Role)
+            .OrderByDescending(member => member.Membership.Permissions)
             .ThenBy(member => member.User.DisplayName, StringComparer.CurrentCultureIgnoreCase)
             .Select(member => new MemberView(
                 member.User.Id,
                 member.User.DisplayName,
                 showEmails ? member.User.Email.Value : null,
-                member.Membership.Role,
+                member.Membership.Permissions,
+                member.Membership.IsSuspended,
                 member.Membership.JoinedAt))]);
     }
 
     public async Task<Outcome<bool>> RenameAsync(Caller caller, Guid boxId, string? name, CancellationToken cancellationToken)
     {
-        Outcome<Membership> mine = await access.RequireAsync(caller, boxId, BoxRole.Admin, cancellationToken);
+        Outcome<BoxCaller> mine = await access.RequireAsync(caller, boxId, BoxPermissions.Manage, cancellationToken);
         if (!mine.Succeeded)
         {
             return Outcome.Fail<bool>(mine.Error!.Value);
@@ -58,77 +66,171 @@ public sealed class ManageBox(IAccountStore store, BoxAccess access, TimeProvide
             return Outcome.Fail<bool>(AccountError.InvalidName);
         }
 
-        Box box = (await store.FindBoxAsync(boxId, cancellationToken))!;
-        box.Rename(name);
+        mine.Value!.Box.Rename(name);
         Audit(caller, boxId, "box_renamed", null);
         await store.SaveChangesAsync(cancellationToken);
         return Outcome.Success(true);
     }
 
-    public async Task<Outcome<bool>> ChangeRoleAsync(Caller caller, Guid boxId, Guid userId, BoxRole role, CancellationToken cancellationToken)
+    public async Task<Outcome<bool>> ChangePermissionsAsync(Caller caller, Guid boxId, Guid userId, BoxPermissions permissions, CancellationToken cancellationToken)
     {
-        Outcome<Membership> mine = await access.RequireAsync(caller, boxId, BoxRole.Admin, cancellationToken);
-        if (!mine.Succeeded)
+        Outcome<Membership> target = await TargetAsync(caller, boxId, userId, cancellationToken);
+        if (!target.Succeeded)
         {
-            return Outcome.Fail<bool>(mine.Error!.Value);
+            return Outcome.Fail<bool>(target.Error!.Value);
         }
 
-        if (!Enum.IsDefined(role))
+        if ((permissions & ~BoxPermissions.All) != 0)
         {
             return Outcome.Fail<bool>(AccountError.Forbidden);
         }
 
-        Membership? target = await store.FindMembershipAsync(boxId, userId, cancellationToken);
-        if (target is null)
+        Membership member = target.Value!;
+        bool losesManage = member.IsActiveManager && !permissions.HasFlag(BoxPermissions.Manage);
+        if (losesManage && await ActiveManagersAsync(boxId, cancellationToken) <= 1)
         {
-            return Outcome.Fail<bool>(AccountError.NotFound);
+            return Outcome.Fail<bool>(AccountError.LastManager);
         }
 
-        if (target.Role == BoxRole.Admin && role != BoxRole.Admin && await IsLastAdminAsync(boxId, cancellationToken))
-        {
-            return Outcome.Fail<bool>(AccountError.LastAdmin);
-        }
-
-        BoxRole before = target.Role;
-        target.ChangeRole(role);
-        Audit(caller, boxId, "role_changed", $"user {userId}: {before} -> {role}");
+        BoxPermissions before = member.Permissions;
+        member.ChangePermissions(permissions);
+        Audit(caller, boxId, "permissions_changed", $"user {userId}: {before} -> {permissions}");
         await store.SaveChangesAsync(cancellationToken);
         return Outcome.Success(true);
     }
 
-    /// <summary>An admin removes someone, or anyone leaves the box by removing themselves. Their account stays: they may belong to other boxes.</summary>
+    /// <summary>The member stays in the box with their results, but cannot use it; their other boxes are untouched.</summary>
+    public async Task<Outcome<bool>> SuspendAsync(Caller caller, Guid boxId, Guid userId, CancellationToken cancellationToken)
+    {
+        if (userId == caller?.UserId)
+        {
+            return Outcome.Fail<bool>(AccountError.Forbidden);
+        }
+
+        Outcome<Membership> target = await TargetAsync(caller!, boxId, userId, cancellationToken);
+        if (!target.Succeeded)
+        {
+            return Outcome.Fail<bool>(target.Error!.Value);
+        }
+
+        if (target.Value!.IsActiveManager && await ActiveManagersAsync(boxId, cancellationToken) <= 1)
+        {
+            return Outcome.Fail<bool>(AccountError.LastManager);
+        }
+
+        target.Value.Suspend(timeProvider.GetUtcNow());
+        Audit(caller!, boxId, "member_suspended", $"user {userId}");
+        await store.SaveChangesAsync(cancellationToken);
+        return Outcome.Success(true);
+    }
+
+    public async Task<Outcome<bool>> ReactivateAsync(Caller caller, Guid boxId, Guid userId, CancellationToken cancellationToken)
+    {
+        Outcome<Membership> target = await TargetAsync(caller, boxId, userId, cancellationToken);
+        if (!target.Succeeded)
+        {
+            return Outcome.Fail<bool>(target.Error!.Value);
+        }
+
+        target.Value!.Reactivate();
+        Audit(caller, boxId, "member_reactivated", $"user {userId}");
+        await store.SaveChangesAsync(cancellationToken);
+        return Outcome.Success(true);
+    }
+
+    /// <summary>
+    /// A temporary password for someone who lost theirs. Only for someone who is in no other box and is not a platform
+    /// admin: otherwise a box's manager could take over an account that matters elsewhere.
+    /// </summary>
+    public async Task<Outcome<string>> ResetPasswordAsync(Caller caller, Guid boxId, Guid userId, CancellationToken cancellationToken)
+    {
+        if (userId == caller?.UserId)
+        {
+            return Outcome.Fail<string>(AccountError.Forbidden);
+        }
+
+        Outcome<Membership> target = await TargetAsync(caller!, boxId, userId, cancellationToken);
+        if (!target.Succeeded)
+        {
+            return Outcome.Fail<string>(target.Error!.Value);
+        }
+
+        UserAccount user = (await store.FindUserAsync(userId, cancellationToken))!;
+        if (user.IsPlatformAdmin || (await store.MembershipsOfAsync(userId, cancellationToken)).Count > 1)
+        {
+            return Outcome.Fail<string>(AccountError.InOtherBoxes);
+        }
+
+        string temporary = temporaryPasswords.Generate();
+        DateTimeOffset now = timeProvider.GetUtcNow();
+        user.ResetPassword(hasher.Hash(temporary));
+        await MySessions.RevokeEveryAsync(store, userId, now, cancellationToken);
+        Audit(caller!, boxId, "password_reset_by_manager", $"user {userId}");
+        await store.SaveChangesAsync(cancellationToken);
+        cache.Forget(userId);
+        return Outcome.Success(temporary);
+    }
+
+    /// <summary>A manager removes someone, or anyone leaves the box by removing themselves, even while suspended. Their account stays.</summary>
     public async Task<Outcome<bool>> RemoveAsync(Caller caller, Guid boxId, Guid userId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(caller);
-        bool leaving = userId == caller.UserId;
-        Outcome<Membership> mine = await access.RequireAsync(caller, boxId, leaving ? BoxRole.Athlete : BoxRole.Admin, cancellationToken);
-        if (!mine.Succeeded)
+        Membership? target;
+        string action;
+        if (userId == caller.UserId)
         {
-            return Outcome.Fail<bool>(mine.Error!.Value);
+            target = await store.FindMembershipAsync(boxId, userId, cancellationToken);
+            UserAccount? user = target is null ? null : await store.FindUserAsync(userId, cancellationToken);
+            if (target is null || user is null)
+            {
+                return Outcome.Fail<bool>(AccountError.NotFound);
+            }
+
+            if (user.MustChangePassword)
+            {
+                return Outcome.Fail<bool>(AccountError.MustChangePassword);
+            }
+
+            action = "left_box";
+        }
+        else
+        {
+            Outcome<Membership> found = await TargetAsync(caller, boxId, userId, cancellationToken);
+            if (!found.Succeeded)
+            {
+                return Outcome.Fail<bool>(found.Error!.Value);
+            }
+
+            target = found.Value!;
+            action = "member_removed";
         }
 
-        Membership? target = leaving ? mine.Value : await store.FindMembershipAsync(boxId, userId, cancellationToken);
-        if (target is null)
+        if (target.IsActiveManager && await ActiveManagersAsync(boxId, cancellationToken) <= 1)
         {
-            return Outcome.Fail<bool>(AccountError.NotFound);
-        }
-
-        if (target.Role == BoxRole.Admin && await IsLastAdminAsync(boxId, cancellationToken))
-        {
-            return Outcome.Fail<bool>(AccountError.LastAdmin);
+            return Outcome.Fail<bool>(AccountError.LastManager);
         }
 
         store.Remove(target);
-        Audit(caller, boxId, leaving ? "left_box" : "member_removed", $"user {userId}");
+        Audit(caller, boxId, action, $"user {userId}");
         await store.SaveChangesAsync(cancellationToken);
         return Outcome.Success(true);
     }
 
-    private async Task<bool> IsLastAdminAsync(Guid boxId, CancellationToken cancellationToken)
+    /// <summary>The caller manages this box, and the person acted on is in it.</summary>
+    private async Task<Outcome<Membership>> TargetAsync(Caller caller, Guid boxId, Guid userId, CancellationToken cancellationToken)
     {
-        IReadOnlyList<BoxMember> members = await store.MembersOfAsync(boxId, cancellationToken);
-        return members.Count(member => member.Membership.Role == BoxRole.Admin) <= 1;
+        Outcome<BoxCaller> mine = await access.RequireAsync(caller, boxId, BoxPermissions.Manage, cancellationToken);
+        if (!mine.Succeeded)
+        {
+            return Outcome.Fail<Membership>(mine.Error!.Value);
+        }
+
+        Membership? target = userId == caller.UserId ? mine.Value!.Membership : await store.FindMembershipAsync(boxId, userId, cancellationToken);
+        return target is null ? Outcome.Fail<Membership>(AccountError.NotFound) : Outcome.Success(target);
     }
+
+    private async Task<int> ActiveManagersAsync(Guid boxId, CancellationToken cancellationToken)
+        => (await store.MembersOfAsync(boxId, cancellationToken)).Count(member => member.Membership.IsActiveManager);
 
     private void Audit(Caller caller, Guid boxId, string action, string? detail)
         => store.Add(AuditEntry.Record(timeProvider.GetUtcNow(), action, caller.UserId, boxId, caller.Client.IpAddress, caller.Client.Device, detail));

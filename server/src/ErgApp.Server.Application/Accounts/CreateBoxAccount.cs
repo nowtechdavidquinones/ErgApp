@@ -6,7 +6,7 @@ using ErgApp.Server.Domain.Auditing;
 namespace ErgApp.Server.Application.Accounts;
 
 /// <summary>
-/// A box admin adds someone to their own box, and only to it. Someone new gets an account with a temporary password;
+/// Someone who manages a box adds someone to their own box, and only to it. Someone new gets an account with a temporary password;
 /// someone who already has one keeps it and just joins the box.
 /// </summary>
 public sealed class CreateBoxAccount(IAccountStore store, BoxAccess access, IPasswordHasher hasher, ITemporaryPasswords temporaryPasswords, TimeProvider timeProvider)
@@ -16,17 +16,17 @@ public sealed class CreateBoxAccount(IAccountStore store, BoxAccess access, IPas
         Guid boxId,
         string? email,
         string? displayName,
-        BoxRole role,
+        BoxPermissions permissions,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(caller);
-        Outcome<Membership> admin = await access.RequireAsync(caller, boxId, BoxRole.Admin, cancellationToken);
+        Outcome<BoxCaller> admin = await access.RequireAsync(caller, boxId, BoxPermissions.Manage, cancellationToken);
         if (!admin.Succeeded)
         {
             return Outcome.Fail<CreatedAccount>(admin.Error!.Value);
         }
 
-        if (!Enum.IsDefined(role))
+        if ((permissions & ~BoxPermissions.All) != 0)
         {
             return Outcome.Fail<CreatedAccount>(AccountError.Forbidden);
         }
@@ -61,8 +61,8 @@ public sealed class CreateBoxAccount(IAccountStore store, BoxAccess access, IPas
             store.Add(member);
         }
 
-        store.Add(Membership.Join(boxId, member.Id, role, now));
-        store.Add(AuditEntry.Record(now, "member_added", caller.UserId, boxId, caller.Client.IpAddress, caller.Client.Device, $"user {member.Id} as {role}"));
+        store.Add(Membership.Join(boxId, member.Id, permissions, now));
+        store.Add(AuditEntry.Record(now, "member_added", caller.UserId, boxId, caller.Client.IpAddress, caller.Client.Device, $"user {member.Id} with {permissions}"));
         await store.SaveChangesAsync(cancellationToken);
         return Outcome.Success(new CreatedAccount(member.Id, member.Email.Value, temporaryPassword));
     }

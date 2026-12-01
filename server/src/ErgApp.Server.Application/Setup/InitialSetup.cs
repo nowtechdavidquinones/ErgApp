@@ -43,7 +43,7 @@ public sealed class InitialSetup(
                 (UserAccount admin, _) = await FindOrCreateAsync(settings.Box.Admin, $"{BootstrapOptions.Section}:Box:Admin", generated, now, cancellationToken);
                 Box box = Box.Create(settings.Box.Name, now);
                 store.Add(box);
-                store.Add(Membership.Join(box.Id, admin.Id, BoxRole.Admin, now));
+                store.Add(Membership.Join(box.Id, admin.Id, BoxPermissions.All, now));
                 store.Add(AuditEntry.Record(now, "box_created", admin.Id, box.Id, detail: "from the configuration"));
                 done.Add($"Box \"{box.Name}\" created with {admin.Email} as its admin.");
 

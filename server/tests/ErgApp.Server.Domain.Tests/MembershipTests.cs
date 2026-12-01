@@ -5,21 +5,33 @@ namespace ErgApp.Server.Domain.Tests;
 public sealed class MembershipTests
 {
     [Theory]
-    [InlineData(BoxRole.Athlete, BoxRole.Athlete, true)]
-    [InlineData(BoxRole.Athlete, BoxRole.Coach, false)]
-    [InlineData(BoxRole.Coach, BoxRole.Coach, true)]
-    [InlineData(BoxRole.Coach, BoxRole.Admin, false)]
-    [InlineData(BoxRole.Admin, BoxRole.Coach, true)]
-    public void CanAtLeast_FollowsTheOrderOfTheRoles(BoxRole role, BoxRole needed, bool expected)
+    [InlineData(BoxPermissions.None, BoxPermissions.Manage, false)]
+    [InlineData(BoxPermissions.Coach, BoxPermissions.Manage, false)]
+    [InlineData(BoxPermissions.Manage, BoxPermissions.Coach, false)]
+    [InlineData(BoxPermissions.Manage, BoxPermissions.Manage, true)]
+    [InlineData(BoxPermissions.All, BoxPermissions.Coach, true)]
+    [InlineData(BoxPermissions.Coach, BoxPermissions.None, true)]
+    public void Has_ChecksEachPermissionOnItsOwn(BoxPermissions given, BoxPermissions asked, bool expected)
     {
-        Membership membership = Membership.Join(Guid.NewGuid(), Guid.NewGuid(), role, DateTimeOffset.UnixEpoch);
-
-        Assert.Equal(expected, membership.CanAtLeast(needed));
+        Assert.Equal(expected, Membership.Join(Guid.NewGuid(), Guid.NewGuid(), given, DateTimeOffset.UnixEpoch).Has(asked));
     }
 
     [Fact]
-    public void Join_WithAnUnknownRole_Fails()
+    public void ASuspendedManager_DoesNotCountAsAnActiveOne()
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => Membership.Join(Guid.NewGuid(), Guid.NewGuid(), (BoxRole)9, DateTimeOffset.UnixEpoch));
+        Membership membership = Membership.Join(Guid.NewGuid(), Guid.NewGuid(), BoxPermissions.Manage, DateTimeOffset.UnixEpoch);
+
+        membership.Suspend(DateTimeOffset.UnixEpoch);
+
+        Assert.True(membership.IsSuspended);
+        Assert.False(membership.IsActiveManager);
+        membership.Reactivate();
+        Assert.True(membership.IsActiveManager);
+    }
+
+    [Fact]
+    public void UnknownPermissions_AreRefused()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => Membership.Join(Guid.NewGuid(), Guid.NewGuid(), (BoxPermissions)8, DateTimeOffset.UnixEpoch));
     }
 }

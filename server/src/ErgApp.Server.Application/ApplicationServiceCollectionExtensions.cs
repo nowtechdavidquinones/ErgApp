@@ -26,7 +26,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<CreateBoxAccount>();
         services.AddScoped<Register>();
         services.AddScoped<MyAccount>();
-        services.AddScoped<CreateBoxWithAdmin>();
+        services.AddScoped<CreateBoxWithManager>();
         services.AddOptions<BootstrapOptions>().Bind(configuration.GetSection(BootstrapOptions.Section));
         services.AddScoped<InitialSetup>();
         services.AddScoped<BoxAccess>();

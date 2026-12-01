@@ -3,7 +3,7 @@ using ErgApp.Server.Domain.Accounts;
 
 namespace ErgApp.Server.Application.Accounts;
 
-/// <summary>Who the caller is and the boxes they belong to, each with their role there.</summary>
+/// <summary>Who the caller is and the boxes they belong to, each with their permissions there and whether they can use it.</summary>
 public sealed class MyAccount(IAccountStore store)
 {
     public async Task<Outcome<AccountView>> ExecuteAsync(Caller caller, CancellationToken cancellationToken)
@@ -23,10 +23,15 @@ public sealed class MyAccount(IAccountStore store)
             user.MustChangePassword,
             user.IsPlatformAdmin,
             [.. memberships.OrderBy(membership => membership.Box.Name, StringComparer.CurrentCulture)
-                .Select(membership => new BoxMembershipView(membership.Box.Id, membership.Box.Name, membership.Membership.Role))]));
+                .Select(membership => new BoxMembershipView(
+                    membership.Box.Id,
+                    membership.Box.Name,
+                    membership.Membership.Permissions,
+                    membership.Membership.IsSuspended,
+                    membership.Box.IsSuspended))]));
     }
 }
 
 public sealed record AccountView(Guid Id, string Email, string DisplayName, bool MustChangePassword, bool IsPlatformAdmin, IReadOnlyList<BoxMembershipView> Boxes);
 
-public sealed record BoxMembershipView(Guid BoxId, string Name, BoxRole Role);
+public sealed record BoxMembershipView(Guid BoxId, string Name, BoxPermissions Permissions, bool IsSuspended, bool BoxIsSuspended);

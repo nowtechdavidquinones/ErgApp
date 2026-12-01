@@ -18,9 +18,18 @@ public sealed class Box
 
     public DateTimeOffset CreatedAt { get; private set; }
 
+    /// <summary>Set by the platform admin: nobody in the box can use it until it is reactivated.</summary>
+    public DateTimeOffset? SuspendedAt { get; private set; }
+
+    public bool IsSuspended => SuspendedAt is not null;
+
     public static Box Create(string name, DateTimeOffset now) => new(Guid.NewGuid(), CleanName(name), now);
 
     public void Rename(string name) => Name = CleanName(name);
+
+    public void Suspend(DateTimeOffset now) => SuspendedAt ??= now;
+
+    public void Reactivate() => SuspendedAt = null;
 
     private static string CleanName(string name)
     {

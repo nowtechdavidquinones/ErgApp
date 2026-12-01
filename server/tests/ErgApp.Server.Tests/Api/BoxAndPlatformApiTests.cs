@@ -41,12 +41,12 @@ public sealed class BoxAndPlatformApiTests
     }
 
     [Fact]
-    public async Task TheBoxEndpoints_DoNotExistForAnotherBoxsAdmin()
+    public async Task TheBoxEndpoints_DoNotExistForAnotherBoxsManager()
     {
         using ServerFactory server = new();
         (Guid boxId, TokensResponse admin) = await server.BoxWithAdminAsync("Box", "admin@box.com");
         (_, TokensResponse stranger) = await server.BoxWithAdminAsync("Otro box", "otro@box.com");
-        CreatedMemberResponse ana = await server.AddMemberAsync(boxId, admin.AccessToken, "ana@box.com", BoxRoles.Athlete);
+        CreatedMemberResponse ana = await server.AddMemberAsync(boxId, admin.AccessToken, "ana@box.com");
         using HttpClient client = server.CreateClient().WithToken(stranger.AccessToken);
 
         HttpStatusCode[] statuses =
@@ -54,7 +54,7 @@ public sealed class BoxAndPlatformApiTests
             (await client.GetAsync(new Uri($"/v1/boxes/{boxId}", UriKind.Relative))).StatusCode,
             (await client.GetAsync(new Uri($"/v1/boxes/{boxId}/members", UriKind.Relative))).StatusCode,
             (await client.PutAsJsonAsync($"/v1/boxes/{boxId}", new RenameBoxRequest("Mío"), ContractsJsonContext.Default.RenameBoxRequest)).StatusCode,
-            (await client.PutAsJsonAsync($"/v1/boxes/{boxId}/members/{ana.UserId}/role", new ChangeRoleRequest(BoxRoles.Admin), ContractsJsonContext.Default.ChangeRoleRequest)).StatusCode,
+            (await client.PutAsJsonAsync($"/v1/boxes/{boxId}/members/{ana.UserId}/permissions", new ChangePermissionsRequest(true, true), ContractsJsonContext.Default.ChangePermissionsRequest)).StatusCode,
             (await client.DeleteAsync(new Uri($"/v1/boxes/{boxId}/members/{ana.UserId}", UriKind.Relative))).StatusCode,
         ];
 
@@ -62,23 +62,45 @@ public sealed class BoxAndPlatformApiTests
     }
 
     [Fact]
-    public async Task TheBoxAdmin_SeesMembersWithEmails_AndTheLastAdminIsProtected()
+    public async Task TheManager_SeesMembersWithEmails_AndTheLastManagerIsProtected()
     {
         using ServerFactory server = new();
         (Guid boxId, TokensResponse admin) = await server.BoxWithAdminAsync("Box", "admin@box.com");
-        await server.AddMemberAsync(boxId, admin.AccessToken, "ana@box.com", BoxRoles.Coach);
+        await server.AddMemberAsync(boxId, admin.AccessToken, "ana@box.com", isCoach: true);
         using HttpClient client = server.CreateClient().WithToken(admin.AccessToken);
 
         IReadOnlyList<MemberResponse>? members = await client.GetFromJsonAsync($"/v1/boxes/{boxId}/members", ContractsJsonContext.Default.IReadOnlyListMemberResponse);
-        HttpResponseMessage stepDown = await client.PutAsJsonAsync($"/v1/boxes/{boxId}/members/{members![0].UserId}/role", new ChangeRoleRequest(BoxRoles.Athlete), ContractsJsonContext.Default.ChangeRoleRequest);
+        HttpResponseMessage stepDown = await client.PutAsJsonAsync($"/v1/boxes/{boxId}/members/{members![0].UserId}/permissions", new ChangePermissionsRequest(false, true), ContractsJsonContext.Default.ChangePermissionsRequest);
 
-        Assert.Equal([("admin@box.com", BoxRoles.Admin), ("ana@box.com", BoxRoles.Coach)], members.Select(member => (member.Email, member.Role)));
+        Assert.Equal([("admin@box.com", true, true), ("ana@box.com", false, true)], members.Select(member => (member.Email, member.CanManage, member.IsCoach)));
         Assert.Equal(HttpStatusCode.Conflict, stepDown.StatusCode);
-        Assert.Equal(ErrorCodes.LastAdmin, await ApiClient.CodeOfAsync(stepDown));
+        Assert.Equal(ErrorCodes.LastManager, await ApiClient.CodeOfAsync(stepDown));
     }
 
     [Fact]
-    public async Task ThePlatformEndpoints_DoNotExistForABoxAdmin()
+    public async Task TheManager_SuspendsAndReactivatesAMember_AndResetsTheirPassword()
+    {
+        using ServerFactory server = new();
+        (Guid boxId, TokensResponse admin) = await server.BoxWithAdminAsync("Box", "admin@box.com");
+        CreatedMemberResponse ana = await server.AddMemberAsync(boxId, admin.AccessToken, "ana@box.com");
+        TokensResponse anaTokens = await server.FirstSignInAsync("ana@box.com", ana.TemporaryPassword!);
+        using HttpClient client = server.CreateClient().WithToken(admin.AccessToken);
+        using HttpClient anaClient = server.CreateClient().WithToken(anaTokens.AccessToken);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsync(new Uri($"/v1/boxes/{boxId}/members/{ana.UserId}/suspend", UriKind.Relative), null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await anaClient.GetAsync(new Uri($"/v1/boxes/{boxId}", UriKind.Relative))).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsync(new Uri($"/v1/boxes/{boxId}/members/{ana.UserId}/reactivate", UriKind.Relative), null)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await anaClient.GetAsync(new Uri($"/v1/boxes/{boxId}", UriKind.Relative))).StatusCode);
+
+        HttpResponseMessage reset = await client.PostAsync(new Uri($"/v1/boxes/{boxId}/members/{ana.UserId}/reset-password", UriKind.Relative), null);
+        TemporaryPasswordResponse temporary = (await reset.Content.ReadFromJsonAsync(ContractsJsonContext.Default.TemporaryPasswordResponse))!;
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anaClient.GetAsync(new Uri($"/v1/boxes/{boxId}", UriKind.Relative))).StatusCode);
+        Assert.True((await server.CreateClient().SignInAsync("ana@box.com", temporary.TemporaryPassword, server)).MustChangePassword);
+    }
+
+    [Fact]
+    public async Task ThePlatformEndpoints_DoNotExistForABoxManager()
     {
         using ServerFactory server = new();
         (_, TokensResponse admin) = await server.BoxWithAdminAsync("Box", "admin@box.com");

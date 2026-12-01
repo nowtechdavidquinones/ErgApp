@@ -35,6 +35,9 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
 
+                    b.Property<DateTimeOffset?>("SuspendedAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.HasKey("Id");
 
                     b.ToTable("Boxes", (string)null);
@@ -51,8 +54,11 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.Property<DateTimeOffset>("JoinedAt")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<int>("Role")
+                    b.Property<int>("Permissions")
                         .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("SuspendedAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.HasKey("BoxId", "UserId");
 

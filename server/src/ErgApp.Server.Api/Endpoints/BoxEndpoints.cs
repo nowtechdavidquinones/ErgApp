@@ -7,6 +7,10 @@ using ErgApp.Server.Domain.Accounts;
 
 namespace ErgApp.Server.Api.Endpoints;
 
+/// <summary>
+/// A box's own management. The endpoints only translate: who may do what is decided by the use cases, from the
+/// database, on every request (a box the caller is not in does not exist for them).
+/// </summary>
 internal static class BoxEndpoints
 {
     public static IEndpointRouteBuilder MapBoxEndpoints(this IEndpointRouteBuilder endpoints)
@@ -16,9 +20,13 @@ internal static class BoxEndpoints
         box.MapGet("/", async (Guid boxId, HttpContext context, ManageBox manage, CancellationToken cancellationToken) =>
         {
             Outcome<BoxView> outcome = await manage.DetailsAsync(context.Caller(), boxId, cancellationToken);
-            return outcome.Succeeded
-                ? Results.Ok(new BoxResponse(outcome.Value!.Id, outcome.Value.Name, RoleNames.Of(outcome.Value.MyRole), outcome.Value.MemberCount, outcome.Value.CreatedAt))
-                : Problems.For(outcome.Error!.Value);
+            if (!outcome.Succeeded)
+            {
+                return Problems.For(outcome.Error!.Value);
+            }
+
+            BoxView view = outcome.Value!;
+            return Results.Ok(new BoxResponse(view.Id, view.Name, view.MyPermissions.HasFlag(BoxPermissions.Manage), view.MyPermissions.HasFlag(BoxPermissions.Coach), view.MemberCount, view.CreatedAt));
         });
 
         box.MapPut("/", async (Guid boxId, RenameBoxRequest request, HttpContext context, ManageBox manage, CancellationToken cancellationToken) =>
@@ -28,19 +36,46 @@ internal static class BoxEndpoints
         {
             Outcome<IReadOnlyList<MemberView>> outcome = await manage.MembersAsync(context.Caller(), boxId, cancellationToken);
             return outcome.Succeeded
-                ? Results.Ok<IReadOnlyList<MemberResponse>>([.. outcome.Value!.Select(member =>
-                    new MemberResponse(member.UserId, member.DisplayName, member.Email, RoleNames.Of(member.Role), member.JoinedAt))])
+                ? Results.Ok<IReadOnlyList<MemberResponse>>([.. outcome.Value!.Select(member => new MemberResponse(
+                    member.UserId,
+                    member.DisplayName,
+                    member.Email,
+                    member.Permissions.HasFlag(BoxPermissions.Manage),
+                    member.Permissions.HasFlag(BoxPermissions.Coach),
+                    member.IsSuspended,
+                    member.JoinedAt))])
                 : Problems.For(outcome.Error!.Value);
         });
 
-        box.MapPut("/members/{userId:guid}/role", async (Guid boxId, Guid userId, ChangeRoleRequest request, HttpContext context, ManageBox manage, CancellationToken cancellationToken) =>
-            RoleNames.TryParse(request.Role, out BoxRole role)
-                ? AccountEndpoints.Done(await manage.ChangeRoleAsync(context.Caller(), boxId, userId, role, cancellationToken))
-                : Problems.Code(StatusCodes.Status400BadRequest, ErrorCodes.InvalidRole));
+        box.MapPost("/members", async (Guid boxId, CreateMemberRequest request, HttpContext context, CreateBoxAccount create, CancellationToken cancellationToken) =>
+        {
+            Outcome<CreatedAccount> outcome = await create.ExecuteAsync(context.Caller(), boxId, request.Email, request.DisplayName, Permissions(request.CanManage, request.IsCoach), cancellationToken);
+            return outcome.Succeeded
+                ? Results.Ok(new CreatedMemberResponse(outcome.Value!.UserId, outcome.Value.Email, outcome.Value.TemporaryPassword))
+                : Problems.For(outcome.Error!.Value, outcome.Details);
+        });
+
+        box.MapPut("/members/{userId:guid}/permissions", async (Guid boxId, Guid userId, ChangePermissionsRequest request, HttpContext context, ManageBox manage, CancellationToken cancellationToken) =>
+            AccountEndpoints.Done(await manage.ChangePermissionsAsync(context.Caller(), boxId, userId, Permissions(request.CanManage, request.IsCoach), cancellationToken)));
+
+        box.MapPost("/members/{userId:guid}/suspend", async (Guid boxId, Guid userId, HttpContext context, ManageBox manage, CancellationToken cancellationToken) =>
+            AccountEndpoints.Done(await manage.SuspendAsync(context.Caller(), boxId, userId, cancellationToken)));
+
+        box.MapPost("/members/{userId:guid}/reactivate", async (Guid boxId, Guid userId, HttpContext context, ManageBox manage, CancellationToken cancellationToken) =>
+            AccountEndpoints.Done(await manage.ReactivateAsync(context.Caller(), boxId, userId, cancellationToken)));
+
+        box.MapPost("/members/{userId:guid}/reset-password", async (Guid boxId, Guid userId, HttpContext context, ManageBox manage, CancellationToken cancellationToken) =>
+        {
+            Outcome<string> outcome = await manage.ResetPasswordAsync(context.Caller(), boxId, userId, cancellationToken);
+            return outcome.Succeeded ? Results.Ok(new TemporaryPasswordResponse(outcome.Value!)) : Problems.For(outcome.Error!.Value);
+        }).RequireRateLimiting(AccountEndpoints.CredentialsLimit);
 
         box.MapDelete("/members/{userId:guid}", async (Guid boxId, Guid userId, HttpContext context, ManageBox manage, CancellationToken cancellationToken) =>
             AccountEndpoints.Done(await manage.RemoveAsync(context.Caller(), boxId, userId, cancellationToken)));
 
         return endpoints;
     }
+
+    private static BoxPermissions Permissions(bool canManage, bool isCoach)
+        => (canManage ? BoxPermissions.Manage : BoxPermissions.None) | (isCoach ? BoxPermissions.Coach : BoxPermissions.None);
 }

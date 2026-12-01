@@ -103,3 +103,24 @@ public sealed class UserAccountTests
 
     private static UserAccount Account() => UserAccount.Create(EmailAddress.Create("ana@box.com"), "Ana", "hash", s_now, mustChangePassword: false);
 }
+
+public sealed class UserAccountResetTests
+{
+    [Fact]
+    public void AResetPassword_IsTemporaryEndsSessionsAndClearsALockout()
+    {
+        DateTimeOffset now = new(2026, 12, 1, 8, 0, 0, TimeSpan.Zero);
+        UserAccount account = UserAccount.Create(EmailAddress.Create("ana@box.com"), "Ana", "hash", now, mustChangePassword: false);
+        for (int attempt = 0; attempt < 6; attempt++)
+        {
+            account.RecordFailedSignIn(now);
+        }
+
+        string stamp = account.SecurityStamp;
+        account.ResetPassword("temporary");
+
+        Assert.True(account.MustChangePassword);
+        Assert.NotEqual(stamp, account.SecurityStamp);
+        Assert.False(account.IsLockedOut(now));
+    }
+}

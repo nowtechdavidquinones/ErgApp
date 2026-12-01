@@ -1,4 +1,5 @@
 using ErgApp.Server.Application.Accounts;
+using ErgApp.Server.Application.Boxes;
 using ErgApp.Server.Api.Hosting;
 
 namespace ErgApp.Server.Api.Commands;
@@ -17,14 +18,14 @@ internal static class ServerCommands
     {
         if (args.Length != 4)
         {
-            await output.WriteLineAsync("Usage: create-box \"<box name>\" <admin email> \"<admin name>\"");
+            await output.WriteLineAsync("Usage: create-box \"<box name>\" <manager email> \"<manager name>\"");
             return 2;
         }
 
         await StartupTasks.RunAsync(app.Services, output, CancellationToken.None);
         await using AsyncServiceScope scope = app.Services.CreateAsyncScope();
-        Outcome<CreatedBox> outcome = await scope.ServiceProvider.GetRequiredService<CreateBoxWithAdmin>()
-            .ExecuteAsync(args[1], args[2], args[3], CancellationToken.None);
+        Outcome<CreatedBox> outcome = await scope.ServiceProvider.GetRequiredService<CreateBoxWithManager>()
+            .ExecuteAsync(args[1], args[2], args[3], null, "from the server console", CancellationToken.None);
         if (!outcome.Succeeded)
         {
             await output.WriteLineAsync($"Not created: {outcome.Error}.");
@@ -32,9 +33,9 @@ internal static class ServerCommands
         }
 
         CreatedBox box = outcome.Value!;
-        await output.WriteLineAsync($"Box \"{box.Name}\" created ({box.BoxId}). Admin: {box.AdminEmail}.");
+        await output.WriteLineAsync($"Box \"{box.Name}\" created ({box.BoxId}). Manager: {box.ManagerEmail}.");
         await output.WriteLineAsync(box.TemporaryPassword is null
-            ? "The admin already had an account and keeps their password."
+            ? "The manager already had an account and keeps their password."
             : $"Temporary password, shown only now: {box.TemporaryPassword}. It must be changed on first sign-in.");
         return 0;
     }
