@@ -120,6 +120,10 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("DevicePublicKey")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<DateTimeOffset>("ExpiresAt")
                         .HasColumnType("datetimeoffset");
 
@@ -667,6 +671,9 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.Property<bool>("IsScaled")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsSigned")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -699,6 +706,10 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
 
                     b.Property<DateTimeOffset>("StartedAt")
                         .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Suspicions")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<int>("TotalCalories")
                         .HasColumnType("int");

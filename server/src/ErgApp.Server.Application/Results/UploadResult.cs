@@ -13,7 +13,7 @@ namespace ErgApp.Server.Application.Results;
 /// The app sends a result when a workout ends, or later if there was no connection. Always for the caller, never for
 /// anyone else; shared only with a box they are active in. Sending the same id again returns the result already saved.
 /// </summary>
-public sealed class UploadResult(IResultStore results, IWodStore wods, IContestStore contests, ResultAccess access, BoxAccess boxes, NoticePoster notices, TimeProvider timeProvider)
+public sealed class UploadResult(IResultStore results, IWodStore wods, IContestStore contests, ResultAccess access, BoxAccess boxes, NoticePoster notices, DeviceKeys deviceKeys, TimeProvider timeProvider)
 {
     public async Task<Outcome<UploadedResult>> ExecuteAsync(
         Caller caller,
@@ -22,7 +22,8 @@ public sealed class UploadResult(IResultStore results, IWodStore wods, IContestS
         ResultInput input,
         CancellationToken cancellationToken,
         Guid? wodId = null,
-        Guid? contestId = null)
+        Guid? contestId = null,
+        ResultSignature? signature = null)
     {
         ArgumentNullException.ThrowIfNull(caller);
         if (await access.CallerProblemAsync(caller, cancellationToken) is AccountError problem)
@@ -71,7 +72,8 @@ public sealed class UploadResult(IResultStore results, IWodStore wods, IContestS
             return Outcome.Fail<UploadedResult>(AccountError.InvalidResult, problems);
         }
 
-        WorkoutResult result = WorkoutResult.Record(resultId, caller.UserId, boxId, input, now, wodId, contestId);
+        ResultSigning signing = await deviceKeys.SigningOfAsync(caller, signature, cancellationToken);
+        WorkoutResult result = WorkoutResult.Record(resultId, caller.UserId, boxId, input, now, wodId, contestId, signing);
         if (await results.TryAddAsync(result, cancellationToken))
         {
             if (result.WodId is not null && result.CountsInBox)

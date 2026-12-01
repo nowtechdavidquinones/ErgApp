@@ -88,6 +88,15 @@ public sealed class WorkoutResult
 
     public bool HasPhoto { get; private set; }
 
+    /// <summary>What looked wrong when it was sent (<see cref="ResultIntegrity"/>), comma-separated; empty when nothing did.</summary>
+    public string? Suspicions { get; private set; }
+
+    /// <summary>Signed by the key of the phone that signed in, so it came from that app and nobody changed it on the way.</summary>
+    public bool IsSigned { get; private set; }
+
+    /// <summary>Flagged and not looked at yet by one of its box's coaches.</summary>
+    public bool NeedsCoachLook => Suspicions is not null && ReviewedAt is null && Review != ResultReview.Disqualified;
+
     public IReadOnlyList<ResultSegment> Segments => _segments;
 
     /// <summary>Counts in its box: read from the monitor, or typed in by hand and approved by a coach.</summary>
@@ -150,7 +159,7 @@ public sealed class WorkoutResult
         return [.. problems.Distinct()];
     }
 
-    public static WorkoutResult Record(Guid id, Guid userId, Guid? boxId, ResultInput input, DateTimeOffset now, Guid? wodId = null, Guid? contestId = null)
+    public static WorkoutResult Record(Guid id, Guid userId, Guid? boxId, ResultInput input, DateTimeOffset now, Guid? wodId = null, Guid? contestId = null, ResultSigning signing = ResultSigning.None)
     {
         IReadOnlyList<string> problems = Problems(input, now);
         if (id == Guid.Empty || problems.Count > 0)
@@ -183,6 +192,15 @@ public sealed class WorkoutResult
 
         result.Score();
         result.Review = result.ReviewFor(boxId);
+        result.IsSigned = signing == ResultSigning.Valid;
+        IEnumerable<string> suspicions = ResultIntegrity.SuspicionsOf(input).Concat(signing switch
+        {
+            ResultSigning.Missing => [ResultIntegrity.NotSigned],
+            ResultSigning.Invalid => [ResultIntegrity.BadSignature],
+            _ => [],
+        });
+        string joined = string.Join(',', suspicions.Distinct().Order(StringComparer.Ordinal));
+        result.Suspicions = joined.Length == 0 ? null : joined.Length > ResultIntegrity.MaximumLength ? joined[..ResultIntegrity.MaximumLength] : joined;
         return result;
     }
 
@@ -222,6 +240,34 @@ public sealed class WorkoutResult
         ReviewedBy = coachId;
         ReviewedAt = now;
         ReviewNote = cleaned;
+        return true;
+    }
+
+    /// <summary>
+    /// One of its box's coaches takes it out of the rankings because it looks wrong, or puts it back. Never their own,
+    /// and only a result that counts (or counted) in the box. False when that does not apply.
+    /// </summary>
+    public bool Judge(bool valid, Guid coachId, string? note, DateTimeOffset now)
+    {
+        string? cleaned = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
+        if (coachId == UserId || BoxId is null || cleaned?.Length > MaximumNoteLength
+            || Review is not (ResultReview.NotNeeded or ResultReview.Approved or ResultReview.Disqualified))
+        {
+            return false;
+        }
+
+        if (valid && Review == ResultReview.Disqualified)
+        {
+            Review = Origin == ResultOrigin.Manual ? ResultReview.Approved : ResultReview.NotNeeded;
+        }
+        else if (!valid)
+        {
+            Review = ResultReview.Disqualified;
+        }
+
+        ReviewedBy = coachId;
+        ReviewedAt = now;
+        ReviewNote = cleaned ?? (valid ? null : ReviewNote);
         return true;
     }
 

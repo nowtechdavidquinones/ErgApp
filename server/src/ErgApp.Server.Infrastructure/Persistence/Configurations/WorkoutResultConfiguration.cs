@@ -18,6 +18,8 @@ internal sealed class WorkoutResultConfiguration : IEntityTypeConfiguration<Work
         builder.Property(result => result.Id).ValueGeneratedNever();
         builder.Property(result => result.Name).HasMaxLength(WorkoutResult.MaximumNameLength).IsRequired();
         builder.Property(result => result.ReviewNote).HasMaxLength(WorkoutResult.MaximumNoteLength);
+        builder.Property(result => result.Suspicions).HasMaxLength(ResultIntegrity.MaximumLength);
+        builder.Ignore(result => result.NeedsCoachLook);
         builder.Property(result => result.TotalTime).HasConversion<long>();
         builder.Property(result => result.ActiveTime).HasConversion<long>();
         builder.Ignore(result => result.CountsInBox);

@@ -49,6 +49,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<PlatformAdmins>();
         services.AddScoped<ConsoleRescue>();
         services.AddScoped<ResultAccess>();
+        services.AddScoped<DeviceKeys>();
         services.AddScoped<UploadResult>();
         services.AddScoped<MyResults>();
         services.AddScoped<BoxResults>();

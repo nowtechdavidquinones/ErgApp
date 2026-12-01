@@ -88,4 +88,10 @@ public enum AccountError
 
     /// <summary>A platform admin's action needs a reason for the audit.</summary>
     ReasonRequired,
+
+    /// <summary>Not a P-256 public key.</summary>
+    InvalidDeviceKey,
+
+    /// <summary>The session already has a different phone key.</summary>
+    DeviceKeyTaken,
 }

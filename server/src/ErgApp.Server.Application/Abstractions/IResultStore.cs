@@ -13,8 +13,8 @@ public interface IResultStore
     /// <summary>The same, each with its segments: to bring someone's history to a new phone.</summary>
     Task<IReadOnlyList<WorkoutResult>> OfUserWithSegmentsAsync(Guid userId, DateTimeOffset? before, int take, CancellationToken cancellationToken);
 
-    /// <summary>The results shared with a box, newest first, with the name of who did each.</summary>
-    Task<IReadOnlyList<BoxResult>> OfBoxAsync(Guid boxId, bool pendingOnly, DateTimeOffset? before, int take, CancellationToken cancellationToken);
+    /// <summary>The results shared with a box (all, those waiting for a coach, or those flagged), newest first, with the name of who did each.</summary>
+    Task<IReadOnlyList<BoxResult>> OfBoxAsync(Guid boxId, BoxResultFilter filter, DateTimeOffset? before, int take, CancellationToken cancellationToken);
 
     /// <summary>The results shared with a box that started in that span (the first moment included, the last excluded), with their segments.</summary>
     Task<IReadOnlyList<WorkoutResult>> OfBoxBetweenAsync(Guid boxId, DateTimeOffset since, DateTimeOffset until, CancellationToken cancellationToken);
@@ -41,3 +41,11 @@ public interface IResultStore
 }
 
 public sealed record BoxResult(WorkoutResult Result, string DisplayName);
+
+/// <summary>Which of a box's results: all, those typed in by hand waiting for a coach, or those flagged and not looked at yet.</summary>
+public enum BoxResultFilter
+{
+    All,
+    Pending,
+    Flagged,
+}
