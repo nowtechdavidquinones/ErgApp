@@ -11,6 +11,11 @@ public static class PersistenceServiceCollectionExtensions
     /// <summary>The health check tag of what must work before the server takes requests.</summary>
     public const string ReadinessTag = "ready";
 
+    /// <summary>Each engine keeps its own migrations, generated from the same model.</summary>
+    public const string PostgreSqlMigrationsAssembly = "ErgApp.Server.Migrations.PostgreSql";
+
+    public const string SqlServerMigrationsAssembly = "ErgApp.Server.Migrations.SqlServer";
+
     /// <summary>The database, on the engine the configuration names; checked when the server starts and by the readiness probe.</summary>
     public static IServiceCollection AddServerPersistence(this IServiceCollection services, IConfiguration configuration)
     {
@@ -37,8 +42,12 @@ public static class PersistenceServiceCollectionExtensions
     {
         _ = provider switch
         {
-            DatabaseProvider.PostgreSql => builder.UseNpgsql(connectionString, npgsql => npgsql.EnableRetryOnFailure()),
-            DatabaseProvider.SqlServer => builder.UseSqlServer(connectionString, sqlServer => sqlServer.EnableRetryOnFailure()),
+            DatabaseProvider.PostgreSql => builder.UseNpgsql(connectionString, npgsql => npgsql
+                .EnableRetryOnFailure()
+                .MigrationsAssembly(PostgreSqlMigrationsAssembly)),
+            DatabaseProvider.SqlServer => builder.UseSqlServer(connectionString, sqlServer => sqlServer
+                .EnableRetryOnFailure()
+                .MigrationsAssembly(SqlServerMigrationsAssembly)),
             DatabaseProvider.Sqlite => builder.UseSqlite(connectionString),
             _ => throw new ArgumentOutOfRangeException(nameof(provider), provider, "Unknown database provider."),
         };

@@ -20,6 +20,8 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="ErgApp.Server.Tests" />
+    <InternalsVisibleTo Include="ErgApp.Server.Migrations.PostgreSql" />
+    <InternalsVisibleTo Include="ErgApp.Server.Migrations.SqlServer" />
   </ItemGroup>
 
 </Project>

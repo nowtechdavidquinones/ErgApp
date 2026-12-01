@@ -8,4 +8,7 @@ public sealed class DatabaseOptions
     public DatabaseProvider? Provider { get; set; }
 
     public string? ConnectionString { get; set; }
+
+    /// <summary>Bring the database up to date when the server starts. With one server this is the simplest; with several, run the migrations bundle instead.</summary>
+    public bool ApplyMigrationsOnStartup { get; set; } = true;
 }
