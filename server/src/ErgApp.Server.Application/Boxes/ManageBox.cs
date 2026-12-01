@@ -28,7 +28,7 @@ public sealed class ManageBox(
 
         Box box = mine.Value!.Box;
         IReadOnlyList<BoxMember> members = await store.MembersOfAsync(boxId, cancellationToken);
-        return Outcome.Success(new BoxView(box.Id, box.Name, mine.Value.Membership.Permissions, members.Count, box.CreatedAt));
+        return Outcome.Success(new BoxView(box.Id, box.Name, mine.Value.Membership.Permissions, members.Count, box.CreatedAt, box.TimeZone));
     }
 
     public async Task<Outcome<IReadOnlyList<MemberView>>> MembersAsync(Caller caller, Guid boxId, CancellationToken cancellationToken)
@@ -68,6 +68,26 @@ public sealed class ManageBox(
 
         mine.Value!.Box.Rename(name);
         Audit(caller, boxId, "box_renamed", null);
+        await store.SaveChangesAsync(cancellationToken);
+        return Outcome.Success(true);
+    }
+
+    /// <summary>The box's clock, which decides what «today» is for its WOD and its challenges.</summary>
+    public async Task<Outcome<bool>> ChangeTimeZoneAsync(Caller caller, Guid boxId, string? timeZone, CancellationToken cancellationToken)
+    {
+        Outcome<BoxCaller> mine = await access.RequireAsync(caller, boxId, BoxPermissions.Manage, cancellationToken);
+        if (!mine.Succeeded)
+        {
+            return Outcome.Fail<bool>(mine.Error!.Value);
+        }
+
+        if (!Box.IsKnownTimeZone(timeZone))
+        {
+            return Outcome.Fail<bool>(AccountError.InvalidTimeZone);
+        }
+
+        mine.Value!.Box.ChangeTimeZone(timeZone!);
+        Audit(caller, boxId, "time_zone_changed", timeZone);
         await store.SaveChangesAsync(cancellationToken);
         return Outcome.Success(true);
     }

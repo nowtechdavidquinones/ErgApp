@@ -1,12 +1,15 @@
 namespace ErgApp.Contracts.V1.Boxes;
 
 /// <summary>A box as one of its members sees it, with what the caller can do in it.</summary>
-public sealed record BoxResponse(Guid Id, string Name, bool CanManage, bool IsCoach, int MemberCount, DateTimeOffset CreatedAt);
+public sealed record BoxResponse(Guid Id, string Name, bool CanManage, bool IsCoach, int MemberCount, DateTimeOffset CreatedAt, string TimeZone);
 
 /// <summary>A member of the box; <see cref="Email"/> only reaches those who manage it.</summary>
 public sealed record MemberResponse(Guid UserId, string DisplayName, string? Email, bool CanManage, bool IsCoach, bool IsSuspended, DateTimeOffset JoinedAt);
 
 public sealed record RenameBoxRequest(string Name);
+
+/// <summary>An IANA time zone, such as Europe/Madrid: it decides what «today» is in the box.</summary>
+public sealed record ChangeTimeZoneRequest(string TimeZone);
 
 /// <summary>The member's permissions in the box, both at once.</summary>
 public sealed record ChangePermissionsRequest(bool CanManage, bool IsCoach);

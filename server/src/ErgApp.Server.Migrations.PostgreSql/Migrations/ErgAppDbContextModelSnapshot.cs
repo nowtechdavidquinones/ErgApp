@@ -38,6 +38,13 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                     b.Property<DateTimeOffset?>("SuspendedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("TimeZone")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasDefaultValue("Europe/Madrid");
+
                     b.HasKey("Id");
 
                     b.ToTable("Boxes", (string)null);
@@ -197,6 +204,25 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                     b.ToTable("Users", (string)null);
                 });
 
+            modelBuilder.Entity("ErgApp.Server.Domain.Athletes.AthleteProfile", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("BirthYear")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("Sex")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("WeightClass")
+                        .HasColumnType("integer");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("AthleteProfiles", (string)null);
+                });
+
             modelBuilder.Entity("ErgApp.Server.Domain.Auditing.AuditEntry", b =>
                 {
                     b.Property<Guid>("Id")
@@ -235,6 +261,54 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("AuditEntries", (string)null);
+                });
+
+            modelBuilder.Entity("ErgApp.Server.Domain.Challenges.Challenge", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BoxId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateOnly>("FirstDay")
+                        .HasColumnType("date");
+
+                    b.Property<long?>("Goal")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateOnly>("LastDay")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Machines")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Metric")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BoxId", "FirstDay");
+
+                    b.ToTable("Challenges", (string)null);
                 });
 
             modelBuilder.Entity("ErgApp.Server.Domain.Notifications.Notification", b =>
@@ -464,13 +538,99 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("WodId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("WodId");
 
                     b.HasIndex("BoxId", "StartedAt");
 
                     b.HasIndex("UserId", "StartedAt");
 
                     b.ToTable("Results", (string)null);
+                });
+
+            modelBuilder.Entity("ErgApp.Server.Domain.Wods.Wod", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BoxId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<int>("Scoring")
+                        .HasColumnType("integer");
+
+                    b.Property<long?>("TimeCap")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<bool>("TransitionsIncluded")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BoxId", "Day");
+
+                    b.ToTable("Wods", (string)null);
+                });
+
+            modelBuilder.Entity("ErgApp.Server.Domain.Wods.WodSegment", b =>
+                {
+                    b.Property<Guid>("WodId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Activity")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<int?>("Machine")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<long?>("RestAfter")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("TargetKind")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("TargetStrokeRate")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TargetValue")
+                        .HasColumnType("integer");
+
+                    b.HasKey("WodId", "Position");
+
+                    b.ToTable("WodSegments", (string)null);
                 });
 
             modelBuilder.Entity("ErgApp.Server.Domain.Accounts.Membership", b =>
@@ -506,6 +666,24 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ErgApp.Server.Domain.Athletes.AthleteProfile", b =>
+                {
+                    b.HasOne("ErgApp.Server.Domain.Accounts.UserAccount", null)
+                        .WithOne()
+                        .HasForeignKey("ErgApp.Server.Domain.Athletes.AthleteProfile", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ErgApp.Server.Domain.Challenges.Challenge", b =>
+                {
+                    b.HasOne("ErgApp.Server.Domain.Accounts.Box", null)
+                        .WithMany()
+                        .HasForeignKey("BoxId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ErgApp.Server.Domain.Results.ResultPhoto", b =>
                 {
                     b.HasOne("ErgApp.Server.Domain.Results.WorkoutResult", null)
@@ -536,9 +714,37 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("ErgApp.Server.Domain.Wods.Wod", null)
+                        .WithMany()
+                        .HasForeignKey("WodId")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("ErgApp.Server.Domain.Wods.Wod", b =>
+                {
+                    b.HasOne("ErgApp.Server.Domain.Accounts.Box", null)
+                        .WithMany()
+                        .HasForeignKey("BoxId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ErgApp.Server.Domain.Wods.WodSegment", b =>
+                {
+                    b.HasOne("ErgApp.Server.Domain.Wods.Wod", null)
+                        .WithMany("Segments")
+                        .HasForeignKey("WodId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("ErgApp.Server.Domain.Results.WorkoutResult", b =>
+                {
+                    b.Navigation("Segments");
+                });
+
+            modelBuilder.Entity("ErgApp.Server.Domain.Wods.Wod", b =>
                 {
                     b.Navigation("Segments");
                 });

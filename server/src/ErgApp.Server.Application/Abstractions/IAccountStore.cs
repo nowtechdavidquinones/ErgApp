@@ -1,4 +1,5 @@
 using ErgApp.Server.Domain.Accounts;
+using ErgApp.Server.Domain.Athletes;
 using ErgApp.Server.Domain.Auditing;
 using ErgApp.Server.Domain.Notifications;
 
@@ -45,6 +46,13 @@ public interface IAccountStore
 
     /// <summary>Saved with the change that caused it, and sent afterwards.</summary>
     void Add(Notification notification);
+
+    Task<AthleteProfile?> FindProfileAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>The profiles of those people that have one.</summary>
+    Task<IReadOnlyList<AthleteProfile>> ProfilesOfAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken);
+
+    void Add(AthleteProfile profile);
 
     void Add(PasswordResetCode code);
 

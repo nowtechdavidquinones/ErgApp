@@ -26,11 +26,14 @@ internal static class BoxEndpoints
             }
 
             BoxView view = outcome.Value!;
-            return Results.Ok(new BoxResponse(view.Id, view.Name, view.MyPermissions.HasFlag(BoxPermissions.Manage), view.MyPermissions.HasFlag(BoxPermissions.Coach), view.MemberCount, view.CreatedAt));
+            return Results.Ok(new BoxResponse(view.Id, view.Name, view.MyPermissions.HasFlag(BoxPermissions.Manage), view.MyPermissions.HasFlag(BoxPermissions.Coach), view.MemberCount, view.CreatedAt, view.TimeZone));
         });
 
         box.MapPut("/", async (Guid boxId, RenameBoxRequest request, HttpContext context, ManageBox manage, CancellationToken cancellationToken) =>
             AccountEndpoints.Done(await manage.RenameAsync(context.Caller(), boxId, request.Name, cancellationToken)));
+
+        box.MapPut("/time-zone", async (Guid boxId, ChangeTimeZoneRequest request, HttpContext context, ManageBox manage, CancellationToken cancellationToken) =>
+            AccountEndpoints.Done(await manage.ChangeTimeZoneAsync(context.Caller(), boxId, request.TimeZone, cancellationToken)));
 
         box.MapGet("/members", async (Guid boxId, HttpContext context, ManageBox manage, CancellationToken cancellationToken) =>
         {

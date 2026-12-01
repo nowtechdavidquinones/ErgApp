@@ -3,7 +3,8 @@ namespace ErgApp.Contracts.V1.Results;
 /// <summary>
 /// A workout the app recorded. <see cref="Id"/> is made by the app when the workout ends, so sending it again (a retry
 /// after losing the connection) never creates a second copy. Times are in milliseconds; the server works out the
-/// totals and the score itself.
+/// totals and the score itself. A result for the box's WOD (<see cref="WodId"/>) must be shared with that box, follow
+/// its plan and be done on its day or the six days after.
 /// </summary>
 public sealed record UploadResultRequest(
     Guid Id,
@@ -15,7 +16,8 @@ public sealed record UploadResultRequest(
     int PlannedSegments,
     bool IsInterrupted,
     DateTimeOffset StartedAt,
-    IReadOnlyList<ResultSegmentDto> Segments);
+    IReadOnlyList<ResultSegmentDto> Segments,
+    Guid? WodId = null);
 
 /// <summary>A segment as it was done. <see cref="Machine"/> is empty for an activity without a machine, named in <see cref="Activity"/>.</summary>
 public sealed record ResultSegmentDto(
@@ -54,7 +56,8 @@ public sealed record ResultSummaryResponse(
     int PlannedSegments,
     int PartialWork,
     string Review,
-    bool HasPhoto);
+    bool HasPhoto,
+    Guid? WodId);
 
 /// <summary>A result with its segments and, when it was typed in by hand, the coach's decision.</summary>
 public sealed record ResultResponse(

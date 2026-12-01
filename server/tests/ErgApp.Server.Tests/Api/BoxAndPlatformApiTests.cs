@@ -82,6 +82,22 @@ public sealed class BoxAndPlatformApiTests
     }
 
     [Fact]
+    public async Task TheManager_SetsTheBoxsClock_ToARealTimeZone()
+    {
+        using ServerFactory server = new();
+        (Guid boxId, TokensResponse admin) = await server.BoxWithAdminAsync("Box", "admin@box.com");
+        using HttpClient client = server.CreateClient().WithToken(admin.AccessToken);
+
+        HttpResponseMessage unknown = await client.PutAsJsonAsync($"/v1/boxes/{boxId}/time-zone", new ChangeTimeZoneRequest("Mars/Olympus"), ContractsJsonContext.Default.ChangeTimeZoneRequest);
+        HttpResponseMessage changed = await client.PutAsJsonAsync($"/v1/boxes/{boxId}/time-zone", new ChangeTimeZoneRequest("Atlantic/Canary"), ContractsJsonContext.Default.ChangeTimeZoneRequest);
+        BoxResponse? box = await client.GetFromJsonAsync($"/v1/boxes/{boxId}", ContractsJsonContext.Default.BoxResponse);
+
+        Assert.Equal(ErrorCodes.InvalidTimeZone, await ApiClient.CodeOfAsync(unknown));
+        Assert.Equal(HttpStatusCode.NoContent, changed.StatusCode);
+        Assert.Equal("Atlantic/Canary", box!.TimeZone);
+    }
+
+    [Fact]
     public async Task TheManager_SuspendsAndReactivatesAMember_AndResetsTheirPassword()
     {
         using ServerFactory server = new();

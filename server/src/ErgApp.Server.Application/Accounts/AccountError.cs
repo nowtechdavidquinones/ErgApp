@@ -50,6 +50,24 @@ public enum AccountError
     /// <summary>Not a JPEG or PNG photo, or too large.</summary>
     InvalidPhoto,
 
+    /// <summary>The athlete profile values are not valid; the details say which.</summary>
+    InvalidProfile,
+
+    /// <summary>Not a time zone the server knows (an IANA name such as Europe/Madrid).</summary>
+    InvalidTimeZone,
+
+    /// <summary>The WOD cannot be planned like that; the details say why.</summary>
+    InvalidWod,
+
+    /// <summary>Somebody already did the WOD, so its plan cannot change.</summary>
+    WodHasResults,
+
+    /// <summary>The challenge cannot be set up like that; the details say why.</summary>
+    InvalidChallenge,
+
+    /// <summary>A ranking filter with a value that does not exist.</summary>
+    InvalidFilter,
+
     /// <summary>The platform would be left without a platform admin.</summary>
     LastPlatformAdmin,
 

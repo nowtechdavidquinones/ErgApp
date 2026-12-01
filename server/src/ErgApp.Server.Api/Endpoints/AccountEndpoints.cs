@@ -1,7 +1,10 @@
 using ErgApp.Contracts.V1.Accounts;
+using ErgApp.Contracts.V1.Athletes;
 using ErgApp.Server.Api.Security;
 using ErgApp.Server.Application.Accounts;
+using ErgApp.Server.Application.Athletes;
 using ErgApp.Server.Domain.Accounts;
+using ErgApp.Server.Domain.Athletes;
 
 namespace ErgApp.Server.Api.Endpoints;
 
@@ -83,6 +86,23 @@ internal static class AccountEndpoints
                     box.Permissions.HasFlag(BoxPermissions.Coach),
                     box.IsSuspended,
                     box.BoxIsSuspended))]));
+        });
+
+        me.MapGet("/profile", async (HttpContext context, MyProfile profile, CancellationToken cancellationToken) =>
+        {
+            Outcome<AthleteProfile> outcome = await profile.GetAsync(context.Caller(), cancellationToken);
+            return outcome.Succeeded ? Results.Ok(AthleteMapping.ToDto(outcome.Value!)) : Problems.For(outcome.Error!.Value);
+        });
+
+        me.MapPut("/profile", async (AthleteProfileDto request, HttpContext context, MyProfile profile, CancellationToken cancellationToken) =>
+        {
+            Outcome<AthleteProfile> outcome = await profile.ChangeAsync(
+                context.Caller(),
+                AthleteMapping.ToSex(request.Sex),
+                request.BirthYear,
+                AthleteMapping.ToWeightClass(request.WeightClass),
+                cancellationToken);
+            return outcome.Succeeded ? Results.Ok(AthleteMapping.ToDto(outcome.Value!)) : Problems.For(outcome.Error!.Value, outcome.Details);
         });
 
         me.MapPut("/password", async (ChangePasswordRequest request, HttpContext context, ChangePassword change, CancellationToken cancellationToken) =>

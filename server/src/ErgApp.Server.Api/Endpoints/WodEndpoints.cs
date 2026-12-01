@@ -1,0 +1,114 @@
+using ErgApp.Contracts.V1.Wods;
+using ErgApp.Server.Api.Security;
+using ErgApp.Server.Application.Accounts;
+using ErgApp.Server.Application.Rankings;
+using ErgApp.Server.Application.Wods;
+using ErgApp.Server.Domain.Wods;
+
+using Http = Microsoft.AspNetCore.Http.Results;
+
+namespace ErgApp.Server.Api.Endpoints;
+
+/// <summary>A box's WODs and their rankings. Members see them; coaches plan them.</summary>
+internal static class WodEndpoints
+{
+    public static IEndpointRouteBuilder MapWodEndpoints(this IEndpointRouteBuilder endpoints)
+    {
+        RouteGroupBuilder wods = endpoints.MapGroup("/v1/boxes/{boxId:guid}/wods").WithTags("WODs");
+
+        wods.MapGet("/", async (Guid boxId, DateOnly? from, DateOnly? to, HttpContext context, BoxWods boxWods, CancellationToken cancellationToken) =>
+        {
+            Outcome<IReadOnlyList<Wod>> outcome = await boxWods.ListAsync(context.Caller(), boxId, from, to, cancellationToken);
+            return outcome.Succeeded
+                ? Http.Ok<IReadOnlyList<WodResponse>>([.. outcome.Value!.Select(ToResponse)])
+                : Problems.For(outcome.Error!.Value, outcome.Details);
+        });
+
+        wods.MapGet("/{wodId:guid}", async (Guid boxId, Guid wodId, HttpContext context, BoxWods boxWods, CancellationToken cancellationToken) =>
+            Answer(await boxWods.GetAsync(context.Caller(), boxId, wodId, cancellationToken)));
+
+        wods.MapPost("/", async (Guid boxId, WodRequest request, HttpContext context, BoxWods boxWods, CancellationToken cancellationToken) =>
+        {
+            Outcome<Wod> outcome = await boxWods.CreateAsync(context.Caller(), boxId, request.Day, ToInput(request), cancellationToken);
+            return outcome.Succeeded
+                ? Http.Created($"/v1/boxes/{boxId}/wods/{outcome.Value!.Id}", ToResponse(outcome.Value))
+                : Problems.For(outcome.Error!.Value, outcome.Details);
+        });
+
+        wods.MapPut("/{wodId:guid}", async (Guid boxId, Guid wodId, WodRequest request, HttpContext context, BoxWods boxWods, CancellationToken cancellationToken) =>
+            Answer(await boxWods.ChangeAsync(context.Caller(), boxId, wodId, request.Day, ToInput(request), cancellationToken)));
+
+        wods.MapDelete("/{wodId:guid}", async (Guid boxId, Guid wodId, HttpContext context, BoxWods boxWods, CancellationToken cancellationToken) =>
+            AccountEndpoints.Done(await boxWods.DeleteAsync(context.Caller(), boxId, wodId, cancellationToken)));
+
+        wods.MapGet("/{wodId:guid}/ranking", async (Guid boxId, Guid wodId, string? sex, string? age, string? weight, string? origin, HttpContext context, WodRanking ranking, CancellationToken cancellationToken) =>
+        {
+            RankingFilter filter = new(AthleteMapping.ToSex(sex), AthleteMapping.ToAgeGroup(age), AthleteMapping.ToWeightClass(weight), ResultMapping.ToOrigin(origin));
+            Outcome<WodStanding> outcome = await ranking.ExecuteAsync(context.Caller(), boxId, wodId, filter, cancellationToken);
+            if (!outcome.Succeeded)
+            {
+                return Problems.For(outcome.Error!.Value);
+            }
+
+            WodStanding standing = outcome.Value!;
+            return Http.Ok(new WodRankingResponse(
+                ToResponse(standing.Wod),
+                [.. standing.Rows.Select(ToRow)],
+                standing.Mine is null ? null : ToRow(standing.Mine)));
+        });
+
+        return endpoints;
+    }
+
+    private static IResult Answer(Outcome<Wod> outcome)
+        => outcome.Succeeded ? Http.Ok(ToResponse(outcome.Value!)) : Problems.For(outcome.Error!.Value, outcome.Details);
+
+    private static WodInput ToInput(WodRequest request) => new(
+        request.Title,
+        request.Description,
+        ResultMapping.ToScoring(request.Scoring),
+        request.TransitionsIncluded,
+        request.TimeCapMs is int cap ? TimeSpan.FromMilliseconds(cap) : null,
+        [.. (request.Segments ?? []).Select(segment => new WodSegmentInput(
+            ResultMapping.ToMachine(segment.Machine),
+            segment.Activity,
+            ResultMapping.ToTarget(segment.Target),
+            segment.TargetValue,
+            segment.RestAfterMs is int rest ? TimeSpan.FromMilliseconds(rest) : null,
+            segment.TargetStrokeRate,
+            segment.Note))]);
+
+    private static WodResponse ToResponse(Wod wod) => new(
+        wod.Id,
+        wod.BoxId,
+        wod.Day,
+        wod.Title,
+        wod.Description,
+        ResultMapping.From(wod.Scoring),
+        wod.TransitionsIncluded,
+        wod.TimeCap is TimeSpan cap ? ResultMapping.Milliseconds(cap) : null,
+        [.. wod.Segments.OrderBy(segment => segment.Position).Select(segment => new WodSegmentDto(
+            ResultMapping.From(segment.Machine),
+            segment.Activity,
+            ResultMapping.From(segment.TargetKind),
+            segment.TargetValue,
+            segment.RestAfter is TimeSpan rest ? ResultMapping.Milliseconds(rest) : null,
+            segment.TargetStrokeRate,
+            segment.Note))]);
+
+    private static WodRankingRowResponse ToRow(WodRankingRow row) => new(
+        row.Position,
+        row.Athlete.UserId,
+        row.Athlete.DisplayName,
+        AthleteMapping.From(row.Athlete.Sex),
+        AthleteMapping.From(row.Athlete.AgeGroup),
+        AthleteMapping.From(row.Athlete.WeightClass),
+        row.Result.Id,
+        ResultMapping.From(row.Result.Origin),
+        row.Result.IsFinished,
+        ResultMapping.Milliseconds(row.Result.TotalTime),
+        row.Result.CompletedSegments,
+        row.Result.PartialWork,
+        row.Result.TotalMeters,
+        row.Result.TotalCalories);
+}

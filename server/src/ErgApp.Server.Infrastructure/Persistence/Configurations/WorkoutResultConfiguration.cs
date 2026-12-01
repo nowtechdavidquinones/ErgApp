@@ -1,5 +1,6 @@
 using ErgApp.Server.Domain.Accounts;
 using ErgApp.Server.Domain.Results;
+using ErgApp.Server.Domain.Wods;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -23,6 +24,10 @@ internal sealed class WorkoutResultConfiguration : IEntityTypeConfiguration<Work
         builder.Navigation(result => result.Segments).HasField("_segments").UsePropertyAccessMode(PropertyAccessMode.Field);
         builder.HasOne<UserAccount>().WithMany().HasForeignKey(result => result.UserId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<Box>().WithMany().HasForeignKey(result => result.BoxId).OnDelete(DeleteBehavior.SetNull);
+
+        // Removing a WOD unlinks its results in the same save (SQL Server allows only one cascade path from a box).
+        builder.HasOne<Wod>().WithMany().HasForeignKey(result => result.WodId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasIndex(result => result.WodId);
         builder.HasIndex(result => new { result.UserId, result.StartedAt });
         builder.HasIndex(result => new { result.BoxId, result.StartedAt });
     }

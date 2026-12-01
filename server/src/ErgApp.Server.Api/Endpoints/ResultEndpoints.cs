@@ -25,7 +25,7 @@ internal static class ResultEndpoints
 
         results.MapPost("/", async (UploadResultRequest request, HttpContext context, UseCases.UploadResult upload, CancellationToken cancellationToken) =>
         {
-            Outcome<UseCases.UploadedResult> outcome = await upload.ExecuteAsync(context.Caller(), request.Id, request.BoxId, ResultMapping.ToInput(request), cancellationToken);
+            Outcome<UseCases.UploadedResult> outcome = await upload.ExecuteAsync(context.Caller(), request.Id, request.BoxId, ResultMapping.ToInput(request), cancellationToken, request.WodId);
             if (!outcome.Succeeded)
             {
                 return Problems.For(outcome.Error!.Value, outcome.Details);
