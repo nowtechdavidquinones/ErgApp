@@ -46,7 +46,9 @@ Todo lo secreto va en variables de entorno o en ficheros de secretos, **nunca** 
 | `Database__Provider` | `PostgreSql` (VPS), `SqlServer` o `Sqlite` (solo desarrollo) |
 | `Database__ConnectionString` | Conexión a la base de datos |
 | `Tokens__SigningKeys__0__KeyId` | Nombre de la clave de firma, p. ej. `key-1` |
-| `Tokens__SigningKeys__0__PrivateKeyPemFile` | Fichero con la clave ECDSA P-256 (o `PrivateKeyPem` con su contenido) |
+| `Tokens__SigningKeys__0__PrivateKeyPemFile` | Fichero con la clave ECDSA P-256 (o `PrivateKeyPem` con su contenido, también en una línea) |
+| `ReverseProxy__KnownProxies__0`, `ReverseProxy__KnownNetworks__0` | Proxies de confianza (IP o red CIDR; varias redes separadas por comas). Solo ellos pueden decir la IP del cliente |
+| `ReverseProxy__ForwardLimit` | Cuántos proxies seguidos (1; 2 con Cloudflare delante de Traefik) |
 
 Crear la clave: `openssl ecparam -name prime256v1 -genkey -noout -out token-key.pem`.
 
@@ -293,6 +295,8 @@ openssl ecparam -name prime256v1 -genkey -noout -out server/token-key.pem
 docker compose --env-file server/.env -f server/compose.yaml up -d
 ```
 
+**Portainer / ahora-cenit**: ver [Desplegar con Portainer y Cloudflare](#desplegar-con-portainer-y-cloudflare-ahora-cenit).
+
 **Servicio de Linux sin Docker**: publica con `dotnet publish` y usa `deploy/ergapp-server.service` (instrucciones
 dentro del fichero). Delante va nginx con `deploy/nginx.conf`, que pone el HTTPS.
 
@@ -305,6 +309,69 @@ el ASP.NET Core Module; `dotnet publish` genera el `web.config`.
 dotnet ef migrations add <Nombre> --project server/src/ErgApp.Server.Migrations.PostgreSql --startup-project server/src/ErgApp.Server.Migrations.PostgreSql --output-dir Migrations
 dotnet ef migrations add <Nombre> --project server/src/ErgApp.Server.Migrations.SqlServer --startup-project server/src/ErgApp.Server.Migrations.SqlServer --output-dir Migrations
 ```
+
+## Desplegar con Portainer y Cloudflare (ahora-cenit)
+
+En una máquina con [ahora-cenit](https://github.com/AHORAFLX/ahora-cenit) ya están Traefik con HTTPS, Portainer y el
+registry Docker privado. El servidor va como un stack más: su imagen en el registry y su propia PostgreSQL.
+
+**1. La imagen.** El workflow `Server image` construye `server/Dockerfile` y la sube a
+`registry.tudominio.com/thre3ways/server` con las etiquetas `latest` (main), `sha-…` y la versión de cada tag
+`server-v1.2.3`. Pon en GitHub (Settings › Secrets › Actions):
+
+| Secreto | Valor |
+|---|---|
+| `THRE3WAYS_REGISTRY` | `registry.tudominio.com` (sin `https://`) |
+| `THRE3WAYS_REGISTRY_USER` / `THRE3WAYS_REGISTRY_PASSWORD` | Un usuario del registry (el `admin` de cenit o uno para CI) |
+| `THRE3WAYS_PORTAINER_WEBHOOK` | Opcional: el webhook del stack, para que cada cambio en main se despliegue solo |
+
+Sin esos secretos el workflow solo compila la imagen. El registro DNS del registry tiene que ir en **Solo DNS** (nube
+gris): por el proxy de Cloudflare las subidas de más de 100 MB fallan.
+
+**2. El stack.** En Portainer: *Registries* (si el registry aún no está), luego *Stacks › Add stack*, pega
+`deploy/portainer-stack.yml` y rellena sus variables:
+
+| Variable | Ejemplo |
+|---|---|
+| `THRE3WAYS_IMAGE` | `registry.tudominio.com/thre3ways/server:latest` |
+| `BASE_DOMAIN` / `APP_SUBDOMAIN` | `tudominio.com` / `thre3ways` → `https://thre3ways.tudominio.com` |
+| `DATABASE_PASSWORD` | `openssl rand -base64 32` |
+| `TOKEN_SIGNING_KEY` | `openssl ecparam -name prime256v1 -genkey -noout \| tr -d '\n'` (la clave en una línea) |
+| `BOOTSTRAP_BOX_NAME`, `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_NAME` | El primer box y quien lo gestiona |
+| `BOOTSTRAP_PLATFORM_ADMIN_EMAIL`, `BOOTSTRAP_PLATFORM_ADMIN_NAME` | El admin de plataforma (puede ser el mismo correo) |
+| `EMAIL_*` | Opcional, para los códigos de contraseña olvidada |
+
+Al arrancar aplica las migraciones y crea el box y los admins. **Las contraseñas temporales salen una sola vez en el
+log del contenedor `server`** (Portainer › el contenedor › *Logs*); hay que cambiarlas al entrar. Volver a arrancar no
+crea nada más. También sirve como plantilla de producto del portal de cenit: ya usa `APP_SUBDOMAIN` y `BASE_DOMAIN`.
+
+La base de datos va en una red sin salida y el servidor no publica ningún puerto: solo se llega por Traefik.
+
+**3. HTTPS con Cloudflare.** Dos formas:
+
+- **Solo DNS (nube gris), recomendada.** El comodín `*.tudominio.com` de cenit ya apunta al servidor y Traefik saca el
+  certificado de Let's Encrypt. El servidor ve la IP real de cada cliente sin tocar nada.
+- **Proxy de Cloudflare (nube naranja).** SSL en *Full (strict)*. Para que el servidor no vea a todos los clientes con la
+  IP de Cloudflare (los límites por IP los juntarían), Traefik tiene que fiarse de Cloudflare
+  (`--entrypoints.websecure.forwardedHeaders.trustedIPs=<rangos>` en cenit) y en el stack
+  `PROXY_FORWARD_LIMIT=2` y `PROXY_EXTRA_NETWORKS` con [los rangos de Cloudflare](https://www.cloudflare.com/ips/)
+  separados por comas.
+
+**4. La app.** En *Ajustes › Cuenta*, servidor `thre3ways.tudominio.com`.
+
+**Actualizar**: la imagen nueva llega al registry y Portainer la despliega con *Pull and redeploy* (o solo, con el
+webhook). Las migraciones se aplican al arrancar.
+
+**Copia de seguridad** de la base de datos (el volumen `<stack>_database` no entra en el `--backup` de cenit):
+
+```bash
+docker exec <stack>-database-1 pg_dump -U thre3ways -Fc thre3ways > thre3ways-$(date +%F).dump
+```
+
+**Con el SQL Server común de cenit** en vez de PostgreSQL: quita el servicio `database`, une el servidor a la red
+`cenit_sql` y usa `Database__Provider=SqlServer` con
+`Server=cenit-sqlserver;Database=Thre3ways;User Id=thre3ways;Password=…;TrustServerCertificate=True`, con un usuario
+propio que solo sea dueño de esa base de datos, nunca `sa`.
 
 ## Pruebas
 
