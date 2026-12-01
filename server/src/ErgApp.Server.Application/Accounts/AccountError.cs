@@ -23,8 +23,20 @@ public enum AccountError
     EmailTaken,
     AlreadyMember,
 
-    /// <summary>The box would be left without an admin.</summary>
-    LastAdmin,
+    /// <summary>The box would be left without anyone active who can manage it.</summary>
+    LastManager,
+
+    /// <summary>The platform admin has suspended the whole box.</summary>
+    BoxSuspended,
+
+    /// <summary>The caller is suspended in this box.</summary>
+    SuspendedInBox,
+
+    /// <summary>The person also belongs to other boxes: only the platform admin may reset their password.</summary>
+    InOtherBoxes,
+
+    /// <summary>The platform would be left without a platform admin.</summary>
+    LastPlatformAdmin,
 
     /// <summary>A platform admin's action needs a reason for the audit.</summary>
     ReasonRequired,

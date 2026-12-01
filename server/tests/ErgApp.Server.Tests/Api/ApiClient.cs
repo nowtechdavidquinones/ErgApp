@@ -3,7 +3,8 @@ using System.Net.Http.Json;
 
 using ErgApp.Contracts.V1;
 using ErgApp.Contracts.V1.Accounts;
-using ErgApp.Server.Application.Accounts;
+using ErgApp.Server.Application.Boxes;
+using ErgApp.Server.Application.Rescue;
 
 using Microsoft.Extensions.DependencyInjection;
 
@@ -34,8 +35,8 @@ internal static class ApiClient
     /// <summary>A box and its admin, past the temporary password; returns the admin's tokens.</summary>
     public static async Task<(Guid BoxId, TokensResponse Admin)> BoxWithAdminAsync(this ServerFactory server, string boxName, string email)
     {
-        CreatedBox box = (await server.WithScopeAsync(services => services.GetRequiredService<CreateBoxWithAdmin>()
-            .ExecuteAsync(boxName, email, "Admin", CancellationToken.None))).Value!;
+        CreatedBox box = (await server.WithScopeAsync(services => services.GetRequiredService<ConsoleRescue>()
+            .CreateBoxAsync(boxName, email, "Admin", CancellationToken.None))).Value!;
         TokensResponse admin = await server.FirstSignInAsync(email, box.TemporaryPassword!);
         return (box.BoxId, admin);
     }
@@ -50,10 +51,10 @@ internal static class ApiClient
         return (await changed.Content.ReadFromJsonAsync(ContractsJsonContext.Default.TokensResponse))!;
     }
 
-    public static async Task<CreatedMemberResponse> AddMemberAsync(this ServerFactory server, Guid boxId, string adminToken, string email, string role)
+    public static async Task<CreatedMemberResponse> AddMemberAsync(this ServerFactory server, Guid boxId, string adminToken, string email, bool canManage = false, bool isCoach = false)
     {
         using HttpClient client = server.CreateClient().WithToken(adminToken);
-        HttpResponseMessage response = await client.PostAsJsonAsync($"/v1/boxes/{boxId}/members", new CreateMemberRequest(email, "Ana", role), ContractsJsonContext.Default.CreateMemberRequest);
+        HttpResponseMessage response = await client.PostAsJsonAsync($"/v1/boxes/{boxId}/members", new CreateMemberRequest(email, "Ana", canManage, isCoach), ContractsJsonContext.Default.CreateMemberRequest);
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync(ContractsJsonContext.Default.CreatedMemberResponse))!;
     }

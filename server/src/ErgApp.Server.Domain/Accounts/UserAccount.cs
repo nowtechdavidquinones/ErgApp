@@ -105,6 +105,18 @@ public sealed class UserAccount
 
     public void MakePlatformAdmin() => IsPlatformAdmin = true;
 
+    public void RevokePlatformAdmin() => IsPlatformAdmin = false;
+
+    /// <summary>An admin gives a temporary password: every session ends, any lockout too, and its owner must replace it.</summary>
+    public void ResetPassword(string temporaryPasswordHash)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(temporaryPasswordHash);
+        PasswordHash = temporaryPasswordHash;
+        MustChangePassword = true;
+        RecordSignIn();
+        RenewSecurityStamp();
+    }
+
     private static string CleanName(string displayName)
     {
         string name = (displayName ?? string.Empty).Trim();

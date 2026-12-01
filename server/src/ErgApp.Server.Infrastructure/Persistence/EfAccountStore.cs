@@ -19,6 +19,12 @@ internal sealed class EfAccountStore(ErgAppDbContext database) : IAccountStore
 
     public Task<bool> AnyBoxAsync(CancellationToken cancellationToken) => database.Set<Box>().AnyAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<Box>> BoxesAsync(CancellationToken cancellationToken)
+        => await database.Set<Box>().ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<UserAccount>> PlatformAdminsAsync(CancellationToken cancellationToken)
+        => await database.Set<UserAccount>().Where(user => user.IsPlatformAdmin).ToListAsync(cancellationToken);
+
     public async Task<IReadOnlyList<BoxMember>> MembersOfAsync(Guid boxId, CancellationToken cancellationToken)
     {
         return await database.Set<Membership>()

@@ -22,7 +22,7 @@ public sealed class AccountApiTests
     }
 
     [Fact]
-    public async Task Me_ShowsTheAccountAndItsBoxesWithTheirRoles()
+    public async Task Me_ShowsTheAccountAndItsBoxesWithTheirPermissions()
     {
         using ServerFactory server = new();
         (Guid boxId, TokensResponse admin) = await server.BoxWithAdminAsync("Box Thre3ways", "admin@box.com");
@@ -33,25 +33,23 @@ public sealed class AccountApiTests
         Assert.Equal("admin@box.com", me!.Email);
         Assert.False(me.MustChangePassword);
         BoxMembershipResponse box = Assert.Single(me.Boxes);
-        Assert.Equal((boxId, "Box Thre3ways", BoxRoles.Admin), (box.BoxId, box.Name, box.Role));
+        Assert.Equal((boxId, "Box Thre3ways", true, true, false, false), (box.BoxId, box.Name, box.CanManage, box.IsCoach, box.IsSuspended, box.BoxIsSuspended));
     }
 
     [Fact]
-    public async Task AnAdminAddsAMember_AndOtherBoxesAdminsAndAthletesCannot()
+    public async Task AManagerAddsAMember_AndOtherBoxesManagersAndAthletesCannot()
     {
         using ServerFactory server = new();
         (Guid boxId, TokensResponse admin) = await server.BoxWithAdminAsync("Box", "admin@box.com");
         (_, TokensResponse otherAdmin) = await server.BoxWithAdminAsync("Otro box", "otro@box.com");
-        CreatedMemberResponse ana = await server.AddMemberAsync(boxId, admin.AccessToken, "ana@box.com", BoxRoles.Athlete);
+        CreatedMemberResponse ana = await server.AddMemberAsync(boxId, admin.AccessToken, "ana@box.com");
         TokensResponse anaTokens = await server.FirstSignInAsync("ana@box.com", ana.TemporaryPassword!);
 
         HttpResponseMessage fromOtherBox = await Post(server, otherAdmin.AccessToken, boxId, "pau@box.com");
         HttpResponseMessage fromAthlete = await Post(server, anaTokens.AccessToken, boxId, "pau@box.com");
-        HttpResponseMessage badRole = await Post(server, admin.AccessToken, boxId, "pau@box.com", "owner");
 
         Assert.Equal(HttpStatusCode.NotFound, fromOtherBox.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, fromAthlete.StatusCode);
-        Assert.Equal(ErrorCodes.InvalidRole, await ApiClient.CodeOfAsync(badRole));
     }
 
     [Fact]
@@ -132,10 +130,10 @@ public sealed class AccountApiTests
         Assert.Equal(HttpStatusCode.TooManyRequests, last);
     }
 
-    private static async Task<HttpResponseMessage> Post(ServerFactory server, string token, Guid boxId, string email, string role = BoxRoles.Athlete)
+    private static async Task<HttpResponseMessage> Post(ServerFactory server, string token, Guid boxId, string email)
     {
         using HttpClient client = server.CreateClient().WithToken(token);
-        return await client.PostAsJsonAsync($"/v1/boxes/{boxId}/members", new CreateMemberRequest(email, "Pau", role), ContractsJsonContext.Default.CreateMemberRequest);
+        return await client.PostAsJsonAsync($"/v1/boxes/{boxId}/members", new CreateMemberRequest(email, "Pau", CanManage: false, IsCoach: false), ContractsJsonContext.Default.CreateMemberRequest);
     }
 
     private static Task<HttpResponseMessage> Refresh(HttpClient client, string refreshToken)

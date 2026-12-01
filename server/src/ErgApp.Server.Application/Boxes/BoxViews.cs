@@ -2,7 +2,7 @@ using ErgApp.Server.Domain.Accounts;
 
 namespace ErgApp.Server.Application.Boxes;
 
-public sealed record BoxView(Guid Id, string Name, BoxRole MyRole, int MemberCount, DateTimeOffset CreatedAt);
+public sealed record BoxView(Guid Id, string Name, BoxPermissions MyPermissions, int MemberCount, DateTimeOffset CreatedAt);
 
-/// <summary>A member as the box sees them; the email only for the box's admins.</summary>
-public sealed record MemberView(Guid UserId, string DisplayName, string? Email, BoxRole Role, DateTimeOffset JoinedAt);
+/// <summary>A member as the box sees them; the email only for those who manage the box.</summary>
+public sealed record MemberView(Guid UserId, string DisplayName, string? Email, BoxPermissions Permissions, bool IsSuspended, DateTimeOffset JoinedAt);

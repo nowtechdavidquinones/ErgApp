@@ -1,9 +1,6 @@
 using System.Net;
 using System.Text;
 
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
@@ -92,43 +89,5 @@ public sealed class AuthorizationMatrixTests
         });
     }
 
-    private static List<ApiEndpoint> Endpoints(ServerFactory server)
-    {
-        EndpointDataSource source = server.Services.GetRequiredService<EndpointDataSource>();
-        return [.. source.Endpoints.OfType<RouteEndpoint>()
-            .SelectMany(endpoint => (endpoint.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods ?? ["GET"]).Select(method => new ApiEndpoint(
-                method,
-                endpoint.RoutePattern.RawText ?? string.Empty,
-                endpoint.Metadata.GetMetadata<IAllowAnonymous>() is not null)))];
-    }
-
-    private sealed record ApiEndpoint(string Method, string Pattern, bool IsAnonymous)
-    {
-        public string Name => $"{Method} {Normalized}";
-
-        private string Normalized
-        {
-            get
-            {
-                string path = Pattern.StartsWith('/') ? Pattern : "/" + Pattern;
-                return path.Length > 1 ? path.TrimEnd('/') : path;
-            }
-        }
-
-        public HttpRequestMessage Request()
-        {
-            HttpRequestMessage request = new(new HttpMethod(Method), Path(Guid.NewGuid().ToString()));
-            if (Method is "POST" or "PUT")
-            {
-                request.Content = new StringContent("{}", Encoding.UTF8, "application/json");
-            }
-
-            return request;
-        }
-
-        private string Path(string id)
-        {
-            return System.Text.RegularExpressions.Regex.Replace(Normalized, "{[^}]+}", id);
-        }
-    }
+    private static List<ApiEndpoint> Endpoints(ServerFactory server) => ApiEndpoints.Of(server);
 }

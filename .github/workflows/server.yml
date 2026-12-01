@@ -111,6 +111,14 @@ jobs:
             -d "{\"email\":\"admin@ci.test\",\"password\":\"$password\",\"device\":\"ci\"}")
           echo "$answer" | grep -q '"mustChangePassword":true'
 
+      - name: Reset a password from the console (rescue)
+        run: |
+          output=$(docker exec server dotnet ErgApp.Server.Api.dll reset-password admin@ci.test)
+          password=$(echo "$output" | grep -o 'shown only now: [A-Za-z0-9]*' | cut -d' ' -f4)
+          answer=$(curl -fsS -X POST http://localhost:8080/v1/auth/sign-in -H 'Content-Type: application/json' \
+            -d "{\"email\":\"admin@ci.test\",\"password\":\"$password\",\"device\":\"ci\"}")
+          echo "$answer" | grep -q '"mustChangePassword":true'
+
       - name: Server log
         if: always()
         run: docker logs server || true

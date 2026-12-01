@@ -63,26 +63,18 @@ internal static class AccountEndpoints
                 view.DisplayName,
                 view.MustChangePassword,
                 view.IsPlatformAdmin,
-                [.. view.Boxes.Select(box => new BoxMembershipResponse(box.BoxId, box.Name, RoleNames.Of(box.Role)))]));
+                [.. view.Boxes.Select(box => new BoxMembershipResponse(
+                    box.BoxId,
+                    box.Name,
+                    box.Permissions.HasFlag(BoxPermissions.Manage),
+                    box.Permissions.HasFlag(BoxPermissions.Coach),
+                    box.IsSuspended,
+                    box.BoxIsSuspended))]));
         });
 
         me.MapPut("/password", async (ChangePasswordRequest request, HttpContext context, ChangePassword change, CancellationToken cancellationToken) =>
                 Tokens(await change.ExecuteAsync(context.Caller(), request.CurrentPassword, request.NewPassword, cancellationToken)))
             .RequireRateLimiting(CredentialsLimit);
-
-        endpoints.MapPost("/v1/boxes/{boxId:guid}/members", async (Guid boxId, CreateMemberRequest request, HttpContext context, CreateBoxAccount create, CancellationToken cancellationToken) =>
-            {
-                if (!RoleNames.TryParse(request.Role, out BoxRole role))
-                {
-                    return Problems.Code(StatusCodes.Status400BadRequest, ErrorCodes.InvalidRole);
-                }
-
-                Outcome<CreatedAccount> outcome = await create.ExecuteAsync(context.Caller(), boxId, request.Email, request.DisplayName, role, cancellationToken);
-                return outcome.Succeeded
-                    ? Results.Ok(new CreatedMemberResponse(outcome.Value!.UserId, outcome.Value.Email, outcome.Value.TemporaryPassword))
-                    : Problems.For(outcome.Error!.Value, outcome.Details);
-            })
-            .WithTags("Boxes");
 
         return endpoints;
     }
@@ -99,26 +91,4 @@ internal static class AccountEndpoints
     }
 
     internal static IResult Done(Outcome<bool> outcome) => outcome.Succeeded ? Results.NoContent() : Problems.For(outcome.Error!.Value);
-}
-
-internal static class RoleNames
-{
-    public static string Of(BoxRole role) => role switch
-    {
-        BoxRole.Coach => BoxRoles.Coach,
-        BoxRole.Admin => BoxRoles.Admin,
-        _ => BoxRoles.Athlete,
-    };
-
-    public static bool TryParse(string? text, out BoxRole role)
-    {
-        (bool known, role) = text switch
-        {
-            BoxRoles.Athlete => (true, BoxRole.Athlete),
-            BoxRoles.Coach => (true, BoxRole.Coach),
-            BoxRoles.Admin => (true, BoxRole.Admin),
-            _ => (false, BoxRole.Athlete),
-        };
-        return known;
-    }
 }

@@ -27,7 +27,7 @@ public sealed class InitialSetupTests
         Caller admin = await harness.SignedInCallerAsync("admin@box.com", boxAdminPassword);
         AccountView view = (await harness.RunAsync<MyAccount, Outcome<AccountView>>(account => account.ExecuteAsync(admin, CancellationToken.None))).Value!;
         Assert.True(view.MustChangePassword);
-        Assert.Equal(("Box de prueba", BoxRole.Admin), (view.Boxes.Single().Name, view.Boxes.Single().Role));
+        Assert.Equal(("Box de prueba", BoxPermissions.All), (view.Boxes.Single().Name, view.Boxes.Single().Permissions));
         UserAccount platform = (await harness.WithStoreAsync(store => store.FindUserByEmailAsync(EmailAddress.Create("plataforma@thre3ways.com"), CancellationToken.None)))!;
         Assert.True(platform.IsPlatformAdmin);
     }

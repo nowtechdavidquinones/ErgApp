@@ -1,11 +1,12 @@
 namespace ErgApp.Contracts.V1.Boxes;
 
-/// <summary>A box as one of its members sees it; roles are the values of <see cref="Accounts.BoxRoles"/>.</summary>
-public sealed record BoxResponse(Guid Id, string Name, string MyRole, int MemberCount, DateTimeOffset CreatedAt);
+/// <summary>A box as one of its members sees it, with what the caller can do in it.</summary>
+public sealed record BoxResponse(Guid Id, string Name, bool CanManage, bool IsCoach, int MemberCount, DateTimeOffset CreatedAt);
 
-/// <summary>A member of the box; <see cref="Email"/> only reaches the box's admins.</summary>
-public sealed record MemberResponse(Guid UserId, string DisplayName, string? Email, string Role, DateTimeOffset JoinedAt);
+/// <summary>A member of the box; <see cref="Email"/> only reaches those who manage it.</summary>
+public sealed record MemberResponse(Guid UserId, string DisplayName, string? Email, bool CanManage, bool IsCoach, bool IsSuspended, DateTimeOffset JoinedAt);
 
 public sealed record RenameBoxRequest(string Name);
 
-public sealed record ChangeRoleRequest(string Role);
+/// <summary>The member's permissions in the box, both at once.</summary>
+public sealed record ChangePermissionsRequest(bool CanManage, bool IsCoach);
