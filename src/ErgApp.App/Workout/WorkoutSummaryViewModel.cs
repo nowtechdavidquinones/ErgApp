@@ -32,9 +32,13 @@ public sealed partial class WorkoutSummaryViewModel : ObservableObject
 
     public ObservableCollection<SegmentResultRow> Segments { get; } = [];
 
+    /// <summary>The workout shown, to share it.</summary>
+    public CompletedWorkout? Workout { get; private set; }
+
     public void Show(CompletedWorkout workout)
     {
         ArgumentNullException.ThrowIfNull(workout);
+        Workout = workout;
         WorkoutScore score = workout.Score;
         Kicker = workout.IsInterrupted ? AppResources.WorkoutIncomplete : score.IsFinished ? AppResources.WorkoutCompleted : AppResources.TimeCapReached;
         Headline = score.IsFinished && workout.Plan.IsIntervals
@@ -74,6 +78,7 @@ public sealed partial class WorkoutSummaryViewModel : ObservableObject
 
     public void Clear()
     {
+        Workout = null;
         HasResult = false;
         Kicker = string.Empty;
         Headline = string.Empty;

@@ -622,4 +622,7 @@
   <data name="ContestSaveAndShare" xml:space="preserve"><value>Créer et obtenir le code</value></data>
   <data name="HistoryForContest" xml:space="preserve"><value>ENTRE AMIS · {0}</value></data>
   <data name="LikeButton" xml:space="preserve"><value>J'aime</value></data>
+  <data name="ShareResult" xml:space="preserve"><value>Partager le résultat</value></data>
+  <data name="ShareKicker" xml:space="preserve"><value>Entraînement</value></data>
+  <data name="ShareManual" xml:space="preserve"><value>Saisi depuis le moniteur</value></data>
 </root>

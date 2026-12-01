@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using ErgApp.App.Account;
 using ErgApp.App.ManualEntry;
 using ErgApp.App.Navigation;
+using ErgApp.App.Sharing;
 using ErgApp.App.Resources.Strings;
 using ErgApp.App.Workout;
 using ErgApp.Application.Cloud;
@@ -24,7 +25,8 @@ public sealed partial class HistoryViewModel(
     IResultUploadLog uploads,
     WorkoutViewModel session,
     WorkoutLibrary library,
-    BoxToday box) : ObservableObject, IHistoryActions
+    BoxToday box,
+    ResultSharing sharing) : ObservableObject, IHistoryActions
 {
     public ObservableCollection<HistoryItemViewModel> Items { get; } = [];
 
@@ -86,4 +88,6 @@ public sealed partial class HistoryViewModel(
         await library.SaveAsync(new WorkoutPlan(WorkoutPlanId.New(), plan.Name, plan.Blocks, plan.Scoring), CancellationToken.None);
         Status = Localized.Format(AppResources.HistorySavedAsMine, plan.Name);
     }
+
+    public Task ShareAsync(CompletedWorkout workout) => sharing.ShareAsync(workout, CancellationToken.None);
 }
