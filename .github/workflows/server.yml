@@ -157,6 +157,27 @@ jobs:
           curl -fsS "http://localhost:8080/v1/boxes/$box/results" -H "Authorization: Bearer $token" | jq -e \
             --arg id "$id" '.items | length == 1 and .[0].id == $id and .[0].totalTimeMs == 480000'
 
+      - name: Plan today's WOD, do it and see the ranking and a challenge
+        run: |
+          token=$(curl -fsS -X POST http://localhost:8080/v1/auth/sign-in -H 'Content-Type: application/json' \
+            -d '{"email":"admin@box.test","password":"contrasena-nueva-de-ci","device":"ci"}' | jq -r '.accessToken')
+          box=$(curl -fsS http://localhost:8080/v1/me -H "Authorization: Bearer $token" | jq -r '.boxes[0].boxId')
+          today=$(TZ=Europe/Madrid date +%Y-%m-%d)
+          wod=$(curl -fsS -X POST "http://localhost:8080/v1/boxes/$box/wods" -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
+            -d "{\"day\":\"$today\",\"title\":\"2k\",\"scoring\":\"for_time\",\"transitionsIncluded\":true,
+                 \"segments\":[{\"machine\":\"row\",\"target\":\"meters\",\"targetValue\":2000}]}" | jq -r '.id')
+          start=$(date -u -d '-30 minutes' +%Y-%m-%dT%H:%M:%SZ)
+          body=$(jq -n --arg id "$(cat /proc/sys/kernel/random/uuid)" --arg box "$box" --arg wod "$wod" --arg start "$start" '{id:$id, boxId:$box, wodId:$wod,
+            name:"2k", origin:"monitor", scoring:"for_time", transitionsIncluded:true, plannedSegments:1, isInterrupted:false, startedAt:$start,
+            segments:[{machine:"row", activity:null, target:"meters", targetValue:2000, startedAt:$start, elapsedMs:470000,
+              meters:2000, calories:118, averageStrokeRate:27, averageWatts:230}]}')
+          curl -fsS -o /dev/null -X POST http://localhost:8080/v1/results -H "Authorization: Bearer $token" -H 'Content-Type: application/json' -d "$body"
+          curl -fsS "http://localhost:8080/v1/boxes/$box/wods/$wod/ranking" -H "Authorization: Bearer $token" | jq -e \
+            '.rows | length == 1 and .[0].position == 1 and .[0].totalTimeMs == 470000'
+          challenge=$(curl -fsS -X POST "http://localhost:8080/v1/boxes/$box/challenges" -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
+            -d "{\"name\":\"Diciembre\",\"firstDay\":\"$today\",\"lastDay\":\"$today\",\"metric\":\"meters\",\"machines\":[\"row\"],\"goal\":10000}" | jq -r '.id')
+          curl -fsS "http://localhost:8080/v1/boxes/$box/challenges/$challenge/ranking" -H "Authorization: Bearer $token" | jq -e '.mine.total >= 2000'
+
       - name: Server log
         if: always()
         run: docker logs server || true

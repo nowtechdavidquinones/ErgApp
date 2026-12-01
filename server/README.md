@@ -91,7 +91,7 @@ ninguno es atleta. Cualquiera puede ser atleta en un box y coach o gestor en otr
 | Quién | Puede | No puede |
 |---|---|---|
 | Atleta | Ver su box y sus miembros (sin correos), salir del box | Cambiar nada del box |
-| Coach | Lo mismo (y, cuando lleguen, los WOD y resultados) | Gestionar el box ni darse permisos |
+| Coach | Lo mismo, y planificar el WOD, crear retos y aprobar resultados a mano (no los suyos) | Gestionar el box ni darse permisos |
 | Gestor del box | Altas, permisos, suspender y reactivar a alguien **solo en su box**, quitarlo, reiniciar su contraseña si no está en ningún otro box | Tocar otros boxes, suspenderse o reiniciarse a sí mismo, dejar el box sin ningún gestor activo |
 | Admin de plataforma | Cuentas (buscar, bloquear, cerrar sesiones, reiniciar contraseña), boxes (crear, suspender, reactivar, darles gestor), otros admins de plataforma | Ver nada de dentro de un box, hacerse gestor de un box, actuar sobre sí mismo o sobre otro admin de plataforma |
 
@@ -171,6 +171,36 @@ La app sube cada entreno al acabarlo (o más tarde, si no había conexión). El 
   XMP, comentarios). La ven su dueño y los coaches de su box. La app la manda ya derecha, porque la orientación va en el
   EXIF.
 
+## WOD, retos y clasificaciones
+
+Cada box tiene su **zona horaria** (Europe/Madrid por defecto; la cambia quien lo gestiona): decide qué es «hoy» para
+el WOD y qué días entran en un reto.
+
+**WOD del día.** Lo planifican los coaches del box: tramos en orden con máquina y objetivo (lo que acepta un PM5),
+descansos, cadencia objetivo, notas, y si es por tiempo, por intervalos o AMRAP con su tope. Los miembros lo ven (sin
+fechas, el de hoy). La app sube el resultado con `wodId`, y cuenta para el WOD si:
+
+- está compartido con su box,
+- sigue su plan: mismas máquinas y objetivos en el mismo orden (el AMRAP repite la ronda),
+- se hizo su día o los **seis siguientes**.
+
+Si no, `invalid_result` con `wod`, `wod_plan` o `wod_day`. Cuando alguien ya lo ha hecho, el plan y el día no se pueden
+cambiar (`wod_has_results`); el título y las notas sí. Quitar el WOD deja los resultados en el box, sin WOD.
+
+**Clasificación del WOD.** El mejor resultado de cada miembro actual que cuenta en el box (los de a mano, cuando un
+coach los aprueba): primero los terminados, por tiempo; luego por tramos hechos y lo hecho del último. Los empates
+comparten puesto.
+
+**Retos acumulados.** Los crean los coaches entre dos días del box, en metros, calorías o tiempo, con las máquinas
+que cuentan y una meta por persona opcional. Suma todo lo compartido con el box esos días en esas máquinas: WOD,
+entrenos propios, libres y los de a mano aprobados. La clasificación va del que más al que menos; mi progreso sale
+siempre, máquina a máquina, con los días que quedan.
+
+**Filtros**, como en las clasificaciones de Concept2: `sex` (`female`, `male`), `age` (`u19`, `19-29`, `30-39`,
+`40-49`, `50-59`, `60-69`, `70+`, según el año), `weight` (`light`, `heavy`) y, en el WOD, `origin` (`monitor`,
+`manual`). Salen del **perfil de atleta** que cada uno declara en `/v1/me/profile` (sexo, año de nacimiento, ligero o
+pesado; todo opcional). Los demás solo ven el grupo, nunca el año. Quien no lo ha dicho no aparece al filtrar por ello.
+
 ## Rescate desde la consola
 
 Solo para quien tiene el servidor, cuando nadie puede entrar a arreglarlo; la gestión de cada día va en la app. No hay
@@ -216,6 +246,14 @@ En Docker: `docker compose exec server dotnet ErgApp.Server.Api.dll reset-passwo
 | `PUT` / `GET` | `/v1/results/{id}/photo` | Foto del PM5 (cuerpo `image/jpeg` o `image/png`) |
 | `GET` | `/v1/boxes/{boxId}/results?pending=&before=&take=` | Resultados compartidos con el box |
 | `POST` | `/v1/boxes/{boxId}/results/{id}/review` | Aprobar o rechazar uno a mano (coach, nunca el suyo) |
+| `GET` / `PUT` | `/v1/me/profile` | Mi perfil de atleta |
+| `PUT` | `/v1/boxes/{boxId}/time-zone` | Zona horaria del box (gestor) |
+| `GET` | `/v1/boxes/{boxId}/wods?from=&to=` | WOD entre dos días del box; sin fechas, el de hoy |
+| `POST` / `PUT` / `DELETE` | `/v1/boxes/{boxId}/wods[/{id}]` | Planificar, cambiar o quitar un WOD (coach) |
+| `GET` | `/v1/boxes/{boxId}/wods/{id}/ranking?sex=&age=&weight=&origin=` | Clasificación del WOD |
+| `GET` | `/v1/boxes/{boxId}/challenges[/{id}]` | Retos del box |
+| `POST` / `PUT` / `DELETE` | `/v1/boxes/{boxId}/challenges[/{id}]` | Crear, cambiar o quitar un reto (coach) |
+| `GET` | `/v1/boxes/{boxId}/challenges/{id}/ranking?sex=&age=&weight=` | Clasificación del reto y mi progreso |
 | `GET` | `/v1/platform/accounts?email=` | Buscar una cuenta |
 | `POST` | `/v1/platform/accounts/{id}/block`, `/unblock`, `/revoke-sessions`, `/reset-password` | Con motivo |
 | `GET` / `POST` | `/v1/platform/boxes` | Los boxes (nombre, gente, gestores, suspendido) / crear uno con su gestor |
