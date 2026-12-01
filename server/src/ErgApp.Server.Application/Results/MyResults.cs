@@ -76,4 +76,22 @@ public sealed class MyResults(IResultStore results, ResultAccess access, BoxAcce
         await results.SaveChangesAsync(cancellationToken);
         return Outcome.Success(true);
     }
+
+    /// <summary>Keeps my result out of every ranking, or shows it again; it stays mine and in my history.</summary>
+    public async Task<Outcome<bool>> HideAsync(Caller caller, Guid resultId, bool hidden, CancellationToken cancellationToken)
+    {
+        Outcome<WorkoutResult> mine = await access.OwnAsync(caller, resultId, cancellationToken);
+        if (!mine.Succeeded)
+        {
+            return Outcome.Fail<bool>(mine.Error!.Value);
+        }
+
+        if (mine.Value!.IsHidden != hidden)
+        {
+            mine.Value.Hide(hidden);
+            await results.SaveChangesAsync(cancellationToken);
+        }
+
+        return Outcome.Success(true);
+    }
 }

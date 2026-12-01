@@ -11,9 +11,12 @@ namespace ErgApp.Server.Application.Wods;
 /// <summary>
 /// The WOD's ranking for the box's members: for each current member, the result for it that counts in the box (read
 /// from the monitor, or typed in by hand and approved by a coach) — their best, or their first when the WOD allows only
-/// one attempt — best first, with the filters of the Concept2 rankings.
+/// one attempt — Rx before scaled and best first, with the filters of the Concept2 rankings. A result its owner hid
+/// stays out (when only the first attempt counts and it is hidden, its owner is out, so hiding never buys a second
+/// try). While the WOD hides its ranking until it closes, an athlete sees only their own row, without a position;
+/// its coaches see everything.
 /// </summary>
-public sealed class WodRanking(IWodStore wods, IResultStore resultStore, BoxAccess access, BoxAthletes athletes)
+public sealed class WodRanking(IWodStore wods, IResultStore resultStore, BoxAccess access, BoxAthletes athletes, TimeProvider timeProvider)
 {
     public async Task<Outcome<WodStanding>> ExecuteAsync(Caller caller, Guid boxId, Guid wodId, RankingFilter filter, CancellationToken cancellationToken)
     {
@@ -40,26 +43,45 @@ public sealed class WodRanking(IWodStore wods, IResultStore resultStore, BoxAcce
         List<(Athlete Athlete, WorkoutResult Best)> best = [.. (await wods.ResultsOfAsync(wodId, cancellationToken))
             .Where(result => result.BoxId == boxId && result.CountsInBox && people.ContainsKey(result.UserId))
             .GroupBy(result => result.UserId)
-            .Select(results => (people[results.Key], Counting(wod, results)))
-            .Where(row => filter.Fits(row.Item1, row.Item2.Origin))
-            .OrderBy(row => row.Item2, ResultScore.BestFirst)
-            .ThenBy(row => row.Item1.DisplayName, StringComparer.CurrentCultureIgnoreCase)];
-        IReadOnlyList<int> positions = Positions.Of(best, (left, right) => ResultScore.Ties(left.Best, right.Best));
+            .Select(results => (Athlete: people[results.Key], Best: Counting(wod, results, filter)))
+            .Where(row => row.Best is { IsHidden: false } counted && filter.FitsDivision(counted.IsScaled) && filter.Fits(row.Athlete, counted.Origin))
+            .Select(row => (row.Athlete, row.Best!))
+            .OrderBy(row => row.Item2.IsScaled)
+            .ThenBy(row => row.Item2, ResultScore.BestFirst)
+            .ThenBy(row => row.Athlete.DisplayName, StringComparer.CurrentCultureIgnoreCase)];
+        IReadOnlyList<int> positions = Positions.Of(best, (left, right) => left.Best.IsScaled == right.Best.IsScaled && ResultScore.Ties(left.Best, right.Best));
         List<WodRankingRow> rows = [.. best.Select((row, index) => new WodRankingRow(positions[index], row.Athlete, row.Best))];
+        WodRankingRow? mine = rows.FirstOrDefault(row => row.Athlete.UserId == caller.UserId);
+        bool hidden = wod.RankingHiddenAt(timeProvider.GetUtcNow()) && !member.Value!.Membership.Has(BoxPermissions.Coach);
+        if (hidden)
+        {
+            mine = mine is null ? null : mine with { Position = 0 };
+            rows = mine is null ? [] : [mine];
+        }
+
         IReadOnlyDictionary<Guid, LikeSummary> likes = await resultStore.LikesOfAsync([.. rows.Select(row => row.Result.Id)], caller.UserId, cancellationToken);
-        return Outcome.Success(new WodStanding(wod, rows, rows.FirstOrDefault(row => row.Athlete.UserId == caller.UserId), likes));
+        return Outcome.Success(new WodStanding(wod, rows, mine, likes, hidden));
     }
 
-    /// <summary>The athlete's result that the WOD's rule for attempts counts.</summary>
-    private static WorkoutResult Counting(Wod wod, IEnumerable<WorkoutResult> results) => wod.Attempts == WodAttempts.First
+    /// <summary>
+    /// The athlete's result that the WOD's rule for attempts counts: the first one, hidden or not, or the best one
+    /// shown in the division asked for, Rx before scaled.
+    /// </summary>
+    private static WorkoutResult? Counting(Wod wod, IEnumerable<WorkoutResult> results, RankingFilter filter) => wod.Attempts == WodAttempts.First
         ? results.OrderBy(result => result.StartedAt).First()
-        : results.OrderBy(result => result, ResultScore.BestFirst).ThenBy(result => result.StartedAt).First();
+        : results.Where(result => !result.IsHidden && filter.FitsDivision(result.IsScaled))
+            .OrderBy(result => result.IsScaled).ThenBy(result => result, ResultScore.BestFirst).ThenBy(result => result.StartedAt)
+            .FirstOrDefault();
 }
 
+/// <summary>A row of the ranking; its position is 0 while the ranking is hidden from the caller.</summary>
 public sealed record WodRankingRow(int Position, Athlete Athlete, WorkoutResult Result);
 
-/// <summary>The ranking, the caller's own row when they are in it, and the likes of the results in it.</summary>
-public sealed record WodStanding(Wod Wod, IReadOnlyList<WodRankingRow> Rows, WodRankingRow? Mine, IReadOnlyDictionary<Guid, LikeSummary> Likes)
+/// <summary>
+/// The ranking, the caller's own row when they are in it, and the likes of the results in it. While
+/// <see cref="Hidden"/> the rows are only the caller's own.
+/// </summary>
+public sealed record WodStanding(Wod Wod, IReadOnlyList<WodRankingRow> Rows, WodRankingRow? Mine, IReadOnlyDictionary<Guid, LikeSummary> Likes, bool Hidden = false)
 {
     public LikeSummary LikesOf(Guid resultId) => Likes.GetValueOrDefault(resultId) ?? LikeSummary.None;
 }

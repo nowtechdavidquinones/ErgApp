@@ -4,7 +4,8 @@ namespace ErgApp.Contracts.V1.Results;
 /// A workout the app recorded. <see cref="Id"/> is made by the app when the workout ends, so sending it again (a retry
 /// after losing the connection) never creates a second copy. Times are in milliseconds; the server works out the
 /// totals and the score itself. A result for the box's WOD (<see cref="WodId"/>) must be shared with that box, follow
-/// its plan and be done on its day or the six days after.
+/// its plan and be done on its day or the six days after. <see cref="Scaled"/> says it was done scaled, not as
+/// prescribed (Rx): rankings put Rx first and can show one division only.
 /// </summary>
 public sealed record UploadResultRequest(
     Guid Id,
@@ -18,7 +19,8 @@ public sealed record UploadResultRequest(
     DateTimeOffset StartedAt,
     IReadOnlyList<ResultSegmentDto> Segments,
     Guid? WodId = null,
-    Guid? ContestId = null);
+    Guid? ContestId = null,
+    bool Scaled = false);
 
 /// <summary>A segment as it was done. <see cref="Machine"/> is empty for an activity without a machine, named in <see cref="Activity"/>.</summary>
 public sealed record ResultSegmentDto(
@@ -58,7 +60,9 @@ public sealed record ResultSummaryResponse(
     int PartialWork,
     string Review,
     bool HasPhoto,
-    Guid? WodId);
+    Guid? WodId,
+    bool Scaled = false,
+    bool Hidden = false);
 
 /// <summary>A result with its segments and, when it was typed in by hand, the coach's decision.</summary>
 public sealed record ResultResponse(
@@ -81,6 +85,9 @@ public sealed record ResultsDetailPageResponse(IReadOnlyList<ResultResponse> Ite
 public sealed record ShareResultRequest(Guid? BoxId);
 
 public sealed record ReviewResultRequest(bool Approve, string? Note);
+
+/// <summary>Keep my result out of every ranking (the box's, a challenge's, a contest's) or show it again.</summary>
+public sealed record HideResultRequest(bool Hidden);
 
 public static class ResultMachines
 {

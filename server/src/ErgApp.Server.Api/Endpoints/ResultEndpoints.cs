@@ -12,8 +12,8 @@ using UseCases = ErgApp.Server.Application.Results;
 namespace ErgApp.Server.Api.Endpoints;
 
 /// <summary>
-/// Results: the app uploads them, each person sees theirs, the members of a box see the ones shared with it and its
-/// coaches review the ones typed in by hand. Who may do what is decided by the use cases, from the database.
+/// Results: the app uploads them, each person sees theirs and can keep them out of the rankings, the coaches of a box
+/// list the ones shared with it and review the ones typed in by hand. Who may do what is decided by the use cases, from the database.
 /// </summary>
 internal static class ResultEndpoints
 {
@@ -46,6 +46,9 @@ internal static class ResultEndpoints
 
         results.MapDelete("/{resultId:guid}", async (Guid resultId, HttpContext context, UseCases.MyResults mine, CancellationToken cancellationToken) =>
             AccountEndpoints.Done(await mine.DeleteAsync(context.Caller(), resultId, cancellationToken)));
+
+        results.MapPut("/{resultId:guid}/hidden", async (Guid resultId, HideResultRequest request, HttpContext context, UseCases.MyResults mine, CancellationToken cancellationToken) =>
+            AccountEndpoints.Done(await mine.HideAsync(context.Caller(), resultId, request.Hidden, cancellationToken)));
 
         results.MapPut("/{resultId:guid}/like", async (Guid resultId, HttpContext context, UseCases.ResultLikes likes, CancellationToken cancellationToken) =>
             AccountEndpoints.Done(await likes.LikeAsync(context.Caller(), resultId, like: true, cancellationToken)));

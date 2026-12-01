@@ -50,9 +50,14 @@ internal static class WodEndpoints
         wods.MapDelete("/{wodId:guid}", async (Guid boxId, Guid wodId, HttpContext context, BoxWods boxWods, CancellationToken cancellationToken) =>
             AccountEndpoints.Done(await boxWods.DeleteAsync(context.Caller(), boxId, wodId, cancellationToken)));
 
-        wods.MapGet("/{wodId:guid}/ranking", async (Guid boxId, Guid wodId, string? sex, string? age, string? weight, string? origin, HttpContext context, WodRanking ranking, CancellationToken cancellationToken) =>
+        wods.MapGet("/{wodId:guid}/ranking", async (Guid boxId, Guid wodId, string? sex, string? age, string? weight, string? origin, string? division, HttpContext context, WodRanking ranking, CancellationToken cancellationToken) =>
         {
-            RankingFilter filter = new(AthleteMapping.ToSex(sex), AthleteMapping.ToAgeGroup(age), AthleteMapping.ToWeightClass(weight), ResultMapping.ToOrigin(origin));
+            if (!TryDivision(division, out bool? scaled))
+            {
+                return Problems.For(AccountError.InvalidFilter);
+            }
+
+            RankingFilter filter = new(AthleteMapping.ToSex(sex), AthleteMapping.ToAgeGroup(age), AthleteMapping.ToWeightClass(weight), ResultMapping.ToOrigin(origin), scaled);
             Outcome<WodStanding> outcome = await ranking.ExecuteAsync(context.Caller(), boxId, wodId, filter, cancellationToken);
             if (!outcome.Succeeded)
             {
@@ -63,10 +68,23 @@ internal static class WodEndpoints
             return Http.Ok(new WodRankingResponse(
                 ToResponse(standing.Wod),
                 [.. standing.Rows.Select(row => ToRow(row, standing.LikesOf(row.Result.Id)))],
-                standing.Mine is null ? null : ToRow(standing.Mine, standing.LikesOf(standing.Mine.Result.Id))));
+                standing.Mine is null ? null : ToRow(standing.Mine, standing.LikesOf(standing.Mine.Result.Id)),
+                standing.Hidden));
         });
 
         return endpoints;
+    }
+
+    /// <summary>Rx (false), scaled (true) or both (null) from the query's word; an unknown word is refused.</summary>
+    private static bool TryDivision(string? division, out bool? scaled)
+    {
+        scaled = division switch
+        {
+            WodDivisions.Rx => false,
+            WodDivisions.Scaled => true,
+            _ => null,
+        };
+        return scaled is not null || string.IsNullOrEmpty(division);
     }
 
     private static IResult Answer(Outcome<Wod> outcome)
@@ -97,7 +115,8 @@ internal static class WodEndpoints
             null or "" or WodAttemptRules.Best => WodAttempts.Best,
             WodAttemptRules.First => WodAttempts.First,
             _ => (WodAttempts)ResultMapping.Unknown,
-        });
+        },
+        request.HideRanking);
 
     private static WodResponse ToResponse(Wod wod) => new(
         wod.Id,
@@ -119,7 +138,8 @@ internal static class WodEndpoints
         wod.OpensAt,
         wod.ClosesAt,
         wod.Kind == WodKind.Extra ? WodKinds.Extra : WodKinds.Daily,
-        wod.Attempts == WodAttempts.First ? WodAttemptRules.First : WodAttemptRules.Best);
+        wod.Attempts == WodAttempts.First ? WodAttemptRules.First : WodAttemptRules.Best,
+        wod.HidesRankingUntilClosed);
 
     private static WodRankingRowResponse ToRow(WodRankingRow row, LikeSummary likes) => new(
         row.Position,
@@ -137,5 +157,6 @@ internal static class WodEndpoints
         row.Result.TotalMeters,
         row.Result.TotalCalories,
         likes.Count,
-        likes.Mine);
+        likes.Mine,
+        row.Result.IsScaled);
 }

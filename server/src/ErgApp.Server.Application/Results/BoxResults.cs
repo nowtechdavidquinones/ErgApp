@@ -8,17 +8,17 @@ using ErgApp.Server.Domain.Results;
 namespace ErgApp.Server.Application.Results;
 
 /// <summary>
-/// The results shared with a box, for its members; a coach approves or rejects the ones typed in by hand, never their
-/// own.
+/// The results shared with a box, for its coaches (the list has the hidden ones too; athletes see others' results
+/// through the rankings); a coach approves or rejects the ones typed in by hand, never their own.
 /// </summary>
 public sealed class BoxResults(IResultStore results, IAccountStore accounts, BoxAccess boxes, TimeProvider timeProvider)
 {
     public async Task<Outcome<IReadOnlyList<BoxResult>>> ListAsync(Caller caller, Guid boxId, bool pendingOnly, DateTimeOffset? before, int take, CancellationToken cancellationToken)
     {
-        Outcome<BoxCaller> member = await boxes.RequireAsync(caller, boxId, BoxPermissions.None, cancellationToken);
-        if (!member.Succeeded)
+        Outcome<BoxCaller> coach = await boxes.RequireAsync(caller, boxId, BoxPermissions.Coach, cancellationToken);
+        if (!coach.Succeeded)
         {
-            return Outcome.Fail<IReadOnlyList<BoxResult>>(member.Error!.Value);
+            return Outcome.Fail<IReadOnlyList<BoxResult>>(coach.Error!.Value);
         }
 
         return Outcome.Success(await results.OfBoxAsync(boxId, pendingOnly, before, Math.Clamp(take, 1, MyResults.LargestPage), cancellationToken));

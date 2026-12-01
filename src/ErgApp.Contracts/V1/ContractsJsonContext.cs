@@ -53,6 +53,7 @@ namespace ErgApp.Contracts.V1;
 [JsonSerializable(typeof(ResultsDetailPageResponse))]
 [JsonSerializable(typeof(ShareResultRequest))]
 [JsonSerializable(typeof(ReviewResultRequest))]
+[JsonSerializable(typeof(HideResultRequest))]
 [JsonSerializable(typeof(ResetPasswordRequest))]
 [JsonSerializable(typeof(PlatformAccountResponse))]
 [JsonSerializable(typeof(PlatformActionRequest))]

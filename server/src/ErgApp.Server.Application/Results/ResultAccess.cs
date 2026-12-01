@@ -8,9 +8,10 @@ namespace ErgApp.Server.Application.Results;
 
 /// <summary>
 /// Who may see a result: its owner, the active members of the box it is shared with, and those in the contest between
-/// friends it was done for. To anyone else it does not exist. Only its owner may change it.
+/// friends it was done for. A result its owner hid, or one for a WOD whose ranking is still hidden, only its owner and
+/// the box's coaches see. To anyone else it does not exist. Only its owner may change it.
 /// </summary>
-public sealed class ResultAccess(IAccountStore accounts, IResultStore results, BoxAccess boxes, IContestStore contests)
+public sealed class ResultAccess(IAccountStore accounts, IResultStore results, BoxAccess boxes, IContestStore contests, IWodStore wods, TimeProvider timeProvider)
 {
     /// <summary>The caller exists and has replaced their temporary password.</summary>
     public async Task<AccountError?> CallerProblemAsync(Caller caller, CancellationToken cancellationToken)
@@ -38,7 +39,7 @@ public sealed class ResultAccess(IAccountStore accounts, IResultStore results, B
             return Outcome.Success(result);
         }
 
-        if (result.ContestId is Guid contestId && (await contests.FindAsync(contestId, cancellationToken))?.HasMember(caller.UserId) == true)
+        if (!result.IsHidden && result.ContestId is Guid contestId && (await contests.FindAsync(contestId, cancellationToken))?.HasMember(caller.UserId) == true)
         {
             return Outcome.Success(result);
         }
@@ -49,8 +50,24 @@ public sealed class ResultAccess(IAccountStore accounts, IResultStore results, B
         }
 
         Outcome<BoxCaller> member = await boxes.RequireAsync(caller, boxId, BoxPermissions.None, cancellationToken);
-        return member.Succeeded ? Outcome.Success(result) : Outcome.Fail<WorkoutResult>(member.Error!.Value);
+        if (!member.Succeeded)
+        {
+            return Outcome.Fail<WorkoutResult>(member.Error!.Value);
+        }
+
+        if (member.Value!.Membership.Has(BoxPermissions.Coach))
+        {
+            return Outcome.Success(result);
+        }
+
+        return result.IsHidden || await RankingHiddenAsync(result, cancellationToken)
+            ? Outcome.Fail<WorkoutResult>(AccountError.NotFound)
+            : Outcome.Success(result);
     }
+
+    /// <summary>Done for a WOD whose ranking athletes cannot see yet.</summary>
+    private async Task<bool> RankingHiddenAsync(WorkoutResult result, CancellationToken cancellationToken)
+        => result.WodId is Guid wodId && (await wods.FindAsync(wodId, cancellationToken))?.RankingHiddenAt(timeProvider.GetUtcNow()) == true;
 
     /// <summary>Visible and the caller's own; someone who can see it but does not own it is forbidden.</summary>
     public async Task<Outcome<WorkoutResult>> OwnAsync(Caller caller, Guid resultId, CancellationToken cancellationToken)

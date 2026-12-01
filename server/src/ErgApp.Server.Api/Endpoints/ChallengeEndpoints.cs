@@ -69,7 +69,8 @@ internal static class ChallengeEndpoints
                     standing.Mine.Progress.Total,
                     [.. standing.Mine.Progress.ByMachine.OrderBy(entry => entry.Key).Select(entry => new MachineTotalResponse(ResultMapping.From(entry.Key)!, entry.Value))],
                     standing.Mine.Progress.Workouts),
-                standing.DaysLeft));
+                standing.DaysLeft,
+                standing.Hidden));
         });
 
         return endpoints;
@@ -97,7 +98,8 @@ internal static class ChallengeEndpoints
             ResultMachines.Bike => ChallengeMachines.Bike,
             _ => (ChallengeMachines)8,
         }),
-        request.Goal);
+        request.Goal,
+        request.HideRanking);
 
     private static ChallengeResponse ToResponse(Challenge challenge) => new(
         challenge.Id,
@@ -113,5 +115,6 @@ internal static class ChallengeEndpoints
             _ => ChallengeMetrics.Meters,
         },
         [.. Enum.GetValues<ErgMachine>().Where(challenge.Counts).Select(machine => ResultMapping.From(machine)!)],
-        challenge.Goal);
+        challenge.Goal,
+        challenge.HidesRankingUntilEnd);
 }

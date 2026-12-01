@@ -8,6 +8,7 @@ namespace ErgApp.Contracts.V1.Wods;
 /// <see cref="ClosesAt"/> (both or neither; from a quarter of an hour to two weeks), for a class or a weekend.
 /// <see cref="Kind"/> is <c>daily</c> (one per day in the box, the default) or <c>extra</c>; <see cref="Attempts"/> is
 /// <c>best</c> (do it again while open, the best counts; the default) or <c>first</c> (the first result counts).
+/// With <see cref="HideRanking"/> the athletes see only their own result until it closes; coaches see everything.
 /// Once somebody has done it only the title and notes can change, and it can close later.
 /// </summary>
 public sealed record WodRequest(
@@ -21,7 +22,8 @@ public sealed record WodRequest(
     DateTimeOffset? OpensAt = null,
     DateTimeOffset? ClosesAt = null,
     string? Kind = null,
-    string? Attempts = null);
+    string? Attempts = null,
+    bool HideRanking = false);
 
 /// <summary>A segment of the plan: a machine with its target (meters, milliseconds or calories), or a named activity off the machines with a distance, a time or nothing.</summary>
 public sealed record WodSegmentDto(
@@ -46,12 +48,20 @@ public sealed record WodResponse(
     DateTimeOffset OpensAt,
     DateTimeOffset ClosesAt,
     string Kind,
-    string Attempts);
+    string Attempts,
+    bool HideRanking = false);
 
 public static class WodKinds
 {
     public const string Daily = "daily";
     public const string Extra = "extra";
+}
+
+/// <summary>The ranking's <c>division</c> filter: as prescribed or scaled; without it, both, Rx first.</summary>
+public static class WodDivisions
+{
+    public const string Rx = "rx";
+    public const string Scaled = "scaled";
 }
 
 public static class WodAttemptRules
@@ -61,10 +71,11 @@ public static class WodAttemptRules
 }
 
 /// <summary>
-/// The WOD's ranking with the filters applied (sex, age, weight class, origin), best first. Equal scores share a
-/// position. <see cref="Mine"/> is the caller's row when they are in it.
+/// The WOD's ranking with the filters applied (sex, age, weight class, origin, division), Rx before scaled and best
+/// first. Equal scores share a position. <see cref="Mine"/> is the caller's row when they are in it. While
+/// <see cref="Hidden"/> the caller sees only their own row, with position 0.
 /// </summary>
-public sealed record WodRankingResponse(WodResponse Wod, IReadOnlyList<WodRankingRowResponse> Rows, WodRankingRowResponse? Mine);
+public sealed record WodRankingResponse(WodResponse Wod, IReadOnlyList<WodRankingRowResponse> Rows, WodRankingRowResponse? Mine, bool Hidden = false);
 
 public sealed record WodRankingRowResponse(
     int Position,
@@ -82,4 +93,5 @@ public sealed record WodRankingRowResponse(
     int TotalMeters,
     int TotalCalories,
     int Likes = 0,
-    bool LikedByMe = false);
+    bool LikedByMe = false,
+    bool Scaled = false);

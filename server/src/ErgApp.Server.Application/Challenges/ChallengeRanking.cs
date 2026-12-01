@@ -10,7 +10,9 @@ namespace ErgApp.Server.Application.Challenges;
 
 /// <summary>
 /// The challenge's standings for the box's members: what each current member has added up on the challenge's machines
-/// between its days (on the box's clock), the most first, and the caller's own progress machine by machine.
+/// between its days (on the box's clock), the most first, and the caller's own progress machine by machine. Results
+/// their owners hid do not add up. While the challenge hides its ranking until it ends, an athlete sees only their
+/// own progress; its coaches see everything.
 /// </summary>
 public sealed class ChallengeRanking(IChallengeStore challenges, IResultStore results, BoxAccess access, BoxAthletes athletes, TimeProvider timeProvider)
 {
@@ -24,7 +26,7 @@ public sealed class ChallengeRanking(IChallengeStore challenges, IResultStore re
             return Outcome.Fail<ChallengeStanding>(member.Error!.Value);
         }
 
-        if (!filter.IsValid || filter.Origin is not null)
+        if (!filter.IsValid || filter.Origin is not null || filter.Scaled is not null)
         {
             return Outcome.Fail<ChallengeStanding>(AccountError.InvalidFilter);
         }
@@ -38,7 +40,7 @@ public sealed class ChallengeRanking(IChallengeStore challenges, IResultStore re
         Box box = member.Value!.Box;
         IReadOnlyDictionary<Guid, Athlete> people = await athletes.OfBoxAsync(boxId, challenge.FirstDay.Year, cancellationToken);
         IReadOnlyList<WorkoutResult> counted = [.. (await results.OfBoxBetweenAsync(boxId, box.StartOf(challenge.FirstDay), box.StartOf(challenge.LastDay.AddDays(1)), cancellationToken))
-            .Where(result => result.CountsInBox && people.ContainsKey(result.UserId))];
+            .Where(result => result.CountsInBox && !result.IsHidden && people.ContainsKey(result.UserId))];
 
         Dictionary<Guid, Progress> progress = counted
             .GroupBy(result => result.UserId)
@@ -55,7 +57,14 @@ public sealed class ChallengeRanking(IChallengeStore challenges, IResultStore re
         Progress mine = progress.TryGetValue(caller.UserId, out Progress? own) ? own : ProgressOf(challenge, []);
         DateOnly today = box.DayAt(timeProvider.GetUtcNow());
         int daysLeft = today > challenge.LastDay ? 0 : challenge.LastDay.DayNumber - Math.Max(today.DayNumber, challenge.FirstDay.DayNumber) + 1;
-        return Outcome.Success(new ChallengeStanding(challenge, rows, new ChallengeMine(mineInRanking?.Position, mine), daysLeft));
+        bool hidden = challenge.RankingHiddenOn(today) && !member.Value!.Membership.Has(BoxPermissions.Coach);
+        if (hidden)
+        {
+            rows = mineInRanking is null ? [] : [mineInRanking with { Position = 0 }];
+            mineInRanking = null;
+        }
+
+        return Outcome.Success(new ChallengeStanding(challenge, rows, new ChallengeMine(mineInRanking?.Position, mine), daysLeft, hidden));
     }
 
     private static Progress ProgressOf(Challenge challenge, IEnumerable<WorkoutResult> results)
@@ -79,4 +88,5 @@ public sealed record ChallengeRankingRow(int Position, Athlete Athlete, Progress
 /// <summary>The caller's progress; no position until they have added something.</summary>
 public sealed record ChallengeMine(int? Position, Progress Progress);
 
-public sealed record ChallengeStanding(Challenge Challenge, IReadOnlyList<ChallengeRankingRow> Rows, ChallengeMine Mine, int DaysLeft);
+/// <summary>The standings; while <see cref="Hidden"/> the rows are only the caller's own, without a position.</summary>
+public sealed record ChallengeStanding(Challenge Challenge, IReadOnlyList<ChallengeRankingRow> Rows, ChallengeMine Mine, int DaysLeft, bool Hidden = false);
