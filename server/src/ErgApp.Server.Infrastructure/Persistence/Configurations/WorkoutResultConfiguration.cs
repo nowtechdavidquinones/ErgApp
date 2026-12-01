@@ -1,4 +1,5 @@
 using ErgApp.Server.Domain.Accounts;
+using ErgApp.Server.Domain.Contests;
 using ErgApp.Server.Domain.Results;
 using ErgApp.Server.Domain.Wods;
 
@@ -28,6 +29,10 @@ internal sealed class WorkoutResultConfiguration : IEntityTypeConfiguration<Work
         // Removing a WOD unlinks its results in the same save (SQL Server allows only one cascade path from a box).
         builder.HasOne<Wod>().WithMany().HasForeignKey(result => result.WodId).OnDelete(DeleteBehavior.NoAction);
         builder.HasIndex(result => result.WodId);
+
+        // Removing a contest or leaving it unlinks the results in the same save.
+        builder.HasOne<Contest>().WithMany().HasForeignKey(result => result.ContestId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasIndex(result => result.ContestId);
         builder.HasIndex(result => new { result.UserId, result.StartedAt });
         builder.HasIndex(result => new { result.BoxId, result.StartedAt });
     }

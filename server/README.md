@@ -200,6 +200,15 @@ box, sin WOD.
 **Intentos.** Con `attempts: best` (por defecto) se puede repetir mientras está abierto y cuenta el mejor; con
 `attempts: first` cuenta el primero, y repetirlo es entrenar: queda en el historial pero no cambia la clasificación.
 
+**Competiciones entre amigos.** Fuera de cualquier box: cualquiera con cuenta crea una con un entreno (como el de un
+WOD), una ventana (de un cuarto de hora a un mes) y la regla de intentos, y comparte su **código** de 8 letras y cifras
+(sin 0/O ni 1/I/L; da igual mayúsculas, espacios o guiones). Quien lo tiene se une mientras no haya cerrado
+(`contest_closed`), hasta 12 personas (`contest_full`); un código que no existe es `not_found`, sin pistas. Solo la ven
+quienes están dentro y **solo quien la creó la cambia o la quita**; en cuanto alguien la ha hecho queda congelada como un
+WOD (`contest_has_results`). La app sube el resultado con `contestId` y cuenta si es de alguien que está dentro, **leído
+del monitor** (a mano no lo aprueba nadie: `contest_manual`), sigue el entreno (`contest_plan`) y se empezó mientras
+estaba abierta (`contest_closed`). Salir o quitarla deja los resultados a sus dueños, sin competición.
+
 **Clasificación del WOD.** El resultado que cuenta de cada miembro actual (según sus intentos; los de a mano, cuando un
 coach los aprueba): primero los terminados, por tiempo; luego por tramos hechos y lo hecho del último. Los empates
 comparten puesto.
@@ -269,6 +278,11 @@ En Docker: `docker compose exec server dotnet ErgApp.Server.Api.dll reset-passwo
 | `GET` | `/v1/boxes/{boxId}/challenges[/{id}]` | Retos del box |
 | `POST` / `PUT` / `DELETE` | `/v1/boxes/{boxId}/challenges[/{id}]` | Crear, cambiar o quitar un reto (coach) |
 | `GET` | `/v1/boxes/{boxId}/challenges/{id}/ranking?sex=&age=&weight=` | Clasificación del reto y mi progreso |
+| `GET` | `/v1/contests[/{id}]` | Mis competiciones entre amigos (las abiertas y las cerradas hace menos de 30 días) |
+| `POST` / `PUT` / `DELETE` | `/v1/contests[/{id}]` | Crear, cambiar o quitar una competición (solo quien la creó) |
+| `POST` | `/v1/contests/join` | Unirse con el código que compartió quien la creó (con el límite de intentos de inicio de sesión) |
+| `POST` | `/v1/contests/{id}/leave` | Salir de una competición (quien la creó no sale: la quita) |
+| `GET` | `/v1/contests/{id}/ranking` | Clasificación entre amigos y quién falta por hacerlo |
 | `GET` | `/v1/platform/accounts?email=` | Buscar una cuenta |
 | `POST` | `/v1/platform/accounts/{id}/block`, `/unblock`, `/revoke-sessions`, `/reset-password` | Con motivo |
 | `GET` / `POST` | `/v1/platform/boxes` | Los boxes (nombre, gente, gestores, suspendido) / crear uno con su gestor |

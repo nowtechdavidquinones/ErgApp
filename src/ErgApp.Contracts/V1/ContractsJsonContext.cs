@@ -5,6 +5,7 @@ using ErgApp.Contracts.V1.Accounts;
 using ErgApp.Contracts.V1.Athletes;
 using ErgApp.Contracts.V1.Boxes;
 using ErgApp.Contracts.V1.Challenges;
+using ErgApp.Contracts.V1.Contests;
 using ErgApp.Contracts.V1.Platform;
 using ErgApp.Contracts.V1.Results;
 using ErgApp.Contracts.V1.Wods;
@@ -39,6 +40,11 @@ namespace ErgApp.Contracts.V1;
 [JsonSerializable(typeof(ChallengeResponse))]
 [JsonSerializable(typeof(IReadOnlyList<ChallengeResponse>))]
 [JsonSerializable(typeof(ChallengeRankingResponse))]
+[JsonSerializable(typeof(ContestRequest))]
+[JsonSerializable(typeof(ContestResponse))]
+[JsonSerializable(typeof(IReadOnlyList<ContestResponse>))]
+[JsonSerializable(typeof(JoinContestRequest))]
+[JsonSerializable(typeof(ContestRankingResponse))]
 [JsonSerializable(typeof(UploadResultRequest))]
 [JsonSerializable(typeof(ResultResponse))]
 [JsonSerializable(typeof(ResultsPageResponse))]

@@ -2,6 +2,7 @@ using ErgApp.Server.Application.Abstractions;
 using ErgApp.Server.Application.Accounts;
 using ErgApp.Server.Application.Boxes;
 using ErgApp.Server.Domain.Accounts;
+using ErgApp.Server.Domain.Contests;
 using ErgApp.Server.Domain.Results;
 using ErgApp.Server.Domain.Wods;
 
@@ -11,7 +12,7 @@ namespace ErgApp.Server.Application.Results;
 /// The app sends a result when a workout ends, or later if there was no connection. Always for the caller, never for
 /// anyone else; shared only with a box they are active in. Sending the same id again returns the result already saved.
 /// </summary>
-public sealed class UploadResult(IResultStore results, IWodStore wods, ResultAccess access, BoxAccess boxes, TimeProvider timeProvider)
+public sealed class UploadResult(IResultStore results, IWodStore wods, IContestStore contests, ResultAccess access, BoxAccess boxes, TimeProvider timeProvider)
 {
     public async Task<Outcome<UploadedResult>> ExecuteAsync(
         Caller caller,
@@ -19,7 +20,8 @@ public sealed class UploadResult(IResultStore results, IWodStore wods, ResultAcc
         Guid? boxId,
         ResultInput input,
         CancellationToken cancellationToken,
-        Guid? wodId = null)
+        Guid? wodId = null,
+        Guid? contestId = null)
     {
         ArgumentNullException.ThrowIfNull(caller);
         if (await access.CallerProblemAsync(caller, cancellationToken) is AccountError problem)
@@ -58,12 +60,17 @@ public sealed class UploadResult(IResultStore results, IWodStore wods, ResultAcc
             problems.AddRange(await WodProblemsAsync(wodToFollow, sharedWith, input, cancellationToken));
         }
 
+        if (problems.Count == 0 && contestId is Guid contestToFollow)
+        {
+            problems.AddRange(await ContestProblemsAsync(contestToFollow, caller.UserId, input, cancellationToken));
+        }
+
         if (problems.Count > 0)
         {
             return Outcome.Fail<UploadedResult>(AccountError.InvalidResult, problems);
         }
 
-        WorkoutResult result = WorkoutResult.Record(resultId, caller.UserId, boxId, input, now, wodId);
+        WorkoutResult result = WorkoutResult.Record(resultId, caller.UserId, boxId, input, now, wodId, contestId);
         if (await results.TryAddAsync(result, cancellationToken))
         {
             return Outcome.Success(new UploadedResult(result, Created: true));
@@ -94,6 +101,37 @@ public sealed class UploadResult(IResultStore results, IWodStore wods, ResultAcc
         if (!wod.IsOpenAt(input.StartedAt))
         {
             problems.Add("wod_closed");
+        }
+
+        return problems;
+    }
+
+    /// <summary>
+    /// A result for a contest between friends is done by someone in it, read from the monitor (nobody approves a
+    /// typed-in one between friends), follows its workout and was started while it was open.
+    /// </summary>
+    private async Task<IReadOnlyList<string>> ContestProblemsAsync(Guid contestId, Guid userId, ResultInput input, CancellationToken cancellationToken)
+    {
+        Contest? contest = await contests.FindAsync(contestId, cancellationToken);
+        if (contest is null || !contest.HasMember(userId))
+        {
+            return ["contest"];
+        }
+
+        List<string> problems = [];
+        if (input.Origin != ResultOrigin.Monitor)
+        {
+            problems.Add("contest_manual");
+        }
+
+        if (!contest.IsFollowedBy(input))
+        {
+            problems.Add("contest_plan");
+        }
+
+        if (!contest.IsOpenAt(input.StartedAt))
+        {
+            problems.Add("contest_closed");
         }
 
         return problems;

@@ -23,6 +23,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IAccountStore, EfAccountStore>();
         services.AddScoped<IResultStore, EfResultStore>();
         services.AddScoped<IWodStore, EfWodStore>();
+        services.AddScoped<IContestStore, EfContestStore>();
         services.AddScoped<IChallengeStore, EfChallengeStore>();
 
         services.AddOptions<PasswordHashingOptions>().Bind(configuration.GetSection(PasswordHashingOptions.Section));

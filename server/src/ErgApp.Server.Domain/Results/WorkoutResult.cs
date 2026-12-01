@@ -33,6 +33,9 @@ public sealed class WorkoutResult
     /// <summary>The box's WOD it was done for, if any; it follows that WOD's plan.</summary>
     public Guid? WodId { get; private set; }
 
+    /// <summary>The contest between friends it was done for, if any; it follows that contest's workout.</summary>
+    public Guid? ContestId { get; private set; }
+
     public string Name { get; private set; }
 
     public ResultOrigin Origin { get; private set; }
@@ -141,7 +144,7 @@ public sealed class WorkoutResult
         return [.. problems.Distinct()];
     }
 
-    public static WorkoutResult Record(Guid id, Guid userId, Guid? boxId, ResultInput input, DateTimeOffset now, Guid? wodId = null)
+    public static WorkoutResult Record(Guid id, Guid userId, Guid? boxId, ResultInput input, DateTimeOffset now, Guid? wodId = null, Guid? contestId = null)
     {
         IReadOnlyList<string> problems = Problems(input, now);
         if (id == Guid.Empty || problems.Count > 0)
@@ -155,6 +158,7 @@ public sealed class WorkoutResult
             UserId = userId,
             BoxId = boxId,
             WodId = boxId is null ? null : wodId,
+            ContestId = contestId,
             Name = input.Name!.Trim(),
             Origin = input.Origin,
             Scoring = input.Scoring,
@@ -217,6 +221,9 @@ public sealed class WorkoutResult
 
     /// <summary>The WOD it was done for has been removed: it stays in the box, just not for a WOD.</summary>
     public void LeaveWod() => WodId = null;
+
+    /// <summary>The contest it was done for has been removed, or its athlete left it: it stays theirs, just not for a contest.</summary>
+    public void LeaveContest() => ContestId = null;
 
     private ResultReview ReviewFor(Guid? boxId)
         => boxId is not null && Origin == ResultOrigin.Manual ? ResultReview.Pending : ResultReview.NotNeeded;

@@ -17,7 +17,8 @@ public sealed record UploadResultRequest(
     bool IsInterrupted,
     DateTimeOffset StartedAt,
     IReadOnlyList<ResultSegmentDto> Segments,
-    Guid? WodId = null);
+    Guid? WodId = null,
+    Guid? ContestId = null);
 
 /// <summary>A segment as it was done. <see cref="Machine"/> is empty for an activity without a machine, named in <see cref="Activity"/>.</summary>
 public sealed record ResultSegmentDto(
