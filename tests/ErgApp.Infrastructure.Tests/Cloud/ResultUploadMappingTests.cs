@@ -29,7 +29,7 @@ public sealed class ResultUploadMappingTests
     }
 
     [Fact]
-    public void ARunWithADistance_GoesUpAsANamedActivityWithoutTarget()
+    public void ARunWithADistance_GoesUpAsAnActivityWithItsDistance()
     {
         WorkoutSegment run = new(new ManualActivity("Correr"), new DistanceTarget(Distance.FromMeters(400)));
         WorkoutSegment row = new(MachineType.RowErg, new DistanceTarget(Distance.FromMeters(500)));
@@ -38,7 +38,7 @@ public sealed class ResultUploadMappingTests
 
         ResultSegmentDto segment = ResultUploadMapping.ToRequest(workout, null).Segments[0];
 
-        Assert.Equal((null, "Correr 400 m", ResultTargets.None, 0), (segment.Machine, segment.Activity, segment.Target, segment.TargetValue));
+        Assert.Equal((null, "Correr", ResultTargets.Meters, 400), (segment.Machine, segment.Activity, segment.Target, segment.TargetValue));
     }
 
     [Fact]

@@ -1,5 +1,3 @@
-using System.Globalization;
-
 using ErgApp.Contracts.V1.Results;
 using ErgApp.Domain.Machines;
 using ErgApp.Domain.Results;
@@ -13,7 +11,7 @@ internal static class ResultUploadMapping
     private const int MaximumNameLength = 80;
     private const int MaximumActivityLength = 60;
 
-    public static UploadResultRequest ToRequest(CompletedWorkout workout, Guid? boxId)
+    public static UploadResultRequest ToRequest(CompletedWorkout workout, Guid? boxId, Guid? wodId = null)
     {
         ArgumentNullException.ThrowIfNull(workout);
         return new UploadResultRequest(
@@ -31,7 +29,8 @@ internal static class ResultUploadMapping
             workout.Plan.OneRound.Count,
             workout.IsInterrupted,
             workout.StartedAt,
-            [.. workout.Results.Select(ToSegment)]);
+            [.. workout.Results.Select(ToSegment)],
+            wodId);
     }
 
     private static ResultSegmentDto ToSegment(SegmentResult result)
@@ -46,14 +45,8 @@ internal static class ResultUploadMapping
             _ => (ResultTargets.None, 0),
         };
 
-        string? activity = null;
-        if (segment.Activity is ManualActivity manual)
-        {
-            // The server takes an activity with a time or nothing: a distance (run 400 m) goes in its name.
-            activity = target == ResultTargets.Meters ? $"{manual.Name} {value.ToString(CultureInfo.InvariantCulture)} m" : manual.Name;
-            activity = Cut(activity, MaximumActivityLength);
-            (target, value) = target == ResultTargets.Time ? (target, value) : (ResultTargets.None, 0);
-        }
+        // An activity off the machines keeps its distance or time as its target, as the WOD has it.
+        string? activity = segment.Activity is ManualActivity manual ? Cut(manual.Name, MaximumActivityLength) : null;
 
         SegmentDetails details = measurement.Details;
         return new ResultSegmentDto(

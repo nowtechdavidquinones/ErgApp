@@ -10,4 +10,5 @@ namespace ErgApp.Infrastructure.Persistence.Documents;
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(CompletedWorkoutDocument))]
 [JsonSerializable(typeof(SavedWorkoutDocument))]
+[JsonSerializable(typeof(IReadOnlyList<CachedWodDocument>))]
 internal sealed partial class PersistenceJsonContext : JsonSerializerContext;

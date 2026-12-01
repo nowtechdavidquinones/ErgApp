@@ -8,4 +8,7 @@ internal sealed record CompletedWorkoutDocument(
     IReadOnlyList<SegmentResultDocument> Results,
     bool IsInterrupted = false,
     bool IsManualEntry = false,
-    string? PhotoFileName = null);
+    string? PhotoFileName = null,
+    WodLinkDocument? Wod = null);
+
+internal sealed record WodLinkDocument(Guid WodId, Guid BoxId, string Title);

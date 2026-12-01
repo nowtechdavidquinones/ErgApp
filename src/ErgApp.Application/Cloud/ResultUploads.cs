@@ -34,7 +34,7 @@ public interface IResultUploadLog
 /// <summary>Sends results to the server. Sending one again is harmless: the server keeps it by its id.</summary>
 public interface ICloudResults
 {
-    Task UploadAsync(Uri server, string accessToken, CompletedWorkout workout, Guid? boxId, CancellationToken cancellationToken);
+    Task UploadAsync(Uri server, string accessToken, CompletedWorkout workout, Guid? boxId, Guid? wodId, CancellationToken cancellationToken);
 
     Task UploadPhotoAsync(Uri server, string accessToken, CompletedWorkoutId workoutId, Stream photo, string contentType, CancellationToken cancellationToken);
 }
