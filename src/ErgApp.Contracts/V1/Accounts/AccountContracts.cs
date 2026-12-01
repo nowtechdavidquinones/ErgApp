@@ -32,6 +32,9 @@ public sealed record CreatedMemberResponse(Guid UserId, string Email, string? Te
 /// <summary>«¿Olvidaste la contraseña?»: the answer is always the same, whether the account exists or not.</summary>
 public sealed record ForgotPasswordRequest(string Email);
 
+/// <summary>Forgetting the account for good asks for its password.</summary>
+public sealed record DeleteAccountRequest(string Password);
+
 /// <summary>The code from the email (spaces and dashes are ignored) and the new password.</summary>
 public sealed record ResetPasswordRequest(string Email, string Code, string NewPassword);
 

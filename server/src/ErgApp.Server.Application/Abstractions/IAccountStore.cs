@@ -61,6 +61,13 @@ public interface IAccountStore
 
     void Remove(Membership membership);
 
+    /// <summary>
+    /// Forgets the person: their account and everything that is only theirs (sessions, profile, memberships, results
+    /// and the contests they created); their likes and their place in others' contests go; others' results done for
+    /// their contests stay, without the contest.
+    /// </summary>
+    Task ForgetUserAsync(UserAccount user, CancellationToken cancellationToken);
+
     Task SaveChangesAsync(CancellationToken cancellationToken);
 }
 

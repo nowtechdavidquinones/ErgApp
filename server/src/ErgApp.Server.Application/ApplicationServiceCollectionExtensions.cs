@@ -36,6 +36,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<Register>();
         services.AddScoped<MyAccount>();
         services.AddScoped<MyProfile>();
+        services.AddScoped<MyData>();
         services.AddScoped<CreateBoxWithManager>();
         services.AddOptions<BootstrapOptions>().Bind(configuration.GetSection(BootstrapOptions.Section));
         services.AddScoped<InitialSetup>();

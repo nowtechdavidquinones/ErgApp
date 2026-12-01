@@ -19,6 +19,8 @@ public static class Routes
 
     public const string Account = "account";
 
+    public const string AccountSecurity = "accountsecurity";
+
     public const string Wod = "wod";
 
     public const string Challenge = "challenge";

@@ -659,4 +659,30 @@
   <data name="PlatformReasonRequired" xml:space="preserve"><value>Every platform action needs a reason.</value></data>
   <data name="PlatformLastAdmin" xml:space="preserve"><value>The platform would be left without an admin: name another one first.</value></data>
   <data name="PlatformNotFound" xml:space="preserve"><value>There is no account with that email.</value></data>
+  <data name="AccountForgot" xml:space="preserve"><value>Forgot your password?</value></data>
+  <data name="AccountResetCodeSent" xml:space="preserve"><value>If that email has an account, a code is on its way (it lasts 15 minutes). Check spam too.</value></data>
+  <data name="AccountResetHint" xml:space="preserve"><value>Write the code from the email and your new password. Every session of the account closes.</value></data>
+  <data name="AccountResetCode" xml:space="preserve"><value>Code from the email</value></data>
+  <data name="AccountResetConfirm" xml:space="preserve"><value>Change password</value></data>
+  <data name="AccountResetDone" xml:space="preserve"><value>Password changed: sign in with it.</value></data>
+  <data name="AccountProblemCode" xml:space="preserve"><value>The code is wrong, expired or already used: ask for another.</value></data>
+  <data name="SecurityTitle" xml:space="preserve"><value>Sessions and data</value></data>
+  <data name="SecuritySessions" xml:space="preserve"><value>OPEN SESSIONS</value></data>
+  <data name="SecurityThisPhone" xml:space="preserve"><value>this phone</value></data>
+  <data name="SecurityLastUsed" xml:space="preserve"><value>last used {0}</value></data>
+  <data name="SecurityClose" xml:space="preserve"><value>Close</value></data>
+  <data name="SecurityData" xml:space="preserve"><value>MY DATA</value></data>
+  <data name="SecurityExport" xml:space="preserve"><value>Export my data</value></data>
+  <data name="SecurityExportHint" xml:space="preserve"><value>A file with everything the server keeps about you: account, boxes, profile, sessions and results.</value></data>
+  <data name="SecurityWithPassword" xml:space="preserve"><value>WITH YOUR PASSWORD</value></data>
+  <data name="SecurityNeedPassword" xml:space="preserve"><value>Write your password first.</value></data>
+  <data name="SecurityWrongPassword" xml:space="preserve"><value>That is not your password.</value></data>
+  <data name="SecurityCloseAll" xml:space="preserve"><value>Close every session</value></data>
+  <data name="SecurityCloseAllQuestion" xml:space="preserve"><value>Close the session on every device, this one too? You will have to sign in again.</value></data>
+  <data name="SecurityDelete" xml:space="preserve"><value>Delete my account</value></data>
+  <data name="SecurityDeleteConfirm" xml:space="preserve"><value>Delete for good</value></data>
+  <data name="SecurityDeleteQuestion" xml:space="preserve"><value>Delete your account and everything the server keeps about you (results, rankings, contests you created)? It cannot be undone. The workouts on this phone stay.</value></data>
+  <data name="SecurityDeleteHint" xml:space="preserve"><value>If you are the only one who manages a box, give that role to someone else first.</value></data>
+  <data name="SecurityDeleted" xml:space="preserve"><value>Your account is deleted. Your workouts are still on this phone.</value></data>
+  <data name="SecurityLastManager" xml:space="preserve"><value>You are the only one who manages a box: give the role to someone else first.</value></data>
 </root>

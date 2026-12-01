@@ -34,6 +34,8 @@ public static class CloudServiceCollectionExtensions
         services.AddSingleton<ICloudBoxAdmin>(provider => provider.GetRequiredService<HttpCloudApi>());
         services.AddSingleton<ICloudPlatform>(provider => provider.GetRequiredService<HttpCloudApi>());
         services.AddTransient<PlatformAdmin>();
+        services.AddSingleton<ICloudAccountApi>(provider => provider.GetRequiredService<HttpCloudApi>());
+        services.AddTransient<AccountData>();
         services.AddTransient<BoxAdmin>();
         services.AddSingleton<CloudConnection>();
         services.AddSingleton<IResultUploadLog, SqliteResultUploadLog>();

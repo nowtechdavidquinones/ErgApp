@@ -659,4 +659,30 @@
   <data name="PlatformReasonRequired" xml:space="preserve"><value>Tota acció de plataforma necessita un motiu.</value></data>
   <data name="PlatformLastAdmin" xml:space="preserve"><value>La plataforma es quedaria sense admin: nomena'n un altre primer.</value></data>
   <data name="PlatformNotFound" xml:space="preserve"><value>No hi ha cap compte amb aquest correu.</value></data>
+  <data name="AccountForgot" xml:space="preserve"><value>Has oblidat la contrasenya?</value></data>
+  <data name="AccountResetCodeSent" xml:space="preserve"><value>Si aquest correu té compte, t'arriba un codi (dura 15 minuts). Mira també l'spam.</value></data>
+  <data name="AccountResetHint" xml:space="preserve"><value>Escriu el codi del correu i la teva contrasenya nova. Es tanquen totes les sessions del compte.</value></data>
+  <data name="AccountResetCode" xml:space="preserve"><value>Codi del correu</value></data>
+  <data name="AccountResetConfirm" xml:space="preserve"><value>Canviar contrasenya</value></data>
+  <data name="AccountResetDone" xml:space="preserve"><value>Contrasenya canviada: entra-hi.</value></data>
+  <data name="AccountProblemCode" xml:space="preserve"><value>El codi no és correcte, ha caducat o ja s'ha fet servir: demana'n un altre.</value></data>
+  <data name="SecurityTitle" xml:space="preserve"><value>Sessions i dades</value></data>
+  <data name="SecuritySessions" xml:space="preserve"><value>SESSIONS OBERTES</value></data>
+  <data name="SecurityThisPhone" xml:space="preserve"><value>aquest mòbil</value></data>
+  <data name="SecurityLastUsed" xml:space="preserve"><value>últim ús {0}</value></data>
+  <data name="SecurityClose" xml:space="preserve"><value>Tancar</value></data>
+  <data name="SecurityData" xml:space="preserve"><value>LES MEVES DADES</value></data>
+  <data name="SecurityExport" xml:space="preserve"><value>Exportar les meves dades</value></data>
+  <data name="SecurityExportHint" xml:space="preserve"><value>Un fitxer amb tot el que el servidor guarda de tu: compte, boxes, perfil, sessions i resultats.</value></data>
+  <data name="SecurityWithPassword" xml:space="preserve"><value>AMB LA TEVA CONTRASENYA</value></data>
+  <data name="SecurityNeedPassword" xml:space="preserve"><value>Escriu primer la teva contrasenya.</value></data>
+  <data name="SecurityWrongPassword" xml:space="preserve"><value>Aquesta no és la teva contrasenya.</value></data>
+  <data name="SecurityCloseAll" xml:space="preserve"><value>Tancar totes les sessions</value></data>
+  <data name="SecurityCloseAllQuestion" xml:space="preserve"><value>Tancar la sessió a tots els dispositius, també aquest? Hauràs de tornar a entrar.</value></data>
+  <data name="SecurityDelete" xml:space="preserve"><value>Esborrar el meu compte</value></data>
+  <data name="SecurityDeleteConfirm" xml:space="preserve"><value>Esborrar per sempre</value></data>
+  <data name="SecurityDeleteQuestion" xml:space="preserve"><value>Esborrar el teu compte i tot el que el servidor guarda de tu (resultats, classificacions, competicions que vas crear)? No es pot desfer. Els entrenos d'aquest mòbil es queden.</value></data>
+  <data name="SecurityDeleteHint" xml:space="preserve"><value>Si ets l'únic que gestiona un box, dona abans aquest rol a una altra persona.</value></data>
+  <data name="SecurityDeleted" xml:space="preserve"><value>El teu compte està esborrat. Els teus entrenos continuen en aquest mòbil.</value></data>
+  <data name="SecurityLastManager" xml:space="preserve"><value>Ets l'únic que gestiona un box: dona el rol a una altra persona primer.</value></data>
 </root>
