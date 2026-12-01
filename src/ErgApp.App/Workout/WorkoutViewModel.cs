@@ -242,6 +242,11 @@ public sealed partial class WorkoutViewModel : ObservableObject
         Progress<ErgConnectionChange> connectionChanges = new(ShowConnectionChange);
         Progress<ErgReadinessChange> readiness = new(change =>
         {
+            if (ConnectionNotice == AppResources.WakeMonitorHint)
+            {
+                ConnectionNotice = string.Empty;
+            }
+
             if (IsRunning && Live.ShowReadiness(change))
             {
                 _feedback.MachineReady();
@@ -274,7 +279,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         await _navigator.GoToAsync(Routes.Live);
         Task ticking = TickAsync(clock.Token);
         LastResultText = string.Empty;
-        ConnectionNotice = string.Empty;
+        ConnectionNotice = AppResources.WakeMonitorHint;
         _reconnectingErgs.Clear();
         Status = AppResources.ConnectingMachines;
         LogWorkoutStarting(_logger, plan.Segments.Count);

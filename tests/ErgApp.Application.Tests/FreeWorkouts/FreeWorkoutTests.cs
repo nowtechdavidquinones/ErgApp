@@ -1,10 +1,12 @@
 using ErgApp.Application.Ergs;
 using ErgApp.Application.FreeWorkouts;
 using ErgApp.Application.Tests.Fakes;
+using ErgApp.Application.Workouts;
 using ErgApp.Domain.Machines;
 using ErgApp.Domain.Measures;
 using ErgApp.Domain.Results;
 
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
 
 namespace ErgApp.Application.Tests.FreeWorkouts;
@@ -52,5 +54,21 @@ public sealed class FreeWorkoutTests
         Assert.Empty(_repository.Saved);
     }
 
-    private FreeWorkout Free() => new(_connector, _repository);
+    [Fact]
+    public async Task ConnectAsync_KeepsTryingUntilASleepingMonitorWakesUp()
+    {
+        await using FakeErgConnection row = new(MachineType.RowErg, _clock);
+        _connector.WillFail(_erg, new TimeoutException("PM5 dormido"));
+        _connector.WillFail(_erg, new TimeoutException("PM5 dormido"));
+        _connector.WillConnect(_erg, row);
+
+        IErgConnection connection = await Free().ConnectAsync(_erg, CancellationToken.None);
+
+        Assert.Same(row, connection);
+        Assert.Equal(3, _connector.AttemptsFor(_erg));
+    }
+
+    private FreeWorkout Free() => new(
+        new ErgConnectionRetry(_connector, new ErgConnectionRetryOptions(maxAttempts: 3, delayBetweenAttempts: TimeSpan.Zero), _clock, NullLogger<ErgConnectionRetry>.Instance),
+        _repository);
 }

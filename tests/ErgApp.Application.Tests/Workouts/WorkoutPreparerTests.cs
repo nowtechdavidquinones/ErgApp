@@ -198,7 +198,7 @@ public sealed class WorkoutPreparerTests
 
     private WorkoutPreparer Preparer(ErgConnectionRetryOptions retryOptions)
     {
-        return new WorkoutPreparer(_connector, retryOptions, _clock, NullLogger<WorkoutPreparer>.Instance);
+        return new WorkoutPreparer(new ErgConnectionRetry(_connector, retryOptions, _clock, NullLogger<ErgConnectionRetry>.Instance), NullLogger<WorkoutPreparer>.Instance);
     }
 
     private static Dictionary<MachineType, DiscoveredErg> Selection(DiscoveredErg ski, DiscoveredErg row)

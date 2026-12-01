@@ -87,6 +87,7 @@
   <data name="NoPm5Found" xml:space="preserve"><value>No se ha encontrado ningún PM5. Comprueba que están despiertos, que no están conectados a otro móvil y que el Bluetooth (y en Android antiguos, la ubicación) está activado.</value></data>
   <data name="ChoosePm5PerMachine" xml:space="preserve"><value>Elige qué PM5 usar para cada máquina.</value></data>
   <data name="ConnectingMachines" xml:space="preserve"><value>Conectando con las máquinas…</value></data>
+  <data name="WakeMonitorHint" xml:space="preserve"><value>Si algún monitor tiene la pantalla apagada, pulsa cualquier botón para despertarlo.</value></data>
   <data name="WorkoutSaved" xml:space="preserve"><value>¡Entreno terminado y guardado!</value></data>
   <data name="CouldNotConnect" xml:space="preserve"><value>No se han podido conectar: {0}. Revisa esas máquinas o elige otras.</value></data>
   <data name="MachineLost" xml:space="preserve"><value>Se ha perdido {0} {1}.</value></data>

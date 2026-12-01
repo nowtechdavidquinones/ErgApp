@@ -6,10 +6,8 @@ using Microsoft.Extensions.Logging;
 
 namespace ErgApp.Application.Workouts;
 
-public sealed partial class WorkoutPreparer(
-    IErgConnector connector,
-    ErgConnectionRetryOptions retryOptions,
-    TimeProvider timeProvider,
+public sealed class WorkoutPreparer(
+    ErgConnectionRetry connections,
     ILogger<WorkoutPreparer> logger)
 {
     public async Task<ConnectedErgs> ConnectAsync(
@@ -39,7 +37,7 @@ public sealed partial class WorkoutPreparer(
     {
         try
         {
-            IErgConnection connection = await ConnectWithRetriesAsync(machine, erg, cancellationToken);
+            IErgConnection connection = await connections.ConnectAsync(erg, machine, cancellationToken);
             if (connection.Machine == machine)
             {
                 return new ConnectionAttempt(connection, null);
@@ -54,25 +52,6 @@ public sealed partial class WorkoutPreparer(
             return new ConnectionAttempt(null, new ErgConnectionFailure(machine, erg, exception));
         }
     }
-
-    private async Task<IErgConnection> ConnectWithRetriesAsync(MachineType machine, DiscoveredErg erg, CancellationToken cancellationToken)
-    {
-        for (int attempt = 1; ; attempt++)
-        {
-            try
-            {
-                return await connector.ConnectAsync(erg, machine, cancellationToken);
-            }
-            catch (Exception exception) when (attempt < retryOptions.MaxAttempts && !cancellationToken.IsCancellationRequested)
-            {
-                LogConnectionAttemptFailed(logger, machine, erg.SerialNumber, attempt, retryOptions.MaxAttempts, exception);
-                await Task.Delay(retryOptions.DelayBetweenAttempts, timeProvider, cancellationToken);
-            }
-        }
-    }
-
-    [LoggerMessage(Level = LogLevel.Information, Message = "Attempt {Attempt} of {MaxAttempts} to connect {Machine} {SerialNumber} failed; retrying.")]
-    private static partial void LogConnectionAttemptFailed(ILogger logger, MachineType machine, string serialNumber, int attempt, int maxAttempts, Exception exception);
 
     private static void EnsureSelectionMatchesPlan(WorkoutPlan plan, IReadOnlyDictionary<MachineType, DiscoveredErg> selectedErgs)
     {

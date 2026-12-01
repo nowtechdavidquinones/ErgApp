@@ -87,6 +87,7 @@
   <data name="NoPm5Found" xml:space="preserve"><value>No PM5 found. Make sure they're awake, not connected to another phone, and that Bluetooth (and location on older Androids) is on.</value></data>
   <data name="ChoosePm5PerMachine" xml:space="preserve"><value>Pick which PM5 to use for each machine.</value></data>
   <data name="ConnectingMachines" xml:space="preserve"><value>Connecting to the machines…</value></data>
+  <data name="WakeMonitorHint" xml:space="preserve"><value>If a monitor's screen is off, press any button on it to wake it up.</value></data>
   <data name="WorkoutSaved" xml:space="preserve"><value>Workout finished and saved!</value></data>
   <data name="CouldNotConnect" xml:space="preserve"><value>Couldn't connect: {0}. Check those machines or pick others.</value></data>
   <data name="MachineLost" xml:space="preserve"><value>{0} {1} was lost.</value></data>
