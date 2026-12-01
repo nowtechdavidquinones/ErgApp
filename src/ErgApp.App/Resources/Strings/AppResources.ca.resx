@@ -723,4 +723,29 @@
   <data name="HistoryScaledTag" xml:space="preserve"><value>ESCALAT</value></data>
   <data name="HistoryHiddenStatus" xml:space="preserve"><value>Amagat a les classificacions; el canvi s'envia quan hi hagi xarxa.</value></data>
   <data name="HistoryShownStatus" xml:space="preserve"><value>Torna a sortir a les classificacions.</value></data>
+  <data name="NoticesTitle" xml:space="preserve"><value>Avisos</value></data>
+  <data name="NoticesKicker" xml:space="preserve"><value>EL QUE T'AFECTA</value></data>
+  <data name="NoticesEmpty" xml:space="preserve"><value>Res encara. Aquí veuràs els WOD nous, qui et supera, els m'agrada i les teves competicions.</value></data>
+  <data name="NoticesFromPhone" xml:space="preserve"><value>Sense connexió: són els últims avisos desats al mòbil.</value></data>
+  <data name="NoticesSignedOut" xml:space="preserve"><value>Entra al compte del teu box per rebre avisos.</value></data>
+  <data name="NoticesOnPhone" xml:space="preserve"><value>Mostrar-los al mòbil</value></data>
+  <data name="NoticesOnPhoneHint" xml:space="preserve"><value>Una notificació per cada avís nou en obrir l'app o mentre és oberta. Amb l'app tancada esperen que tornis.</value></data>
+  <data name="NoticeSomeone" xml:space="preserve"><value>Algú</value></data>
+  <data name="NoticeWodTitle" xml:space="preserve"><value>Nou WOD</value></data>
+  <data name="NoticeWodText" xml:space="preserve"><value>{0} ha publicat «{1}».</value></data>
+  <data name="NoticeBeatenTitle" xml:space="preserve"><value>T'han superat</value></data>
+  <data name="NoticeBeatenText" xml:space="preserve"><value>{0} t'ha passat a «{1}».</value></data>
+  <data name="NoticeLikedTitle" xml:space="preserve"><value>M'agrada</value></data>
+  <data name="NoticeLikedText" xml:space="preserve"><value>A {0} li agrada el teu «{1}».</value></data>
+  <data name="NoticeJoinedTitle" xml:space="preserve"><value>Competició</value></data>
+  <data name="NoticeJoinedText" xml:space="preserve"><value>{0} s'ha unit a «{1}».</value></data>
+  <data name="NoticeApprovedTitle" xml:space="preserve"><value>Resultat aprovat</value></data>
+  <data name="NoticeApprovedText" xml:space="preserve"><value>El teu resultat a mà «{0}» ja compta.</value></data>
+  <data name="NoticeRejectedTitle" xml:space="preserve"><value>Resultat rebutjat</value></data>
+  <data name="NoticeRejectedText" xml:space="preserve"><value>El coach ha rebutjat «{0}». Mira la nota al teu historial.</value></data>
+  <data name="NoticeOtherTitle" xml:space="preserve"><value>Avís</value></data>
+  <data name="NoticeOtherText" xml:space="preserve"><value>Tens un avís nou. Actualitza l'app per veure'l sencer.</value></data>
+  <data name="NoticeJustNow" xml:space="preserve"><value>ara</value></data>
+  <data name="NoticeMinutesAgo" xml:space="preserve"><value>{0} min</value></data>
+  <data name="NoticeHoursAgo" xml:space="preserve"><value>{0} h</value></data>
 </root>

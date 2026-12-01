@@ -11,6 +11,7 @@ using ErgApp.App.Home;
 using ErgApp.App.ManualEntry;
 using ErgApp.App.MyWorkouts;
 using ErgApp.App.Navigation;
+using ErgApp.App.Notices;
 using ErgApp.App.Platform;
 using ErgApp.App.Settings;
 using ErgApp.App.Sharing;
@@ -93,6 +94,15 @@ public static class MauiProgram
         builder.Services.AddTransient<ReviewPage>();
         builder.Services.AddTransient<MembersViewModel>();
         builder.Services.AddTransient<MembersPage>();
+        builder.Services.AddSingleton<INoticeSettings, NoticeSettings>();
+#if ANDROID
+        builder.Services.AddSingleton<ILocalNotifier, Platforms.Android.AndroidLocalNotifier>();
+#else
+        builder.Services.AddSingleton<ILocalNotifier, NoLocalNotifier>();
+#endif
+        builder.Services.AddSingleton<NoticeWatcher>();
+        builder.Services.AddTransient<NoticesViewModel>();
+        builder.Services.AddTransient<NoticesPage>();
         builder.Services.AddTransient<ErgTestViewModel>();
         builder.Services.AddTransient<ErgTestPage>();
         builder.Services.AddSingleton<INavigator, ShellNavigator>();

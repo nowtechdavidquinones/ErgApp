@@ -15,7 +15,19 @@
     <ScrollView>
         <VerticalStackLayout Padding="20,24,20,32" Spacing="16">
 
-            <Image Source="{AppThemeBinding Light=thre3ways_symbol_dark.png, Dark=thre3ways_symbol.png}" HeightRequest="28" HorizontalOptions="Start" />
+            <Grid ColumnDefinitions="*,Auto">
+                <Image Grid.Column="0" Source="{AppThemeBinding Light=thre3ways_symbol_dark.png, Dark=thre3ways_symbol.png}" HeightRequest="28" HorizontalOptions="Start" VerticalOptions="Center" />
+                <Button Grid.Column="1" Text="{Binding BellText}" Command="{Binding OpenNoticesCommand}" Style="{StaticResource SecondaryButton}"
+                        Padding="12,0" MinimumHeightRequest="40" FontSize="15" SemanticProperties.Description="{x:Static strings:AppResources.NoticesTitle}">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding HasUnread}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+                            <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                            <Setter Property="TextColor" Value="{StaticResource White}" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+            </Grid>
             <Label Text="{Binding Greeting}" Style="{StaticResource ScreenTitle}" FontSize="40" />
 
             <VerticalStackLayout Spacing="10">
