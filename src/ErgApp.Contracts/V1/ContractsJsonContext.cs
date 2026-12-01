@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 
 using ErgApp.Contracts.V1.Accounts;
+using ErgApp.Contracts.V1.Athletes;
 using ErgApp.Contracts.V1.Boxes;
 using ErgApp.Contracts.V1.Platform;
 using ErgApp.Contracts.V1.Results;
@@ -26,6 +27,7 @@ namespace ErgApp.Contracts.V1;
 [JsonSerializable(typeof(ChangePermissionsRequest))]
 [JsonSerializable(typeof(TemporaryPasswordResponse))]
 [JsonSerializable(typeof(ForgotPasswordRequest))]
+[JsonSerializable(typeof(AthleteProfileDto))]
 [JsonSerializable(typeof(UploadResultRequest))]
 [JsonSerializable(typeof(ResultResponse))]
 [JsonSerializable(typeof(ResultsPageResponse))]

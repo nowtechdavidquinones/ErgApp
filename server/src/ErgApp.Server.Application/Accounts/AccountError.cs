@@ -50,6 +50,9 @@ public enum AccountError
     /// <summary>Not a JPEG or PNG photo, or too large.</summary>
     InvalidPhoto,
 
+    /// <summary>The athlete profile values are not valid; the details say which.</summary>
+    InvalidProfile,
+
     /// <summary>The platform would be left without a platform admin.</summary>
     LastPlatformAdmin,
 

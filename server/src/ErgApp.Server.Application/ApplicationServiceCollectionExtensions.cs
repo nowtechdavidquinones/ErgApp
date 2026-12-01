@@ -1,4 +1,5 @@
 using ErgApp.Server.Application.Accounts;
+using ErgApp.Server.Application.Athletes;
 using ErgApp.Server.Application.Boxes;
 using ErgApp.Server.Application.Notifications;
 using ErgApp.Server.Application.Platform;
@@ -30,6 +31,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<CreateBoxAccount>();
         services.AddScoped<Register>();
         services.AddScoped<MyAccount>();
+        services.AddScoped<MyProfile>();
         services.AddScoped<CreateBoxWithManager>();
         services.AddOptions<BootstrapOptions>().Bind(configuration.GetSection(BootstrapOptions.Section));
         services.AddScoped<InitialSetup>();

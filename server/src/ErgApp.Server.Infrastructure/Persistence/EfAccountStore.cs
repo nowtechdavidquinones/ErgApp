@@ -1,5 +1,6 @@
 using ErgApp.Server.Application.Abstractions;
 using ErgApp.Server.Domain.Accounts;
+using ErgApp.Server.Domain.Athletes;
 using ErgApp.Server.Domain.Auditing;
 using ErgApp.Server.Domain.Notifications;
 
@@ -67,6 +68,14 @@ internal sealed class EfAccountStore(ErgAppDbContext database) : IAccountStore
     public void Add(AuditEntry entry) => database.Add(entry);
 
     public void Add(Notification notification) => database.Add(notification);
+
+    public Task<AthleteProfile?> FindProfileAsync(Guid userId, CancellationToken cancellationToken)
+        => database.Set<AthleteProfile>().FirstOrDefaultAsync(profile => profile.UserId == userId, cancellationToken);
+
+    public async Task<IReadOnlyList<AthleteProfile>> ProfilesOfAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken)
+        => await database.Set<AthleteProfile>().AsNoTracking().Where(profile => userIds.Contains(profile.UserId)).ToListAsync(cancellationToken);
+
+    public void Add(AthleteProfile profile) => database.Add(profile);
 
     public void Add(PasswordResetCode code) => database.Add(code);
 
