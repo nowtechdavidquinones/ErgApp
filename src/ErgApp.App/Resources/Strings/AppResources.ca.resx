@@ -370,4 +370,16 @@
   <data name="AccountProblemOther" xml:space="preserve"><value>El servidor no ho ha acceptat. Torna-ho a provar més tard.</value></data>
   <data name="AccountEndedByServer" xml:space="preserve"><value>La teva sessió es va tancar al servidor. Torna a entrar; els teus entrenaments segueixen al telèfon.</value></data>
   <data name="AccountEndedBlocked" xml:space="preserve"><value>El teu compte està bloquejat. Parla amb el teu box. Els teus entrenaments segueixen al telèfon.</value></data>
+  <data name="UploadDone" xml:space="preserve"><value>☁ Pujat al teu compte</value></data>
+  <data name="UploadWaiting" xml:space="preserve"><value>Pendent de pujar</value></data>
+  <data name="UploadRefused" xml:space="preserve"><value>No acceptat: {0}</value></data>
+  <data name="UploadReasonImpossible" xml:space="preserve"><value>valors impossibles per a la màquina</value></data>
+  <data name="UploadReasonWodClosed" xml:space="preserve"><value>el WOD ja estava tancat</value></data>
+  <data name="UploadReasonWodPlan" xml:space="preserve"><value>no segueix el pla del WOD</value></data>
+  <data name="UploadReasonTooLong" xml:space="preserve"><value>massa llarg</value></data>
+  <data name="UploadReasonInvalid" xml:space="preserve"><value>el servidor el veu incoherent</value></data>
+  <data name="AccountResults" xml:space="preserve"><value>RESULTATS</value></data>
+  <data name="AccountUploads" xml:space="preserve"><value>{0} pujats · {1} pendents · {2} no acceptats</value></data>
+  <data name="AccountSendNow" xml:space="preserve"><value>Pujar ara</value></data>
+  <data name="AccountResultsHint" xml:space="preserve"><value>Pugen sols després de cada entrenament i quan torna la connexió. Els fets des que vas entrar es comparteixen amb el teu box.</value></data>
 </root>

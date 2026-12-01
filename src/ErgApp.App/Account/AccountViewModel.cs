@@ -15,11 +15,14 @@ namespace ErgApp.App.Account;
 public sealed partial class AccountViewModel : ObservableObject
 {
     private readonly CloudConnection _connection;
+    private readonly ResultUploadTrigger _uploads;
     private string? _temporaryPassword;
 
-    public AccountViewModel(CloudConnection connection)
+    public AccountViewModel(CloudConnection connection, ResultUploadTrigger uploads)
     {
         _connection = connection;
+        _uploads = uploads;
+        UploadsText = string.Empty;
         ServerText = string.Empty;
         Email = string.Empty;
         Password = string.Empty;
@@ -44,7 +47,7 @@ public sealed partial class AccountViewModel : ObservableObject
     public bool IsSignedIn => !IsSignedOut && !IsChangingPassword;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(SignInCommand), nameof(ChangePasswordCommand), nameof(SignOutCommand), nameof(RefreshCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SignInCommand), nameof(ChangePasswordCommand), nameof(SignOutCommand), nameof(RefreshCommand), nameof(SendResultsCommand))]
     public partial bool IsBusy { get; private set; }
 
     [ObservableProperty]
@@ -80,6 +83,10 @@ public sealed partial class AccountViewModel : ObservableObject
 
     public ObservableCollection<string> Boxes { get; } = [];
 
+    /// <summary>How many results are up, waiting or refused.</summary>
+    [ObservableProperty]
+    public partial string UploadsText { get; private set; }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasProblem))]
     public partial string Problem { get; private set; }
@@ -105,8 +112,15 @@ public sealed partial class AccountViewModel : ObservableObject
             CloudProblem.SessionEnded => AppResources.AccountEndedByServer,
             _ => string.Empty,
         };
+        if (_uploads.LastReport is SyncReport last)
+        {
+            ShowUploads(last);
+        }
+
         if (IsSignedIn)
         {
+            _uploads.Kick();
+
             // Quietly bring the boxes up to date; without network it keeps what it knew.
             CloudOutcome refreshed = await _connection.RefreshAccountAsync(cancellationToken);
             if (refreshed.Problem is CloudProblem.SessionEnded or CloudProblem.Blocked)
@@ -198,6 +212,22 @@ public sealed partial class AccountViewModel : ObservableObject
     }
 
     [RelayCommand(CanExecute = nameof(IsIdle))]
+    private async Task SendResultsAsync(CancellationToken cancellationToken)
+    {
+        IsBusy = true;
+        try
+        {
+            SyncReport report = await _uploads.SyncNowAsync(cancellationToken);
+            ShowUploads(report);
+            Problem = report.Problem is CloudProblem.None or CloudProblem.NotSignedIn ? string.Empty : Describe(report.Problem);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
     private async Task SignOutAsync(CancellationToken cancellationToken)
     {
         IsBusy = true;
@@ -246,6 +276,9 @@ public sealed partial class AccountViewModel : ObservableObject
             Boxes.Add(AppResources.AccountNoBoxes);
         }
     }
+
+    private void ShowUploads(SyncReport report)
+        => UploadsText = Localized.Format(AppResources.AccountUploads, report.Uploaded, report.Pending, report.Rejected);
 
     private static string Describe(CloudProblem problem) => problem switch
     {

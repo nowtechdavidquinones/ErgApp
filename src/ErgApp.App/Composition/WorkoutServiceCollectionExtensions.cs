@@ -14,7 +14,7 @@ public static class WorkoutServiceCollectionExtensions
         services.AddSingleton(ErgConnectionRetryOptions.Default);
         services.AddSingleton(new SqliteDatabaseOptions(Path.Combine(FileSystem.AppDataDirectory, "ergapp.db")));
         services.AddSingleton<SqliteDatabase>();
-        services.AddSingleton<ICompletedWorkoutRepository, SqliteCompletedWorkoutRepository>();
+        services.AddSingleton<SqliteCompletedWorkoutRepository>();
         services.AddSingleton<ISavedWorkoutRepository, SqliteSavedWorkoutRepository>();
         services.AddTransient<WorkoutLibrary>();
         services.AddTransient<ErgConnectionRetry>();

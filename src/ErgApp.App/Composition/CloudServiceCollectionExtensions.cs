@@ -1,6 +1,10 @@
 using ErgApp.App.Account;
 using ErgApp.Application.Cloud;
+using ErgApp.Application.CompletedWorkouts;
 using ErgApp.Infrastructure.Cloud;
+using ErgApp.Infrastructure.Persistence;
+
+using Microsoft.Extensions.Logging;
 
 namespace ErgApp.App.Composition;
 
@@ -14,8 +18,28 @@ public static class CloudServiceCollectionExtensions
         services.AddSingleton(new CloudOptions($"{DeviceInfo.Current.Manufacturer} {DeviceInfo.Current.Model}".Trim()));
         services.AddSingleton<ISecretStore>(_ => new SecureStorageSecrets(SecureStorage.Default));
         services.AddSingleton<ICloudSessionStore, SecretCloudSessionStore>();
-        services.AddSingleton<ICloudApi>(_ => new HttpCloudApi(new HttpClient { Timeout = s_timeout }));
+        services.AddSingleton(_ => new HttpCloudApi(new HttpClient { Timeout = s_timeout }));
+        services.AddSingleton<ICloudApi>(provider => provider.GetRequiredService<HttpCloudApi>());
+        services.AddSingleton<ICloudResults>(provider => provider.GetRequiredService<HttpCloudApi>());
         services.AddSingleton<CloudConnection>();
+        services.AddSingleton<IResultUploadLog, SqliteResultUploadLog>();
+        services.AddSingleton<IResultPhotoFiles, FileResultPhotoFiles>();
+        services.AddSingleton(Connectivity.Current);
+
+        // The sender reads the store itself; everybody else gets the store that asks to send after each save.
+        services.AddSingleton(provider => new ResultSync(
+            provider.GetRequiredService<CloudConnection>(),
+            provider.GetRequiredService<SqliteCompletedWorkoutRepository>(),
+            provider.GetRequiredService<IResultUploadLog>(),
+            provider.GetRequiredService<ICloudResults>(),
+            provider.GetRequiredService<IResultPhotoFiles>(),
+            provider.GetRequiredService<TimeProvider>(),
+            provider.GetRequiredService<ILogger<ResultSync>>()));
+        services.AddSingleton<ResultUploadTrigger>();
+        services.AddSingleton<IResultUploadTrigger>(provider => provider.GetRequiredService<ResultUploadTrigger>());
+        services.AddSingleton<ICompletedWorkoutRepository>(provider => new UploadingCompletedWorkoutRepository(
+            provider.GetRequiredService<SqliteCompletedWorkoutRepository>(),
+            provider.GetRequiredService<IResultUploadTrigger>()));
         return services;
     }
 }
