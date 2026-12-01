@@ -22,6 +22,8 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(Routes.Account, typeof(Account.AccountPage));
         Routing.RegisterRoute(Routes.Wod, typeof(Wods.WodPage));
         Routing.RegisterRoute(Routes.Challenge, typeof(Challenges.ChallengePage));
+        Routing.RegisterRoute(Routes.Contest, typeof(Contests.ContestPage));
+        Routing.RegisterRoute(Routes.ContestEdit, typeof(Contests.ContestEditPage));
         Routing.RegisterRoute(Routes.BoxAdmin, typeof(Admin.BoxAdminPage));
         Routing.RegisterRoute(Routes.WodPlanner, typeof(Admin.WodPlannerPage));
         Routing.RegisterRoute(Routes.WodEdit, typeof(Admin.WodEditPage));

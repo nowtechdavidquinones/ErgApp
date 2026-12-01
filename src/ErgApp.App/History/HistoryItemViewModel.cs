@@ -18,7 +18,9 @@ public sealed partial class HistoryItemViewModel : ObservableObject
     {
         UploadText = uploadText;
         _actions = actions;
-        WodTitle = workout?.Wod is { } wod ? Localized.Format(AppResources.HistoryForWod, wod.Title) : string.Empty;
+        WodTitle = workout?.Wod is { } wod ? Localized.Format(AppResources.HistoryForWod, wod.Title)
+            : workout?.Contest is { } contest ? Localized.Format(AppResources.HistoryForContest, contest.Title)
+            : string.Empty;
         ArgumentNullException.ThrowIfNull(workout);
         PhotoPath = workout.PhotoFileName is string photo ? ManualResultViewModel.PhotoPathOf(fileSystem, photo) : null;
         Workout = workout;
