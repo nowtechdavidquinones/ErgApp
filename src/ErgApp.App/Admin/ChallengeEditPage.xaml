@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
+             xmlns:admin="clr-namespace:ErgApp.App.Admin"
+             xmlns:editor="clr-namespace:ErgApp.App.Workout.Editor"
+             x:Class="ErgApp.App.Admin.ChallengeEditPage"
+             x:DataType="admin:ChallengeEditViewModel"
+             Title="{x:Static strings:AppResources.AdminChallengeTitle}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,28" Spacing="10">
+            <Label Text="{x:Static strings:AppResources.AdminCoachKicker}" Style="{StaticResource Kicker}" />
+            <Label Text="{x:Static strings:AppResources.AdminChallengeName}" Style="{StaticResource Hint}" />
+            <Entry Text="{Binding NameText}" />
+            <Label Text="{x:Static strings:AppResources.AdminWodNotes}" Style="{StaticResource Hint}" />
+            <Editor Text="{Binding DescriptionText}" AutoSize="TextChanges" MinimumHeightRequest="80" />
+
+            <Label Text="{x:Static strings:AppResources.AdminPeriod}" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
+            <FlexLayout Wrap="Wrap">
+                <Button Text="{x:Static strings:AppResources.AdminThisWeek}" Style="{StaticResource OptionButton}" Command="{Binding ThisWeekCommand}" />
+                <Button Text="{x:Static strings:AppResources.AdminThisMonth}" Style="{StaticResource OptionButton}" Command="{Binding ThisMonthCommand}" />
+                <Button Text="{x:Static strings:AppResources.AdminNextSevenDays}" Style="{StaticResource OptionButton}" Command="{Binding NextSevenDaysCommand}" />
+                <Button Text="{x:Static strings:AppResources.AdminNextThirtyDays}" Style="{StaticResource OptionButton}" Command="{Binding NextThirtyDaysCommand}" />
+                <Button Text="{x:Static strings:AppResources.AdminThisYear}" Style="{StaticResource OptionButton}" Command="{Binding ThisYearCommand}" />
+            </FlexLayout>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" RowDefinitions="Auto,Auto">
+                <Label Grid.Column="0" Grid.Row="0" Text="{x:Static strings:AppResources.AdminFrom}" Style="{StaticResource Hint}" />
+                <Label Grid.Column="1" Grid.Row="0" Text="{x:Static strings:AppResources.AdminTo}" Style="{StaticResource Hint}" />
+                <DatePicker Grid.Column="0" Grid.Row="1" Date="{Binding FirstDay}" />
+                <DatePicker Grid.Column="1" Grid.Row="1" Date="{Binding LastDay}" />
+            </Grid>
+
+            <Label Text="{x:Static strings:AppResources.AdminChallengeMetric}" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
+            <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Metrics}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="editor:OptionViewModel">
+                                <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+                                            <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                            <Setter Property="TextColor" Value="{StaticResource White}" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+            <Label Text="{x:Static strings:AppResources.AdminChallengeMachines}" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
+            <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Machines}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="editor:OptionViewModel">
+                                <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+                                            <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                            <Setter Property="TextColor" Value="{StaticResource White}" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+            <Label Text="{x:Static strings:AppResources.AdminGoal}" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
+            <Entry Text="{Binding GoalText}" Keyboard="Numeric" />
+            <Label Text="{x:Static strings:AppResources.AdminGoalHint}" Style="{StaticResource Hint}" FontSize="13" />
+            <Label Text="{x:Static strings:AppResources.AdminChallengeFrozenHint}" Style="{StaticResource Hint}" FontSize="13" />
+
+            <Button Text="{x:Static strings:AppResources.Save}" Style="{StaticResource ActionButton}" Command="{Binding SaveCommand}" Margin="0,8,0,0" />
+            <Button Text="{x:Static strings:AppResources.Delete}" Style="{StaticResource SecondaryButton}" Command="{Binding DeleteCommand}" IsVisible="{Binding CanDelete}" />
+            <Label Text="{Binding Status}" Style="{StaticResource Alert}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

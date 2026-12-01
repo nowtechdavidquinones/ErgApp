@@ -20,7 +20,7 @@ namespace ErgApp.Infrastructure.Cloud;
 /// The Thre3ways server over HTTPS with the shared contracts. Anything that is not an answer (no network, timeout, a
 /// server error) is <see cref="CloudFailure.Unreachable"/>: the caller keeps its data and tries again later.
 /// </summary>
-public sealed class HttpCloudApi(HttpClient http) : ICloudApi, ICloudResults, ICloudWods, ICloudChallenges
+public sealed partial class HttpCloudApi(HttpClient http) : ICloudApi, ICloudResults, ICloudWods, ICloudChallenges, ICloudBoxAdmin
 {
     public Task<CloudTokens> SignInAsync(Uri server, string email, string password, string device, CancellationToken cancellationToken)
         => SendAsync(server, HttpMethod.Post, "v1/auth/sign-in", null, new SignInRequest(email, password, device), ContractsJsonContext.Default.SignInRequest, ContractsJsonContext.Default.TokensResponse, ToTokens, cancellationToken);
@@ -186,7 +186,7 @@ public sealed class HttpCloudApi(HttpClient http) : ICloudApi, ICloudResults, IC
         }
     }
 
-    private async Task<TResult> SendAsync<TBody, TResponse, TResult>(
+    internal async Task<TResult> SendAsync<TBody, TResponse, TResult>(
         Uri server,
         HttpMethod method,
         string path,
@@ -216,7 +216,7 @@ public sealed class HttpCloudApi(HttpClient http) : ICloudApi, ICloudResults, IC
         }
     }
 
-    private static MachineType? MachineOf(string? machine) => machine switch
+    internal static MachineType? MachineOf(string? machine) => machine switch
     {
         ResultMachines.Row => MachineType.RowErg,
         ResultMachines.Ski => MachineType.SkiErg,
@@ -224,7 +224,7 @@ public sealed class HttpCloudApi(HttpClient http) : ICloudApi, ICloudResults, IC
         _ => null,
     };
 
-    private static CloudChallenge ToChallenge(ChallengeResponse challenge) => new(
+    internal static CloudChallenge ToChallenge(ChallengeResponse challenge) => new(
         challenge.Id,
         challenge.BoxId,
         challenge.Name,

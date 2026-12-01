@@ -46,6 +46,21 @@ public sealed class WodPlanMappingTests : IDisposable
     }
 
     [Fact]
+    public void ThePlanACoachPicks_GoesToTheServer_AsTheSameWod()
+    {
+        WodResponse ladder = Ladder();
+        WorkoutPlan plan = WodPlanMapping.ToWod(ladder).Plan!;
+        WodDraft draft = new(new DateOnly(2026, 12, 2), "Escalera", "Ritmo de 2k", CloudWodKind.Extra, CloudWodAttempts.First, s_opens, s_opens.AddHours(3), plan);
+
+        WodRequest request = WodPlanMapping.ToRequest(draft);
+
+        Assert.Equal(ladder.Segments, request.Segments);
+        Assert.Equal((ResultScorings.ForTime, true, (int?)null), (request.Scoring, request.TransitionsIncluded, request.TimeCapMs));
+        Assert.Equal((WodKinds.Extra, WodAttemptRules.First), (request.Kind, request.Attempts));
+        Assert.Equal((s_opens, s_opens.AddHours(3)), (request.OpensAt!.Value, request.ClosesAt!.Value));
+    }
+
+    [Fact]
     public void AnAmrap_KeepsItsCap_AndAWodTheAppCannotRun_HasNoPlan()
     {
         CloudWod amrap = WodPlanMapping.ToWod(Ladder(scoring: ResultScorings.Amrap));

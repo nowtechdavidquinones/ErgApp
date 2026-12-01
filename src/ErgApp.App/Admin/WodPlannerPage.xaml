@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
+             xmlns:admin="clr-namespace:ErgApp.App.Admin"
+             xmlns:editor="clr-namespace:ErgApp.App.Workout.Editor"
+             x:Class="ErgApp.App.Admin.WodPlannerPage"
+             x:DataType="admin:WodPlannerViewModel"
+             Title="{x:Static strings:AppResources.AdminPlanWods}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,28" Spacing="12">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                <VerticalStackLayout Grid.Column="0" Spacing="2">
+                    <Label Text="{x:Static strings:AppResources.AdminCoachKicker}" Style="{StaticResource Kicker}" />
+                    <Label Text="{Binding WeekText}" Style="{StaticResource ScreenTitle}" FontSize="26" />
+                </VerticalStackLayout>
+                <Button Grid.Column="1" Text="‹" Style="{StaticResource IconButton}" Command="{Binding PreviousWeekCommand}" SemanticProperties.Description="{x:Static strings:AppResources.AdminPreviousWeek}" />
+                <Button Grid.Column="2" Text="›" Style="{StaticResource IconButton}" Command="{Binding NextWeekCommand}" SemanticProperties.Description="{x:Static strings:AppResources.AdminNextWeek}" />
+            </Grid>
+            <Label Text="{Binding Status}" Style="{StaticResource Hint}" />
+
+            <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Days}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="admin:PlannerDayViewModel">
+                        <Border Style="{StaticResource Card}">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsToday}" Value="True">
+                                    <Setter Property="Stroke" Value="{StaticResource Thre3Red}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <VerticalStackLayout Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Grid.Column="0" Text="{Binding DayText}" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
+                                    <Button Grid.Column="1" Text="{x:Static strings:AppResources.AdminAddWod}" Style="{StaticResource OptionButton}" Command="{Binding AddCommand}" />
+                                </Grid>
+                                <Label Text="{x:Static strings:AppResources.AdminNoDaily}" TextColor="{StaticResource WaitAmber}" IsVisible="{Binding HasNoDaily}" />
+                                <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Wods}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="admin:PlannedWodViewModel">
+                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" RowDefinitions="Auto,Auto">
+                                                <Grid.GestureRecognizers>
+                                                    <TapGestureRecognizer Command="{Binding EditCommand}" />
+                                                </Grid.GestureRecognizers>
+                                                <Label Grid.Column="0" Grid.Row="0" Text="{Binding KindText}" FontSize="12" FontFamily="BarlowSemiBold" VerticalOptions="Center" />
+                                                <Label Grid.Column="1" Grid.Row="0" Text="{Binding Title}" FontFamily="BarlowSemiBold" LineBreakMode="TailTruncation" />
+                                                <Label Grid.Column="1" Grid.Row="1" Text="{Binding WindowText}" Style="{StaticResource Hint}" FontSize="13" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+            <Label Text="{x:Static strings:AppResources.AdminPlannerHint}" Style="{StaticResource Hint}" FontSize="13" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

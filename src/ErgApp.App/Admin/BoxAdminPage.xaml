@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
+             xmlns:admin="clr-namespace:ErgApp.App.Admin"
+             xmlns:editor="clr-namespace:ErgApp.App.Workout.Editor"
+             x:Class="ErgApp.App.Admin.BoxAdminPage"
+             x:DataType="admin:BoxAdminViewModel"
+             Title="{x:Static strings:AppResources.AdminTitle}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,28" Spacing="14">
+            <Label Text="{Binding RoleText}" Style="{StaticResource Kicker}" />
+            <Label Text="{Binding BoxName}" Style="{StaticResource ScreenTitle}" />
+
+            <Border Style="{StaticResource Card}" IsVisible="{Binding IsCoach}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="{x:Static strings:AppResources.AdminCoachSection}" Style="{StaticResource SectionTitle}" />
+                    <Button Text="{x:Static strings:AppResources.AdminPlanWods}" Style="{StaticResource ActionButton}" Command="{Binding PlanWodsCommand}" />
+                    <Button Text="{x:Static strings:AppResources.AdminChallenges}" Style="{StaticResource SecondaryButton}" Command="{Binding ChallengesCommand}" />
+                    <Button Text="{x:Static strings:AppResources.AdminReview}" Style="{StaticResource SecondaryButton}" Command="{Binding ReviewCommand}" />
+                    <Label Text="{Binding PendingText}" Style="{StaticResource Hint}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}" IsVisible="{Binding CanManage}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="{x:Static strings:AppResources.AdminManageSection}" Style="{StaticResource SectionTitle}" />
+                    <Button Text="{x:Static strings:AppResources.AdminMembers}" Style="{StaticResource ActionButton}" Command="{Binding MembersCommand}" />
+                    <Label Text="{x:Static strings:AppResources.AdminBoxName}" Style="{StaticResource Hint}" />
+                    <Entry Text="{Binding NameText}" />
+                    <Label Text="{x:Static strings:AppResources.AdminTimeZone}" Style="{StaticResource Hint}" />
+                    <Entry Text="{Binding TimeZoneText}" Placeholder="Europe/Madrid" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
+                    <Button Text="{x:Static strings:AppResources.Save}" Style="{StaticResource SecondaryButton}" Command="{Binding SaveBoxCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="{Binding Status}" Style="{StaticResource Hint}" />
+            <Label Text="{x:Static strings:AppResources.AdminOnlineHint}" Style="{StaticResource Hint}" FontSize="13" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

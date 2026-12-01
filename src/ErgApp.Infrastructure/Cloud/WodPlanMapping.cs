@@ -26,6 +26,55 @@ internal static class WodPlanMapping
         wod.ClosesAt,
         PlanOf(wod));
 
+    /// <summary>The coach's draft in the server's words: one round, segments in order.</summary>
+    public static WodRequest ToRequest(WodDraft draft)
+    {
+        ArgumentNullException.ThrowIfNull(draft);
+        WorkoutPlan plan = draft.Plan;
+        return new WodRequest(
+            draft.Day,
+            draft.Title,
+            draft.Description,
+            plan.Scoring switch
+            {
+                IntervalsScoring => ResultScorings.Intervals,
+                AmrapScoring => ResultScorings.Amrap,
+                _ => ResultScorings.ForTime,
+            },
+            plan.TransitionTiming == TransitionTiming.Included,
+            plan.Scoring is AmrapScoring amrap && amrap.TimeCap is TimeSpan cap ? (int)cap.TotalMilliseconds : null,
+            [.. plan.OneRound.Select(planned => ToSegment(planned.Segment))],
+            draft.OpensAt,
+            draft.ClosesAt,
+            draft.Kind == CloudWodKind.Extra ? WodKinds.Extra : WodKinds.Daily,
+            draft.Attempts == CloudWodAttempts.First ? WodAttemptRules.First : WodAttemptRules.Best);
+    }
+
+    private static WodSegmentDto ToSegment(WorkoutSegment segment)
+    {
+        (string target, int value) = segment.Target switch
+        {
+            DistanceTarget distance => (ResultTargets.Meters, distance.Distance.Meters),
+            TimeTarget time => (ResultTargets.Time, (int)Math.Round(time.Duration.TotalMilliseconds)),
+            CaloriesTarget calories => (ResultTargets.Calories, calories.Calories),
+            _ => (ResultTargets.None, 0),
+        };
+        return new WodSegmentDto(
+            segment.Machine switch
+            {
+                MachineType.RowErg => ResultMachines.Row,
+                MachineType.SkiErg => ResultMachines.Ski,
+                MachineType.BikeErg => ResultMachines.Bike,
+                _ => null,
+            },
+            segment.Activity is ManualActivity manual ? manual.Name : null,
+            target,
+            value,
+            segment.HasRest ? (int)segment.RestAfter.TotalMilliseconds : null,
+            segment.TargetStrokeRate,
+            segment.Notes);
+    }
+
     private static WorkoutPlan? PlanOf(WodResponse wod)
     {
         try

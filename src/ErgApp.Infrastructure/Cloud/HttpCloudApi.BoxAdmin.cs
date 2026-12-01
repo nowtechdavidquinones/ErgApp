@@ -1,0 +1,119 @@
+using System.Net;
+using System.Net.Http.Json;
+
+using ErgApp.Application.Cloud;
+using ErgApp.Contracts.V1;
+using ErgApp.Contracts.V1.Accounts;
+using ErgApp.Contracts.V1.Boxes;
+using ErgApp.Contracts.V1.Challenges;
+using ErgApp.Contracts.V1.Results;
+using ErgApp.Contracts.V1.Wods;
+using ErgApp.Domain.Machines;
+
+namespace ErgApp.Infrastructure.Cloud;
+
+/// <summary>The box as its coaches and managers run it.</summary>
+public sealed partial class HttpCloudApi
+{
+    public Task<CloudBoxInfo> BoxAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken)
+        => SendAsync<object, BoxResponse, CloudBoxInfo>(
+            server, HttpMethod.Get, $"v1/boxes/{boxId}", accessToken, null, null, ContractsJsonContext.Default.BoxResponse,
+            box => new CloudBoxInfo(box.Id, box.Name, box.CanManage, box.IsCoach, box.MemberCount, box.TimeZone), cancellationToken);
+
+    public Task RenameAsync(Uri server, string accessToken, Guid boxId, string name, CancellationToken cancellationToken)
+        => SendBodyAsync(server, HttpMethod.Put, $"v1/boxes/{boxId}", accessToken, JsonContent.Create(new RenameBoxRequest(name), ContractsJsonContext.Default.RenameBoxRequest), cancellationToken);
+
+    public Task ChangeTimeZoneAsync(Uri server, string accessToken, Guid boxId, string timeZone, CancellationToken cancellationToken)
+        => SendBodyAsync(server, HttpMethod.Put, $"v1/boxes/{boxId}/time-zone", accessToken, JsonContent.Create(new ChangeTimeZoneRequest(timeZone), ContractsJsonContext.Default.ChangeTimeZoneRequest), cancellationToken);
+
+    public async Task<IReadOnlyList<CloudMember>> MembersAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken)
+        => await SendAsync<object, IReadOnlyList<MemberResponse>, IReadOnlyList<CloudMember>>(
+            server, HttpMethod.Get, $"v1/boxes/{boxId}/members", accessToken, null, null, ContractsJsonContext.Default.IReadOnlyListMemberResponse,
+            members => [.. members.Select(member => new CloudMember(member.UserId, member.DisplayName, member.Email, member.CanManage, member.IsCoach, member.IsSuspended, member.JoinedAt))],
+            cancellationToken);
+
+    public Task<CloudNewMember> AddMemberAsync(Uri server, string accessToken, Guid boxId, string email, string? name, bool canManage, bool isCoach, CancellationToken cancellationToken)
+        => SendAsync(
+            server, HttpMethod.Post, $"v1/boxes/{boxId}/members", accessToken, new CreateMemberRequest(email, name, canManage, isCoach),
+            ContractsJsonContext.Default.CreateMemberRequest, ContractsJsonContext.Default.CreatedMemberResponse,
+            created => new CloudNewMember(created.UserId, created.Email, created.TemporaryPassword), cancellationToken);
+
+    public Task ChangePermissionsAsync(Uri server, string accessToken, Guid boxId, Guid userId, bool canManage, bool isCoach, CancellationToken cancellationToken)
+        => SendBodyAsync(server, HttpMethod.Put, $"v1/boxes/{boxId}/members/{userId}/permissions", accessToken, JsonContent.Create(new ChangePermissionsRequest(canManage, isCoach), ContractsJsonContext.Default.ChangePermissionsRequest), cancellationToken);
+
+    public Task SuspendAsync(Uri server, string accessToken, Guid boxId, Guid userId, bool suspend, CancellationToken cancellationToken)
+        => SendBodyAsync(server, HttpMethod.Post, $"v1/boxes/{boxId}/members/{userId}/{(suspend ? "suspend" : "reactivate")}", accessToken, null, cancellationToken);
+
+    public Task<string> ResetPasswordAsync(Uri server, string accessToken, Guid boxId, Guid userId, CancellationToken cancellationToken)
+        => SendAsync<object, TemporaryPasswordResponse, string>(
+            server, HttpMethod.Post, $"v1/boxes/{boxId}/members/{userId}/reset-password", accessToken, null, null, ContractsJsonContext.Default.TemporaryPasswordResponse,
+            reset => reset.TemporaryPassword, cancellationToken);
+
+    public Task RemoveMemberAsync(Uri server, string accessToken, Guid boxId, Guid userId, CancellationToken cancellationToken)
+        => SendBodyAsync(server, HttpMethod.Delete, $"v1/boxes/{boxId}/members/{userId}", accessToken, null, cancellationToken);
+
+    public async Task<IReadOnlyList<CloudWod>> WodsAsync(Uri server, string accessToken, Guid boxId, DateOnly firstDay, DateOnly lastDay, CancellationToken cancellationToken)
+        => await SendAsync<object, IReadOnlyList<WodResponse>, IReadOnlyList<CloudWod>>(
+            server, HttpMethod.Get, $"v1/boxes/{boxId}/wods?from={firstDay:yyyy-MM-dd}&to={lastDay:yyyy-MM-dd}", accessToken, null, null,
+            ContractsJsonContext.Default.IReadOnlyListWodResponse, wods => [.. wods.Select(WodPlanMapping.ToWod)], cancellationToken);
+
+    public Task<CloudWod> SaveWodAsync(Uri server, string accessToken, Guid boxId, Guid? wodId, WodDraft draft, CancellationToken cancellationToken)
+        => SendAsync(
+            server, wodId is null ? HttpMethod.Post : HttpMethod.Put, wodId is null ? $"v1/boxes/{boxId}/wods" : $"v1/boxes/{boxId}/wods/{wodId}", accessToken,
+            WodPlanMapping.ToRequest(draft), ContractsJsonContext.Default.WodRequest, ContractsJsonContext.Default.WodResponse, WodPlanMapping.ToWod, cancellationToken);
+
+    public Task DeleteWodAsync(Uri server, string accessToken, Guid boxId, Guid wodId, CancellationToken cancellationToken)
+        => SendBodyAsync(server, HttpMethod.Delete, $"v1/boxes/{boxId}/wods/{wodId}", accessToken, null, cancellationToken);
+
+    public Task<IReadOnlyList<CloudChallenge>> AllChallengesAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken)
+        => ListAsync(server, accessToken, boxId, cancellationToken);
+
+    public Task<CloudChallenge> SaveChallengeAsync(Uri server, string accessToken, Guid boxId, Guid? challengeId, ChallengeDraft draft, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(draft);
+        ChallengeRequest request = new(
+            draft.Name,
+            draft.Description,
+            draft.FirstDay,
+            draft.LastDay,
+            draft.Metric switch { CloudChallengeMetric.Calories => ChallengeMetrics.Calories, CloudChallengeMetric.Time => ChallengeMetrics.Time, _ => ChallengeMetrics.Meters },
+            [.. draft.Machines.Select(machine => machine switch { MachineType.RowErg => ResultMachines.Row, MachineType.SkiErg => ResultMachines.Ski, _ => ResultMachines.Bike })],
+            draft.Goal);
+        return SendAsync(
+            server, challengeId is null ? HttpMethod.Post : HttpMethod.Put, challengeId is null ? $"v1/boxes/{boxId}/challenges" : $"v1/boxes/{boxId}/challenges/{challengeId}", accessToken,
+            request, ContractsJsonContext.Default.ChallengeRequest, ContractsJsonContext.Default.ChallengeResponse, ToChallenge, cancellationToken);
+    }
+
+    public Task DeleteChallengeAsync(Uri server, string accessToken, Guid boxId, Guid challengeId, CancellationToken cancellationToken)
+        => SendBodyAsync(server, HttpMethod.Delete, $"v1/boxes/{boxId}/challenges/{challengeId}", accessToken, null, cancellationToken);
+
+    public async Task<IReadOnlyList<CloudPendingResult>> PendingAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken)
+        => await SendAsync<object, ResultsPageResponse, IReadOnlyList<CloudPendingResult>>(
+            server, HttpMethod.Get, $"v1/boxes/{boxId}/results?pending=true&take=50", accessToken, null, null, ContractsJsonContext.Default.ResultsPageResponse,
+            page => [.. page.Items.Select(item => new CloudPendingResult(item.Id, item.UserId, item.DisplayName ?? string.Empty, item.Name, item.StartedAt, TimeSpan.FromMilliseconds(item.TotalTimeMs), item.TotalMeters, item.HasPhoto))],
+            cancellationToken);
+
+    public Task ReviewAsync(Uri server, string accessToken, Guid boxId, Guid resultId, bool approve, string? note, CancellationToken cancellationToken)
+        => SendBodyAsync(server, HttpMethod.Post, $"v1/boxes/{boxId}/results/{resultId}/review", accessToken, JsonContent.Create(new ReviewResultRequest(approve, note), ContractsJsonContext.Default.ReviewResultRequest), cancellationToken);
+
+    public async Task<byte[]?> PhotoAsync(Uri server, string accessToken, Guid resultId, CancellationToken cancellationToken)
+    {
+        using HttpRequestMessage request = Request(server, HttpMethod.Get, $"v1/results/{resultId}/photo", accessToken);
+        using HttpResponseMessage response = await SendAsync(request, cancellationToken);
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+
+        await EnsureSuccessAsync(response, cancellationToken);
+        return await response.Content.ReadAsByteArrayAsync(cancellationToken);
+    }
+
+    private async Task SendBodyAsync(Uri server, HttpMethod method, string path, string accessToken, HttpContent? content, CancellationToken cancellationToken)
+    {
+        using HttpRequestMessage request = Request(server, method, path, accessToken);
+        request.Content = content;
+        using HttpResponseMessage response = await SendAsync(request, cancellationToken);
+        await EnsureSuccessAsync(response, cancellationToken);
+    }
+}

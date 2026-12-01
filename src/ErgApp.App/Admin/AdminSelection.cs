@@ -1,0 +1,18 @@
+using ErgApp.Application.Cloud;
+
+namespace ErgApp.App.Admin;
+
+/// <summary>What the coach picked in a list, handed to the page that edits it.</summary>
+public sealed class AdminSelection
+{
+    public Guid BoxId { get; set; }
+
+    /// <summary>The WOD being changed; empty for a new one.</summary>
+    public CloudWod? Wod { get; set; }
+
+    /// <summary>The day a new WOD is for.</summary>
+    public DateOnly Day { get; set; }
+
+    /// <summary>The challenge being changed; empty for a new one.</summary>
+    public CloudChallenge? Challenge { get; set; }
+}
