@@ -22,6 +22,9 @@ public static class CloudServiceCollectionExtensions
         services.AddSingleton(_ => new HttpCloudApi(new HttpClient { Timeout = s_timeout }));
         services.AddSingleton<ICloudApi>(provider => provider.GetRequiredService<HttpCloudApi>());
         services.AddSingleton<ICloudResults>(provider => provider.GetRequiredService<HttpCloudApi>());
+        services.AddSingleton<ICloudWods>(provider => provider.GetRequiredService<HttpCloudApi>());
+        services.AddSingleton<IWodCache, SqliteWodCache>();
+        services.AddTransient<BoxToday>();
         services.AddSingleton<CloudConnection>();
         services.AddSingleton<IResultUploadLog, SqliteResultUploadLog>();
         services.AddSingleton<IResultPhotoFiles, FileResultPhotoFiles>();

@@ -9,6 +9,7 @@ using ErgApp.App.Resources.Strings;
 using ErgApp.App.Bluetooth;
 using ErgApp.App.Navigation;
 using ErgApp.App.Settings;
+using ErgApp.Application.Cloud;
 using ErgApp.Application.Ergs;
 using ErgApp.Application.SavedWorkouts;
 using ErgApp.Application.Workouts;
@@ -117,6 +118,21 @@ public sealed partial class WorkoutViewModel : ObservableObject
 
     public bool IsNotRunning => !IsRunning;
 
+    /// <summary>The box's WOD the next run is for; empty for the athlete's own workouts.</summary>
+    public WodLink? Wod { get; private set; }
+
+    /// <summary>
+    /// The box's WOD, to be done as the coach planned it: it goes straight to the machines and is never opened in the
+    /// editor. The result is sent with the WOD.
+    /// </summary>
+    public void StartWod(CloudWod wod)
+    {
+        ArgumentNullException.ThrowIfNull(wod);
+        Editor.Load(wod.Plan ?? throw new ArgumentException("This WOD cannot be run by this version.", nameof(wod)));
+        Show(wod.Title);
+        Wod = new WodLink(wod.Id, wod.BoxId, wod.Title);
+    }
+
     /// <summary>A blank workout in the editor.</summary>
     public void NewWorkout()
     {
@@ -141,6 +157,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
 
     private void Show(string title)
     {
+        Wod = null;
         EditorTitle = title;
         EditorNotice = string.Empty;
         ShowsEditorNotice = false;
@@ -291,7 +308,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         string outcome;
         try
         {
-            CompletedWorkout workout = await _runWorkout.ExecuteAsync(plan, selectedErgs, new WorkoutObservers(progress, connectionChanges, liveSamples, readiness), cancellationToken, _start);
+            CompletedWorkout workout = await _runWorkout.ExecuteAsync(plan, selectedErgs, new WorkoutObservers(progress, connectionChanges, liveSamples, readiness), cancellationToken, _start, Wod);
             outcome = AppResources.WorkoutSaved;
             LogWorkoutSaved(_logger, workout.Results.Count);
             Summary.Show(workout);

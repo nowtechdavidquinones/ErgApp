@@ -382,4 +382,47 @@
   <data name="AccountUploads" xml:space="preserve"><value>{0} pujats · {1} pendents · {2} no acceptats</value></data>
   <data name="AccountSendNow" xml:space="preserve"><value>Pujar ara</value></data>
   <data name="AccountResultsHint" xml:space="preserve"><value>Pugen sols després de cada entrenament i quan torna la connexió. Els fets des que vas entrar es comparteixen amb el teu box.</value></data>
+  <data name="WodDaily" xml:space="preserve"><value>WOD DEL DIA</value></data>
+  <data name="WodExtra" xml:space="preserve"><value>EXTRA</value></data>
+  <data name="WodAttemptsBest" xml:space="preserve"><value>Compta el millor intent</value></data>
+  <data name="WodAttemptsFirst" xml:space="preserve"><value>Un sol intent</value></data>
+  <data name="WodAttemptsBestLong" xml:space="preserve"><value>Compta el millor: repeteix-lo mentre estigui obert</value></data>
+  <data name="WodAttemptsFirstLong" xml:space="preserve"><value>Compta el primer</value></data>
+  <data name="WodCannotRun" xml:space="preserve"><value>Aquesta versió de l'app no pot fer aquest WOD. Actualitza l'app.</value></data>
+  <data name="WodClosesIn" xml:space="preserve"><value>Tanca en {0}</value></data>
+  <data name="WodClosesToday" xml:space="preserve"><value>Fins avui a les {0}</value></data>
+  <data name="WodClosesOn" xml:space="preserve"><value>Fins al {0} a les {1}</value></data>
+  <data name="WodClosed" xml:space="preserve"><value>Tancat: fer-lo ja no compta</value></data>
+  <data name="WodSavedAsMine" xml:space="preserve"><value>Desat a Els meus entrenaments. Aquesta còpia és teva per canviar-la, i no competeix.</value></data>
+  <data name="WodSaveAsMine" xml:space="preserve"><value>Desar com a entrenament meu</value></data>
+  <data name="WodReadOnly" xml:space="preserve"><value>🔒 Només lectura</value></data>
+  <data name="WodReadOnlyHint" xml:space="preserve"><value>Un WOD no es pot canviar: tothom el fa igual. Per fer-lo a la teva manera, desa'l com a entrenament teu (ja no competeix).</value></data>
+  <data name="WodOpenLabel" xml:space="preserve"><value>Obert</value></data>
+  <data name="WodAttemptsLabel" xml:space="preserve"><value>Intents</value></data>
+  <data name="WodCoachNotes" xml:space="preserve"><value>NOTES DEL COACH</value></data>
+  <data name="WodNotDoneYet" xml:space="preserve"><value>Encara no l'has fet.</value></data>
+  <data name="WodDoneOnce" xml:space="preserve"><value>Fet 1 cop</value></data>
+  <data name="WodDoneTimes" xml:space="preserve"><value>Fet {0} cops</value></data>
+  <data name="WodYourPlace" xml:space="preserve"><value>el teu resultat {0}, posició {1}</value></data>
+  <data name="WodAgainDoesNotCount" xml:space="preserve"><value>Si el repeteixes, no comptarà.</value></data>
+  <data name="WodAgainBestCounts" xml:space="preserve"><value>Repeteix-lo si vols: compta el millor.</value></data>
+  <data name="RankingTitle" xml:space="preserve"><value>CLASSIFICACIÓ</value></data>
+  <data name="RankingEverybody" xml:space="preserve"><value>Tothom</value></data>
+  <data name="RankingWomen" xml:space="preserve"><value>Dones</value></data>
+  <data name="RankingMen" xml:space="preserve"><value>Homes</value></data>
+  <data name="RankingAllOrigins" xml:space="preserve"><value>Monitor i a mà</value></data>
+  <data name="RankingMonitor" xml:space="preserve"><value>Monitor</value></data>
+  <data name="RankingByHand" xml:space="preserve"><value>A mà</value></data>
+  <data name="RankingLoading" xml:space="preserve"><value>Carregant la classificació…</value></data>
+  <data name="RankingOffline" xml:space="preserve"><value>Sense connexió: la classificació surt quan torni.</value></data>
+  <data name="RankingUnavailable" xml:space="preserve"><value>La classificació no està disponible ara.</value></data>
+  <data name="RankingEmpty" xml:space="preserve"><value>Encara no l'ha fet ningú. Sigues el primer!</value></data>
+  <data name="RankingSegments" xml:space="preserve"><value>{0} trams</value></data>
+  <data name="HomeWodsOfBox" xml:space="preserve"><value>AVUI A {0}</value></data>
+  <data name="HomeWodsSignIn" xml:space="preserve"><value>Entra al compte del teu box per veure'n els WOD.</value></data>
+  <data name="HomeWodsNoBox" xml:space="preserve"><value>El teu compte encara no és a cap box actiu.</value></data>
+  <data name="HomeWodsNone" xml:space="preserve"><value>Ara no hi ha res obert al teu box.</value></data>
+  <data name="HomeWodsOffline" xml:space="preserve"><value>Sense connexió: són els últims que vas baixar. El que facis compta igual si està obert.</value></data>
+  <data name="HomeWodsOfflineNone" xml:space="preserve"><value>Sense connexió, i res obert desat al telèfon.</value></data>
+  <data name="UploadNotForWod" xml:space="preserve"><value>☁ Pujat · no va comptar per al WOD: {0}</value></data>
 </root>
