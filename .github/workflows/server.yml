@@ -47,7 +47,6 @@ jobs:
 
       - name: Start it and check it answers
         run: |
-          docker run -d --name mail --network ergapp -p 8025:8025 axllent/mailpit:v1.33.1
           openssl ecparam -name prime256v1 -genkey -noout -out token-key.pem
           docker run -d --name server -p 8080:8080 \
             -e Database__Provider=Sqlite -e "Database__ConnectionString=Data Source=/tmp/check.db" \
@@ -76,6 +75,7 @@ jobs:
       - name: Run it against a real PostgreSQL
         run: |
           docker network create ergapp
+          docker run -d --name mail --network ergapp -p 8025:8025 axllent/mailpit:v1.33.1
           docker run -d --name database --network ergapp \
             -e POSTGRES_DB=ergapp -e POSTGRES_USER=ergapp -e POSTGRES_PASSWORD=ci-password postgres:17
           for attempt in $(seq 1 30); do
