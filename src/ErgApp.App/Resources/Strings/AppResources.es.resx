@@ -335,4 +335,39 @@
   <data name="HomeMyWorkoutsHint" xml:space="preserve"><value>Guardados y plantillas</value></data>
   <data name="HomeManualResultHint" xml:space="preserve"><value>Con foto del PM5</value></data>
   <data name="SavedCheck" xml:space="preserve"><value>Guardado ✓</value></data>
+  <data name="AccountTitle" xml:space="preserve"><value>Cuenta Thre3ways</value></data>
+  <data name="AccountIntro" xml:space="preserve"><value>Entra en el servidor de tu box para ver sus WOD y enviar tus resultados. Sin cuenta, o sin conexión, la app funciona igual.</value></data>
+  <data name="AccountSettingsHint" xml:space="preserve"><value>Los WOD, clasificaciones y resultados de tu box.</value></data>
+  <data name="AccountOpen" xml:space="preserve"><value>Cuenta</value></data>
+  <data name="AccountSignInTitle" xml:space="preserve"><value>ENTRAR</value></data>
+  <data name="AccountServer" xml:space="preserve"><value>Servidor del box</value></data>
+  <data name="AccountEmail" xml:space="preserve"><value>Email</value></data>
+  <data name="AccountPassword" xml:space="preserve"><value>Contraseña</value></data>
+  <data name="AccountSignIn" xml:space="preserve"><value>Entrar</value></data>
+  <data name="AccountNewPasswordTitle" xml:space="preserve"><value>ELIGE TU CONTRASEÑA</value></data>
+  <data name="AccountNewPasswordHint" xml:space="preserve"><value>La contraseña que te dieron es temporal. Elige la tuya para seguir: al menos 10 caracteres.</value></data>
+  <data name="AccountCurrentPassword" xml:space="preserve"><value>Contraseña temporal</value></data>
+  <data name="AccountNewPassword" xml:space="preserve"><value>Contraseña nueva</value></data>
+  <data name="AccountRepeatPassword" xml:space="preserve"><value>Repítela</value></data>
+  <data name="AccountChangePassword" xml:space="preserve"><value>Guardar contraseña</value></data>
+  <data name="AccountSignOut" xml:space="preserve"><value>Salir</value></data>
+  <data name="AccountRefresh" xml:space="preserve"><value>Actualizar</value></data>
+  <data name="AccountBoxes" xml:space="preserve"><value>BOXES</value></data>
+  <data name="AccountNoBoxes" xml:space="preserve"><value>Aún no estás en ningún box.</value></data>
+  <data name="AccountRoleAthlete" xml:space="preserve"><value>atleta</value></data>
+  <data name="AccountRoleCoach" xml:space="preserve"><value>coach</value></data>
+  <data name="AccountRoleManager" xml:space="preserve"><value>lo gestionas</value></data>
+  <data name="AccountBoxSuspended" xml:space="preserve"><value>{0} · {1} · suspendido</value></data>
+  <data name="AccountOfflineHint" xml:space="preserve"><value>Al salir, todos tus entrenos se quedan en el teléfono.</value></data>
+  <data name="AccountBusy" xml:space="preserve"><value>Hablando con el servidor…</value></data>
+  <data name="AccountProblemMissing" xml:space="preserve"><value>Rellena todos los campos.</value></data>
+  <data name="AccountProblemRepeat" xml:space="preserve"><value>Las dos contraseñas no coinciden.</value></data>
+  <data name="AccountProblemUnreachable" xml:space="preserve"><value>El servidor no responde. Revisa la conexión y vuelve a probar; no se pierde nada.</value></data>
+  <data name="AccountProblemServer" xml:space="preserve"><value>Esa no es una dirección de servidor válida. Tiene que ser segura (https).</value></data>
+  <data name="AccountProblemCredentials" xml:space="preserve"><value>Email o contraseña incorrectos.</value></data>
+  <data name="AccountProblemLockedOut" xml:space="preserve"><value>Demasiados intentos. Espera unos minutos y vuelve a probar.</value></data>
+  <data name="AccountProblemWeak" xml:space="preserve"><value>Esa contraseña es demasiado débil: usa al menos 10 caracteres y que no sea común.</value></data>
+  <data name="AccountProblemOther" xml:space="preserve"><value>El servidor no lo ha aceptado. Vuelve a probar más tarde.</value></data>
+  <data name="AccountEndedByServer" xml:space="preserve"><value>Tu sesión se cerró en el servidor. Vuelve a entrar; tus entrenos siguen en el teléfono.</value></data>
+  <data name="AccountEndedBlocked" xml:space="preserve"><value>Tu cuenta está bloqueada. Habla con tu box. Tus entrenos siguen en el teléfono.</value></data>
 </root>

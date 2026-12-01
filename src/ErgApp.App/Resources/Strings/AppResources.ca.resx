@@ -335,4 +335,39 @@
   <data name="HomeMyWorkoutsHint" xml:space="preserve"><value>Desats i plantilles</value></data>
   <data name="HomeManualResultHint" xml:space="preserve"><value>Amb foto del PM5</value></data>
   <data name="SavedCheck" xml:space="preserve"><value>Desat ✓</value></data>
+  <data name="AccountTitle" xml:space="preserve"><value>Compte Thre3ways</value></data>
+  <data name="AccountIntro" xml:space="preserve"><value>Entra al servidor del teu box per veure'n els WOD i enviar els teus resultats. Sense compte, o sense connexió, l'app funciona igual.</value></data>
+  <data name="AccountSettingsHint" xml:space="preserve"><value>Els WOD, classificacions i resultats del teu box.</value></data>
+  <data name="AccountOpen" xml:space="preserve"><value>Compte</value></data>
+  <data name="AccountSignInTitle" xml:space="preserve"><value>ENTRAR</value></data>
+  <data name="AccountServer" xml:space="preserve"><value>Servidor del box</value></data>
+  <data name="AccountEmail" xml:space="preserve"><value>Correu</value></data>
+  <data name="AccountPassword" xml:space="preserve"><value>Contrasenya</value></data>
+  <data name="AccountSignIn" xml:space="preserve"><value>Entrar</value></data>
+  <data name="AccountNewPasswordTitle" xml:space="preserve"><value>TRIA LA TEVA CONTRASENYA</value></data>
+  <data name="AccountNewPasswordHint" xml:space="preserve"><value>La contrasenya que et van donar és temporal. Tria la teva per continuar: almenys 10 caràcters.</value></data>
+  <data name="AccountCurrentPassword" xml:space="preserve"><value>Contrasenya temporal</value></data>
+  <data name="AccountNewPassword" xml:space="preserve"><value>Contrasenya nova</value></data>
+  <data name="AccountRepeatPassword" xml:space="preserve"><value>Repeteix-la</value></data>
+  <data name="AccountChangePassword" xml:space="preserve"><value>Desar contrasenya</value></data>
+  <data name="AccountSignOut" xml:space="preserve"><value>Sortir</value></data>
+  <data name="AccountRefresh" xml:space="preserve"><value>Actualitzar</value></data>
+  <data name="AccountBoxes" xml:space="preserve"><value>BOXES</value></data>
+  <data name="AccountNoBoxes" xml:space="preserve"><value>Encara no ets a cap box.</value></data>
+  <data name="AccountRoleAthlete" xml:space="preserve"><value>atleta</value></data>
+  <data name="AccountRoleCoach" xml:space="preserve"><value>coach</value></data>
+  <data name="AccountRoleManager" xml:space="preserve"><value>el gestiones</value></data>
+  <data name="AccountBoxSuspended" xml:space="preserve"><value>{0} · {1} · suspès</value></data>
+  <data name="AccountOfflineHint" xml:space="preserve"><value>En sortir, tots els teus entrenaments es queden al telèfon.</value></data>
+  <data name="AccountBusy" xml:space="preserve"><value>Parlant amb el servidor…</value></data>
+  <data name="AccountProblemMissing" xml:space="preserve"><value>Omple tots els camps.</value></data>
+  <data name="AccountProblemRepeat" xml:space="preserve"><value>Les dues contrasenyes no coincideixen.</value></data>
+  <data name="AccountProblemUnreachable" xml:space="preserve"><value>El servidor no respon. Revisa la connexió i torna-ho a provar; no es perd res.</value></data>
+  <data name="AccountProblemServer" xml:space="preserve"><value>Aquesta no és una adreça de servidor vàlida. Ha de ser segura (https).</value></data>
+  <data name="AccountProblemCredentials" xml:space="preserve"><value>Correu o contrasenya incorrectes.</value></data>
+  <data name="AccountProblemLockedOut" xml:space="preserve"><value>Massa intents. Espera uns minuts i torna-ho a provar.</value></data>
+  <data name="AccountProblemWeak" xml:space="preserve"><value>Aquesta contrasenya és massa feble: fes servir almenys 10 caràcters i que no sigui comuna.</value></data>
+  <data name="AccountProblemOther" xml:space="preserve"><value>El servidor no ho ha acceptat. Torna-ho a provar més tard.</value></data>
+  <data name="AccountEndedByServer" xml:space="preserve"><value>La teva sessió es va tancar al servidor. Torna a entrar; els teus entrenaments segueixen al telèfon.</value></data>
+  <data name="AccountEndedBlocked" xml:space="preserve"><value>El teu compte està bloquejat. Parla amb el teu box. Els teus entrenaments segueixen al telèfon.</value></data>
 </root>

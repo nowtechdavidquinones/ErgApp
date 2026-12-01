@@ -1,0 +1,92 @@
+using System.Net;
+using System.Text;
+
+using ErgApp.Application.Cloud;
+using ErgApp.Infrastructure.Cloud;
+
+namespace ErgApp.Infrastructure.Tests.Cloud;
+
+public sealed class HttpCloudApiTests
+{
+    private static readonly Uri s_server = new("https://box.thre3ways.com/api/");
+
+    [Fact]
+    public async Task SignIn_PostsToTheServersPath_AndReadsTheTokens()
+    {
+        using ScriptedHandler handler = new(HttpStatusCode.OK, """{"accessToken":"a","accessTokenExpiresAt":"2026-12-01T18:15:00Z","refreshToken":"r","sessionId":"6a1f5f55-8a8e-4a50-9d0c-6c2a7f0f0b11","mustChangePassword":true}""");
+        using HttpClient http = new(handler);
+
+        CloudTokens tokens = await new HttpCloudApi(http).SignInAsync(s_server, "ana@box.com", "buena", "Pixel", CancellationToken.None);
+
+        Assert.Equal(new Uri("https://box.thre3ways.com/api/v1/auth/sign-in"), handler.Request!.RequestUri);
+        Assert.Contains("\"email\":\"ana@box.com\"", handler.Body, StringComparison.Ordinal);
+        Assert.Equal(("a", "r", true), (tokens.AccessToken, tokens.RefreshToken, tokens.MustChangePassword));
+    }
+
+    [Fact]
+    public async Task Me_SendsTheToken_AndAnySuspensionMarksTheBox()
+    {
+        using ScriptedHandler handler = new(HttpStatusCode.OK, """{"id":"6a1f5f55-8a8e-4a50-9d0c-6c2a7f0f0b11","email":"ana@box.com","displayName":"Ana","mustChangePassword":false,"isPlatformAdmin":false,"boxes":[{"boxId":"7b1f5f55-8a8e-4a50-9d0c-6c2a7f0f0b11","name":"Thre3ways","canManage":false,"isCoach":true,"isSuspended":false,"boxIsSuspended":true}]}""");
+        using HttpClient http = new(handler);
+
+        CloudAccount account = await new HttpCloudApi(http).MeAsync(s_server, "a", CancellationToken.None);
+
+        Assert.Equal("Bearer a", handler.Request!.Headers.Authorization!.ToString());
+        Assert.True(Assert.Single(account.Boxes).IsSuspended);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.Unauthorized, """{"code":"invalid_credentials"}""", CloudFailure.Unauthorized, "invalid_credentials")]
+    [InlineData(HttpStatusCode.Unauthorized, "", CloudFailure.Unauthorized, null)]
+    [InlineData(HttpStatusCode.Forbidden, """{"code":"blocked"}""", CloudFailure.Rejected, "blocked")]
+    [InlineData(HttpStatusCode.BadGateway, "<html>", CloudFailure.Unreachable, null)]
+    [InlineData(HttpStatusCode.TooManyRequests, "", CloudFailure.Unreachable, null)]
+    public async Task ARefusal_SaysWhatKindItIs_WithTheServersCode(HttpStatusCode status, string body, CloudFailure failure, string? code)
+    {
+        using ScriptedHandler handler = new(status, body);
+        using HttpClient http = new(handler);
+
+        CloudApiException exception = await Assert.ThrowsAsync<CloudApiException>(() => new HttpCloudApi(http).RefreshAsync(s_server, "r", CancellationToken.None));
+
+        Assert.Equal((failure, code), (exception.Failure, exception.Code));
+    }
+
+    [Fact]
+    public async Task NoNetwork_IsUnreachable()
+    {
+        using ScriptedHandler handler = new(new HttpRequestException("Sin red."));
+        using HttpClient http = new(handler);
+
+        CloudApiException exception = await Assert.ThrowsAsync<CloudApiException>(() => new HttpCloudApi(http).SignOutAsync(s_server, "a", CancellationToken.None));
+
+        Assert.Equal(CloudFailure.Unreachable, exception.Failure);
+    }
+
+    private sealed class ScriptedHandler : HttpMessageHandler
+    {
+        private readonly HttpStatusCode _status;
+        private readonly string _body = string.Empty;
+        private readonly Exception? _failure;
+
+        public ScriptedHandler(HttpStatusCode status, string body)
+        {
+            _status = status;
+            _body = body;
+        }
+
+        public ScriptedHandler(Exception failure) => _failure = failure;
+
+        public HttpRequestMessage? Request { get; private set; }
+
+        public string Body { get; private set; } = string.Empty;
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Request = request;
+            Body = request.Content is null ? string.Empty : await request.Content.ReadAsStringAsync(cancellationToken);
+            return _failure is not null
+                ? throw _failure
+                : new HttpResponseMessage(_status) { Content = new StringContent(_body, Encoding.UTF8, "application/json") };
+        }
+    }
+}

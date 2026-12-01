@@ -19,6 +19,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(Routes.ErgTest, typeof(ErgTestPage));
         Routing.RegisterRoute(Routes.Diagnostics, typeof(DiagnosticsPage));
         Routing.RegisterRoute(Routes.ManualResult, typeof(ManualResultPage));
+        Routing.RegisterRoute(Routes.Account, typeof(Account.AccountPage));
     }
 
     public AppShell()

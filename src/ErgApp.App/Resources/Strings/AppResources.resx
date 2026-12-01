@@ -335,4 +335,39 @@
   <data name="HomeMyWorkoutsHint" xml:space="preserve"><value>Saved and templates</value></data>
   <data name="HomeManualResultHint" xml:space="preserve"><value>With a photo of the PM5</value></data>
   <data name="SavedCheck" xml:space="preserve"><value>Saved ✓</value></data>
+  <data name="AccountTitle" xml:space="preserve"><value>Thre3ways account</value></data>
+  <data name="AccountIntro" xml:space="preserve"><value>Sign in to your box's server to see its WODs and send your results. Without an account, or without network, the app works just the same.</value></data>
+  <data name="AccountSettingsHint" xml:space="preserve"><value>Your box's WODs, rankings and results.</value></data>
+  <data name="AccountOpen" xml:space="preserve"><value>Account</value></data>
+  <data name="AccountSignInTitle" xml:space="preserve"><value>SIGN IN</value></data>
+  <data name="AccountServer" xml:space="preserve"><value>Box server</value></data>
+  <data name="AccountEmail" xml:space="preserve"><value>Email</value></data>
+  <data name="AccountPassword" xml:space="preserve"><value>Password</value></data>
+  <data name="AccountSignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="AccountNewPasswordTitle" xml:space="preserve"><value>CHOOSE YOUR PASSWORD</value></data>
+  <data name="AccountNewPasswordHint" xml:space="preserve"><value>The password you were given is temporary. Choose your own to continue: at least 10 characters.</value></data>
+  <data name="AccountCurrentPassword" xml:space="preserve"><value>Temporary password</value></data>
+  <data name="AccountNewPassword" xml:space="preserve"><value>New password</value></data>
+  <data name="AccountRepeatPassword" xml:space="preserve"><value>Repeat it</value></data>
+  <data name="AccountChangePassword" xml:space="preserve"><value>Save password</value></data>
+  <data name="AccountSignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="AccountRefresh" xml:space="preserve"><value>Update</value></data>
+  <data name="AccountBoxes" xml:space="preserve"><value>BOXES</value></data>
+  <data name="AccountNoBoxes" xml:space="preserve"><value>You are not in any box yet.</value></data>
+  <data name="AccountRoleAthlete" xml:space="preserve"><value>athlete</value></data>
+  <data name="AccountRoleCoach" xml:space="preserve"><value>coach</value></data>
+  <data name="AccountRoleManager" xml:space="preserve"><value>manages it</value></data>
+  <data name="AccountBoxSuspended" xml:space="preserve"><value>{0} · {1} · suspended</value></data>
+  <data name="AccountOfflineHint" xml:space="preserve"><value>Signing out keeps all your workouts on the phone.</value></data>
+  <data name="AccountBusy" xml:space="preserve"><value>Talking to the server…</value></data>
+  <data name="AccountProblemMissing" xml:space="preserve"><value>Fill in every field.</value></data>
+  <data name="AccountProblemRepeat" xml:space="preserve"><value>The two passwords are not the same.</value></data>
+  <data name="AccountProblemUnreachable" xml:space="preserve"><value>The server does not answer. Check the network and try again; nothing is lost.</value></data>
+  <data name="AccountProblemServer" xml:space="preserve"><value>That is not a valid server address. It must be secure (https).</value></data>
+  <data name="AccountProblemCredentials" xml:space="preserve"><value>Wrong email or password.</value></data>
+  <data name="AccountProblemLockedOut" xml:space="preserve"><value>Too many tries. Wait a few minutes and try again.</value></data>
+  <data name="AccountProblemWeak" xml:space="preserve"><value>That password is too weak: use at least 10 characters, not a common one.</value></data>
+  <data name="AccountProblemOther" xml:space="preserve"><value>The server did not accept it. Try again later.</value></data>
+  <data name="AccountEndedByServer" xml:space="preserve"><value>Your session was closed on the server. Sign in again; your workouts are still on the phone.</value></data>
+  <data name="AccountEndedBlocked" xml:space="preserve"><value>Your account is blocked. Talk to your box. Your workouts are still on the phone.</value></data>
 </root>

@@ -1,0 +1,18 @@
+namespace ErgApp.Application.Cloud;
+
+/// <summary>What the server hands back on signing in: a short-lived access token and a refresh token that rotates.</summary>
+public sealed record CloudTokens(string AccessToken, DateTimeOffset AccessTokenExpiresAt, string RefreshToken, Guid SessionId, bool MustChangePassword);
+
+/// <summary>A box the athlete belongs to, as the server last told it.</summary>
+public sealed record CloudBox(Guid BoxId, string Name, bool CanManage, bool IsCoach, bool IsSuspended);
+
+public sealed record CloudAccount(Guid UserId, string Email, string DisplayName, IReadOnlyList<CloudBox> Boxes);
+
+/// <summary>
+/// The phone's session with a Thre3ways server, kept in the phone's secure storage. The account is the last one the
+/// server confirmed, so the app can show it offline; it is empty until the first password is changed.
+/// </summary>
+public sealed record CloudSession(Uri Server, CloudTokens Tokens, CloudAccount? Account)
+{
+    public bool MustChangePassword => Tokens.MustChangePassword;
+}

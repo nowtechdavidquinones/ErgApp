@@ -1,3 +1,4 @@
+using ErgApp.App.Account;
 using ErgApp.App.ManualEntry;
 ﻿using ErgApp.App.Composition;
 using ErgApp.App.Diagnostics;
@@ -44,6 +45,9 @@ public static class MauiProgram
 
         builder.Services.AddErgBluetooth();
         builder.Services.AddErgWorkouts();
+        builder.Services.AddCloud();
+        builder.Services.AddTransient<AccountViewModel>();
+        builder.Services.AddTransient<AccountPage>();
         builder.Services.AddTransient<ErgTestViewModel>();
         builder.Services.AddTransient<ErgTestPage>();
         builder.Services.AddSingleton<INavigator, ShellNavigator>();
