@@ -49,7 +49,7 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
     public partial ActivityKind Activity { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(AmountPlaceholder), nameof(AmountUnit))]
+    [NotifyPropertyChangedFor(nameof(AmountPlaceholder), nameof(AmountUnit), nameof(AmountKeyboard), nameof(SplitPlaceholder), nameof(SplitKeyboard))]
     public partial TargetKind Target { get; private set; }
 
     [ObservableProperty]
@@ -98,6 +98,19 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
         TargetKind.Calories => "cal",
         _ => "m",
     };
+
+    /// <summary>Numbers only for meters and calories; a time needs the colon.</summary>
+    public Keyboard AmountKeyboard => Target == TargetKind.Time ? Keyboard.Text : Keyboard.Numeric;
+
+    /// <summary>The split is always in the target's own unit (the monitor accepts nothing else), so the field says which.</summary>
+    public string SplitPlaceholder => Target switch
+    {
+        TargetKind.Time => AppResources.SplitPlaceholderTime,
+        TargetKind.Calories => AppResources.SplitPlaceholderCalories,
+        _ => AppResources.SplitPlaceholderMeters,
+    };
+
+    public Keyboard SplitKeyboard => AmountKeyboard;
 
     /// <summary>Fills the composer with a segment of the table, to change it.</summary>
     public void Load(WorkoutSegment segment)
@@ -261,6 +274,12 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
         }
 
         Select(Targets, option);
+        if (Target != (TargetKind)option.Value)
+        {
+            // A split in the old unit means nothing for the new target.
+            SplitText = string.Empty;
+        }
+
         Target = (TargetKind)option.Value;
         AmountText = Target switch
         {

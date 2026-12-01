@@ -31,7 +31,7 @@ internal sealed class Pm5IntervalTracker
 
     public bool IsFollowing => _intervals.Count > 0;
 
-    public int Remaining => _intervals.Count - _closed;
+    public int Remaining => IsFollowing ? _intervals.Count - _closed : 0;
 
     public void Follow(IReadOnlyList<ErgInterval> intervals)
     {

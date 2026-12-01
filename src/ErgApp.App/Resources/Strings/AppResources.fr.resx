@@ -199,6 +199,7 @@
   <data name="ReadyWait" xml:space="preserve"><value>Attends… préparation de la {0}</value></data>
   <data name="ReadyGo" xml:space="preserve"><value>C'est parti ! Commence sur la {0}</value></data>
   <data name="ReadyStop" xml:space="preserve"><value>Arrête la {0} : elle a perdu la séance et elle est reprogrammée</value></data>
+  <data name="ReadyFinishOnMonitor" xml:space="preserve"><value>Le moniteur de la {0} affiche son propre écran. Termine ce qu'il demande (calibrer, par exemple), bouge-la puis arrête : elle sera reprogrammée</value></data>
   <data name="WorkoutOver" xml:space="preserve"><value>Séance terminée !</value></data>
   <data name="ScoringIntervals" xml:space="preserve"><value>Intervalles</value></data>
   <data name="RestPlaceholder" xml:space="preserve"><value>Repos après, m:ss (facultatif)</value></data>
@@ -235,6 +236,9 @@
   <data name="SplitOnlyOnItsOwn" xml:space="preserve"><value>Les splits ne valent que pour une séance d'un seul segment.</value></data>
   <data name="TargetRatePlaceholder" xml:space="preserve"><value>Cadence visée (facultatif)</value></data>
   <data name="SplitPlaceholder" xml:space="preserve"><value>Split (facultatif)</value></data>
+  <data name="SplitPlaceholderMeters" xml:space="preserve"><value>Split en mètres (facultatif)</value></data>
+  <data name="SplitPlaceholderTime" xml:space="preserve"><value>Split en m:ss (facultatif)</value></data>
+  <data name="SplitPlaceholderCalories" xml:space="preserve"><value>Split en calories (facultatif)</value></data>
   <data name="NotesPlaceholder" xml:space="preserve"><value>Note du coach (facultatif, affichée au départ)</value></data>
   <data name="ProblemNotes" xml:space="preserve"><value>Une note a au plus {0} caractères.</value></data>
   <data name="BatteryTitle" xml:space="preserve"><value>Batterie</value></data>
