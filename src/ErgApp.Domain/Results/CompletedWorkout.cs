@@ -56,12 +56,19 @@ public sealed class CompletedWorkout
     /// <summary>The box's WOD it was done for, if any.</summary>
     public WodLink? Wod { get; init; }
 
-    /// <summary>The same workout, done for that WOD.</summary>
-    public CompletedWorkout DoneFor(WodLink wod) => new(Id, Plan, Results, StartedAt, IsInterrupted)
+    /// <summary>The contest between friends it was done for, if any.</summary>
+    public ContestLink? Contest { get; init; }
+
+    /// <summary>What it was done for, if anything: a WOD or a contest.</summary>
+    public SharedPlanLink? DoneForLink => (SharedPlanLink?)Wod ?? Contest;
+
+    /// <summary>The same workout, done for that WOD or contest.</summary>
+    public CompletedWorkout DoneFor(SharedPlanLink link) => new(Id, Plan, Results, StartedAt, IsInterrupted)
     {
         IsManualEntry = IsManualEntry,
         PhotoFileName = PhotoFileName,
-        Wod = wod,
+        Wod = link as WodLink,
+        Contest = link as ContestLink,
     };
 
     public DateTimeOffset FinishedAt => Results[^1].FinishedAt;

@@ -46,11 +46,11 @@ public sealed class BoxAdminTests : IDisposable
     [Fact]
     public async Task AnAction_GivesItsValue_OrTheServersCodeAndDetails_OrSaysThereIsNoNetwork()
     {
-        AdminResult<IReadOnlyList<CloudMember>> done = await _admin.RunAsync((api, server, token, call) => api.MembersAsync(server, token, s_coached, call), CancellationToken.None);
+        CloudReply<IReadOnlyList<CloudMember>> done = await _admin.RunAsync((api, server, token, call) => api.MembersAsync(server, token, s_coached, call), CancellationToken.None);
         _api.Failure = new CloudApiException(CloudFailure.Rejected, "invalid_wod", "No.", details: ["daily_taken"]);
-        AdminResult<bool> refused = await _admin.RunAsync((api, server, token, call) => api.DeleteWodAsync(server, token, s_coached, Guid.NewGuid(), call), CancellationToken.None);
+        CloudReply<bool> refused = await _admin.RunAsync((api, server, token, call) => api.DeleteWodAsync(server, token, s_coached, Guid.NewGuid(), call), CancellationToken.None);
         _api.Failure = new CloudApiException(CloudFailure.Unreachable, null, "Sin red.");
-        AdminResult<bool> offline = await _admin.RunAsync((api, server, token, call) => api.DeleteWodAsync(server, token, s_coached, Guid.NewGuid(), call), CancellationToken.None);
+        CloudReply<bool> offline = await _admin.RunAsync((api, server, token, call) => api.DeleteWodAsync(server, token, s_coached, Guid.NewGuid(), call), CancellationToken.None);
 
         Assert.True(done.Succeeded);
         Assert.Equal("access", _api.Token);
@@ -65,7 +65,7 @@ public sealed class BoxAdminTests : IDisposable
     {
         _store.Session = null;
 
-        AdminResult<bool> result = await _admin.RunAsync((api, server, token, call) => api.DeleteWodAsync(server, token, s_coached, Guid.NewGuid(), call), CancellationToken.None);
+        CloudReply<bool> result = await _admin.RunAsync((api, server, token, call) => api.DeleteWodAsync(server, token, s_coached, Guid.NewGuid(), call), CancellationToken.None);
 
         Assert.Equal("signed_out", result.Code);
     }

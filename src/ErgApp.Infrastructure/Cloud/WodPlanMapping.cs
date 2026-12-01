@@ -1,4 +1,5 @@
 using ErgApp.Application.Cloud;
+using ErgApp.Contracts.V1.Contests;
 using ErgApp.Contracts.V1.Results;
 using ErgApp.Contracts.V1.Wods;
 using ErgApp.Domain.Machines;
@@ -48,6 +49,33 @@ internal static class WodPlanMapping
             draft.ClosesAt,
             draft.Kind == CloudWodKind.Extra ? WodKinds.Extra : WodKinds.Daily,
             draft.Attempts == CloudWodAttempts.First ? WodAttemptRules.First : WodAttemptRules.Best);
+    }
+
+    /// <summary>A contest's workout runs like a WOD's: one round, the creator's order.</summary>
+    public static CloudContest ToContest(ContestResponse contest)
+    {
+        ArgumentNullException.ThrowIfNull(contest);
+        WodResponse asWod = new(
+            contest.Id, Guid.Empty, DateOnly.FromDateTime(contest.OpensAt.UtcDateTime), contest.Title, contest.Description, contest.Scoring, contest.TransitionsIncluded,
+            contest.TimeCapMs, contest.Segments, contest.OpensAt, contest.ClosesAt, WodKinds.Daily, contest.Attempts);
+        return new CloudContest(
+            contest.Id,
+            contest.Code,
+            contest.Title,
+            contest.Description,
+            contest.Attempts == WodAttemptRules.First ? CloudWodAttempts.First : CloudWodAttempts.Best,
+            contest.OpensAt,
+            contest.ClosesAt,
+            contest.IsMine,
+            contest.MemberCount,
+            PlanOf(asWod));
+    }
+
+    public static ContestRequest ToRequest(ContestDraft draft)
+    {
+        ArgumentNullException.ThrowIfNull(draft);
+        WodRequest plan = ToRequest(new WodDraft(DateOnly.FromDateTime(draft.OpensAt.UtcDateTime), draft.Title, draft.Description, CloudWodKind.Daily, draft.Attempts, draft.OpensAt, draft.ClosesAt, draft.Plan));
+        return new ContestRequest(plan.Title, plan.Description, plan.Scoring, plan.TransitionsIncluded, plan.TimeCapMs, plan.Segments, draft.OpensAt, draft.ClosesAt, plan.Attempts);
     }
 
     private static WodSegmentDto ToSegment(WorkoutSegment segment)

@@ -73,12 +73,6 @@ public interface ICloudBoxAdmin
     Task<byte[]?> PhotoAsync(Uri server, string accessToken, Guid resultId, CancellationToken cancellationToken);
 }
 
-/// <summary>How a box action went: its value, or the server's code and details, or no network.</summary>
-public sealed record AdminResult<T>(T? Value, string? Code, IReadOnlyList<string> Details, bool Unreachable)
-{
-    public bool Succeeded => Code is null && !Unreachable;
-}
-
 /// <summary>
 /// The box as its coaches and managers run it from the app. The server decides who may do what (the app only shows
 /// what the account's role allows), and each action goes straight to the server: managing needs network.
@@ -96,35 +90,15 @@ public sealed class BoxAdmin(CloudConnection cloud, ICloudBoxAdmin api)
     public async Task<Guid?> MeAsync(CancellationToken cancellationToken)
         => (await cloud.ReadySessionAsync(cancellationToken))?.Account?.UserId;
 
-    public Task<AdminResult<T>> RunAsync<T>(Func<ICloudBoxAdmin, Uri, string, CancellationToken, Task<T>> action, CancellationToken cancellationToken)
-        => RunCoreAsync(action, cancellationToken);
-
-    public Task<AdminResult<bool>> RunAsync(Func<ICloudBoxAdmin, Uri, string, CancellationToken, Task> action, CancellationToken cancellationToken)
-        => RunCoreAsync(
-            async (admin, server, token, call) =>
-            {
-                await action(admin, server, token, call);
-                return true;
-            },
-            cancellationToken);
-
-    private async Task<AdminResult<T>> RunCoreAsync<T>(Func<ICloudBoxAdmin, Uri, string, CancellationToken, Task<T>> action, CancellationToken cancellationToken)
+    public Task<CloudReply<T>> RunAsync<T>(Func<ICloudBoxAdmin, Uri, string, CancellationToken, Task<T>> action, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(action);
-        try
-        {
-            T value = await cloud.CallAsync((server, token, call) => action(api, server, token, call), cancellationToken);
-            return new AdminResult<T>(value, null, [], false);
-        }
-        catch (CloudSignedOutException signedOut)
-        {
-            return new AdminResult<T>(default, signedOut.Reason == CloudProblem.Blocked ? "blocked" : "signed_out", [], false);
-        }
-        catch (CloudApiException exception)
-        {
-            return exception.Failure == CloudFailure.Unreachable
-                ? new AdminResult<T>(default, null, [], true)
-                : new AdminResult<T>(default, exception.Code ?? "rejected", exception.Details, false);
-        }
+        return CloudReplies.RunAsync(cloud, (server, token, call) => action(api, server, token, call), cancellationToken);
+    }
+
+    public Task<CloudReply<bool>> RunAsync(Func<ICloudBoxAdmin, Uri, string, CancellationToken, Task> action, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        return CloudReplies.RunAsync(cloud, (server, token, call) => action(api, server, token, call), cancellationToken);
     }
 }

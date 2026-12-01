@@ -99,6 +99,25 @@ public sealed class ResultSyncTests : IDisposable
     }
 
     [Fact]
+    public async Task AContestResult_GoesWithTheContest_AndIfItDidNotCount_ItStillGoesUpAsOwn()
+    {
+        SignedIn();
+        CompletedWorkout counted = Row(_clock.GetUtcNow().AddMinutes(5)).DoneFor(new ContestLink(Guid.NewGuid(), "Duelo 2k"));
+        await _workouts.SaveAsync(counted, CancellationToken.None);
+        await _sync.SyncAsync(CancellationToken.None);
+        _results.TypedInForContest = true;
+        CompletedWorkout refused = Row(_clock.GetUtcNow().AddMinutes(30)).DoneFor(new ContestLink(Guid.NewGuid(), "Revancha"));
+        await _workouts.SaveAsync(refused, CancellationToken.None);
+
+        await _sync.SyncAsync(CancellationToken.None);
+        IReadOnlyDictionary<CompletedWorkoutId, ResultUpload> log = await _log.ListAsync(CancellationToken.None);
+
+        Assert.Equal([counted.Contest!.ContestId, null], _results.Contests);
+        Assert.Equal([(counted.Id, (Guid?)s_box), (refused.Id, s_box)], _results.Sent);
+        Assert.Equal((UploadState.Uploaded, "contest:contest_manual"), (log[refused.Id].State, log[refused.Id].Problem));
+    }
+
+    [Fact]
     public async Task WithoutNetwork_ItWaits_ALittleLongerEachTime()
     {
         SignedIn();
@@ -184,7 +203,11 @@ public sealed class ResultSyncTests : IDisposable
 
         public int Tries { get; private set; }
 
-        public Task UploadAsync(Uri server, string accessToken, CompletedWorkout workout, Guid? boxId, Guid? wodId, CancellationToken cancellationToken)
+        public List<Guid?> Contests { get; } = [];
+
+        public bool TypedInForContest { get; set; }
+
+        public Task UploadAsync(Uri server, string accessToken, CompletedWorkout workout, Guid? boxId, Guid? wodId, Guid? contestId, CancellationToken cancellationToken)
         {
             Tries++;
             if (Failure is not null)
@@ -197,7 +220,13 @@ public sealed class ResultSyncTests : IDisposable
                 throw new CloudApiException(CloudFailure.Rejected, "invalid_result", "No.", details: ["wod_closed"]);
             }
 
+            if (TypedInForContest && contestId is not null)
+            {
+                throw new CloudApiException(CloudFailure.Rejected, "invalid_result", "No.", details: ["contest_manual"]);
+            }
+
             Wods.Add(wodId);
+            Contests.Add(contestId);
 
             if (RefuseBox && boxId is not null)
             {

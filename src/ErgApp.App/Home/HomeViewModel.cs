@@ -9,6 +9,7 @@ using ErgApp.App.History;
 using ErgApp.App.Navigation;
 using ErgApp.App.Workout;
 using ErgApp.App.Challenges;
+using ErgApp.App.Contests;
 using ErgApp.App.Wods;
 using ErgApp.Application.Cloud;
 using ErgApp.Application.CompletedWorkouts;
@@ -29,6 +30,9 @@ public sealed partial class HomeViewModel : ObservableObject
     private readonly WodSelection _selection;
     private readonly BoxChallenges _challenges;
     private readonly ChallengeSelection _challengeSelection;
+    private readonly FriendContests _contests;
+    private readonly ContestSelection _contestSelection;
+    private readonly IDialogs _dialogs;
 
     public HomeViewModel(
         ICompletedWorkoutRepository repository,
@@ -39,8 +43,15 @@ public sealed partial class HomeViewModel : ObservableObject
         BoxToday box,
         WodSelection selection,
         BoxChallenges challenges,
-        ChallengeSelection challengeSelection)
+        ChallengeSelection challengeSelection,
+        FriendContests contests,
+        ContestSelection contestSelection,
+        IDialogs dialogs)
     {
+        _contests = contests;
+        _contestSelection = contestSelection;
+        _dialogs = dialogs;
+        ContestsStatus = string.Empty;
         _challenges = challenges;
         _challengeSelection = challengeSelection;
         _box = box;
@@ -77,6 +88,15 @@ public sealed partial class HomeViewModel : ObservableObject
 
     /// <summary>The box's challenges that are on or coming, with the athlete's progress.</summary>
     public ObservableCollection<ChallengeCardViewModel> Challenges { get; } = [];
+
+    /// <summary>Contests between friends the athlete is in: open or coming first, then those closed lately.</summary>
+    public ObservableCollection<ContestCardViewModel> Contests { get; } = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasContestsStatus))]
+    public partial string ContestsStatus { get; private set; }
+
+    public bool HasContestsStatus => ContestsStatus.Length > 0;
 
     [ObservableProperty]
     public partial bool HasChallenges { get; private set; }
@@ -130,6 +150,65 @@ public sealed partial class HomeViewModel : ObservableObject
         HasWorkouts = workouts.Count > 0;
         await LoadWodsAsync(cancellationToken);
         await LoadChallengesAsync(cancellationToken);
+        await LoadContestsAsync(cancellationToken);
+    }
+
+    private async Task LoadContestsAsync(CancellationToken cancellationToken)
+    {
+        ContestsNow now;
+        try
+        {
+            now = await _contests.LoadAsync(cancellationToken);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException and not OutOfMemoryException)
+        {
+            now = ContestsNow.None with { Problem = CloudProblem.Other };
+        }
+
+        DateTimeOffset moment = _timeProvider.GetUtcNow();
+        Contests.Clear();
+        foreach (CloudContest contest in now.Contests)
+        {
+            Contests.Add(new ContestCardViewModel(contest, moment, OpenContestAsync));
+        }
+
+        ContestsStatus = now.Problem is CloudProblem.NotSignedIn or CloudProblem.SessionEnded or CloudProblem.Blocked
+            ? AppResources.ContestsSignIn
+            : now.FromPhone ? AppResources.ContestsOffline
+            : Contests.Count == 0 ? AppResources.ContestsNone
+            : string.Empty;
+    }
+
+    private Task OpenContestAsync(CloudContest contest)
+    {
+        _contestSelection.Current = contest;
+        return _navigator.GoToAsync(Routes.Contest);
+    }
+
+    [RelayCommand]
+    private Task CreateContestAsync()
+    {
+        _contestSelection.Editing = null;
+        return _navigator.GoToAsync(Routes.ContestEdit);
+    }
+
+    [RelayCommand]
+    private async Task JoinContestAsync(CancellationToken cancellationToken)
+    {
+        string? code = await _dialogs.PromptAsync(AppResources.ContestJoinTitle, AppResources.ContestJoinMessage, AppResources.ContestJoin, AppResources.Cancel, 12);
+        if (string.IsNullOrWhiteSpace(code))
+        {
+            return;
+        }
+
+        CloudReply<CloudContest> joined = await _contests.RunAsync((api, server, token, call) => api.JoinContestAsync(server, token, code, call), cancellationToken);
+        if (joined.Value is { } contest)
+        {
+            await OpenContestAsync(contest);
+            return;
+        }
+
+        await _dialogs.AlertAsync(AppResources.ContestJoinTitle, ContestText.Of(joined), AppResources.Close);
     }
 
     private async Task LoadChallengesAsync(CancellationToken cancellationToken)

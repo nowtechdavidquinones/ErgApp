@@ -4,6 +4,7 @@
              xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
              xmlns:wods="clr-namespace:ErgApp.App.Wods"
              xmlns:challenges="clr-namespace:ErgApp.App.Challenges"
+             xmlns:contests="clr-namespace:ErgApp.App.Contests"
              xmlns:home="clr-namespace:ErgApp.App.Home"
              xmlns:history="clr-namespace:ErgApp.App.History"
              x:Class="ErgApp.App.Home.HomePage"
@@ -64,6 +65,34 @@
                                     <Label Text="{Binding PeriodText}" Style="{StaticResource Hint}" FontSize="13" />
                                     <Label Text="{Binding ProgressText}" FontFamily="BarlowSemiBold" />
                                     <ProgressBar Progress="{Binding Progress}" IsVisible="{Binding HasGoal}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" Margin="0,6,0,0">
+                    <Label Grid.Column="0" Text="{x:Static strings:AppResources.ContestsTitle}" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
+                    <Button Grid.Column="1" Text="{x:Static strings:AppResources.ContestJoin}" Style="{StaticResource OptionButton}" Command="{Binding JoinContestCommand}" />
+                    <Button Grid.Column="2" Text="{x:Static strings:AppResources.ContestCreate}" Style="{StaticResource OptionButton}" Command="{Binding CreateContestCommand}" />
+                </Grid>
+                <Label Text="{Binding ContestsStatus}" Style="{StaticResource Hint}" FontSize="13" IsVisible="{Binding HasContestsStatus}" />
+                <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Contests}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="contests:ContestCardViewModel">
+                            <Border Style="{StaticResource Card}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenCommand}" />
+                                </Border.GestureRecognizers>
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsOpen}" Value="True">
+                                        <Setter Property="Stroke" Value="{StaticResource WaitAmber}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="{Binding Title}" FontFamily="BarlowCondensedExtraBold" FontSize="22" />
+                                    <Label Text="{Binding WindowText}" FontFamily="BarlowSemiBold" />
+                                    <Label Text="{Binding DetailText}" Style="{StaticResource Hint}" FontSize="13" />
                                 </VerticalStackLayout>
                             </Border>
                         </DataTemplate>

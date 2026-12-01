@@ -83,7 +83,7 @@ public sealed partial class MembersViewModel : ObservableObject
         Guid boxId = _selection.BoxId;
         bool canManage = NewCanManage;
         bool isCoach = NewIsCoach;
-        AdminResult<CloudNewMember> added = await _admin.RunAsync((api, server, token, call) => api.AddMemberAsync(server, token, boxId, email, name, canManage, isCoach, call), cancellationToken);
+        CloudReply<CloudNewMember> added = await _admin.RunAsync((api, server, token, call) => api.AddMemberAsync(server, token, boxId, email, name, canManage, isCoach, call), cancellationToken);
         if (added.Value is not { } member)
         {
             Status = AdminText.Of(added);
@@ -119,7 +119,7 @@ public sealed partial class MembersViewModel : ObservableObject
     internal async Task ChangeAsync(MemberViewModel member, bool canManage, bool isCoach, CancellationToken cancellationToken)
     {
         Guid boxId = _selection.BoxId;
-        AdminResult<bool> changed = await _admin.RunAsync((api, server, token, call) => api.ChangePermissionsAsync(server, token, boxId, member.UserId, canManage, isCoach, call), cancellationToken);
+        CloudReply<bool> changed = await _admin.RunAsync((api, server, token, call) => api.ChangePermissionsAsync(server, token, boxId, member.UserId, canManage, isCoach, call), cancellationToken);
         await AfterAsync(changed, cancellationToken);
     }
 
@@ -132,7 +132,7 @@ public sealed partial class MembersViewModel : ObservableObject
         }
 
         Guid boxId = _selection.BoxId;
-        AdminResult<bool> done = await _admin.RunAsync((api, server, token, call) => api.SuspendAsync(server, token, boxId, member.UserId, suspend, call), cancellationToken);
+        CloudReply<bool> done = await _admin.RunAsync((api, server, token, call) => api.SuspendAsync(server, token, boxId, member.UserId, suspend, call), cancellationToken);
         await AfterAsync(done, cancellationToken);
     }
 
@@ -144,7 +144,7 @@ public sealed partial class MembersViewModel : ObservableObject
         }
 
         Guid boxId = _selection.BoxId;
-        AdminResult<string> reset = await _admin.RunAsync((api, server, token, call) => api.ResetPasswordAsync(server, token, boxId, member.UserId, call), cancellationToken);
+        CloudReply<string> reset = await _admin.RunAsync((api, server, token, call) => api.ResetPasswordAsync(server, token, boxId, member.UserId, call), cancellationToken);
         if (reset.Value is { } password)
         {
             ShowPassword(member.Email ?? member.Name, password);
@@ -163,11 +163,11 @@ public sealed partial class MembersViewModel : ObservableObject
         }
 
         Guid boxId = _selection.BoxId;
-        AdminResult<bool> removed = await _admin.RunAsync((api, server, token, call) => api.RemoveMemberAsync(server, token, boxId, member.UserId, call), cancellationToken);
+        CloudReply<bool> removed = await _admin.RunAsync((api, server, token, call) => api.RemoveMemberAsync(server, token, boxId, member.UserId, call), cancellationToken);
         await AfterAsync(removed, cancellationToken);
     }
 
-    private async Task AfterAsync(AdminResult<bool> result, CancellationToken cancellationToken)
+    private async Task AfterAsync(CloudReply<bool> result, CancellationToken cancellationToken)
     {
         Status = result.Succeeded ? string.Empty : AdminText.Of(result);
         await RefreshAsync(cancellationToken);
@@ -182,7 +182,7 @@ public sealed partial class MembersViewModel : ObservableObject
     private async Task RefreshAsync(CancellationToken cancellationToken)
     {
         Guid boxId = _selection.BoxId;
-        AdminResult<IReadOnlyList<CloudMember>> members = await _admin.RunAsync((api, server, token, call) => api.MembersAsync(server, token, boxId, call), cancellationToken);
+        CloudReply<IReadOnlyList<CloudMember>> members = await _admin.RunAsync((api, server, token, call) => api.MembersAsync(server, token, boxId, call), cancellationToken);
         if (members.Value is null)
         {
             Status = AdminText.Of(members);

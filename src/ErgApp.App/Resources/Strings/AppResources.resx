@@ -573,4 +573,52 @@
   <data name="AdminResetQuestion" xml:space="preserve"><value>Give a new temporary password? Their current one and their sessions stop working.</value></data>
   <data name="AdminRemove" xml:space="preserve"><value>Remove from box</value></data>
   <data name="AdminRemoveQuestion" xml:space="preserve"><value>Remove this member from the box? Their results stay theirs, but they leave the box's rankings.</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="ContestsTitle" xml:space="preserve"><value>BETWEEN FRIENDS</value></data>
+  <data name="ContestsNone" xml:space="preserve"><value>Challenge your friends: pick one of your workouts, set when it is open and share the code.</value></data>
+  <data name="ContestsOffline" xml:space="preserve"><value>No connection: these are the last ones you got. What you do counts when you are back online, if it was open.</value></data>
+  <data name="ContestsSignIn" xml:space="preserve"><value>Sign in to compete with friends.</value></data>
+  <data name="ContestJoin" xml:space="preserve"><value>Join</value></data>
+  <data name="ContestCreate" xml:space="preserve"><value>+ Create</value></data>
+  <data name="ContestJoinTitle" xml:space="preserve"><value>Join a contest</value></data>
+  <data name="ContestJoinMessage" xml:space="preserve"><value>Type the code your friend shared (e.g. ABCD-2345).</value></data>
+  <data name="ContestNotFound" xml:space="preserve"><value>No contest has that code: check it with whoever shared it.</value></data>
+  <data name="ContestFull" xml:space="preserve"><value>This contest is full (12 people).</value></data>
+  <data name="ContestClosedToJoin" xml:space="preserve"><value>This contest has closed: nobody joins it any more.</value></data>
+  <data name="ContestHasResults" xml:space="preserve"><value>Someone has already done it: only the title, notes or a later close can change.</value></data>
+  <data name="ContestTooMany" xml:space="preserve"><value>You already have 20 open contests: wait for some to close.</value></data>
+  <data name="ContestBadWindow" xml:space="preserve"><value>Check the dates: from a quarter of an hour to a month, and closing in the future.</value></data>
+  <data name="ContestInvalid" xml:space="preserve"><value>The server did not accept the contest ({0}).</value></data>
+  <data name="ContestOnlyCreator" xml:space="preserve"><value>Only whoever created it can do that.</value></data>
+  <data name="ContestOffline" xml:space="preserve"><value>No connection: try again when you have network.</value></data>
+  <data name="ContestOpensAt" xml:space="preserve"><value>Opens {0}</value></data>
+  <data name="ContestPeople" xml:space="preserve"><value>{0} in it</value></data>
+  <data name="ContestYoursWithPeople" xml:space="preserve"><value>Yours · {0} in it</value></data>
+  <data name="ContestCodeTitle" xml:space="preserve"><value>CODE TO JOIN</value></data>
+  <data name="ContestShare" xml:space="preserve"><value>Share</value></data>
+  <data name="ContestCodeHint" xml:space="preserve"><value>Whoever has the code can join while it is open. Share it only with those you want in.</value></data>
+  <data name="ContestShareText" xml:space="preserve"><value>Join my contest «{0}» in Thre3ways: code {1}. {2}.</value></data>
+  <data name="ContestCodeCopied" xml:space="preserve"><value>Code copied.</value></data>
+  <data name="ContestNotes" xml:space="preserve"><value>NOTES</value></data>
+  <data name="ContestNobodyYet" xml:space="preserve"><value>Nobody has done it yet.</value></data>
+  <data name="ContestWaiting" xml:space="preserve"><value>Still to do it: {0}</value></data>
+  <data name="ContestMonitorOnly" xml:space="preserve"><value>Only results read from the monitor count: nobody approves a typed-in one between friends.</value></data>
+  <data name="ContestEdit" xml:space="preserve"><value>Change</value></data>
+  <data name="ContestLeave" xml:space="preserve"><value>Leave</value></data>
+  <data name="ContestLeaveQuestion" xml:space="preserve"><value>Leave this contest? Your results stay yours, out of its ranking.</value></data>
+  <data name="ContestDeleteQuestion" xml:space="preserve"><value>Delete this contest for everybody? Everyone keeps their results, without the contest.</value></data>
+  <data name="ContestEditHint" xml:space="preserve"><value>Only you can change it. Your friends do exactly this workout and cannot change it.</value></data>
+  <data name="ContestWorkout" xml:space="preserve"><value>WORKOUT</value></data>
+  <data name="ContestPickWorkout" xml:space="preserve"><value>Choose one of your workouts</value></data>
+  <data name="ContestTitlePlaceholder" xml:space="preserve"><value>The workout's name if empty</value></data>
+  <data name="ContestWhen" xml:space="preserve"><value>WHEN</value></data>
+  <data name="ContestNow" xml:space="preserve"><value>Now</value></data>
+  <data name="ContestLengthHour" xml:space="preserve"><value>1 hour</value></data>
+  <data name="ContestLengthDay" xml:space="preserve"><value>1 day</value></data>
+  <data name="ContestLengthThreeDays" xml:space="preserve"><value>3 days</value></data>
+  <data name="ContestLengthWeek" xml:space="preserve"><value>1 week</value></data>
+  <data name="ContestLengthMonth" xml:space="preserve"><value>1 month</value></data>
+  <data name="ContestFrozenHint" xml:space="preserve"><value>Once someone has done it, only the title, notes and a later close can change.</value></data>
+  <data name="ContestSaveAndShare" xml:space="preserve"><value>Create and get the code</value></data>
+  <data name="HistoryForContest" xml:space="preserve"><value>BETWEEN FRIENDS · {0}</value></data>
 </root>

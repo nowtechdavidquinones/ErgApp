@@ -23,6 +23,10 @@ public static class Routes
 
     public const string Challenge = "challenge";
 
+    public const string Contest = "contest";
+
+    public const string ContestEdit = "contestedit";
+
     public const string BoxAdmin = "boxadmin";
 
     public const string WodPlanner = "wodplanner";

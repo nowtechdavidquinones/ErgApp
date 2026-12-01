@@ -27,6 +27,9 @@ public static class CloudServiceCollectionExtensions
         services.AddTransient<BoxToday>();
         services.AddSingleton<ICloudChallenges>(provider => provider.GetRequiredService<HttpCloudApi>());
         services.AddTransient<BoxChallenges>();
+        services.AddSingleton<ICloudContests>(provider => provider.GetRequiredService<HttpCloudApi>());
+        services.AddSingleton<IContestCache, SqliteContestCache>();
+        services.AddTransient<FriendContests>();
         services.AddSingleton<ICloudBoxAdmin>(provider => provider.GetRequiredService<HttpCloudApi>());
         services.AddTransient<BoxAdmin>();
         services.AddSingleton<CloudConnection>();

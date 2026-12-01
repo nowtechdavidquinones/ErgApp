@@ -71,7 +71,7 @@ internal static class WodEndpoints
     private static IResult Answer(Outcome<Wod> outcome)
         => outcome.Succeeded ? Http.Ok(ToResponse(outcome.Value!)) : Problems.For(outcome.Error!.Value, outcome.Details);
 
-    private static WodInput ToInput(WodRequest request) => new(
+    internal static WodInput ToInput(WodRequest request) => new(
         request.Title,
         request.Description,
         ResultMapping.ToScoring(request.Scoring),

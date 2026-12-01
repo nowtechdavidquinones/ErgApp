@@ -55,7 +55,7 @@ public sealed partial class WodPlannerViewModel : ObservableObject
         DateOnly sunday = _monday.AddDays(6);
         WeekText = $"{_monday.ToString("d MMM", CultureInfo.CurrentCulture)} – {sunday.ToString("d MMM", CultureInfo.CurrentCulture)}";
         Status = AppResources.RankingLoading;
-        AdminResult<IReadOnlyList<CloudWod>> week = await _admin.RunAsync((api, server, token, call) => api.WodsAsync(server, token, box.BoxId, _monday, sunday, call), cancellationToken);
+        CloudReply<IReadOnlyList<CloudWod>> week = await _admin.RunAsync((api, server, token, call) => api.WodsAsync(server, token, box.BoxId, _monday, sunday, call), cancellationToken);
         Days.Clear();
         DateOnly today = DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime);
         DateTimeOffset now = _timeProvider.GetUtcNow();

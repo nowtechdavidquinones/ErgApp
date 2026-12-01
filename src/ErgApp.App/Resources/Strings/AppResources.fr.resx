@@ -573,4 +573,52 @@
   <data name="AdminResetQuestion" xml:space="preserve"><value>Donner un nouveau mot de passe temporaire ? L'actuel et ses sessions cessent de fonctionner.</value></data>
   <data name="AdminRemove" xml:space="preserve"><value>Retirer de la box</value></data>
   <data name="AdminRemoveQuestion" xml:space="preserve"><value>Retirer ce membre de la box ? Ses résultats restent les siens, mais il quitte les classements de la box.</value></data>
+  <data name="Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="ContestsTitle" xml:space="preserve"><value>ENTRE AMIS</value></data>
+  <data name="ContestsNone" xml:space="preserve"><value>Défie tes amis : choisis un de tes entraînements, quand il est ouvert, et partage le code.</value></data>
+  <data name="ContestsOffline" xml:space="preserve"><value>Pas de connexion : ce sont les dernières reçues. Ce que tu fais compte au retour, si c'était ouvert.</value></data>
+  <data name="ContestsSignIn" xml:space="preserve"><value>Connecte-toi pour défier tes amis.</value></data>
+  <data name="ContestJoin" xml:space="preserve"><value>Rejoindre</value></data>
+  <data name="ContestCreate" xml:space="preserve"><value>+ Créer</value></data>
+  <data name="ContestJoinTitle" xml:space="preserve"><value>Rejoindre une compétition</value></data>
+  <data name="ContestJoinMessage" xml:space="preserve"><value>Tape le code partagé par ton ami (p. ex. ABCD-2345).</value></data>
+  <data name="ContestNotFound" xml:space="preserve"><value>Aucune compétition n'a ce code : vérifie-le avec qui te l'a donné.</value></data>
+  <data name="ContestFull" xml:space="preserve"><value>Cette compétition est complète (12 personnes).</value></data>
+  <data name="ContestClosedToJoin" xml:space="preserve"><value>Cette compétition est fermée : on ne peut plus la rejoindre.</value></data>
+  <data name="ContestHasResults" xml:space="preserve"><value>Quelqu'un l'a déjà faite : seuls le titre, les notes ou une fermeture plus tardive changent.</value></data>
+  <data name="ContestTooMany" xml:space="preserve"><value>Tu as déjà 20 compétitions ouvertes : attends qu'une se ferme.</value></data>
+  <data name="ContestBadWindow" xml:space="preserve"><value>Vérifie les dates : d'un quart d'heure à un mois, et une fermeture dans le futur.</value></data>
+  <data name="ContestInvalid" xml:space="preserve"><value>Le serveur n'a pas accepté la compétition ({0}).</value></data>
+  <data name="ContestOnlyCreator" xml:space="preserve"><value>Seul son créateur peut le faire.</value></data>
+  <data name="ContestOffline" xml:space="preserve"><value>Pas de connexion : réessaie quand tu auras du réseau.</value></data>
+  <data name="ContestOpensAt" xml:space="preserve"><value>Ouvre {0}</value></data>
+  <data name="ContestPeople" xml:space="preserve"><value>{0} participants</value></data>
+  <data name="ContestYoursWithPeople" xml:space="preserve"><value>La tienne · {0} participants</value></data>
+  <data name="ContestCodeTitle" xml:space="preserve"><value>CODE POUR REJOINDRE</value></data>
+  <data name="ContestShare" xml:space="preserve"><value>Partager</value></data>
+  <data name="ContestCodeHint" xml:space="preserve"><value>Qui a le code peut entrer tant qu'elle n'est pas fermée. Ne le donne qu'à qui tu veux.</value></data>
+  <data name="ContestShareText" xml:space="preserve"><value>Rejoins ma compétition « {0} » sur Thre3ways : code {1}. {2}.</value></data>
+  <data name="ContestCodeCopied" xml:space="preserve"><value>Code copié.</value></data>
+  <data name="ContestNotes" xml:space="preserve"><value>NOTES</value></data>
+  <data name="ContestNobodyYet" xml:space="preserve"><value>Personne ne l'a encore faite.</value></data>
+  <data name="ContestWaiting" xml:space="preserve"><value>Pas encore faite : {0}</value></data>
+  <data name="ContestMonitorOnly" xml:space="preserve"><value>Seuls les résultats lus sur le moniteur comptent : entre amis, personne ne valide une saisie à la main.</value></data>
+  <data name="ContestEdit" xml:space="preserve"><value>Modifier</value></data>
+  <data name="ContestLeave" xml:space="preserve"><value>Quitter</value></data>
+  <data name="ContestLeaveQuestion" xml:space="preserve"><value>Quitter cette compétition ? Tes résultats restent les tiens, hors de son classement.</value></data>
+  <data name="ContestDeleteQuestion" xml:space="preserve"><value>Supprimer cette compétition pour tous ? Chacun garde ses résultats, sans la compétition.</value></data>
+  <data name="ContestEditHint" xml:space="preserve"><value>Toi seul peux la modifier. Tes amis font exactement cet entraînement et ne peuvent pas le changer.</value></data>
+  <data name="ContestWorkout" xml:space="preserve"><value>ENTRAÎNEMENT</value></data>
+  <data name="ContestPickWorkout" xml:space="preserve"><value>Choisis un de tes entraînements</value></data>
+  <data name="ContestTitlePlaceholder" xml:space="preserve"><value>Vide : le nom de l'entraînement</value></data>
+  <data name="ContestWhen" xml:space="preserve"><value>QUAND</value></data>
+  <data name="ContestNow" xml:space="preserve"><value>Maintenant</value></data>
+  <data name="ContestLengthHour" xml:space="preserve"><value>1 heure</value></data>
+  <data name="ContestLengthDay" xml:space="preserve"><value>1 jour</value></data>
+  <data name="ContestLengthThreeDays" xml:space="preserve"><value>3 jours</value></data>
+  <data name="ContestLengthWeek" xml:space="preserve"><value>1 semaine</value></data>
+  <data name="ContestLengthMonth" xml:space="preserve"><value>1 mois</value></data>
+  <data name="ContestFrozenHint" xml:space="preserve"><value>Dès que quelqu'un l'a faite, seuls le titre, les notes et une fermeture plus tardive changent.</value></data>
+  <data name="ContestSaveAndShare" xml:space="preserve"><value>Créer et obtenir le code</value></data>
+  <data name="HistoryForContest" xml:space="preserve"><value>ENTRE AMIS · {0}</value></data>
 </root>

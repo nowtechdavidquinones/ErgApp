@@ -71,6 +71,18 @@ public enum AccountError
     /// <summary>A ranking filter with a value that does not exist.</summary>
     InvalidFilter,
 
+    /// <summary>The contest between friends cannot be set like that; the details say why.</summary>
+    InvalidContest,
+
+    /// <summary>Somebody already did the contest, so its workout cannot change.</summary>
+    ContestHasResults,
+
+    /// <summary>The contest has as many people as it can take.</summary>
+    ContestFull,
+
+    /// <summary>The contest has closed: nobody joins it any more.</summary>
+    ContestClosed,
+
     /// <summary>The platform would be left without a platform admin.</summary>
     LastPlatformAdmin,
 

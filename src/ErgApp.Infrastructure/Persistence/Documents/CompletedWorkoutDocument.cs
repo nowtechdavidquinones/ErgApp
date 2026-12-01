@@ -9,6 +9,9 @@ internal sealed record CompletedWorkoutDocument(
     bool IsInterrupted = false,
     bool IsManualEntry = false,
     string? PhotoFileName = null,
-    WodLinkDocument? Wod = null);
+    WodLinkDocument? Wod = null,
+    ContestLinkDocument? Contest = null);
 
 internal sealed record WodLinkDocument(Guid WodId, Guid BoxId, string Title);
+
+internal sealed record ContestLinkDocument(Guid ContestId, string Title);

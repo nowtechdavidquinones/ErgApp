@@ -6,7 +6,7 @@ namespace ErgApp.App.Admin;
 /// <summary>What the server said about a box action, in the coach's words.</summary>
 public static class AdminText
 {
-    public static string Of<T>(AdminResult<T> result)
+    public static string Of<T>(CloudReply<T> result)
     {
         ArgumentNullException.ThrowIfNull(result);
         if (result.Unreachable)

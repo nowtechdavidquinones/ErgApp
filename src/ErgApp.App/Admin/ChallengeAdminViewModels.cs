@@ -48,7 +48,7 @@ public sealed partial class ChallengesAdminViewModel : ObservableObject
         }
 
         _selection.BoxId = box.BoxId;
-        AdminResult<IReadOnlyList<CloudChallenge>> all = await _admin.RunAsync((api, server, token, call) => api.AllChallengesAsync(server, token, box.BoxId, call), cancellationToken);
+        CloudReply<IReadOnlyList<CloudChallenge>> all = await _admin.RunAsync((api, server, token, call) => api.AllChallengesAsync(server, token, box.BoxId, call), cancellationToken);
         DateOnly today = DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime);
         Challenges.Clear();
         foreach (CloudChallenge challenge in (all.Value ?? []).OrderByDescending(challenge => challenge.FirstDay))
@@ -230,7 +230,7 @@ public sealed partial class ChallengeEditViewModel : ObservableObject
             goal);
         Guid boxId = _selection.BoxId;
         Guid? challengeId = _challenge?.Id;
-        AdminResult<CloudChallenge> saved = await _admin.RunAsync((api, server, token, call) => api.SaveChallengeAsync(server, token, boxId, challengeId, draft, call), cancellationToken);
+        CloudReply<CloudChallenge> saved = await _admin.RunAsync((api, server, token, call) => api.SaveChallengeAsync(server, token, boxId, challengeId, draft, call), cancellationToken);
         if (saved.Succeeded)
         {
             await _navigator.GoToAsync("..");
@@ -250,7 +250,7 @@ public sealed partial class ChallengeEditViewModel : ObservableObject
 
         Guid boxId = _selection.BoxId;
         Guid challengeId = _challenge.Id;
-        AdminResult<bool> deleted = await _admin.RunAsync((api, server, token, call) => api.DeleteChallengeAsync(server, token, boxId, challengeId, call), cancellationToken);
+        CloudReply<bool> deleted = await _admin.RunAsync((api, server, token, call) => api.DeleteChallengeAsync(server, token, boxId, challengeId, call), cancellationToken);
         if (deleted.Succeeded)
         {
             await _navigator.GoToAsync("..");

@@ -11,7 +11,7 @@ internal static class ResultUploadMapping
     private const int MaximumNameLength = 80;
     private const int MaximumActivityLength = 60;
 
-    public static UploadResultRequest ToRequest(CompletedWorkout workout, Guid? boxId, Guid? wodId = null)
+    public static UploadResultRequest ToRequest(CompletedWorkout workout, Guid? boxId, Guid? wodId = null, Guid? contestId = null)
     {
         ArgumentNullException.ThrowIfNull(workout);
         return new UploadResultRequest(
@@ -30,7 +30,8 @@ internal static class ResultUploadMapping
             workout.IsInterrupted,
             workout.StartedAt,
             [.. workout.Results.Select(ToSegment)],
-            wodId);
+            wodId,
+            contestId);
     }
 
     private static ResultSegmentDto ToSegment(SegmentResult result)
