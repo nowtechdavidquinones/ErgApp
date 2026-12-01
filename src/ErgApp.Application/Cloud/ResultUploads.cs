@@ -13,7 +13,11 @@ public enum UploadState
     Rejected,
 }
 
-/// <summary>Where a finished workout stands with the server. The workout itself never leaves the phone's storage.</summary>
+/// <summary>
+/// Where a finished workout stands with the server. The workout itself never leaves the phone's storage.
+/// <see cref="HiddenOnServer"/> is whether the server keeps it out of the rankings; when the athlete changes their mind
+/// it is sent again.
+/// </summary>
 public sealed record ResultUpload(
     CompletedWorkoutId WorkoutId,
     UploadState State,
@@ -21,7 +25,8 @@ public sealed record ResultUpload(
     DateTimeOffset? NextAttemptAt = null,
     string? Problem = null,
     DateTimeOffset? UploadedAt = null,
-    bool PhotoPending = false);
+    bool PhotoPending = false,
+    bool HiddenOnServer = false);
 
 /// <summary>The phone's record of what went up, kept next to the workouts.</summary>
 public interface IResultUploadLog
@@ -41,6 +46,9 @@ public interface ICloudResults
 
     /// <summary>A page of the account's results, newest first, rebuilt as workouts; the next page starts before <c>Next</c>.</summary>
     Task<CloudHistoryPage> HistoryPageAsync(Uri server, string accessToken, DateTimeOffset? before, CancellationToken cancellationToken);
+
+    /// <summary>Keeps one of the athlete's results out of every ranking, or shows it again.</summary>
+    Task HideAsync(Uri server, string accessToken, CompletedWorkoutId workoutId, bool hidden, CancellationToken cancellationToken);
 
     /// <summary>Likes someone else's result, or takes the like back.</summary>
     Task LikeAsync(Uri server, string accessToken, Guid resultId, bool liked, CancellationToken cancellationToken);

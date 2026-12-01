@@ -24,12 +24,30 @@ public sealed partial class HistoryItemViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(workout);
         PhotoPath = workout.PhotoFileName is string photo ? ManualResultViewModel.PhotoPathOf(fileSystem, photo) : null;
         Workout = workout;
+        CanHide = actions is not null;
         Summary.Show(workout);
         Date = workout.StartedAt.ToLocalTime().ToString(AppResources.DateFormat, CultureInfo.CurrentCulture);
         Machines = string.Join(", ", workout.Plan.RequiredMachines);
     }
 
-    public CompletedWorkout Workout { get; }
+    /// <summary>The workout; it changes when the athlete hides it from the rankings or shows it again.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Flags), nameof(HasFlags), nameof(HideText))]
+    public partial CompletedWorkout Workout { get; private set; }
+
+    /// <summary>Scaled, hidden from the rankings, or both; empty for neither.</summary>
+    public string Flags => string.Join(" · ", new[]
+    {
+        Workout.IsScaled ? AppResources.HistoryScaledTag : null,
+        Workout.IsHidden ? AppResources.HistoryHiddenTag : null,
+    }.OfType<string>());
+
+    public bool HasFlags => Workout.IsScaled || Workout.IsHidden;
+
+    /// <summary>Hiding it from the rankings is offered in the history, not on the home card.</summary>
+    public bool CanHide { get; }
+
+    public string HideText => Workout.IsHidden ? AppResources.HistoryShow : AppResources.HistoryHide;
 
     /// <summary>Where it stands with the server (sent, waiting, refused and why); empty without an account.</summary>
     public string UploadText { get; }
@@ -73,6 +91,15 @@ public sealed partial class HistoryItemViewModel : ObservableObject
 
     [RelayCommand]
     private Task SameWorkoutAsync() => _actions?.OpenSameAsync(Workout) ?? Task.CompletedTask;
+
+    [RelayCommand]
+    private async Task HideAsync()
+    {
+        if (_actions is not null)
+        {
+            Workout = await _actions.SetHiddenAsync(Workout, !Workout.IsHidden);
+        }
+    }
 }
 
 /// <summary>What can be done again with a finished workout.</summary>
@@ -92,4 +119,7 @@ public interface IHistoryActions
 
     /// <summary>Every time this same workout was done, compared.</summary>
     Task OpenSameAsync(CompletedWorkout workout);
+
+    /// <summary>Keeps it out of every ranking, or shows it again; the change goes up with the next sync.</summary>
+    Task<CompletedWorkout> SetHiddenAsync(CompletedWorkout workout, bool hidden);
 }

@@ -46,6 +46,9 @@ public sealed class Wod
 
     public WodAttempts Attempts { get; private set; }
 
+    /// <summary>Athletes see only their own result until it closes; coaches see the whole ranking.</summary>
+    public bool HidesRankingUntilClosed { get; private set; }
+
     public string? Description { get; private set; }
 
     public ResultScoring Scoring { get; private set; }
@@ -152,6 +155,7 @@ public sealed class Wod
         Description = string.IsNullOrWhiteSpace(input.Description) ? null : input.Description.Trim();
         Kind = input.Kind;
         Attempts = input.Attempts;
+        HidesRankingUntilClosed = input.HideRanking;
         Scoring = input.Scoring;
         TransitionsIncluded = TransitionsCount(input);
         TimeCap = input.TimeCap;
@@ -183,6 +187,9 @@ public sealed class Wod
     /// </summary>
     public bool AllowsWindowOnceDone(DateTimeOffset opensAt, DateTimeOffset closesAt)
         => ToSecond(opensAt) == OpensAt && ToSecond(closesAt) >= ClosesAt;
+
+    /// <summary>Whether the ranking is still hidden from athletes at that moment.</summary>
+    public bool RankingHiddenAt(DateTimeOffset moment) => HidesRankingUntilClosed && moment < ClosesAt;
 
     /// <summary>A result started at that moment counts for this WOD: only while it is open.</summary>
     public bool IsOpenAt(DateTimeOffset moment) => moment >= OpensAt && moment < ClosesAt;
@@ -263,7 +270,8 @@ public sealed record WodInput(
     TimeSpan? TimeCap,
     IReadOnlyList<WodSegmentInput> Segments,
     WodKind Kind = WodKind.Daily,
-    WodAttempts Attempts = WodAttempts.Best);
+    WodAttempts Attempts = WodAttempts.Best,
+    bool HideRanking = false);
 
 public sealed record WodSegmentInput(
     ErgMachine? Machine,

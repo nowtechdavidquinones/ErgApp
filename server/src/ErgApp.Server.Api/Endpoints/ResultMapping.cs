@@ -19,7 +19,9 @@ internal static class ResultMapping
             request.PlannedSegments,
             request.IsInterrupted,
             request.StartedAt,
-            [.. (request.Segments ?? []).Select(ToSegment)]);
+            [.. (request.Segments ?? []).Select(ToSegment)],
+            request.Scaled,
+            request.Hidden);
     }
 
     public static ResultResponse ToResponse(WorkoutResult result, string? displayName)
@@ -75,7 +77,9 @@ internal static class ResultMapping
             _ => ResultReviews.NotNeeded,
         },
         result.HasPhoto,
-        result.WodId);
+        result.WodId,
+        result.IsScaled,
+        result.IsHidden);
 
     public static ErgMachine? ToMachine(string? machine) => machine switch
     {

@@ -53,6 +53,13 @@ public sealed partial class WodViewModel : ObservableObject
             new(() => AppResources.RankingByHand, 2, ChooseOrigin),
         ];
         Origins[0].IsSelected = true;
+        Divisions =
+        [
+            new(() => AppResources.RankingAllDivisions, 0, ChooseDivision),
+            new(() => AppResources.RankingRx, 1, ChooseDivision),
+            new(() => AppResources.RankingScaled, 2, ChooseDivision),
+        ];
+        Divisions[0].IsSelected = true;
     }
 
     [ObservableProperty]
@@ -97,6 +104,13 @@ public sealed partial class WodViewModel : ObservableObject
 
     public IReadOnlyList<OptionViewModel> Origins { get; }
 
+    /// <summary>Rx and scaled together (Rx first), or one of them.</summary>
+    public IReadOnlyList<OptionViewModel> Divisions { get; }
+
+    /// <summary>The athlete does it scaled, not as prescribed: the result ranks after the Rx ones.</summary>
+    [ObservableProperty]
+    public partial bool DoScaled { get; set; }
+
     public ObservableCollection<RankingRowViewModel> Ranking { get; } = [];
 
     [ObservableProperty]
@@ -134,7 +148,7 @@ public sealed partial class WodViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanStart))]
     private Task StartAsync()
     {
-        _session.StartWod(_wod!);
+        _session.StartWod(_wod!, DoScaled);
         return _navigator.GoToAsync(Routes.Machines);
     }
 
@@ -149,6 +163,8 @@ public sealed partial class WodViewModel : ObservableObject
     private void ChooseSex(OptionViewModel option) => Choose(Sexes, option);
 
     private void ChooseOrigin(OptionViewModel option) => Choose(Origins, option);
+
+    private void ChooseDivision(OptionViewModel option) => Choose(Divisions, option);
 
     private void Choose(IReadOnlyList<OptionViewModel> options, OptionViewModel chosen)
     {
@@ -169,9 +185,11 @@ public sealed partial class WodViewModel : ObservableObject
 
         int sex = Sexes.First(option => option.IsSelected).Value;
         int origin = Origins.First(option => option.IsSelected).Value;
+        int division = Divisions.First(option => option.IsSelected).Value;
         CloudRankingFilter filter = new(
             sex switch { 1 => "female", 2 => "male", _ => null },
-            Origin: origin switch { 1 => "monitor", 2 => "manual", _ => null });
+            Origin: origin switch { 1 => "monitor", 2 => "manual", _ => null },
+            Division: division switch { 1 => "rx", 2 => "scaled", _ => null });
         RankingStatus = AppResources.RankingLoading;
         WodStanding standing = await _box.StandingAsync(_wod, filter, cancellationToken);
         Ranking.Clear();
@@ -182,6 +200,7 @@ public sealed partial class WodViewModel : ObservableObject
 
         RankingStatus = standing.Ranking is null
             ? (standing.Problem == CloudProblem.Unreachable ? AppResources.RankingOffline : AppResources.RankingUnavailable)
+            : standing.Ranking.Hidden ? AppResources.WodRankingHidden
             : Ranking.Count == 0 ? AppResources.RankingEmpty : string.Empty;
         Standing = DescribeStanding(standing);
     }
@@ -197,7 +216,9 @@ public sealed partial class WodViewModel : ObservableObject
         string done = standing.DoneOnPhone == 1
             ? AppResources.WodDoneOnce
             : Localized.Format(AppResources.WodDoneTimes, standing.DoneOnPhone.ToString(CultureInfo.CurrentCulture));
-        string place = mine is null ? string.Empty : $" · {Localized.Format(AppResources.WodYourPlace, RankingRowViewModel.ScoreOf(mine, _wod!), mine.Position)}";
+        string place = mine is null ? string.Empty
+            : mine.Position > 0 ? $" · {Localized.Format(AppResources.WodYourPlace, RankingRowViewModel.ScoreOf(mine, _wod!), mine.Position)}"
+            : $" · {Localized.Format(AppResources.WodYourResult, RankingRowViewModel.ScoreOf(mine, _wod!))}";
         string rule = _wod!.Attempts == CloudWodAttempts.First ? $" {AppResources.WodAgainDoesNotCount}" : $" {AppResources.WodAgainBestCounts}";
         return done + place + (_wod.IsOpenAt(_timeProvider.GetUtcNow()) ? rule : string.Empty);
     }
@@ -208,13 +229,22 @@ public sealed class RankingRowViewModel(CloudRankingRow row, bool isMine, CloudW
 {
     public LikeViewModel Like { get; } = new(row, isMine, liking);
 
-    public string Position { get; } = row.Position.ToString(CultureInfo.CurrentCulture);
+    /// <summary>A dash while the ranking is hidden (position 0).</summary>
+    public string Position { get; } = row.Position > 0 ? row.Position.ToString(CultureInfo.CurrentCulture) : "–";
 
-    public string Name { get; } = row.IsManual ? $"{row.DisplayName} ✎" : row.DisplayName;
+    public string Name { get; } = NameOf(row);
 
     public string Score { get; } = ScoreOf(row, wod);
 
     public bool IsMine { get; } = isMine;
+
+    /// <summary>The name, marked when it was typed in by hand (✎) or done scaled.</summary>
+    public static string NameOf(CloudRankingRow row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        string name = row.IsManual ? $"{row.DisplayName} ✎" : row.DisplayName;
+        return row.IsScaled ? $"{name} {AppResources.RankingScaledTag}" : name;
+    }
 
     public static string ScoreOf(CloudRankingRow row, CloudWod wod)
     {

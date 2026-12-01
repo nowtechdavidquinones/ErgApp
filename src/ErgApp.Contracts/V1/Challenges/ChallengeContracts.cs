@@ -3,17 +3,19 @@ namespace ErgApp.Contracts.V1.Challenges;
 /// <summary>
 /// An accumulated challenge between two of the box's days (both included): <see cref="Metric"/> is
 /// <see cref="ChallengeMetrics"/>, <see cref="Machines"/> uses the results' machine words, and <see cref="Goal"/>
-/// (optional, per person) is in meters, calories or milliseconds.
+/// (optional, per person) is in meters, calories or milliseconds. With <see cref="HideRanking"/> the athletes see only
+/// their own progress until it ends.
 /// </summary>
-public sealed record ChallengeRequest(string Name, string? Description, DateOnly FirstDay, DateOnly LastDay, string Metric, IReadOnlyList<string> Machines, long? Goal);
+public sealed record ChallengeRequest(string Name, string? Description, DateOnly FirstDay, DateOnly LastDay, string Metric, IReadOnlyList<string> Machines, long? Goal, bool HideRanking = false);
 
-public sealed record ChallengeResponse(Guid Id, Guid BoxId, string Name, string? Description, DateOnly FirstDay, DateOnly LastDay, string Metric, IReadOnlyList<string> Machines, long? Goal);
+public sealed record ChallengeResponse(Guid Id, Guid BoxId, string Name, string? Description, DateOnly FirstDay, DateOnly LastDay, string Metric, IReadOnlyList<string> Machines, long? Goal, bool HideRanking = false);
 
 /// <summary>
 /// The standings, the most first, with equal totals sharing a position; <see cref="Mine"/> is always there, with
-/// no position until the caller has added something. <see cref="DaysLeft"/> counts today.
+/// no position until the caller has added something. <see cref="DaysLeft"/> counts today. While <see cref="Hidden"/>
+/// the athlete sees only their own row, with position 0, and no position in <see cref="Mine"/>.
 /// </summary>
-public sealed record ChallengeRankingResponse(ChallengeResponse Challenge, IReadOnlyList<ChallengeRankingRowResponse> Rows, ChallengeMineResponse Mine, int DaysLeft);
+public sealed record ChallengeRankingResponse(ChallengeResponse Challenge, IReadOnlyList<ChallengeRankingRowResponse> Rows, ChallengeMineResponse Mine, int DaysLeft, bool Hidden = false);
 
 public sealed record ChallengeRankingRowResponse(int Position, Guid UserId, string DisplayName, string? Sex, string? AgeGroup, string? WeightClass, long Total, int Workouts);
 

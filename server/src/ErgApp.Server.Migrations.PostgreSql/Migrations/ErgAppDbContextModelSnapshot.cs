@@ -287,6 +287,9 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                     b.Property<long?>("Goal")
                         .HasColumnType("bigint");
 
+                    b.Property<bool>("HidesRankingUntilEnd")
+                        .HasColumnType("boolean");
+
                     b.Property<DateOnly>("LastDay")
                         .HasColumnType("date");
 
@@ -615,7 +618,13 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                     b.Property<bool>("IsFinished")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsHidden")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsInterrupted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsScaled")
                         .HasColumnType("boolean");
 
                     b.Property<string>("Name")
@@ -711,6 +720,9 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                     b.Property<string>("Description")
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
+
+                    b.Property<bool>("HidesRankingUntilClosed")
+                        .HasColumnType("boolean");
 
                     b.Property<int>("Kind")
                         .HasColumnType("integer");

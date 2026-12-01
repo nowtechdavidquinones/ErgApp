@@ -259,6 +259,93 @@ public sealed class WodApiTests
         Assert.Equal((1, false), (seenByAna.Mine!.Likes, seenByAna.Mine.LikedByMe));
     }
 
+    [Fact]
+    public async Task RxRanksBeforeScaled_AndTheDivisionFilterShowsOneOfThem()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        WodResponse wod = await CreateAsync(server, box);
+        DateTimeOffset at = DateTimeOffset.UtcNow.AddMinutes(-60);
+        await Upload(server, box.Athlete, Result(box.Id, wod.Id, at, 430));
+        await Upload(server, box.Coach, Result(box.Id, wod.Id, at, 400) with { Scaled = true });
+        await Upload(server, box.Manager, Result(box.Id, wod.Id, at, 450));
+
+        WodRankingResponse both = await RankingAsync(server, box, wod.Id, "");
+        WodRankingResponse scaled = await RankingAsync(server, box, wod.Id, "?division=scaled");
+        WodRankingResponse rx = await RankingAsync(server, box, wod.Id, "?division=rx");
+        HttpResponseMessage unknown = await Client(server, box.Athlete).GetAsync(new Uri($"/v1/boxes/{box.Id}/wods/{wod.Id}/ranking?division=elite", UriKind.Relative));
+
+        Assert.Equal([(1, 430_000, false), (2, 450_000, false), (3, 400_000, true)], both.Rows.Select(row => (row.Position, row.TotalTimeMs, row.Scaled)));
+        Assert.Equal((1, true), (Assert.Single(scaled.Rows).Position, scaled.Rows[0].Scaled));
+        Assert.Equal([430_000, 450_000], rx.Rows.Select(row => row.TotalTimeMs));
+        Assert.Equal(ErrorCodes.InvalidFilter, await ApiClient.CodeOfAsync(unknown));
+    }
+
+    [Fact]
+    public async Task AHiddenResult_LeavesTheRanking_ButHidingTheOnlyAttemptNeverBuysASecondOne()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        string luis = await AthleteAsync(server, box, "luis@box.com");
+        WodResponse best = await CreateAsync(server, box);
+        WodResponse once = await CreateAsync(server, box, Ladder(s_today) with { Kind = WodKinds.Extra, Attempts = WodAttemptRules.First });
+        DateTimeOffset at = DateTimeOffset.UtcNow.AddMinutes(-60);
+        UploadResultRequest fast = Result(box.Id, best.Id, at, 400);
+        UploadResultRequest hiddenFromTheStart = Result(box.Id, best.Id, at.AddMinutes(5), 390) with { Hidden = true };
+        UploadResultRequest first = Result(box.Id, once.Id, at, 430);
+        await Upload(server, box.Athlete, fast);
+        await Upload(server, box.Athlete, hiddenFromTheStart);
+        await Upload(server, box.Athlete, Result(box.Id, best.Id, at.AddMinutes(10), 420));
+        await Upload(server, box.Athlete, first);
+        await Upload(server, box.Athlete, Result(box.Id, once.Id, at.AddMinutes(10), 410));
+        HttpClient ana = Client(server, box.Athlete);
+
+        HttpResponseMessage byLuis = await Client(server, luis).PutAsJsonAsync($"/v1/results/{fast.Id}/hidden", new HideResultRequest(true), ContractsJsonContext.Default.HideResultRequest);
+        HttpResponseMessage hidden = await ana.PutAsJsonAsync($"/v1/results/{fast.Id}/hidden", new HideResultRequest(true), ContractsJsonContext.Default.HideResultRequest);
+        await ana.PutAsJsonAsync($"/v1/results/{first.Id}/hidden", new HideResultRequest(true), ContractsJsonContext.Default.HideResultRequest);
+        WodRankingResponse bestRanking = await RankingAsync(server, box, best.Id, "");
+        WodRankingResponse onceRanking = await RankingAsync(server, box, once.Id, "");
+        HttpResponseMessage seenByLuis = await Client(server, luis).GetAsync(new Uri($"/v1/results/{fast.Id}", UriKind.Relative));
+        HttpResponseMessage seenByCoach = await Client(server, box.Coach).GetAsync(new Uri($"/v1/results/{fast.Id}", UriKind.Relative));
+        ResultResponse mine = (await ana.GetFromJsonAsync($"/v1/results/{fast.Id}", ContractsJsonContext.Default.ResultResponse))!;
+
+        Assert.Equal(HttpStatusCode.Forbidden, byLuis.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, hidden.StatusCode);
+        Assert.Equal(420_000, Assert.Single(bestRanking.Rows).TotalTimeMs);
+        Assert.Empty(onceRanking.Rows);
+        Assert.Equal((HttpStatusCode.NotFound, HttpStatusCode.OK), (seenByLuis.StatusCode, seenByCoach.StatusCode));
+        Assert.True(mine.Summary.Hidden);
+    }
+
+    [Fact]
+    public async Task WhileTheRankingIsHidden_AnAthleteSeesOnlyTheirOwnRow_AndTheCoachesSeeEverything()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        string luis = await AthleteAsync(server, box, "luis@box.com");
+        WodResponse wod = await CreateAsync(server, box, Ladder(s_today) with { HideRanking = true });
+        DateTimeOffset at = DateTimeOffset.UtcNow.AddMinutes(-60);
+        UploadResultRequest anas = Result(box.Id, wod.Id, at, 400);
+        await Upload(server, box.Athlete, anas);
+        await Upload(server, luis, Result(box.Id, wod.Id, at, 430));
+
+        WodRankingResponse seenByLuis = (await Client(server, luis).GetFromJsonAsync($"/v1/boxes/{box.Id}/wods/{wod.Id}/ranking", ContractsJsonContext.Default.WodRankingResponse))!;
+        WodRankingResponse seenByCoach = (await Client(server, box.Coach).GetFromJsonAsync($"/v1/boxes/{box.Id}/wods/{wod.Id}/ranking", ContractsJsonContext.Default.WodRankingResponse))!;
+        HttpResponseMessage anasByLuis = await Client(server, luis).GetAsync(new Uri($"/v1/results/{anas.Id}", UriKind.Relative));
+        HttpResponseMessage likeByLuis = await Client(server, luis).PutAsync(new Uri($"/v1/results/{anas.Id}/like", UriKind.Relative), null);
+        HttpResponseMessage boxListByLuis = await Client(server, luis).GetAsync(new Uri($"/v1/boxes/{box.Id}/results", UriKind.Relative));
+
+        Assert.True(wod.HideRanking);
+        Assert.True(seenByLuis.Hidden);
+        Assert.Equal((0, 430_000), (Assert.Single(seenByLuis.Rows).Position, seenByLuis.Rows[0].TotalTimeMs));
+        Assert.Equal(0, seenByLuis.Mine!.Position);
+        Assert.False(seenByCoach.Hidden);
+        Assert.Equal([1, 2], seenByCoach.Rows.Select(row => row.Position));
+        Assert.Equal(HttpStatusCode.NotFound, anasByLuis.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, likeByLuis.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, boxListByLuis.StatusCode);
+    }
+
     private static UploadResultRequest Result(Guid boxId, Guid wodId, DateTimeOffset at, int seconds)
     {
         int third = seconds * 1000 / 3;
@@ -270,9 +357,9 @@ public sealed class WodApiTests
         ], wodId);
     }
 
-    private static async Task<WodResponse> CreateAsync(ServerFactory server, Box box)
+    private static async Task<WodResponse> CreateAsync(ServerFactory server, Box box, WodRequest? request = null)
     {
-        HttpResponseMessage created = await Client(server, box.Coach).PostAsJsonAsync($"/v1/boxes/{box.Id}/wods", Ladder(s_today), ContractsJsonContext.Default.WodRequest);
+        HttpResponseMessage created = await Client(server, box.Coach).PostAsJsonAsync($"/v1/boxes/{box.Id}/wods", request ?? Ladder(s_today), ContractsJsonContext.Default.WodRequest);
         created.EnsureSuccessStatusCode();
         return (await created.Content.ReadFromJsonAsync(ContractsJsonContext.Default.WodResponse))!;
     }
@@ -284,6 +371,13 @@ public sealed class WodApiTests
         => (await Client(server, token).PutAsJsonAsync("/v1/me/profile", profile, ContractsJsonContext.Default.AthleteProfileDto)).EnsureSuccessStatusCode();
 
     private static HttpClient Client(ServerFactory server, string token) => server.CreateClient().WithToken(token);
+
+    /// <summary>Another athlete of the box, without any permission, past their temporary password.</summary>
+    private static async Task<string> AthleteAsync(ServerFactory server, Box box, string email)
+    {
+        CreatedMemberResponse member = await server.AddMemberAsync(box.Id, box.Manager, email);
+        return (await server.FirstSignInAsync(email, member.TemporaryPassword!)).AccessToken;
+    }
 
     private static Task<HttpResponseMessage> Upload(ServerFactory server, string token, UploadResultRequest result)
         => Client(server, token).PostAsJsonAsync("/v1/results", result, ContractsJsonContext.Default.UploadResultRequest);

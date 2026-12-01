@@ -287,6 +287,9 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.Property<long?>("Goal")
                         .HasColumnType("bigint");
 
+                    b.Property<bool>("HidesRankingUntilEnd")
+                        .HasColumnType("bit");
+
                     b.Property<DateOnly>("LastDay")
                         .HasColumnType("date");
 
@@ -615,7 +618,13 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.Property<bool>("IsFinished")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsHidden")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsInterrupted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsScaled")
                         .HasColumnType("bit");
 
                     b.Property<string>("Name")
@@ -711,6 +720,9 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.Property<string>("Description")
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
+
+                    b.Property<bool>("HidesRankingUntilClosed")
+                        .HasColumnType("bit");
 
                     b.Property<int>("Kind")
                         .HasColumnType("int");

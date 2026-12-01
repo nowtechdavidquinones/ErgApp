@@ -102,6 +102,10 @@ public sealed partial class WodEditViewModel : ObservableObject
     [ObservableProperty]
     public partial string CurrentPlanText { get; private set; }
 
+    /// <summary>Athletes see only their own result until it closes; coaches see everything.</summary>
+    [ObservableProperty]
+    public partial bool HideRanking { get; set; }
+
     [ObservableProperty]
     public partial bool CanDelete { get; private set; }
 
@@ -127,6 +131,7 @@ public sealed partial class WodEditViewModel : ObservableObject
         {
             Pick(Kinds, Kinds[0]);
             Pick(AttemptRules, AttemptRules[0]);
+            HideRanking = false;
             ChooseWindow(Windows[0]);
             CurrentPlanText = AppResources.AdminPickPlan;
             return;
@@ -136,6 +141,7 @@ public sealed partial class WodEditViewModel : ObservableObject
         DescriptionText = _wod.Description ?? string.Empty;
         Pick(Kinds, Kinds[_wod.Kind == CloudWodKind.Extra ? 1 : 0]);
         Pick(AttemptRules, AttemptRules[_wod.Attempts == CloudWodAttempts.First ? 1 : 0]);
+        HideRanking = _wod.HidesRanking;
         TimeSpan length = _wod.ClosesAt - _wod.OpensAt;
         WodWindowChoice window = _wod.OpensAt.ToLocalTime().TimeOfDay == TimeSpan.Zero
             ? length == TimeSpan.FromDays(1) ? WodWindowChoice.WholeDay : length == TimeSpan.FromHours(36) ? WodWindowChoice.DayAndHalf : length == TimeSpan.FromDays(2) ? WodWindowChoice.TwoDays : WodWindowChoice.Hours
@@ -172,7 +178,8 @@ public sealed partial class WodEditViewModel : ObservableObject
             AttemptRules[1].IsSelected ? CloudWodAttempts.First : CloudWodAttempts.Best,
             opens,
             closes,
-            plan);
+            plan,
+            HideRanking);
         Status = AppResources.AccountBusy;
         Guid boxId = _selection.BoxId;
         Guid? wodId = _wod?.Id;

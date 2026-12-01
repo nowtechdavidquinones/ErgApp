@@ -25,7 +25,8 @@ internal static class WodPlanMapping
         wod.Attempts == WodAttemptRules.First ? CloudWodAttempts.First : CloudWodAttempts.Best,
         wod.OpensAt,
         wod.ClosesAt,
-        PlanOf(wod));
+        PlanOf(wod),
+        wod.HideRanking);
 
     /// <summary>The coach's draft in the server's words: one round, segments in order.</summary>
     public static WodRequest ToRequest(WodDraft draft)
@@ -48,7 +49,8 @@ internal static class WodPlanMapping
             draft.OpensAt,
             draft.ClosesAt,
             draft.Kind == CloudWodKind.Extra ? WodKinds.Extra : WodKinds.Daily,
-            draft.Attempts == CloudWodAttempts.First ? WodAttemptRules.First : WodAttemptRules.Best);
+            draft.Attempts == CloudWodAttempts.First ? WodAttemptRules.First : WodAttemptRules.Best,
+            draft.HideRanking);
     }
 
     /// <summary>A contest's workout runs like a WOD's: one round, the creator's order.</summary>

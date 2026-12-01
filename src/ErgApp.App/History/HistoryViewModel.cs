@@ -212,7 +212,7 @@ public sealed partial class HistoryViewModel(
 
         if (stillOpen is not null)
         {
-            session.StartWod(stillOpen);
+            session.StartWod(stillOpen, workout.IsScaled);
         }
         else
         {
@@ -231,4 +231,13 @@ public sealed partial class HistoryViewModel(
     }
 
     public Task ShareAsync(CompletedWorkout workout) => sharing.ShareAsync(workout, CancellationToken.None);
+
+    public async Task<CompletedWorkout> SetHiddenAsync(CompletedWorkout workout, bool hidden)
+    {
+        ArgumentNullException.ThrowIfNull(workout);
+        CompletedWorkout changed = workout.Hidden(hidden);
+        await repository.SaveAsync(changed, CancellationToken.None);
+        Status = hidden ? AppResources.HistoryHiddenStatus : AppResources.HistoryShownStatus;
+        return changed;
+    }
 }

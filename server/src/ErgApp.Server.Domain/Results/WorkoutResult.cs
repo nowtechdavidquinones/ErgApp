@@ -36,6 +36,12 @@ public sealed class WorkoutResult
     /// <summary>The contest between friends it was done for, if any; it follows that contest's workout.</summary>
     public Guid? ContestId { get; private set; }
 
+    /// <summary>Done scaled (as the coach's notes say), not as prescribed: it ranks after every Rx result.</summary>
+    public bool IsScaled { get; private set; }
+
+    /// <summary>Its athlete keeps it out of every ranking; it stays theirs and in their history.</summary>
+    public bool IsHidden { get; private set; }
+
     public string Name { get; private set; }
 
     public ResultOrigin Origin { get; private set; }
@@ -159,6 +165,8 @@ public sealed class WorkoutResult
             BoxId = boxId,
             WodId = boxId is null ? null : wodId,
             ContestId = contestId,
+            IsScaled = input.IsScaled,
+            IsHidden = input.IsHidden,
             Name = input.Name!.Trim(),
             Origin = input.Origin,
             Scoring = input.Scoring,
@@ -218,6 +226,9 @@ public sealed class WorkoutResult
     }
 
     public void PhotoAdded() => HasPhoto = true;
+
+    /// <summary>Its athlete hides it from the rankings, or shows it again.</summary>
+    public void Hide(bool hidden) => IsHidden = hidden;
 
     /// <summary>The WOD it was done for has been removed: it stays in the box, just not for a WOD.</summary>
     public void LeaveWod() => WodId = null;
@@ -311,4 +322,6 @@ public sealed record ResultInput(
     int PlannedSegments,
     bool IsInterrupted,
     DateTimeOffset StartedAt,
-    IReadOnlyList<SegmentInput> Segments);
+    IReadOnlyList<SegmentInput> Segments,
+    bool IsScaled = false,
+    bool IsHidden = false);

@@ -14,7 +14,8 @@ public sealed record SyncReport(int Uploaded, int Pending, int Rejected, CloudPr
 /// network comes back, when the app opens). Workouts are always saved on the phone first; this never blocks or loses
 /// them. Without network it waits and tries again later, a little later each time. What the server refuses for good
 /// (impossible values, for instance) is marked with the reason and not sent again. Results done since the phone signed
-/// in are shared with the athlete's box; older ones go up private.
+/// in are shared with the athlete's box; older ones go up private. Hiding a result from the rankings, or showing it
+/// again, goes up the same way.
 /// </summary>
 public sealed partial class ResultSync(
     CloudConnection cloud,
@@ -85,7 +86,8 @@ public sealed partial class ResultSync(
             ResultUpload upload = uploads.GetValueOrDefault(workout.Id) ?? new ResultUpload(workout.Id, UploadState.Pending);
             bool needsResult = upload.State == UploadState.Pending;
             bool needsPhoto = upload.State == UploadState.Uploaded && upload.PhotoPending;
-            if ((!needsResult && !needsPhoto) || upload.NextAttemptAt > now)
+            bool needsHidden = upload.State == UploadState.Uploaded && upload.HiddenOnServer != workout.IsHidden;
+            if ((!needsResult && !needsPhoto && !needsHidden) || upload.NextAttemptAt > now)
             {
                 continue;
             }
@@ -101,6 +103,11 @@ public sealed partial class ResultSync(
                 if (upload.PhotoPending)
                 {
                     upload = await SendPhotoAsync(workout, upload, cancellationToken);
+                }
+
+                if (upload.State == UploadState.Uploaded && upload.HiddenOnServer != workout.IsHidden)
+                {
+                    upload = await SendHiddenAsync(workout, upload, cancellationToken);
                 }
             }
             catch (CloudSignedOutException signedOut)
@@ -167,7 +174,31 @@ public sealed partial class ResultSync(
             return new ResultUpload(workout.Id, UploadState.Rejected, Problem: ProblemOf(refused));
         }
 
-        return new ResultUpload(workout.Id, UploadState.Uploaded, UploadedAt: now, PhotoPending: hasPhoto);
+        return new ResultUpload(workout.Id, UploadState.Uploaded, UploadedAt: now, PhotoPending: hasPhoto, HiddenOnServer: workout.IsHidden);
+    }
+
+    /// <summary>
+    /// Tells the server the athlete hid the result, or showed it again. If the server no longer has it (deleted from
+    /// another phone), there is nothing left to hide.
+    /// </summary>
+    private async Task<ResultUpload> SendHiddenAsync(CompletedWorkout workout, ResultUpload upload, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await cloud.CallAsync(
+                async (server, token, call) =>
+                {
+                    await results.HideAsync(server, token, workout.Id, workout.IsHidden, call);
+                    return true;
+                },
+                cancellationToken);
+        }
+        catch (CloudApiException refused) when (refused.Failure == CloudFailure.Rejected)
+        {
+            LogRefused(logger, workout.Id.Value, refused.Code, "hidden");
+        }
+
+        return upload with { HiddenOnServer = workout.IsHidden, Attempts = 0, NextAttemptAt = null };
     }
 
     private async Task<ResultUpload> SendAgainAsync(CompletedWorkout workout, Guid? box, Guid? wod, Guid? contest, DateTimeOffset now, bool hasPhoto, string? note, CancellationToken cancellationToken)
@@ -175,7 +206,7 @@ public sealed partial class ResultSync(
         try
         {
             await cloud.CallAsync((server, token, call) => SendAsync(server, token, workout, box, wod, contest, call), cancellationToken);
-            return new ResultUpload(workout.Id, UploadState.Uploaded, UploadedAt: now, PhotoPending: hasPhoto, Problem: note);
+            return new ResultUpload(workout.Id, UploadState.Uploaded, UploadedAt: now, PhotoPending: hasPhoto, Problem: note, HiddenOnServer: workout.IsHidden);
         }
         catch (CloudApiException refused) when (refused.Failure == CloudFailure.Rejected && contest is not null && IsAbout(refused, "contest"))
         {

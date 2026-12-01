@@ -3,8 +3,9 @@ using ErgApp.Server.Domain.Results;
 
 namespace ErgApp.Server.Application.Rankings;
 
-/// <summary>Who to compare with, as the Concept2 rankings do: sex, age group, weight class, and where the numbers come from.</summary>
-public sealed record RankingFilter(Sex? Sex = null, AgeGroup? AgeGroup = null, WeightClass? WeightClass = null, ResultOrigin? Origin = null)
+/// <summary>Who to compare with, as the Concept2 rankings do: sex, age group, weight class, where the numbers come from, and Rx or scaled.</summary>
+/// <param name="Scaled">Only Rx (false), only scaled (true), or both, Rx first (null).</param>
+public sealed record RankingFilter(Sex? Sex = null, AgeGroup? AgeGroup = null, WeightClass? WeightClass = null, ResultOrigin? Origin = null, bool? Scaled = null)
 {
     public static RankingFilter Everyone { get; } = new();
 
@@ -19,6 +20,9 @@ public sealed record RankingFilter(Sex? Sex = null, AgeGroup? AgeGroup = null, W
         return (Sex is null || athlete.Sex == Sex) && (AgeGroup is null || athlete.AgeGroup == AgeGroup)
             && (WeightClass is null || athlete.WeightClass == WeightClass) && (Origin is null || origin == Origin);
     }
+
+    /// <summary>Whether a result done scaled (or as prescribed) is in the division the filter asks for.</summary>
+    public bool FitsDivision(bool scaled) => Scaled is null || Scaled == scaled;
 }
 
 /// <summary>A member of the box as a ranking shows them: name and group, never their year of birth.</summary>

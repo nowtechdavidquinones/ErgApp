@@ -18,6 +18,18 @@ public sealed class CompletedWorkoutSerializerTests
     }
 
     [Fact]
+    public void Deserialize_KeepsWhetherItWasScaledAndHidden()
+    {
+        CompletedWorkout original = StoredWorkouts.ForTime(s_evening).Scaled(true).Hidden(true);
+
+        CompletedWorkout restored = CompletedWorkoutSerializer.Deserialize(CompletedWorkoutSerializer.Serialize(original));
+        CompletedWorkout plain = CompletedWorkoutSerializer.Deserialize(CompletedWorkoutSerializer.Serialize(StoredWorkouts.ForTime(s_evening)));
+
+        Assert.Equal((true, true), (restored.IsScaled, restored.IsHidden));
+        Assert.Equal((false, false), (plain.IsScaled, plain.IsHidden));
+    }
+
+    [Fact]
     public void Deserialize_AnAmrapCutInACaloriesSegment_KeepsItsScore()
     {
         CompletedWorkout original = StoredWorkouts.AmrapCutInTheBike(s_evening);

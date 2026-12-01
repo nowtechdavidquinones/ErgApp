@@ -38,6 +38,9 @@ public sealed class Challenge
     /// <summary>Each person's goal, if there is one: meters, calories or milliseconds.</summary>
     public long? Goal { get; private set; }
 
+    /// <summary>Athletes see only their own progress until it ends; coaches see the whole ranking.</summary>
+    public bool HidesRankingUntilEnd { get; private set; }
+
     public Guid CreatedBy { get; private set; }
 
     public DateTimeOffset CreatedAt { get; private set; }
@@ -116,6 +119,7 @@ public sealed class Challenge
         Metric = input.Metric;
         Machines = input.Machines;
         Goal = input.Goal;
+        HidesRankingUntilEnd = input.HideRanking;
         UpdatedAt = now;
     }
 
@@ -128,6 +132,9 @@ public sealed class Challenge
         ArgumentNullException.ThrowIfNull(input);
         return input.FirstDay == FirstDay && input.LastDay >= LastDay && input.Metric == Metric && input.Machines == Machines && input.Goal == Goal;
     }
+
+    /// <summary>Whether the ranking is still hidden from athletes on that day of the box.</summary>
+    public bool RankingHiddenOn(DateOnly day) => HidesRankingUntilEnd && day <= LastDay;
 
     public bool Counts(ErgMachine machine) => Machines.HasFlag(machine switch
     {
@@ -171,4 +178,4 @@ public enum ChallengeMachines
     All = Row | Ski | Bike,
 }
 
-public sealed record ChallengeInput(string? Name, string? Description, DateOnly FirstDay, DateOnly LastDay, ChallengeMetric Metric, ChallengeMachines Machines, long? Goal);
+public sealed record ChallengeInput(string? Name, string? Description, DateOnly FirstDay, DateOnly LastDay, ChallengeMetric Metric, ChallengeMachines Machines, long? Goal, bool HideRanking = false);

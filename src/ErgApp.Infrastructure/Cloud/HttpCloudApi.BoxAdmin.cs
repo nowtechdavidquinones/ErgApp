@@ -78,7 +78,8 @@ public sealed partial class HttpCloudApi
             draft.LastDay,
             draft.Metric switch { CloudChallengeMetric.Calories => ChallengeMetrics.Calories, CloudChallengeMetric.Time => ChallengeMetrics.Time, _ => ChallengeMetrics.Meters },
             [.. draft.Machines.Select(machine => machine switch { MachineType.RowErg => ResultMachines.Row, MachineType.SkiErg => ResultMachines.Ski, _ => ResultMachines.Bike })],
-            draft.Goal);
+            draft.Goal,
+            draft.HideRanking);
         return SendAsync(
             server, challengeId is null ? HttpMethod.Post : HttpMethod.Put, challengeId is null ? $"v1/boxes/{boxId}/challenges" : $"v1/boxes/{boxId}/challenges/{challengeId}", accessToken,
             request, ContractsJsonContext.Default.ChallengeRequest, ContractsJsonContext.Default.ChallengeResponse, ToChallenge, cancellationToken);

@@ -22,7 +22,8 @@ public sealed record WodDraft(
     CloudWodAttempts Attempts,
     DateTimeOffset? OpensAt,
     DateTimeOffset? ClosesAt,
-    WorkoutPlan Plan);
+    WorkoutPlan Plan,
+    bool HideRanking = false);
 
 public sealed record ChallengeDraft(
     string Name,
@@ -31,7 +32,8 @@ public sealed record ChallengeDraft(
     DateOnly LastDay,
     CloudChallengeMetric Metric,
     IReadOnlyList<MachineType> Machines,
-    long? Goal);
+    long? Goal,
+    bool HideRanking = false);
 
 /// <summary>Running a box from the app: its coaches plan and review, those who manage it handle members.</summary>
 public interface ICloudBoxAdmin

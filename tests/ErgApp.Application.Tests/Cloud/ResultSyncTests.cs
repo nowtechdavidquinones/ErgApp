@@ -59,6 +59,29 @@ public sealed class ResultSyncTests : IDisposable
     }
 
     [Fact]
+    public async Task HidingAResult_GoesUpWithItOrAfterIt_OnceForEachChange_AndWaitsForTheNetwork()
+    {
+        SignedIn();
+        CompletedWorkout hiddenFirst = Row(_clock.GetUtcNow().AddMinutes(5)).Scaled(true).Hidden(true);
+        CompletedWorkout shown = Row(_clock.GetUtcNow().AddMinutes(10));
+        await _workouts.SaveAsync(hiddenFirst, CancellationToken.None);
+        await _workouts.SaveAsync(shown, CancellationToken.None);
+        await _sync.SyncAsync(CancellationToken.None);
+
+        await _workouts.SaveAsync(shown.Hidden(true), CancellationToken.None);
+        _results.Failure = new CloudApiException(CloudFailure.Unreachable, null, "No network.");
+        SyncReport offline = await _sync.SyncAsync(CancellationToken.None);
+        _results.Failure = null;
+        _clock.Advance(TimeSpan.FromMinutes(2));
+        await _sync.SyncAsync(CancellationToken.None);
+        await _sync.SyncAsync(CancellationToken.None);
+
+        Assert.Equal([(true, true), (false, false)], _results.Flags);
+        Assert.Equal(CloudProblem.Unreachable, offline.Problem);
+        Assert.Equal([(shown.Id, true)], _results.HiddenSent);
+    }
+
+    [Fact]
     public async Task WhileAWorkoutIsOn_NothingGoesUp_NotEvenWhatItKeepsAlongTheWay()
     {
         SignedIn();
@@ -252,6 +275,7 @@ public sealed class ResultSyncTests : IDisposable
             }
 
             Sent.Add((workout.Id, boxId));
+            Flags.Add((workout.IsScaled, workout.IsHidden));
             return Task.CompletedTask;
         }
 
@@ -259,6 +283,21 @@ public sealed class ResultSyncTests : IDisposable
             => Task.CompletedTask;
 
         public Task LikeAsync(Uri server, string accessToken, Guid resultId, bool liked, CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public List<(CompletedWorkoutId Id, bool Hidden)> HiddenSent { get; } = [];
+
+        public List<(bool Scaled, bool Hidden)> Flags { get; } = [];
+
+        public Task HideAsync(Uri server, string accessToken, CompletedWorkoutId workoutId, bool hidden, CancellationToken cancellationToken)
+        {
+            if (Failure is not null)
+            {
+                throw Failure;
+            }
+
+            HiddenSent.Add((workoutId, hidden));
+            return Task.CompletedTask;
+        }
 
         public IReadOnlyList<CompletedWorkout> OnServer { get; set; } = [];
 

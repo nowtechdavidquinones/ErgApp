@@ -31,7 +31,9 @@ internal static class ResultUploadMapping
             workout.StartedAt,
             [.. workout.Results.Select(ToSegment)],
             wodId,
-            contestId);
+            contestId,
+            workout.IsScaled,
+            workout.IsHidden);
     }
 
     private static ResultSegmentDto ToSegment(SegmentResult result)

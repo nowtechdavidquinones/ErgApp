@@ -61,6 +61,8 @@ internal static class ResultDownloadMapping
             return new CompletedWorkout(new CompletedWorkoutId(summary.Id), plan, results, summary.StartedAt, result.IsInterrupted)
             {
                 IsManualEntry = summary.Origin == ResultOrigins.Manual,
+                IsScaled = summary.Scaled,
+                IsHidden = summary.Hidden,
             };
         }
         catch (ArgumentException)

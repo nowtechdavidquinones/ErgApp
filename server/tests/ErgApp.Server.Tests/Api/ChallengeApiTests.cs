@@ -75,6 +75,30 @@ public sealed class ChallengeApiTests
         Assert.Equal(HttpStatusCode.NoContent, removed.StatusCode);
     }
 
+    [Fact]
+    public async Task AHiddenChallengeRanking_ShowsAnAthleteOnlyTheirProgress_AndHiddenResultsDoNotAddUp()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        ChallengeResponse challenge = await CreateAsync(server, box, ThisWeek(ResultMachines.Row) with { HideRanking = true });
+        DateTimeOffset now = DateTimeOffset.UtcNow;
+        UploadResultRequest hidden = Free(box.Id, now.AddHours(-3), (ResultMachines.Row, 9000));
+        await Upload(server, box.Athlete, Free(box.Id, now.AddHours(-4), (ResultMachines.Row, 5000)));
+        await Upload(server, box.Athlete, hidden);
+        await Upload(server, box.Manager, Free(box.Id, now.AddHours(-2), (ResultMachines.Row, 8000)));
+        (await Client(server, box.Athlete).PutAsJsonAsync($"/v1/results/{hidden.Id}/hidden", new HideResultRequest(true), ContractsJsonContext.Default.HideResultRequest)).EnsureSuccessStatusCode();
+
+        ChallengeRankingResponse seenByAna = await RankingAsync(server, box, challenge.Id, box.Athlete, "");
+        ChallengeRankingResponse seenByCoach = await RankingAsync(server, box, challenge.Id, box.Coach, "");
+
+        Assert.True(challenge.HideRanking);
+        Assert.True(seenByAna.Hidden);
+        Assert.Equal((0, 5000L), (Assert.Single(seenByAna.Rows).Position, seenByAna.Rows[0].Total));
+        Assert.Equal(((int?)null, 5000L), (seenByAna.Mine.Position, seenByAna.Mine.Total));
+        Assert.False(seenByCoach.Hidden);
+        Assert.Equal([(1, 8000L), (2, 5000L)], seenByCoach.Rows.Select(row => (row.Position, row.Total)));
+    }
+
     private static UploadResultRequest Free(Guid? boxId, DateTimeOffset at, params (string Machine, int Meters)[] pieces)
     {
         List<ResultSegmentDto> segments = [];
