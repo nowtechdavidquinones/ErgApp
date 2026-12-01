@@ -153,6 +153,24 @@ Los avisos (hoy el código y el «tu contraseña ha cambiado») están desacopla
 Sin correo configurado el servidor arranca, avisa en el registro y descarta los avisos. En desarrollo, sin correo, los
 escribe en el registro para poder probar.
 
+## Resultados
+
+La app sube cada entreno al acabarlo (o más tarde, si no había conexión). El servidor:
+
+- **No duplica**: el `id` lo pone la app al terminar; si lo manda otra vez (reintento) devuelve el que ya tiene. Un `id`
+  de otra cuenta da `result_id_taken`.
+- **Calcula él los totales y la puntuación** (tiempo con o sin cambios de máquina, metros, calorías, tramos hechos y lo
+  hecho del tramo en que acabó): nunca se fía de un total que mande la app.
+- **Rechaza lo imposible** con `invalid_result` y el motivo: tramos solapados, un tramo parcial que no es el último,
+  valores fuera de rango, fechas del futuro o de hace más de 400 días, o un ritmo más rápido que nadie
+  (0:55/500 m en remo y ski, 0:35/1000 m en bici). Lo que no puede saber es si los números salieron de verdad de un PM5:
+  por eso los resultados **a mano** compartidos con un box esperan a que un **coach** los apruebe, y nunca el suyo propio.
+- Cada uno ve los suyos; los miembros activos de un box ven los compartidos con él; nadie más sabe que existen (404).
+  Solo su dueño los comparte, deja de compartir o borra.
+- La **foto del PM5** (JPEG o PNG, hasta 2 MB) se guarda sin los metadatos de la cámara (EXIF con el lugar y el móvil,
+  XMP, comentarios). La ven su dueño y los coaches de su box. La app la manda ya derecha, porque la orientación va en el
+  EXIF.
+
 ## Rescate desde la consola
 
 Solo para quien tiene el servidor, cuando nadie puede entrar a arreglarlo; la gestión de cada día va en la app. No hay
@@ -191,6 +209,13 @@ En Docker: `docker compose exec server dotnet ErgApp.Server.Api.dll reset-passwo
 | `POST` | `/v1/boxes/{boxId}/members/{userId}/suspend`, `/reactivate` | Suspender o reactivar en este box (gestor) |
 | `POST` | `/v1/boxes/{boxId}/members/{userId}/reset-password` | Contraseña temporal (gestor; solo si no está en otro box) |
 | `DELETE` | `/v1/boxes/{boxId}/members/{userId}` | Quitar a alguien (gestor) o salir del box (uno mismo, aunque esté suspendido) |
+| `POST` | `/v1/results` | Subir un resultado (201; 200 si ya estaba) |
+| `GET` | `/v1/me/results?before=&take=` | Mis resultados, del más nuevo al más viejo, por páginas |
+| `GET` / `DELETE` | `/v1/results/{id}` | Ver uno (mío o de mi box) / borrar uno mío |
+| `PUT` | `/v1/results/{id}/box` | Compartirlo con uno de mis boxes, o dejar de compartirlo |
+| `PUT` / `GET` | `/v1/results/{id}/photo` | Foto del PM5 (cuerpo `image/jpeg` o `image/png`) |
+| `GET` | `/v1/boxes/{boxId}/results?pending=&before=&take=` | Resultados compartidos con el box |
+| `POST` | `/v1/boxes/{boxId}/results/{id}/review` | Aprobar o rechazar uno a mano (coach, nunca el suyo) |
 | `GET` | `/v1/platform/accounts?email=` | Buscar una cuenta |
 | `POST` | `/v1/platform/accounts/{id}/block`, `/unblock`, `/revoke-sessions`, `/reset-password` | Con motivo |
 | `GET` / `POST` | `/v1/platform/boxes` | Los boxes (nombre, gente, gestores, suspendido) / crear uno con su gestor |

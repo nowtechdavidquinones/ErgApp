@@ -139,6 +139,24 @@ jobs:
             -d '{"email":"admin@box.test","password":"contrasena-nueva-de-ci","device":"ci"}')
           echo "$answer" | grep -q '"mustChangePassword":false'
 
+      - name: Upload a result to the box and read it back
+        run: |
+          token=$(curl -fsS -X POST http://localhost:8080/v1/auth/sign-in -H 'Content-Type: application/json' \
+            -d '{"email":"admin@box.test","password":"contrasena-nueva-de-ci","device":"ci"}' | jq -r '.accessToken')
+          box=$(curl -fsS http://localhost:8080/v1/me -H "Authorization: Bearer $token" | jq -r '.boxes[0].boxId')
+          start=$(date -u -d '-1 hour' +%Y-%m-%dT%H:%M:%SZ)
+          id=$(cat /proc/sys/kernel/random/uuid)
+          body=$(jq -n --arg id "$id" --arg box "$box" --arg start "$start" '{id:$id, boxId:$box, name:"Remo CI", origin:"monitor",
+            scoring:"for_time", transitionsIncluded:true, plannedSegments:1, isInterrupted:false, startedAt:$start,
+            segments:[{machine:"row", activity:null, target:"meters", targetValue:2000, startedAt:$start, elapsedMs:480000,
+              meters:2000, calories:120, averageStrokeRate:26, averageWatts:220}]}')
+          for attempt in 1 2; do
+            curl -fsS -o /dev/null -w '%{http_code}\n' -X POST http://localhost:8080/v1/results -H "Authorization: Bearer $token" \
+              -H 'Content-Type: application/json' -d "$body"
+          done
+          curl -fsS "http://localhost:8080/v1/boxes/$box/results" -H "Authorization: Bearer $token" | jq -e \
+            --arg id "$id" '.items | length == 1 and .[0].id == $id and .[0].totalTimeMs == 480000'
+
       - name: Server log
         if: always()
         run: docker logs server || true

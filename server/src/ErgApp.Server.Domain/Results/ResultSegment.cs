@@ -1,0 +1,94 @@
+namespace ErgApp.Server.Domain.Results;
+
+/// <summary>One segment of a workout as it was done. Anything the monitor did not report stays empty, never zero.</summary>
+public sealed class ResultSegment
+{
+    public const int MaximumActivityLength = 60;
+
+    private ResultSegment()
+    {
+    }
+
+    public Guid ResultId { get; private set; }
+
+    public int Position { get; private set; }
+
+    /// <summary>Empty for an activity without a machine (burpees, a run outside).</summary>
+    public ErgMachine? Machine { get; private set; }
+
+    /// <summary>The name of an activity without a machine.</summary>
+    public string? Activity { get; private set; }
+
+    public SegmentTargetKind TargetKind { get; private set; }
+
+    /// <summary>Meters, milliseconds or calories, as <see cref="TargetKind"/> says.</summary>
+    public int TargetValue { get; private set; }
+
+    public DateTimeOffset StartedAt { get; private set; }
+
+    public TimeSpan Elapsed { get; private set; }
+
+    public int Meters { get; private set; }
+
+    public int Calories { get; private set; }
+
+    public int AverageStrokeRate { get; private set; }
+
+    public int AverageWatts { get; private set; }
+
+    public int? AverageHeartRate { get; private set; }
+
+    public int? StrokeCount { get; private set; }
+
+    public int? DragFactor { get; private set; }
+
+    public int? MaximumWatts { get; private set; }
+
+    public int? MaximumHeartRate { get; private set; }
+
+    /// <summary>The workout ended during this segment (time cap or stopped): only the last one can be.</summary>
+    public bool IsPartial { get; private set; }
+
+    public DateTimeOffset FinishedAt => StartedAt + Elapsed;
+
+    internal static ResultSegment From(Guid resultId, int position, SegmentInput input) => new()
+    {
+        ResultId = resultId,
+        Position = position,
+        Machine = input.Machine,
+        Activity = input.Machine is null ? input.Activity!.Trim() : null,
+        TargetKind = input.TargetKind,
+        TargetValue = input.TargetKind == SegmentTargetKind.None ? 0 : input.TargetValue,
+        StartedAt = input.StartedAt.ToUniversalTime(),
+        Elapsed = input.Elapsed,
+        Meters = input.Meters,
+        Calories = input.Calories,
+        AverageStrokeRate = input.AverageStrokeRate,
+        AverageWatts = input.AverageWatts,
+        AverageHeartRate = input.AverageHeartRate,
+        StrokeCount = input.StrokeCount,
+        DragFactor = input.DragFactor,
+        MaximumWatts = input.MaximumWatts,
+        MaximumHeartRate = input.MaximumHeartRate,
+        IsPartial = input.IsPartial,
+    };
+}
+
+/// <summary>A segment as the app sends it, before it is checked.</summary>
+public sealed record SegmentInput(
+    ErgMachine? Machine,
+    string? Activity,
+    SegmentTargetKind TargetKind,
+    int TargetValue,
+    DateTimeOffset StartedAt,
+    TimeSpan Elapsed,
+    int Meters,
+    int Calories,
+    int AverageStrokeRate,
+    int AverageWatts,
+    int? AverageHeartRate = null,
+    int? StrokeCount = null,
+    int? DragFactor = null,
+    int? MaximumWatts = null,
+    int? MaximumHeartRate = null,
+    bool IsPartial = false);
