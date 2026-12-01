@@ -207,14 +207,17 @@
                                             </BindableLayout.ItemTemplate>
                                         </FlexLayout>
                                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                            <Entry Grid.Column="0" Text="{Binding Composer.AmountText}" Keyboard="Text" Placeholder="{Binding Composer.AmountPlaceholder}" FontFamily="BarlowCondensedExtraBold" FontSize="26" />
+                                            <Entry Grid.Column="0" Text="{Binding Composer.AmountText}" Keyboard="{Binding Composer.AmountKeyboard}" Placeholder="{Binding Composer.AmountPlaceholder}" FontFamily="BarlowCondensedExtraBold" FontSize="26" />
                                             <Label Grid.Column="1" Text="{Binding Composer.AmountUnit}" VerticalOptions="Center" Style="{StaticResource Hint}" />
                                         </Grid>
                                         <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding Composer.IsMachineActivity}">
                                             <Entry Grid.Column="0" Text="{Binding Composer.RestText}" Keyboard="Text" Placeholder="{x:Static strings:AppResources.RestPlaceholder}" />
                                             <Entry Grid.Column="1" Text="{Binding Composer.TargetRateText}" Keyboard="Numeric" Placeholder="{x:Static strings:AppResources.TargetRatePlaceholder}" />
                                         </Grid>
-                                        <Entry Text="{Binding Composer.SplitText}" Keyboard="Text" Placeholder="{x:Static strings:AppResources.SplitPlaceholder}" IsVisible="{Binding Composer.IsMachineActivity}" />
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding Composer.IsMachineActivity}">
+                                            <Entry Grid.Column="0" Text="{Binding Composer.SplitText}" Keyboard="{Binding Composer.SplitKeyboard}" Placeholder="{Binding Composer.SplitPlaceholder}" />
+                                            <Label Grid.Column="1" Text="{Binding Composer.AmountUnit}" VerticalOptions="Center" Style="{StaticResource Hint}" />
+                                        </Grid>
                                         <Entry Text="{Binding Composer.NotesText}" Keyboard="Text" MaxLength="200" Placeholder="{x:Static strings:AppResources.NotesPlaceholder}" />
 
                                         <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="6" IsVisible="{Binding Composer.IsEditing}">
