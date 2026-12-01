@@ -80,7 +80,7 @@ internal sealed record CloudSessionDocument(
         session.Tokens.SessionId,
         session.Tokens.MustChangePassword,
         session.Account is { } account
-            ? new CloudAccountDocument(account.UserId, account.Email, account.DisplayName, [.. account.Boxes.Select(box => new CloudBoxDocument(box.BoxId, box.Name, box.CanManage, box.IsCoach, box.IsSuspended))])
+            ? new CloudAccountDocument(account.UserId, account.Email, account.DisplayName, [.. account.Boxes.Select(box => new CloudBoxDocument(box.BoxId, box.Name, box.CanManage, box.IsCoach, box.IsSuspended))], account.IsPlatformAdmin)
             : null,
         session.LinkedAt);
 
@@ -89,6 +89,9 @@ internal sealed record CloudSessionDocument(
         new CloudTokens(AccessToken, AccessTokenExpiresAt, RefreshToken, SessionId, MustChangePassword),
         Account is { } account
             ? new CloudAccount(account.UserId, account.Email, account.DisplayName, [.. (account.Boxes ?? []).Select(box => new CloudBox(box.BoxId, box.Name, box.CanManage, box.IsCoach, box.IsSuspended))])
+            {
+                IsPlatformAdmin = account.IsPlatformAdmin,
+            }
             : null)
     {
         // A session saved before this field existed: nothing it already holds is shared with the box by surprise.
@@ -96,7 +99,7 @@ internal sealed record CloudSessionDocument(
     };
 }
 
-internal sealed record CloudAccountDocument(Guid UserId, string Email, string DisplayName, IReadOnlyList<CloudBoxDocument>? Boxes);
+internal sealed record CloudAccountDocument(Guid UserId, string Email, string DisplayName, IReadOnlyList<CloudBoxDocument>? Boxes, bool IsPlatformAdmin = false);
 
 internal sealed record CloudBoxDocument(Guid BoxId, string Name, bool CanManage, bool IsCoach, bool IsSuspended);
 

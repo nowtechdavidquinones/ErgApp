@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
+             xmlns:platform="clr-namespace:ErgApp.App.Platform"
+             x:Class="ErgApp.App.Platform.PlatformPage"
+             x:DataType="platform:PlatformViewModel"
+             Title="{x:Static strings:AppResources.PlatformTitle}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,28" Spacing="14">
+            <Label Text="{x:Static strings:AppResources.PlatformKicker}" Style="{StaticResource Kicker}" />
+            <Label Text="{x:Static strings:AppResources.PlatformTitle}" Style="{StaticResource ScreenTitle}" />
+            <Label Text="{x:Static strings:AppResources.PlatformHint}" Style="{StaticResource Hint}" FontSize="13" />
+            <Label Text="{Binding Status}" Style="{StaticResource Alert}" />
+
+            <Border Style="{StaticResource Card}" IsVisible="{Binding HasPassword}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding PasswordFor}" Style="{StaticResource SectionTitle}" />
+                    <Label Text="{Binding Password}" Style="{StaticResource Figure}" FontSize="26" />
+                    <Label Text="{x:Static strings:AppResources.AdminPasswordHint}" Style="{StaticResource Hint}" FontSize="13" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button Grid.Column="0" Text="{x:Static strings:AppResources.AdminCopy}" Style="{StaticResource ActionButton}" Command="{Binding CopyPasswordCommand}" />
+                        <Button Grid.Column="1" Text="{x:Static strings:AppResources.AdminPasswordDone}" Style="{StaticResource SecondaryButton}" Command="{Binding HidePasswordCommand}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{x:Static strings:AppResources.PlatformBoxes}" Style="{StaticResource SectionTitle}" />
+                    <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Boxes}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="platform:PlatformBoxViewModel">
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="{Binding Name}" FontFamily="BarlowSemiBold" FontSize="17" />
+                                    <Label Text="{Binding Detail}" Style="{StaticResource Hint}" FontSize="13" />
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                        <Button Grid.Column="0" Text="{Binding SuspendText}" Style="{StaticResource OptionButton}" Command="{Binding SuspendCommand}" />
+                                        <Button Grid.Column="1" Text="{x:Static strings:AppResources.PlatformAssignManager}" Style="{StaticResource OptionButton}" Command="{Binding AssignManagerCommand}" />
+                                    </Grid>
+                                </VerticalStackLayout>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Label Text="{x:Static strings:AppResources.PlatformNewBox}" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
+                    <Entry Text="{Binding NewBoxName}" Placeholder="{x:Static strings:AppResources.AdminBoxName}" />
+                    <Entry Text="{Binding NewManagerEmail}" Placeholder="{x:Static strings:AppResources.PlatformManagerEmail}" Keyboard="Email" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
+                    <Entry Text="{Binding NewManagerName}" Placeholder="{x:Static strings:AppResources.AdminMemberName}" />
+                    <Button Text="{x:Static strings:AppResources.PlatformCreateBox}" Style="{StaticResource ActionButton}" Command="{Binding CreateBoxCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{x:Static strings:AppResources.PlatformAccount}" Style="{StaticResource SectionTitle}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Entry Grid.Column="0" Text="{Binding SearchEmail}" Placeholder="{x:Static strings:AppResources.AccountEmail}" Keyboard="Email" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" ReturnCommand="{Binding FindAccountCommand}" />
+                        <Button Grid.Column="1" Text="{x:Static strings:AppResources.PlatformFind}" Style="{StaticResource OptionButton}" Command="{Binding FindAccountCommand}" />
+                    </Grid>
+                    <VerticalStackLayout Spacing="8" IsVisible="{Binding HasAccount}">
+                        <Label Text="{Binding AccountText}" FontFamily="BarlowSemiBold" />
+                        <Button Text="{Binding BlockText}" Style="{StaticResource SecondaryButton}" Command="{Binding ToggleBlockCommand}" />
+                        <Button Text="{x:Static strings:AppResources.PlatformCloseSessions}" Style="{StaticResource SecondaryButton}" Command="{Binding RevokeSessionsCommand}" />
+                        <Button Text="{x:Static strings:AppResources.AdminResetPassword}" Style="{StaticResource SecondaryButton}" Command="{Binding ResetPasswordCommand}" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{x:Static strings:AppResources.PlatformAdmins}" Style="{StaticResource SectionTitle}" />
+                    <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Admins}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="platform:PlatformAdminRowViewModel">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                        <Label Text="{Binding Name}" FontFamily="BarlowSemiBold" />
+                                        <Label Text="{Binding Email}" Style="{StaticResource Hint}" FontSize="13" />
+                                    </VerticalStackLayout>
+                                    <Button Grid.Column="1" Text="{x:Static strings:AppResources.PlatformRevokeAdmin}" Style="{StaticResource OptionButton}" Command="{Binding RevokeCommand}" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Entry Grid.Column="0" Text="{Binding NewAdminEmail}" Placeholder="{x:Static strings:AppResources.AccountEmail}" Keyboard="Email" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
+                        <Button Grid.Column="1" Text="{x:Static strings:AppResources.PlatformGrantAdmin}" Style="{StaticResource OptionButton}" Command="{Binding GrantAdminCommand}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -6,7 +6,11 @@ public sealed record CloudTokens(string AccessToken, DateTimeOffset AccessTokenE
 /// <summary>A box the athlete belongs to, as the server last told it.</summary>
 public sealed record CloudBox(Guid BoxId, string Name, bool CanManage, bool IsCoach, bool IsSuspended);
 
-public sealed record CloudAccount(Guid UserId, string Email, string DisplayName, IReadOnlyList<CloudBox> Boxes);
+public sealed record CloudAccount(Guid UserId, string Email, string DisplayName, IReadOnlyList<CloudBox> Boxes)
+{
+    /// <summary>Runs the platform (boxes, blocked accounts, admins); never sees inside the boxes.</summary>
+    public bool IsPlatformAdmin { get; init; }
+}
 
 /// <summary>
 /// The phone's session with a Thre3ways server, kept in the phone's secure storage. The account is the last one the

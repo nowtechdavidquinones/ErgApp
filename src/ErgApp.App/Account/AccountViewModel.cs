@@ -108,6 +108,10 @@ public sealed partial class AccountViewModel : ObservableObject
     [ObservableProperty]
     public partial bool CanRunBox { get; private set; }
 
+    /// <summary>A platform admin: the way in to the platform's own screens. The server still checks every action.</summary>
+    [ObservableProperty]
+    public partial bool CanRunPlatform { get; private set; }
+
     /// <summary>Sex, birth year and weight class, for the rankings' filters (as Concept2's).</summary>
     public IReadOnlyList<Workout.Editor.OptionViewModel> Sexes { get; }
 
@@ -289,6 +293,7 @@ public sealed partial class AccountViewModel : ObservableObject
         AsksCurrentPassword = IsChangingPassword && _temporaryPassword is null;
         Boxes.Clear();
         CanRunBox = session?.Account?.Boxes.Any(box => !box.IsSuspended && (box.IsCoach || box.CanManage)) == true;
+        CanRunPlatform = session?.Account?.IsPlatformAdmin == true;
         if (session is null)
         {
             DisplayName = AccountEmail = string.Empty;
@@ -317,6 +322,9 @@ public sealed partial class AccountViewModel : ObservableObject
 
     [RelayCommand]
     private Task RunBoxAsync() => _navigator.GoToAsync(Routes.BoxAdmin);
+
+    [RelayCommand]
+    private Task RunPlatformAsync() => _navigator.GoToAsync(Routes.Platform);
 
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private async Task SaveProfileAsync(CancellationToken cancellationToken)

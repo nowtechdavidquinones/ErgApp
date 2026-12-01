@@ -625,4 +625,38 @@
   <data name="ShareResult" xml:space="preserve"><value>Share result</value></data>
   <data name="ShareKicker" xml:space="preserve"><value>Workout</value></data>
   <data name="ShareManual" xml:space="preserve"><value>Typed in from the monitor</value></data>
+  <data name="PlatformTitle" xml:space="preserve"><value>Platform</value></data>
+  <data name="PlatformKicker" xml:space="preserve"><value>PLATFORM ADMIN</value></data>
+  <data name="PlatformHint" xml:space="preserve"><value>Security and rescue only: you never see what happens inside a box. Every action asks why, and the reason goes to the audit.</value></data>
+  <data name="PlatformNotAdmin" xml:space="preserve"><value>This account is not a platform admin.</value></data>
+  <data name="PlatformBoxes" xml:space="preserve"><value>BOXES</value></data>
+  <data name="PlatformBoxDetail" xml:space="preserve"><value>{0} members · manage it: {1}</value></data>
+  <data name="PlatformNoManager" xml:space="preserve"><value>nobody</value></data>
+  <data name="PlatformAssignManager" xml:space="preserve"><value>Name manager</value></data>
+  <data name="PlatformManagerEmailQuestion" xml:space="preserve"><value>Email of the person who will manage this box. A new account gets a temporary password.</value></data>
+  <data name="PlatformSuspendQuestion" xml:space="preserve"><value>Suspend this box? Nobody in it sees it until it is reactivated; nothing is deleted.</value></data>
+  <data name="PlatformNewBox" xml:space="preserve"><value>NEW BOX</value></data>
+  <data name="PlatformManagerEmail" xml:space="preserve"><value>Manager's email</value></data>
+  <data name="PlatformCreateBox" xml:space="preserve"><value>Create box</value></data>
+  <data name="PlatformExistingManager" xml:space="preserve"><value>{0} already had an account: they keep their password.</value></data>
+  <data name="PlatformAccount" xml:space="preserve"><value>ACCOUNT</value></data>
+  <data name="PlatformFind" xml:space="preserve"><value>Find</value></data>
+  <data name="PlatformBlock" xml:space="preserve"><value>Block account</value></data>
+  <data name="PlatformUnblock" xml:space="preserve"><value>Unblock account</value></data>
+  <data name="PlatformCloseSessions" xml:space="preserve"><value>Close all its sessions</value></data>
+  <data name="PlatformSessionsClosed" xml:space="preserve"><value>Its sessions are closed on every device.</value></data>
+  <data name="PlatformBlocked" xml:space="preserve"><value>blocked</value></data>
+  <data name="PlatformActive" xml:space="preserve"><value>active</value></data>
+  <data name="PlatformIsAdmin" xml:space="preserve"><value>platform admin</value></data>
+  <data name="PlatformLockedUntil" xml:space="preserve"><value>locked out until {0} (failed sign-ins)</value></data>
+  <data name="PlatformAdmins" xml:space="preserve"><value>PLATFORM ADMINS</value></data>
+  <data name="PlatformGrantAdmin" xml:space="preserve"><value>Make admin</value></data>
+  <data name="PlatformRevokeAdmin" xml:space="preserve"><value>Remove</value></data>
+  <data name="PlatformRevokeAdminQuestion" xml:space="preserve"><value>Remove this platform admin? They keep their account and boxes.</value></data>
+  <data name="PlatformReasonTitle" xml:space="preserve"><value>Reason</value></data>
+  <data name="PlatformReasonMessage" xml:space="preserve"><value>Why? It goes to the audit with the action.</value></data>
+  <data name="PlatformReasonGo" xml:space="preserve"><value>Go ahead</value></data>
+  <data name="PlatformReasonRequired" xml:space="preserve"><value>Every platform action needs a reason.</value></data>
+  <data name="PlatformLastAdmin" xml:space="preserve"><value>The platform would be left without an admin: name another one first.</value></data>
+  <data name="PlatformNotFound" xml:space="preserve"><value>There is no account with that email.</value></data>
 </root>

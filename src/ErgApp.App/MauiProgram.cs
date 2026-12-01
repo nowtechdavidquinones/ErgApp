@@ -11,6 +11,7 @@ using ErgApp.App.Home;
 using ErgApp.App.ManualEntry;
 using ErgApp.App.MyWorkouts;
 using ErgApp.App.Navigation;
+using ErgApp.App.Platform;
 using ErgApp.App.Settings;
 using ErgApp.App.Sharing;
 using ErgApp.App.Wods;
@@ -69,6 +70,8 @@ public static class MauiProgram
         builder.Services.AddTransient<ContestEditPage>();
         builder.Services.AddSingleton<IDialogs, ShellDialogs>();
         builder.Services.AddSingleton<AdminSelection>();
+        builder.Services.AddTransient<PlatformViewModel>();
+        builder.Services.AddTransient<PlatformPage>();
         builder.Services.AddTransient<BoxAdminViewModel>();
         builder.Services.AddTransient<BoxAdminPage>();
         builder.Services.AddTransient<WodPlannerViewModel>();
