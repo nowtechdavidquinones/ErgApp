@@ -15,6 +15,14 @@
             <Label Text="{x:Static strings:AppResources.SettingsTitle}" Style="{StaticResource ScreenTitle}" />
 
             <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="{x:Static strings:AppResources.AccountTitle}" Style="{StaticResource Kicker}" />
+                    <Label Text="{x:Static strings:AppResources.AccountSettingsHint}" Style="{StaticResource Hint}" />
+                    <Button Text="{x:Static strings:AppResources.AccountOpen}" Style="{StaticResource SecondaryButton}" Command="{Binding OpenAccountCommand}" Margin="0,6,0,0" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="4">
                     <Label Text="{x:Static strings:AppResources.Appearance}" Style="{StaticResource Kicker}" />
                     <RadioButton GroupName="theme" Content="{x:Static strings:AppResources.ThemeSystem}" IsChecked="{Binding IsSystemTheme}" />

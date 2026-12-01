@@ -16,4 +16,6 @@ public static class Routes
     public const string Diagnostics = "diagnostics";
 
     public const string ManualResult = "manualresult";
+
+    public const string Account = "account";
 }

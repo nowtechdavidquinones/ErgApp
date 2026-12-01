@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
+             xmlns:account="clr-namespace:ErgApp.App.Account"
+             x:Class="ErgApp.App.Account.AccountPage"
+             x:DataType="account:AccountViewModel"
+             Title="{x:Static strings:AppResources.AccountTitle}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,32" Spacing="16">
+            <Label Text="{x:Static strings:AppResources.AccountTitle}" Style="{StaticResource ScreenTitle}" />
+            <Label Text="{x:Static strings:AppResources.AccountIntro}" Style="{StaticResource Hint}" />
+
+            <Border Style="{StaticResource Card}" IsVisible="{Binding HasNotice}">
+                <Label Text="{Binding Notice}" Style="{StaticResource Alert}" />
+            </Border>
+
+            <!-- Signed out: the box's server, email and password. -->
+            <Border Style="{StaticResource Card}" IsVisible="{Binding IsSignedOut}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{x:Static strings:AppResources.AccountSignInTitle}" Style="{StaticResource Kicker}" />
+                    <Label Text="{x:Static strings:AppResources.AccountServer}" Style="{StaticResource Hint}" />
+                    <Entry Text="{Binding ServerText}" Placeholder="box.thre3ways.com" Keyboard="Url" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
+                    <Label Text="{x:Static strings:AppResources.AccountEmail}" Style="{StaticResource Hint}" />
+                    <Entry Text="{Binding Email}" Keyboard="Email" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
+                    <Label Text="{x:Static strings:AppResources.AccountPassword}" Style="{StaticResource Hint}" />
+                    <Entry Text="{Binding Password}" IsPassword="True" ReturnCommand="{Binding SignInCommand}" />
+                    <Button Text="{x:Static strings:AppResources.AccountSignIn}" Style="{StaticResource ActionButton}" Command="{Binding SignInCommand}" Margin="0,8,0,0" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- First sign-in: the temporary password must change before anything else. -->
+            <Border Style="{StaticResource Card}" IsVisible="{Binding IsChangingPassword}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{x:Static strings:AppResources.AccountNewPasswordTitle}" Style="{StaticResource Kicker}" />
+                    <Label Text="{x:Static strings:AppResources.AccountNewPasswordHint}" Style="{StaticResource Hint}" />
+                    <Label Text="{x:Static strings:AppResources.AccountCurrentPassword}" Style="{StaticResource Hint}" IsVisible="{Binding AsksCurrentPassword}" />
+                    <Entry Text="{Binding CurrentPassword}" IsPassword="True" IsVisible="{Binding AsksCurrentPassword}" />
+                    <Label Text="{x:Static strings:AppResources.AccountNewPassword}" Style="{StaticResource Hint}" />
+                    <Entry Text="{Binding NewPassword}" IsPassword="True" />
+                    <Label Text="{x:Static strings:AppResources.AccountRepeatPassword}" Style="{StaticResource Hint}" />
+                    <Entry Text="{Binding RepeatPassword}" IsPassword="True" ReturnCommand="{Binding ChangePasswordCommand}" />
+                    <Button Text="{x:Static strings:AppResources.AccountChangePassword}" Style="{StaticResource ActionButton}" Command="{Binding ChangePasswordCommand}" Margin="0,8,0,0" />
+                    <Button Text="{x:Static strings:AppResources.AccountSignOut}" Style="{StaticResource SecondaryButton}" Command="{Binding SignOutCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Signed in: who, where, and the boxes. -->
+            <Border Style="{StaticResource Card}" IsVisible="{Binding IsSignedIn}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="{Binding ServerName}" Style="{StaticResource Kicker}" />
+                    <Label Text="{Binding DisplayName}" Style="{StaticResource Figure}" FontSize="32" />
+                    <Label Text="{Binding AccountEmail}" Style="{StaticResource Hint}" />
+                    <Label Text="{x:Static strings:AppResources.AccountBoxes}" Style="{StaticResource SectionTitle}" Margin="0,10,0,0" />
+                    <VerticalStackLayout Spacing="4" BindableLayout.ItemsSource="{Binding Boxes}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Label Text="{Binding .}" FontFamily="BarlowSemiBold" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,12,0,0">
+                        <Button Grid.Column="0" Text="{x:Static strings:AppResources.AccountRefresh}" Style="{StaticResource SecondaryButton}" Command="{Binding RefreshCommand}" />
+                        <Button Grid.Column="1" Text="{x:Static strings:AppResources.AccountSignOut}" Style="{StaticResource SecondaryButton}" Command="{Binding SignOutCommand}" />
+                    </Grid>
+                    <Label Text="{x:Static strings:AppResources.AccountOfflineHint}" Style="{StaticResource Hint}" FontSize="13" Margin="0,6,0,0" />
+                </VerticalStackLayout>
+            </Border>
+
+            <HorizontalStackLayout Spacing="8" IsVisible="{Binding IsBusy}">
+                <ActivityIndicator IsRunning="{Binding IsBusy}" HeightRequest="20" WidthRequest="20" />
+                <Label Text="{x:Static strings:AppResources.AccountBusy}" Style="{StaticResource Hint}" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <Label Text="{Binding Problem}" Style="{StaticResource Alert}" IsVisible="{Binding HasProblem}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -335,4 +335,39 @@
   <data name="HomeMyWorkoutsHint" xml:space="preserve"><value>Enregistrées et modèles</value></data>
   <data name="HomeManualResultHint" xml:space="preserve"><value>Avec une photo du PM5</value></data>
   <data name="SavedCheck" xml:space="preserve"><value>Enregistré ✓</value></data>
+  <data name="AccountTitle" xml:space="preserve"><value>Compte Thre3ways</value></data>
+  <data name="AccountIntro" xml:space="preserve"><value>Connecte-toi au serveur de ta box pour voir ses WOD et envoyer tes résultats. Sans compte, ou sans réseau, l'appli fonctionne pareil.</value></data>
+  <data name="AccountSettingsHint" xml:space="preserve"><value>Les WOD, classements et résultats de ta box.</value></data>
+  <data name="AccountOpen" xml:space="preserve"><value>Compte</value></data>
+  <data name="AccountSignInTitle" xml:space="preserve"><value>CONNEXION</value></data>
+  <data name="AccountServer" xml:space="preserve"><value>Serveur de la box</value></data>
+  <data name="AccountEmail" xml:space="preserve"><value>E-mail</value></data>
+  <data name="AccountPassword" xml:space="preserve"><value>Mot de passe</value></data>
+  <data name="AccountSignIn" xml:space="preserve"><value>Se connecter</value></data>
+  <data name="AccountNewPasswordTitle" xml:space="preserve"><value>CHOISIS TON MOT DE PASSE</value></data>
+  <data name="AccountNewPasswordHint" xml:space="preserve"><value>Le mot de passe reçu est temporaire. Choisis le tien pour continuer : au moins 10 caractères.</value></data>
+  <data name="AccountCurrentPassword" xml:space="preserve"><value>Mot de passe temporaire</value></data>
+  <data name="AccountNewPassword" xml:space="preserve"><value>Nouveau mot de passe</value></data>
+  <data name="AccountRepeatPassword" xml:space="preserve"><value>Répète-le</value></data>
+  <data name="AccountChangePassword" xml:space="preserve"><value>Enregistrer le mot de passe</value></data>
+  <data name="AccountSignOut" xml:space="preserve"><value>Se déconnecter</value></data>
+  <data name="AccountRefresh" xml:space="preserve"><value>Mettre à jour</value></data>
+  <data name="AccountBoxes" xml:space="preserve"><value>BOX</value></data>
+  <data name="AccountNoBoxes" xml:space="preserve"><value>Tu n'es encore dans aucune box.</value></data>
+  <data name="AccountRoleAthlete" xml:space="preserve"><value>athlète</value></data>
+  <data name="AccountRoleCoach" xml:space="preserve"><value>coach</value></data>
+  <data name="AccountRoleManager" xml:space="preserve"><value>tu la gères</value></data>
+  <data name="AccountBoxSuspended" xml:space="preserve"><value>{0} · {1} · suspendu</value></data>
+  <data name="AccountOfflineHint" xml:space="preserve"><value>En te déconnectant, toutes tes séances restent sur le téléphone.</value></data>
+  <data name="AccountBusy" xml:space="preserve"><value>Échange avec le serveur…</value></data>
+  <data name="AccountProblemMissing" xml:space="preserve"><value>Remplis tous les champs.</value></data>
+  <data name="AccountProblemRepeat" xml:space="preserve"><value>Les deux mots de passe ne correspondent pas.</value></data>
+  <data name="AccountProblemUnreachable" xml:space="preserve"><value>Le serveur ne répond pas. Vérifie le réseau et réessaie ; rien n'est perdu.</value></data>
+  <data name="AccountProblemServer" xml:space="preserve"><value>Cette adresse de serveur n'est pas valide. Elle doit être sécurisée (https).</value></data>
+  <data name="AccountProblemCredentials" xml:space="preserve"><value>E-mail ou mot de passe incorrect.</value></data>
+  <data name="AccountProblemLockedOut" xml:space="preserve"><value>Trop d'essais. Attends quelques minutes et réessaie.</value></data>
+  <data name="AccountProblemWeak" xml:space="preserve"><value>Ce mot de passe est trop faible : au moins 10 caractères, pas un mot de passe courant.</value></data>
+  <data name="AccountProblemOther" xml:space="preserve"><value>Le serveur ne l'a pas accepté. Réessaie plus tard.</value></data>
+  <data name="AccountEndedByServer" xml:space="preserve"><value>Ta session a été fermée sur le serveur. Reconnecte-toi ; tes séances sont toujours sur le téléphone.</value></data>
+  <data name="AccountEndedBlocked" xml:space="preserve"><value>Ton compte est bloqué. Parle à ta box. Tes séances sont toujours sur le téléphone.</value></data>
 </root>

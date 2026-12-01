@@ -102,6 +102,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private Task OpenDiagnosticsAsync() => _navigator.GoToAsync(Routes.Diagnostics);
 
+    [RelayCommand]
+    private Task OpenAccountAsync() => _navigator.GoToAsync(Routes.Account);
+
     partial void OnUsesSimulatedErgsChanged(bool value) => _simulationSettings.Choose(value);
 
     partial void OnIsSystemThemeChanged(bool value) => ApplyWhenChosen(value, AppTheme.Unspecified);
