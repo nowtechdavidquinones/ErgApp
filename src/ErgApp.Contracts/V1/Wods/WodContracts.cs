@@ -23,7 +23,7 @@ public sealed record WodRequest(
     string? Kind = null,
     string? Attempts = null);
 
-/// <summary>A segment of the plan: a machine with its target (meters, milliseconds or calories), or a named activity without one.</summary>
+/// <summary>A segment of the plan: a machine with its target (meters, milliseconds or calories), or a named activity off the machines with a distance, a time or nothing.</summary>
 public sealed record WodSegmentDto(
     string? Machine,
     string? Activity,

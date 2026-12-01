@@ -101,6 +101,16 @@ public sealed class WodTests
     }
 
     [Fact]
+    public void AnActivity_CanSayHowFarOrHowLong_ButNotCalories()
+    {
+        WodInput run = ThreeMachines() with { Segments = [new WodSegmentInput(null, "Correr", SegmentTargetKind.Meters, 400), .. ThreeMachines().Segments.Take(2)] };
+        WodInput calories = ThreeMachines() with { Segments = [new WodSegmentInput(null, "Correr", SegmentTargetKind.Calories, 20), .. ThreeMachines().Segments.Take(2)] };
+
+        Assert.Empty(Wod.Problems(run));
+        Assert.Contains("activity", Wod.Problems(calories));
+    }
+
+    [Fact]
     public void ItsKindAndRuleForAttempts_ArePartOfThePlan()
     {
         Wod wod = Wod.Plan(Guid.NewGuid(), new DateOnly(2026, 12, 1), s_opens, s_opens.AddDays(1), ThreeMachines() with { Attempts = WodAttempts.First }, Guid.NewGuid(), s_now);
