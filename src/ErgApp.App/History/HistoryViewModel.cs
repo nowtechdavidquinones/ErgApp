@@ -26,7 +26,8 @@ public sealed partial class HistoryViewModel(
     WorkoutViewModel session,
     WorkoutLibrary library,
     BoxToday box,
-    ResultSharing sharing) : ObservableObject, IHistoryActions
+    ResultSharing sharing,
+    CloudHistory cloudHistory) : ObservableObject, IHistoryActions
 {
     public ObservableCollection<HistoryItemViewModel> Items { get; } = [];
 
@@ -40,6 +41,7 @@ public sealed partial class HistoryViewModel(
         {
             IReadOnlyList<CompletedWorkout> workouts = await repository.ListAsync(cancellationToken);
             bool signedIn = await cloud.CurrentAsync(cancellationToken) is not null;
+            IsSignedIn = signedIn;
             IReadOnlyDictionary<CompletedWorkoutId, ResultUpload> sent = signedIn ? await uploads.ListAsync(cancellationToken) : new Dictionary<CompletedWorkoutId, ResultUpload>();
             Items.Clear();
             foreach (CompletedWorkout workout in workouts)
@@ -58,6 +60,28 @@ public sealed partial class HistoryViewModel(
 
     [RelayCommand]
     private Task AddManualResultAsync() => navigator.GoToAsync(Routes.ManualResult);
+
+    [RelayCommand]
+    private Task OpenBestsAsync() => navigator.GoToAsync(Routes.PersonalBests);
+
+    /// <summary>Signed in: the history can come from the server (a new phone).</summary>
+    [ObservableProperty]
+    public partial bool IsSignedIn { get; private set; }
+
+    [RelayCommand]
+    private async Task ImportFromCloudAsync(CancellationToken cancellationToken)
+    {
+        Status = AppResources.HistoryImporting;
+        CloudReply<int> brought = await cloudHistory.ImportAsync(cancellationToken);
+        if (!brought.Succeeded)
+        {
+            Status = brought.Unreachable ? AppResources.AdminOffline : Localized.Format(AppResources.AdminRejected, brought.Code);
+            return;
+        }
+
+        await LoadCommand.ExecuteAsync(null);
+        Status = brought.Value == 0 ? AppResources.HistoryImportedNone : Localized.Format(AppResources.HistoryImported, brought.Value);
+    }
 
     public async Task RepeatAsync(CompletedWorkout workout)
     {

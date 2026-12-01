@@ -659,4 +659,38 @@
   <data name="PlatformReasonRequired" xml:space="preserve"><value>Toda acción de plataforma necesita un motivo.</value></data>
   <data name="PlatformLastAdmin" xml:space="preserve"><value>La plataforma se quedaría sin admin: nombra otro primero.</value></data>
   <data name="PlatformNotFound" xml:space="preserve"><value>No hay ninguna cuenta con ese correo.</value></data>
+  <data name="AccountForgot" xml:space="preserve"><value>¿Olvidaste la contraseña?</value></data>
+  <data name="AccountResetCodeSent" xml:space="preserve"><value>Si ese correo tiene cuenta, te llega un código (dura 15 minutos). Mira también el spam.</value></data>
+  <data name="AccountResetHint" xml:space="preserve"><value>Escribe el código del correo y tu nueva contraseña. Se cierran todas las sesiones de la cuenta.</value></data>
+  <data name="AccountResetCode" xml:space="preserve"><value>Código del correo</value></data>
+  <data name="AccountResetConfirm" xml:space="preserve"><value>Cambiar contraseña</value></data>
+  <data name="AccountResetDone" xml:space="preserve"><value>Contraseña cambiada: entra con ella.</value></data>
+  <data name="AccountProblemCode" xml:space="preserve"><value>El código no es correcto, ha caducado o ya se usó: pide otro.</value></data>
+  <data name="SecurityTitle" xml:space="preserve"><value>Sesiones y datos</value></data>
+  <data name="SecuritySessions" xml:space="preserve"><value>SESIONES ABIERTAS</value></data>
+  <data name="SecurityThisPhone" xml:space="preserve"><value>este móvil</value></data>
+  <data name="SecurityLastUsed" xml:space="preserve"><value>último uso {0}</value></data>
+  <data name="SecurityClose" xml:space="preserve"><value>Cerrar</value></data>
+  <data name="SecurityData" xml:space="preserve"><value>MIS DATOS</value></data>
+  <data name="SecurityExport" xml:space="preserve"><value>Exportar mis datos</value></data>
+  <data name="SecurityExportHint" xml:space="preserve"><value>Un fichero con todo lo que el servidor guarda de ti: cuenta, boxes, perfil, sesiones y resultados.</value></data>
+  <data name="SecurityWithPassword" xml:space="preserve"><value>CON TU CONTRASEÑA</value></data>
+  <data name="SecurityNeedPassword" xml:space="preserve"><value>Escribe primero tu contraseña.</value></data>
+  <data name="SecurityWrongPassword" xml:space="preserve"><value>Esa no es tu contraseña.</value></data>
+  <data name="SecurityCloseAll" xml:space="preserve"><value>Cerrar todas las sesiones</value></data>
+  <data name="SecurityCloseAllQuestion" xml:space="preserve"><value>¿Cerrar la sesión en todos los dispositivos, también este? Tendrás que volver a entrar.</value></data>
+  <data name="SecurityDelete" xml:space="preserve"><value>Borrar mi cuenta</value></data>
+  <data name="SecurityDeleteConfirm" xml:space="preserve"><value>Borrar para siempre</value></data>
+  <data name="SecurityDeleteQuestion" xml:space="preserve"><value>¿Borrar tu cuenta y todo lo que el servidor guarda de ti (resultados, clasificaciones, competiciones que creaste)? No se puede deshacer. Los entrenos de este móvil se quedan.</value></data>
+  <data name="SecurityDeleteHint" xml:space="preserve"><value>Si eres el único que gestiona un box, da antes ese rol a otra persona.</value></data>
+  <data name="SecurityDeleted" xml:space="preserve"><value>Tu cuenta está borrada. Tus entrenos siguen en este móvil.</value></data>
+  <data name="SecurityLastManager" xml:space="preserve"><value>Eres el único que gestiona un box: da el rol a otra persona primero.</value></data>
+  <data name="PersonalBestsTitle" xml:space="preserve"><value>Marcas personales</value></data>
+  <data name="PersonalBestsHint" xml:space="preserve"><value>Tu mejor marca en cada prueba estándar (una sola pieza en una máquina: 500 m, 2000 m, 1 minuto…), del historial de este móvil.</value></data>
+  <data name="PersonalBestsEmpty" xml:space="preserve"><value>Aún no hay pruebas: haz un 500 m, un 2000 m o un minuto en una máquina.</value></data>
+  <data name="PersonalBestNew" xml:space="preserve"><value>¡NUEVA MARCA PERSONAL!</value></data>
+  <data name="HistoryImport" xml:space="preserve"><value>Traer mis entrenos de la nube</value></data>
+  <data name="HistoryImporting" xml:space="preserve"><value>Trayendo tus entrenos del servidor…</value></data>
+  <data name="HistoryImported" xml:space="preserve"><value>{0} entrenos traídos de la nube.</value></data>
+  <data name="HistoryImportedNone" xml:space="preserve"><value>Nada nuevo: este móvil ya tiene todos tus entrenos.</value></data>
 </root>

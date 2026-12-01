@@ -19,7 +19,9 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(Routes.ErgTest, typeof(ErgTestPage));
         Routing.RegisterRoute(Routes.Diagnostics, typeof(DiagnosticsPage));
         Routing.RegisterRoute(Routes.ManualResult, typeof(ManualResultPage));
+        Routing.RegisterRoute(Routes.PersonalBests, typeof(History.PersonalBestsPage));
         Routing.RegisterRoute(Routes.Account, typeof(Account.AccountPage));
+        Routing.RegisterRoute(Routes.AccountSecurity, typeof(Account.AccountSecurityPage));
         Routing.RegisterRoute(Routes.Wod, typeof(Wods.WodPage));
         Routing.RegisterRoute(Routes.Challenge, typeof(Challenges.ChallengePage));
         Routing.RegisterRoute(Routes.Contest, typeof(Contests.ContestPage));

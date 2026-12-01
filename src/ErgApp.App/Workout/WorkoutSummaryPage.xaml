@@ -17,6 +17,7 @@
                 <Label Text="{Binding Status}" Style="{StaticResource Hint}" />
                 <Border Style="{StaticResource Card}">
                     <VerticalStackLayout Spacing="8">
+                        <Label Text="{x:Static strings:AppResources.PersonalBestNew}" Style="{StaticResource Kicker}" TextColor="{StaticResource ReadyGreen}" IsVisible="{Binding Summary.IsPersonalBest}" />
                         <Label Text="{Binding Summary.Kicker}" Style="{StaticResource Kicker}" />
                         <Label Text="{Binding Summary.Headline}" Style="{StaticResource BigFigure}" />
                         <Label Text="{Binding Summary.Detail}" FontFamily="BarlowSemiBold" />

@@ -118,6 +118,24 @@ public sealed class ResultSyncTests : IDisposable
     }
 
     [Fact]
+    public async Task TheHistoryOnTheServer_ComesToANewPhone_OnlyWhatItLacks_AndNeverGoesUpAgain()
+    {
+        SignedIn();
+        CompletedWorkout alreadyHere = Row(_clock.GetUtcNow().AddDays(-2));
+        CompletedWorkout onlyThere = Row(_clock.GetUtcNow().AddDays(-1));
+        await _workouts.SaveAsync(alreadyHere, CancellationToken.None);
+        _results.OnServer = [alreadyHere, onlyThere];
+        CloudHistory history = new(_cloud, _results, _workouts, _log, _clock);
+
+        CloudReply<int> brought = await history.ImportAsync(CancellationToken.None);
+        await _sync.SyncAsync(CancellationToken.None);
+
+        Assert.Equal(1, brought.Value);
+        Assert.Equal(2, (await _workouts.ListAsync(CancellationToken.None)).Count);
+        Assert.DoesNotContain(_results.Sent, sent => sent.Id == onlyThere.Id);
+    }
+
+    [Fact]
     public async Task WithoutNetwork_ItWaits_ALittleLongerEachTime()
     {
         SignedIn();
@@ -241,6 +259,11 @@ public sealed class ResultSyncTests : IDisposable
             => Task.CompletedTask;
 
         public Task LikeAsync(Uri server, string accessToken, Guid resultId, bool liked, CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public IReadOnlyList<CompletedWorkout> OnServer { get; set; } = [];
+
+        public Task<CloudHistoryPage> HistoryPageAsync(Uri server, string accessToken, DateTimeOffset? before, CancellationToken cancellationToken)
+            => Task.FromResult(before is null ? new CloudHistoryPage(OnServer, null) : new CloudHistoryPage([], null));
     }
 
     private sealed class MemoryLog : IResultUploadLog

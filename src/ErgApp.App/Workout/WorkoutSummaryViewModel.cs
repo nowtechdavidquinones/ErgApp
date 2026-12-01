@@ -32,6 +32,10 @@ public sealed partial class WorkoutSummaryViewModel : ObservableObject
 
     public ObservableCollection<SegmentResultRow> Segments { get; } = [];
 
+    /// <summary>It beat the athlete's best in a standard test (2000 m, 1 minute…).</summary>
+    [ObservableProperty]
+    public partial bool IsPersonalBest { get; set; }
+
     /// <summary>The workout shown, to share it.</summary>
     public CompletedWorkout? Workout { get; private set; }
 
@@ -39,6 +43,7 @@ public sealed partial class WorkoutSummaryViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(workout);
         Workout = workout;
+        IsPersonalBest = false;
         WorkoutScore score = workout.Score;
         Kicker = workout.IsInterrupted ? AppResources.WorkoutIncomplete : score.IsFinished ? AppResources.WorkoutCompleted : AppResources.TimeCapReached;
         Headline = score.IsFinished && workout.Plan.IsIntervals

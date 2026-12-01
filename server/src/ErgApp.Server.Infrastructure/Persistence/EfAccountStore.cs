@@ -1,5 +1,7 @@
 using ErgApp.Server.Application.Abstractions;
 using ErgApp.Server.Domain.Accounts;
+using ErgApp.Server.Domain.Results;
+using ErgApp.Server.Domain.Contests;
 using ErgApp.Server.Domain.Athletes;
 using ErgApp.Server.Domain.Auditing;
 using ErgApp.Server.Domain.Notifications;
@@ -85,4 +87,20 @@ internal sealed class EfAccountStore(ErgAppDbContext database) : IAccountStore
     public void Remove(Membership membership) => database.Remove(membership);
 
     public Task SaveChangesAsync(CancellationToken cancellationToken) => database.SaveChangesAsync(cancellationToken);
+
+    public async Task ForgetUserAsync(UserAccount user, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(user);
+        List<Guid> owned = await database.Set<Contest>().Where(contest => contest.OwnerId == user.Id).Select(contest => contest.Id).ToListAsync(cancellationToken);
+        foreach (WorkoutResult result in await database.Set<WorkoutResult>()
+            .Where(result => result.ContestId != null && owned.Contains(result.ContestId.Value) && result.UserId != user.Id)
+            .ToListAsync(cancellationToken))
+        {
+            result.LeaveContest();
+        }
+
+        database.RemoveRange(await database.Set<ContestMember>().Where(member => member.UserId == user.Id).ToListAsync(cancellationToken));
+        database.RemoveRange(await database.Set<ResultLike>().Where(like => like.UserId == user.Id).ToListAsync(cancellationToken));
+        database.Remove(user);
+    }
 }

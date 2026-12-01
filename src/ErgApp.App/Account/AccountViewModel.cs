@@ -19,10 +19,13 @@ public sealed partial class AccountViewModel : ObservableObject
     private readonly ResultUploadTrigger _uploads;
     private readonly BoxChallenges _profiles;
     private readonly INavigator _navigator;
+    private readonly AccountData _data;
     private string? _temporaryPassword;
 
-    public AccountViewModel(CloudConnection connection, ResultUploadTrigger uploads, BoxChallenges profiles, INavigator navigator)
+    public AccountViewModel(CloudConnection connection, ResultUploadTrigger uploads, BoxChallenges profiles, INavigator navigator, AccountData data)
     {
+        _data = data;
+        ResetCode = string.Empty;
         _connection = connection;
         _uploads = uploads;
         _profiles = profiles;
@@ -200,6 +203,83 @@ public sealed partial class AccountViewModel : ObservableObject
             IsBusy = false;
         }
     }
+
+    /// <summary>A lost password: a code by email, then the code and a new password. Works signed out.</summary>
+    [ObservableProperty]
+    public partial bool IsResettingPassword { get; private set; }
+
+    [ObservableProperty]
+    public partial string ResetCode { get; set; }
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private async Task SendResetCodeAsync(CancellationToken cancellationToken)
+    {
+        if (Email.Trim().Length == 0)
+        {
+            Problem = AppResources.AccountProblemMissing;
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            CloudOutcome outcome = await _data.RequestPasswordCodeAsync(ServerText, Email, cancellationToken);
+            Problem = Describe(outcome.Problem);
+            if (outcome.Succeeded)
+            {
+                IsResettingPassword = true;
+                Notice = AppResources.AccountResetCodeSent;
+            }
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private async Task ResetWithCodeAsync(CancellationToken cancellationToken)
+    {
+        if (ResetCode.Trim().Length == 0 || NewPassword.Length == 0)
+        {
+            Problem = AppResources.AccountProblemMissing;
+            return;
+        }
+
+        if (NewPassword != RepeatPassword)
+        {
+            Problem = AppResources.AccountProblemRepeat;
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            CloudOutcome outcome = await _data.ResetPasswordWithCodeAsync(ServerText, Email, ResetCode, NewPassword, cancellationToken);
+            Problem = Describe(outcome.Problem);
+            if (outcome.Succeeded)
+            {
+                Password = NewPassword;
+                NewPassword = RepeatPassword = ResetCode = string.Empty;
+                IsResettingPassword = false;
+                Notice = AppResources.AccountResetDone;
+            }
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private void CancelReset()
+    {
+        IsResettingPassword = false;
+        ResetCode = NewPassword = RepeatPassword = string.Empty;
+    }
+
+    [RelayCommand]
+    private Task OpenSecurityAsync() => _navigator.GoToAsync(Routes.AccountSecurity);
 
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private async Task ChangePasswordAsync(CancellationToken cancellationToken)
@@ -397,6 +477,7 @@ public sealed partial class AccountViewModel : ObservableObject
         CloudProblem.LockedOut => AppResources.AccountProblemLockedOut,
         CloudProblem.Blocked => AppResources.AccountEndedBlocked,
         CloudProblem.WeakPassword => AppResources.AccountProblemWeak,
+        CloudProblem.InvalidCode => AppResources.AccountProblemCode,
         CloudProblem.SessionEnded or CloudProblem.NotSignedIn => AppResources.AccountEndedByServer,
         _ => AppResources.AccountProblemOther,
     };

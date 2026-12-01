@@ -22,6 +22,18 @@ public sealed class MyResults(IResultStore results, ResultAccess access, BoxAcce
         return Outcome.Success(await results.OfUserAsync(caller.UserId, before, Math.Clamp(take, 1, LargestPage), cancellationToken));
     }
 
+    /// <summary>Mine with their segments, newest first: a new phone brings the history it does not have.</summary>
+    public async Task<Outcome<IReadOnlyList<WorkoutResult>>> ListWithSegmentsAsync(Caller caller, DateTimeOffset? before, int take, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(caller);
+        if (await access.CallerProblemAsync(caller, cancellationToken) is AccountError problem)
+        {
+            return Outcome.Fail<IReadOnlyList<WorkoutResult>>(problem);
+        }
+
+        return Outcome.Success(await results.OfUserWithSegmentsAsync(caller.UserId, before, Math.Clamp(take, 1, LargestPage), cancellationToken));
+    }
+
     /// <summary>Mine, or shared with a box I am active in.</summary>
     public Task<Outcome<WorkoutResult>> DetailsAsync(Caller caller, Guid resultId, CancellationToken cancellationToken)
         => access.VisibleAsync(caller, resultId, cancellationToken);

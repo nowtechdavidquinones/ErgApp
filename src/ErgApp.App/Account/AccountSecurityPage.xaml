@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
+             xmlns:account="clr-namespace:ErgApp.App.Account"
+             x:Class="ErgApp.App.Account.AccountSecurityPage"
+             x:DataType="account:AccountSecurityViewModel"
+             Title="{x:Static strings:AppResources.SecurityTitle}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,28" Spacing="14">
+            <Label Text="{x:Static strings:AppResources.SecurityTitle}" Style="{StaticResource ScreenTitle}" />
+            <Label Text="{Binding Status}" Style="{StaticResource Alert}" />
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{x:Static strings:AppResources.SecuritySessions}" Style="{StaticResource SectionTitle}" />
+                    <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Sessions}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="account:SessionRowViewModel">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                        <Label Text="{Binding Device}" FontFamily="BarlowSemiBold" />
+                                        <Label Text="{Binding WhenText}" Style="{StaticResource Hint}" FontSize="13" />
+                                    </VerticalStackLayout>
+                                    <Button Grid.Column="1" Text="{x:Static strings:AppResources.SecurityClose}" Style="{StaticResource OptionButton}" Command="{Binding CloseCommand}" IsVisible="{Binding CanClose}" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{x:Static strings:AppResources.SecurityData}" Style="{StaticResource SectionTitle}" />
+                    <Button Text="{x:Static strings:AppResources.SecurityExport}" Style="{StaticResource SecondaryButton}" Command="{Binding ExportCommand}" />
+                    <Label Text="{x:Static strings:AppResources.SecurityExportHint}" Style="{StaticResource Hint}" FontSize="13" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{x:Static strings:AppResources.SecurityWithPassword}" Style="{StaticResource SectionTitle}" />
+                    <Entry Text="{Binding Password}" IsPassword="True" Placeholder="{x:Static strings:AppResources.AccountPassword}" />
+                    <Button Text="{x:Static strings:AppResources.SecurityCloseAll}" Style="{StaticResource SecondaryButton}" Command="{Binding CloseAllCommand}" />
+                    <Button Text="{x:Static strings:AppResources.SecurityDelete}" Style="{StaticResource SecondaryButton}" TextColor="{StaticResource Thre3Red}" Command="{Binding DeleteAccountCommand}" />
+                    <Label Text="{x:Static strings:AppResources.SecurityDeleteHint}" Style="{StaticResource Hint}" FontSize="13" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

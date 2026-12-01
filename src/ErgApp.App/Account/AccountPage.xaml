@@ -28,6 +28,20 @@
                     <Label Text="{x:Static strings:AppResources.AccountPassword}" Style="{StaticResource Hint}" />
                     <Entry Text="{Binding Password}" IsPassword="True" ReturnCommand="{Binding SignInCommand}" />
                     <Button Text="{x:Static strings:AppResources.AccountSignIn}" Style="{StaticResource ActionButton}" Command="{Binding SignInCommand}" Margin="0,8,0,0" />
+                    <Button Text="{x:Static strings:AppResources.AccountForgot}" Style="{StaticResource SecondaryButton}" Command="{Binding SendResetCodeCommand}" />
+                    <VerticalStackLayout Spacing="8" IsVisible="{Binding IsResettingPassword}" Margin="0,8,0,0">
+                        <Label Text="{x:Static strings:AppResources.AccountResetHint}" Style="{StaticResource Hint}" FontSize="13" />
+                        <Label Text="{x:Static strings:AppResources.AccountResetCode}" Style="{StaticResource Hint}" />
+                        <Entry Text="{Binding ResetCode}" Keyboard="Text" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
+                        <Label Text="{x:Static strings:AppResources.AccountNewPassword}" Style="{StaticResource Hint}" />
+                        <Entry Text="{Binding NewPassword}" IsPassword="True" />
+                        <Label Text="{x:Static strings:AppResources.AccountRepeatPassword}" Style="{StaticResource Hint}" />
+                        <Entry Text="{Binding RepeatPassword}" IsPassword="True" ReturnCommand="{Binding ResetWithCodeCommand}" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <Button Grid.Column="0" Text="{x:Static strings:AppResources.Cancel}" Style="{StaticResource SecondaryButton}" Command="{Binding CancelResetCommand}" />
+                            <Button Grid.Column="1" Text="{x:Static strings:AppResources.AccountResetConfirm}" Style="{StaticResource ActionButton}" Command="{Binding ResetWithCodeCommand}" />
+                        </Grid>
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>
 
@@ -63,6 +77,7 @@
                     </VerticalStackLayout>
                     <Button Text="{x:Static strings:AppResources.AdminOpen}" Style="{StaticResource ActionButton}" Command="{Binding RunBoxCommand}" IsVisible="{Binding CanRunBox}" Margin="0,8,0,0" />
                     <Button Text="{x:Static strings:AppResources.PlatformTitle}" Style="{StaticResource SecondaryButton}" Command="{Binding RunPlatformCommand}" IsVisible="{Binding CanRunPlatform}" />
+                    <Button Text="{x:Static strings:AppResources.SecurityTitle}" Style="{StaticResource SecondaryButton}" Command="{Binding OpenSecurityCommand}" />
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,12,0,0">
                         <Button Grid.Column="0" Text="{x:Static strings:AppResources.AccountRefresh}" Style="{StaticResource SecondaryButton}" Command="{Binding RefreshCommand}" />
                         <Button Grid.Column="1" Text="{x:Static strings:AppResources.AccountSignOut}" Style="{StaticResource SecondaryButton}" Command="{Binding SignOutCommand}" />

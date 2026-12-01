@@ -74,6 +74,9 @@ public sealed record ResultResponse(
 /// <summary>A page of results, newest first; ask for the next one with <c>before</c> = <see cref="Next"/>.</summary>
 public sealed record ResultsPageResponse(IReadOnlyList<ResultSummaryResponse> Items, DateTimeOffset? Next);
 
+/// <summary>A page of my results with their segments, newest first: to bring the history to a new phone.</summary>
+public sealed record ResultsDetailPageResponse(IReadOnlyList<ResultResponse> Items, DateTimeOffset? Next);
+
 /// <summary>Share a result with one of my boxes, or stop sharing it (empty).</summary>
 public sealed record ShareResultRequest(Guid? BoxId);
 

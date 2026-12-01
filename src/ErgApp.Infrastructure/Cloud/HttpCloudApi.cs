@@ -100,6 +100,14 @@ public sealed partial class HttpCloudApi(HttpClient http) : ICloudApi, ICloudRes
         await EnsureSuccessAsync(response, cancellationToken);
     }
 
+    public Task<CloudHistoryPage> HistoryPageAsync(Uri server, string accessToken, DateTimeOffset? before, CancellationToken cancellationToken)
+    {
+        string path = "v1/me/results/full?take=50" + (before is DateTimeOffset until ? $"&before={Uri.EscapeDataString(until.ToString("O", System.Globalization.CultureInfo.InvariantCulture))}" : string.Empty);
+        return SendAsync<object, ResultsDetailPageResponse, CloudHistoryPage>(
+            server, HttpMethod.Get, path, accessToken, null, null, ContractsJsonContext.Default.ResultsDetailPageResponse,
+            page => new CloudHistoryPage([.. page.Items.Select(ResultDownloadMapping.ToWorkout).OfType<CompletedWorkout>()], page.Next), cancellationToken);
+    }
+
     public async Task LikeAsync(Uri server, string accessToken, Guid resultId, bool liked, CancellationToken cancellationToken)
     {
         using HttpRequestMessage request = Request(server, liked ? HttpMethod.Put : HttpMethod.Delete, $"v1/results/{resultId}/like", accessToken);

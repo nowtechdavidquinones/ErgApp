@@ -88,6 +88,34 @@ internal static class AccountEndpoints
                     box.BoxIsSuspended))]));
         });
 
+        me.MapGet("/export", async (HttpContext context, MyData data, CancellationToken cancellationToken) =>
+        {
+            Outcome<DataExport> outcome = await data.ExportAsync(context.Caller(), cancellationToken);
+            if (!outcome.Succeeded)
+            {
+                return Problems.For(outcome.Error!.Value);
+            }
+
+            DataExport export = outcome.Value!;
+            return Results.Ok(new DataExportResponse(
+                new ExportedAccountResponse(export.User.Id, export.User.Email.Value, export.User.DisplayName, export.User.CreatedAt),
+                export.Profile is null ? null : AthleteMapping.ToDto(export.Profile),
+                [.. export.Boxes.Select(box => new ExportedBoxResponse(
+                    box.Box.Id,
+                    box.Box.Name,
+                    box.Membership.Has(BoxPermissions.Manage),
+                    box.Membership.Has(BoxPermissions.Coach),
+                    box.Membership.IsSuspended,
+                    box.Membership.JoinedAt))],
+                [.. export.Sessions.Select(session => new SessionResponse(session.Id, session.DeviceName, session.CreatedAt, session.LastUsedAt, session.Id == context.Caller().SessionId))],
+                [.. export.Results.Select(result => ResultMapping.ToResponse(result, export.User.DisplayName))],
+                export.ExportedAt));
+        });
+
+        me.MapPost("/delete", async (DeleteAccountRequest request, HttpContext context, MyData data, CancellationToken cancellationToken) =>
+                Done(await data.ForgetMeAsync(context.Caller(), request.Password, cancellationToken)))
+            .RequireRateLimiting(CredentialsLimit);
+
         me.MapGet("/profile", async (HttpContext context, MyProfile profile, CancellationToken cancellationToken) =>
         {
             Outcome<AthleteProfile> outcome = await profile.GetAsync(context.Caller(), cancellationToken);

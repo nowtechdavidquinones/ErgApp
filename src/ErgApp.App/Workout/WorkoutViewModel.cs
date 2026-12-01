@@ -11,6 +11,7 @@ using ErgApp.App.Navigation;
 using ErgApp.App.Settings;
 using ErgApp.App.Sharing;
 using ErgApp.Application.Cloud;
+using ErgApp.Application.CompletedWorkouts;
 using ErgApp.Application.Ergs;
 using ErgApp.Application.SavedWorkouts;
 using ErgApp.Application.Workouts;
@@ -42,6 +43,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
     private readonly Dictionary<MachineType, DiscoveredErg> _chosenErgs = [];
     private readonly SortedSet<string> _reconnectingErgs = [];
     private readonly ResultSharing _sharing;
+    private readonly ICompletedWorkoutRepository _history;
 
     public WorkoutViewModel(
         IErgScanner scanner,
@@ -55,8 +57,10 @@ public sealed partial class WorkoutViewModel : ObservableObject
         WorkoutLibrary library,
         ILiveViewSettings liveViewSettings,
         ResultSharing sharing,
+        ICompletedWorkoutRepository history,
         ILogger<WorkoutViewModel> logger)
     {
+        _history = history;
         _sharing = sharing;
         _liveViewSettings = liveViewSettings;
         _library = library;
@@ -342,6 +346,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
             outcome = AppResources.WorkoutSaved;
             LogWorkoutSaved(_logger, workout.Results.Count);
             Summary.Show(workout);
+            Summary.IsPersonalBest = PersonalBests.IsNewBest(workout, await _history.ListAsync(CancellationToken.None));
         }
         catch (WorkoutPreparationException exception)
         {

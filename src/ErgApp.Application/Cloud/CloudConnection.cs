@@ -15,6 +15,9 @@ public enum CloudProblem
 
     /// <summary>The server ended the session (signed out elsewhere, password changed, account blocked).</summary>
     SessionEnded,
+
+    /// <summary>The code from the email is wrong, expired or already used.</summary>
+    InvalidCode,
     Other,
 }
 
@@ -295,7 +298,7 @@ public sealed partial class CloudConnection(
 
     public void Dispose() => _refreshing.Dispose();
 
-    private static CloudProblem ProblemOf(CloudApiException exception) => exception.Failure switch
+    internal static CloudProblem ProblemOf(CloudApiException exception) => exception.Failure switch
     {
         CloudFailure.Unreachable => CloudProblem.Unreachable,
         _ => exception.Code switch
@@ -304,6 +307,7 @@ public sealed partial class CloudConnection(
             "locked_out" => CloudProblem.LockedOut,
             "blocked" => CloudProblem.Blocked,
             "weak_password" => CloudProblem.WeakPassword,
+            "invalid_code" => CloudProblem.InvalidCode,
             null when exception.Failure == CloudFailure.Unauthorized => CloudProblem.SessionEnded,
             _ => CloudProblem.Other,
         },
