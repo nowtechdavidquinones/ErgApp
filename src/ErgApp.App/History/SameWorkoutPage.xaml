@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
+             xmlns:history="clr-namespace:ErgApp.App.History"
+             x:Class="ErgApp.App.History.SameWorkoutPage"
+             x:DataType="history:SameWorkoutViewModel"
+             Title="{Binding Title}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,28" Spacing="10">
+            <Label Text="{x:Static strings:AppResources.SameWorkoutKicker}" Style="{StaticResource Kicker}" />
+            <Label Text="{Binding Title}" Style="{StaticResource ScreenTitle}" />
+            <Label Text="{Binding Summary}" FontFamily="BarlowSemiBold" />
+            <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Attempts}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="history:AttemptRowViewModel">
+                        <Border Style="{StaticResource Card}" Padding="14,10">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsBest}" Value="True">
+                                    <Setter Property="Stroke" Value="{StaticResource ReadyGreen}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <VerticalStackLayout Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                                    <Label Grid.Column="0" Text="{Binding Date}" Style="{StaticResource Hint}" VerticalOptions="Center" />
+                                    <Label Grid.Column="1" Text="{Binding Change}" FontFamily="BarlowSemiBold" VerticalOptions="Center">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsBetter}" Value="True">
+                                                <Setter Property="TextColor" Value="{StaticResource ReadyGreen}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                    <Label Grid.Column="2" Text="{Binding Score}" Style="{StaticResource Figure}" FontSize="22" />
+                                </Grid>
+                                <ProgressBar Progress="{Binding Bar}" HeightRequest="5" ProgressColor="{StaticResource Thre3Red}">
+                                    <ProgressBar.Triggers>
+                                        <DataTrigger TargetType="ProgressBar" Binding="{Binding IsBest}" Value="True">
+                                            <Setter Property="ProgressColor" Value="{StaticResource ReadyGreen}" />
+                                        </DataTrigger>
+                                    </ProgressBar.Triggers>
+                                </ProgressBar>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+            <Label Text="{x:Static strings:AppResources.SameWorkoutHint}" Style="{StaticResource Hint}" FontSize="12" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

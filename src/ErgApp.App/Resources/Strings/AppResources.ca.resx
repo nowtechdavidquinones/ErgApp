@@ -695,4 +695,14 @@
   <data name="HistoryImportedNone" xml:space="preserve"><value>Res de nou: aquest mòbil ja té tots els teus entrenos.</value></data>
   <data name="AccountActiveBox" xml:space="preserve"><value>Box actiu</value></data>
   <data name="AccountActiveBoxHint" xml:space="preserve"><value>Inici, els WOD, els reptes i els resultats que facis des d'ara van a aquest box.</value></data>
+  <data name="HistoryAllTime" xml:space="preserve"><value>Tot</value></data>
+  <data name="HistoryWeek" xml:space="preserve"><value>Setmana</value></data>
+  <data name="HistoryMonth" xml:space="preserve"><value>Mes</value></data>
+  <data name="HistoryYear" xml:space="preserve"><value>Any</value></data>
+  <data name="HistoryFiltered" xml:space="preserve"><value>{0} de {1} entrenos</value></data>
+  <data name="HistoryMonthStats" xml:space="preserve"><value>{0} dies aquest mes · ratxa {1}</value></data>
+  <data name="SameWorkoutOpen" xml:space="preserve"><value>Totes les vegades</value></data>
+  <data name="SameWorkoutKicker" xml:space="preserve"><value>TOTES LES VEGADES QUE L'HAS FET</value></data>
+  <data name="SameWorkoutSummary" xml:space="preserve"><value>{0} vegades · millor {1}</value></data>
+  <data name="SameWorkoutHint" xml:space="preserve"><value>El mateix pla, o un amb les mateixes màquines i objectius. En verd, el teu millor; la xifra és el canvi respecte a la vegada anterior.</value></data>
 </root>

@@ -9,10 +9,12 @@ using ErgApp.App.Navigation;
 using ErgApp.App.Sharing;
 using ErgApp.App.Resources.Strings;
 using ErgApp.App.Workout;
+using ErgApp.App.Workout.Editor;
 using ErgApp.Application.Cloud;
 using ErgApp.Application.CompletedWorkouts;
 using ErgApp.Application.SavedWorkouts;
 using ErgApp.Domain.Results;
+using ErgApp.Domain.Machines;
 using ErgApp.Domain.Workouts;
 
 namespace ErgApp.App.History;
@@ -27,9 +29,52 @@ public sealed partial class HistoryViewModel(
     WorkoutLibrary library,
     BoxToday box,
     ResultSharing sharing,
-    CloudHistory cloudHistory) : ObservableObject, IHistoryActions
+    CloudHistory cloudHistory,
+    HistorySelection selection) : ObservableObject, IHistoryActions
 {
+    private readonly List<HistoryItemViewModel> _all = [];
+
     public ObservableCollection<HistoryItemViewModel> Items { get; } = [];
+
+    /// <summary>Which machine: all, row, ski or bike.</summary>
+    public IReadOnlyList<OptionViewModel> Machines { get; } = BuildOptions(
+        [() => AppResources.MyWorkoutsAll, () => AppResources.ActivityRow, () => AppResources.ActivitySki, () => AppResources.ActivityBike]);
+
+    /// <summary>Which period: the last week, month, year or everything.</summary>
+    public IReadOnlyList<OptionViewModel> Periods { get; } = BuildOptions(
+        [() => AppResources.HistoryAllTime, () => AppResources.HistoryWeek, () => AppResources.HistoryMonth, () => AppResources.HistoryYear]);
+
+    [ObservableProperty]
+    public partial string SearchText { get; set; } = string.Empty;
+
+    /// <summary>This month, day by day: which days had a workout.</summary>
+    public ObservableCollection<CalendarDayViewModel> Calendar { get; } = [];
+
+    [ObservableProperty]
+    public partial string MonthText { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string StreakText { get; private set; } = string.Empty;
+
+    partial void OnSearchTextChanged(string value) => Filter();
+
+    private static List<OptionViewModel> BuildOptions(Func<string>[] labels)
+    {
+        List<OptionViewModel> options = [];
+        foreach (Func<string> label in labels)
+        {
+            options.Add(new OptionViewModel(label, options.Count, chosen =>
+            {
+                foreach (OptionViewModel option in options)
+                {
+                    option.IsSelected = ReferenceEquals(option, chosen);
+                }
+            }));
+        }
+
+        options[0].IsSelected = true;
+        return options;
+    }
 
     [ObservableProperty]
     public partial string Status { get; private set; } = string.Empty;
@@ -43,19 +88,91 @@ public sealed partial class HistoryViewModel(
             bool signedIn = await cloud.CurrentAsync(cancellationToken) is not null;
             IsSignedIn = signedIn;
             IReadOnlyDictionary<CompletedWorkoutId, ResultUpload> sent = signedIn ? await uploads.ListAsync(cancellationToken) : new Dictionary<CompletedWorkoutId, ResultUpload>();
-            Items.Clear();
+            _all.Clear();
             foreach (CompletedWorkout workout in workouts)
             {
                 string upload = signedIn ? UploadFormat.Describe(sent.GetValueOrDefault(workout.Id)) : string.Empty;
-                Items.Add(new HistoryItemViewModel(workout, fileSystem, upload, this));
+                _all.Add(new HistoryItemViewModel(workout, fileSystem, upload, this));
             }
 
-            Status = Items.Count == 0 ? AppResources.HistoryEmpty : Items.Count == 1 ? AppResources.HistoryCountOne : Localized.Format(AppResources.HistoryCount, Items.Count);
+            ShowCalendar(workouts);
+            foreach (OptionViewModel option in Machines.Concat(Periods))
+            {
+                option.PropertyChanged -= OnOptionChanged;
+                option.PropertyChanged += OnOptionChanged;
+            }
+
+            Filter();
         }
         catch (Exception exception) when (exception is not OperationCanceledException and not OutOfMemoryException)
         {
             Status = Localized.Format(AppResources.HistoryLoadFailed, exception.Message);
         }
+    }
+
+    private void OnOptionChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(OptionViewModel.IsSelected) && sender is OptionViewModel { IsSelected: true })
+        {
+            Filter();
+        }
+    }
+
+    /// <summary>Only what matches the machine, the period and the words searched.</summary>
+    private void Filter()
+    {
+        int machine = Machines.FirstOrDefault(option => option.IsSelected)?.Value ?? 0;
+        int period = Periods.FirstOrDefault(option => option.IsSelected)?.Value ?? 0;
+        DateTimeOffset now = DateTimeOffset.Now;
+        DateTimeOffset since = period switch
+        {
+            1 => now.AddDays(-7),
+            2 => now.AddMonths(-1),
+            3 => now.AddYears(-1),
+            _ => DateTimeOffset.MinValue,
+        };
+        string words = SearchText.Trim();
+        Items.Clear();
+        foreach (HistoryItemViewModel item in _all.Where(item =>
+            item.Workout.StartedAt >= since
+            && (machine == 0 || item.Workout.Plan.RequiredMachines.Contains(machine switch { 1 => MachineType.RowErg, 2 => MachineType.SkiErg, _ => MachineType.BikeErg }))
+            && (words.Length == 0 || item.Workout.Plan.Name.Contains(words, StringComparison.CurrentCultureIgnoreCase))))
+        {
+            Items.Add(item);
+        }
+
+        Status = _all.Count == 0 ? AppResources.HistoryEmpty
+            : Items.Count == _all.Count ? (Items.Count == 1 ? AppResources.HistoryCountOne : Localized.Format(AppResources.HistoryCount, Items.Count))
+            : Localized.Format(AppResources.HistoryFiltered, Items.Count, _all.Count);
+    }
+
+    private void ShowCalendar(IReadOnlyList<CompletedWorkout> workouts)
+    {
+        DateOnly today = DateOnly.FromDateTime(DateTime.Now);
+        HashSet<DateOnly> active = [.. workouts.Select(workout => DateOnly.FromDateTime(workout.StartedAt.ToLocalTime().DateTime))];
+        DateOnly first = new(today.Year, today.Month, 1);
+        int blanks = ((int)first.DayOfWeek + 6) % 7;
+        Calendar.Clear();
+        for (int blank = 0; blank < blanks; blank++)
+        {
+            Calendar.Add(new CalendarDayViewModel(string.Empty, false, false));
+        }
+
+        for (DateOnly day = first; day.Month == today.Month; day = day.AddDays(1))
+        {
+            Calendar.Add(new CalendarDayViewModel(day.Day.ToString(System.Globalization.CultureInfo.CurrentCulture), active.Contains(day), day == today));
+        }
+
+        int thisMonth = active.Count(day => day.Year == today.Year && day.Month == today.Month);
+        int streak = HistoryInsights.Streak(active, today);
+        MonthText = first.ToString("MMMM yyyy", System.Globalization.CultureInfo.CurrentCulture).ToUpper(System.Globalization.CultureInfo.CurrentCulture);
+        StreakText = Localized.Format(AppResources.HistoryMonthStats, thisMonth, streak);
+    }
+
+    public Task OpenSameAsync(CompletedWorkout workout)
+    {
+        selection.Current = workout;
+        return navigator.GoToAsync(Routes.SameWorkout);
     }
 
     [RelayCommand]

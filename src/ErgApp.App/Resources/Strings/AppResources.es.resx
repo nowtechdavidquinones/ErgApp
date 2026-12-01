@@ -695,4 +695,14 @@
   <data name="HistoryImportedNone" xml:space="preserve"><value>Nada nuevo: este móvil ya tiene todos tus entrenos.</value></data>
   <data name="AccountActiveBox" xml:space="preserve"><value>Box activo</value></data>
   <data name="AccountActiveBoxHint" xml:space="preserve"><value>Inicio, los WOD, los retos y los resultados que hagas desde ahora van a este box.</value></data>
+  <data name="HistoryAllTime" xml:space="preserve"><value>Todo</value></data>
+  <data name="HistoryWeek" xml:space="preserve"><value>Semana</value></data>
+  <data name="HistoryMonth" xml:space="preserve"><value>Mes</value></data>
+  <data name="HistoryYear" xml:space="preserve"><value>Año</value></data>
+  <data name="HistoryFiltered" xml:space="preserve"><value>{0} de {1} entrenos</value></data>
+  <data name="HistoryMonthStats" xml:space="preserve"><value>{0} días este mes · racha {1}</value></data>
+  <data name="SameWorkoutOpen" xml:space="preserve"><value>Todas las veces</value></data>
+  <data name="SameWorkoutKicker" xml:space="preserve"><value>TODAS LAS VECES QUE LO HICISTE</value></data>
+  <data name="SameWorkoutSummary" xml:space="preserve"><value>{0} veces · mejor {1}</value></data>
+  <data name="SameWorkoutHint" xml:space="preserve"><value>El mismo plan, o uno con las mismas máquinas y objetivos. En verde, tu mejor; la cifra es el cambio respecto a la vez anterior.</value></data>
 </root>
