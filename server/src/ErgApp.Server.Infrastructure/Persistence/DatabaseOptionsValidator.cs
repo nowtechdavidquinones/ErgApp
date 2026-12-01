@@ -18,6 +18,11 @@ internal sealed class DatabaseOptionsValidator : IValidateOptions<DatabaseOption
             failures.Add($"{DatabaseOptions.Section}:{nameof(DatabaseOptions.ConnectionString)} is missing; set it in the environment (Database__ConnectionString) or a secret store.");
         }
 
+        if (!string.IsNullOrWhiteSpace(options.PasswordFile) && !File.Exists(options.PasswordFile))
+        {
+            failures.Add($"{DatabaseOptions.Section}:{nameof(DatabaseOptions.PasswordFile)} does not exist.");
+        }
+
         return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
     }
 }

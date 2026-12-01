@@ -16,6 +16,12 @@ public sealed class TokenOptions
     public TimeSpan AccessTokenLifetime { get; set; } = TimeSpan.FromMinutes(10);
 
     public IList<SigningKeyOptions> SigningKeys { get; } = [];
+
+    /// <summary>
+    /// Without <see cref="SigningKeys"/>, a folder only the server can read (a Docker volume) where it keeps its own key:
+    /// made on the first start, reused on every other. Nobody has to create or paste a key.
+    /// </summary>
+    public string? KeyDirectory { get; set; }
 }
 
 public sealed class SigningKeyOptions
