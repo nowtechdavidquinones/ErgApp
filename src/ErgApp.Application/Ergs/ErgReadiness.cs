@@ -14,4 +14,10 @@ public enum ErgReadiness
 
     /// <summary>The monitor dropped the piece; the athlete must stop so it can be programmed again.</summary>
     StopToReprogram,
+
+    /// <summary>
+    /// The monitor would not take the piece again: it is on a screen of its own (calibration, a menu). Nothing is sent
+    /// to it until the athlete has finished there and moved the machine; then it is programmed once it stops.
+    /// </summary>
+    FinishOnMonitor,
 }

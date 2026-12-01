@@ -695,9 +695,22 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         try
         {
             ForgetReadiness(ErgReadiness.StopToReprogram);
+            bool tried = false;
             while (HasSegmentInProgress())
             {
+                if (tried)
+                {
+                    // The monitor did not take it: it is probably on a screen of its own, such as the calibration.
+                    // Every command would interrupt that screen, so nothing is sent until the athlete is done there
+                    // and moves the machine again; then it is programmed once the machine stops.
+                    ForgetReadiness(ErgReadiness.FinishOnMonitor);
+                    LogWaitingForMonitor(_logger, SerialNumber);
+                    await WaitForStatusAsync(status => status.RowingState != Pm5RowingState.Inactive, Timeout.InfiniteTimeSpan, lifetime);
+                    ForgetReadiness(ErgReadiness.StopToReprogram);
+                }
+
                 await WaitForStatusAsync(status => status.RowingState == Pm5RowingState.Inactive, Timeout.InfiniteTimeSpan, lifetime);
+                tried = true;
                 (Pm5SegmentProgram Program, IReadOnlyList<ErgInterval> Segments)? programmed;
                 lock (_messagesLock)
                 {
@@ -1010,6 +1023,9 @@ public sealed partial class Pm5ErgConnection : IErgConnection
 
     [LoggerMessage(Level = LogLevel.Information, Message = "PM5 {SerialNumber} closed {Count} interval(s); {Remaining} still to go.")]
     private static partial void LogIntervalsClosed(ILogger logger, string serialNumber, int count, int remaining);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "PM5 {SerialNumber} did not take the workout again; waiting, without sending anything, until the athlete moves it.")]
+    private static partial void LogWaitingForMonitor(ILogger logger, string serialNumber);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "PM5 {SerialNumber} dropped the programmed workout (now {WorkoutType}); it will be programmed again once the flywheel stops.")]
     private static partial void LogWorkoutDropped(ILogger logger, string serialNumber, Pm5WorkoutType workoutType);

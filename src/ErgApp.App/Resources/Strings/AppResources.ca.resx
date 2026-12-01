@@ -199,6 +199,7 @@
   <data name="ReadyWait" xml:space="preserve"><value>Espera… preparant la {0}</value></data>
   <data name="ReadyGo" xml:space="preserve"><value>Ja! Comença a la {0}</value></data>
   <data name="ReadyStop" xml:space="preserve"><value>Atura la {0}: ha perdut l'entrenament i es torna a programar</value></data>
+  <data name="ReadyFinishOnMonitor" xml:space="preserve"><value>El monitor de la {0} és en una pantalla seva. Acaba el que demana (calibrar, per exemple), mou-la i atura-la: es torna a programar</value></data>
   <data name="WorkoutOver" xml:space="preserve"><value>Entrenament acabat!</value></data>
   <data name="ScoringIntervals" xml:space="preserve"><value>Intervals</value></data>
   <data name="RestPlaceholder" xml:space="preserve"><value>Descans després, m:ss (opcional)</value></data>
@@ -235,6 +236,9 @@
   <data name="SplitOnlyOnItsOwn" xml:space="preserve"><value>Els splits només valen en un entrenament d'un únic tram.</value></data>
   <data name="TargetRatePlaceholder" xml:space="preserve"><value>Cadència objectiu (opcional)</value></data>
   <data name="SplitPlaceholder" xml:space="preserve"><value>Split (opcional)</value></data>
+  <data name="SplitPlaceholderMeters" xml:space="preserve"><value>Split en metres (opcional)</value></data>
+  <data name="SplitPlaceholderTime" xml:space="preserve"><value>Split en m:ss (opcional)</value></data>
+  <data name="SplitPlaceholderCalories" xml:space="preserve"><value>Split en calories (opcional)</value></data>
   <data name="NotesPlaceholder" xml:space="preserve"><value>Nota del coach (opcional, surt en començar)</value></data>
   <data name="ProblemNotes" xml:space="preserve"><value>Una nota té com a molt {0} caràcters.</value></data>
   <data name="BatteryTitle" xml:space="preserve"><value>Bateria</value></data>

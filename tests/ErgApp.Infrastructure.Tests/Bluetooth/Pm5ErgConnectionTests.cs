@@ -252,6 +252,30 @@ public sealed partial class Pm5ErgConnectionTests
     }
 
     [Fact]
+    public async Task WhenThePm5WillNotTakeItAgain_SendsNothingMoreUntilTheAthleteMovesTheMachine()
+    {
+        // As in a BikeErg asking to calibrate: the monitor drops the piece and sits on its own screen.
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+        Notify(_generalStatus, Pm5Payloads.GeneralStatus(elapsedHundredths: 0, distanceTenths: 0, workoutState: (byte)Pm5WorkoutState.WaitToBegin, workoutType: (byte)Pm5WorkoutType.JustRowSplits, rowingState: 0));
+        ThePm5TakesEveryProgramAs(Pm5WorkoutType.FixedDistanceSplits);
+        await connection.ProgramSegmentAsync(new DistanceTarget(Distance.FromMeters(500)), CancellationToken.None);
+        _control.WriteAsync(Arg.Any<byte[]>(), Arg.Any<CancellationToken>()).Returns(0);
+
+        Notify(_generalStatus, Pm5Payloads.GeneralStatus(elapsedHundredths: 54, distanceTenths: 13, workoutState: (byte)Pm5WorkoutState.WaitToBegin, workoutType: (byte)Pm5WorkoutType.JustRowSplits, rowingState: 1));
+        Notify(_generalStatus, Pm5Payloads.GeneralStatus(elapsedHundredths: 0, distanceTenths: 0, workoutState: (byte)Pm5WorkoutState.WaitToBegin, workoutType: (byte)Pm5WorkoutType.JustRowNoSplits, rowingState: 0));
+        await WaitForReadinessAsync(connection, ErgReadiness.FinishOnMonitor);
+        _control.ClearReceivedCalls();
+        await Task.Delay(1500);
+        Assert.Empty(Pm5Writes.To(_control));
+
+        ThePm5TakesEveryProgramAs(Pm5WorkoutType.FixedDistanceSplits);
+        Notify(_generalStatus, Pm5Payloads.GeneralStatus(elapsedHundredths: 20, distanceTenths: 5, workoutState: (byte)Pm5WorkoutState.WaitToBegin, workoutType: (byte)Pm5WorkoutType.JustRowSplits, rowingState: 1));
+        await WaitForReadinessAsync(connection, ErgReadiness.StopToReprogram);
+        Notify(_generalStatus, Pm5Payloads.GeneralStatus(elapsedHundredths: 0, distanceTenths: 0, workoutState: (byte)Pm5WorkoutState.WaitToBegin, workoutType: (byte)Pm5WorkoutType.JustRowNoSplits, rowingState: 0));
+        await WaitForReadinessAsync(connection, ErgReadiness.Ready);
+    }
+
+    [Fact]
     public async Task WhenOurOwnTerminateLeavesJustRow_DoesNotTakeItForADroppedWorkout()
     {
         await using Pm5ErgConnection connection = await StartConnectionAsync();

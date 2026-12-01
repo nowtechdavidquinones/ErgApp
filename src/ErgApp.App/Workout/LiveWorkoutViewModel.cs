@@ -276,12 +276,13 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         CanPressStart = IsWaitingToStart && (readiness == ErgReadiness.Ready || _current?.Segment.IsManual == true);
         IsWaitingForMachine = readiness == ErgReadiness.Preparing && !IsResting;
         IsMachineReady = readiness == ErgReadiness.Ready && !_hasMovedThisSegment && !IsResting && !startsWithCountdown;
-        MustStopMachine = readiness == ErgReadiness.StopToReprogram;
+        MustStopMachine = readiness is ErgReadiness.StopToReprogram or ErgReadiness.FinishOnMonitor;
         ReadinessText = readiness switch
         {
             ErgReadiness.Preparing => Localized.Format(AppResources.ReadyWait, machineName),
             ErgReadiness.Ready when !_hasMovedThisSegment => Localized.Format(AppResources.ReadyGo, machineName),
             ErgReadiness.StopToReprogram => Localized.Format(AppResources.ReadyStop, machineName),
+            ErgReadiness.FinishOnMonitor => Localized.Format(AppResources.ReadyFinishOnMonitor, machineName),
             _ => string.Empty,
         };
     }

@@ -199,6 +199,7 @@
   <data name="ReadyWait" xml:space="preserve"><value>Wait… getting the {0} ready</value></data>
   <data name="ReadyGo" xml:space="preserve"><value>Go! Start on the {0}</value></data>
   <data name="ReadyStop" xml:space="preserve"><value>Stop the {0}: it lost the workout and is being programmed again</value></data>
+  <data name="ReadyFinishOnMonitor" xml:space="preserve"><value>The {0}'s monitor is busy with its own screen. Finish what it asks (calibrate, for example), then move it and stop: it will be programmed again</value></data>
   <data name="WorkoutOver" xml:space="preserve"><value>Workout over!</value></data>
   <data name="ScoringIntervals" xml:space="preserve"><value>Intervals</value></data>
   <data name="RestPlaceholder" xml:space="preserve"><value>Rest after it, m:ss (optional)</value></data>
@@ -235,6 +236,9 @@
   <data name="SplitOnlyOnItsOwn" xml:space="preserve"><value>Splits only work in a workout made of a single segment.</value></data>
   <data name="TargetRatePlaceholder" xml:space="preserve"><value>Target cadence (optional)</value></data>
   <data name="SplitPlaceholder" xml:space="preserve"><value>Split (optional)</value></data>
+  <data name="SplitPlaceholderMeters" xml:space="preserve"><value>Split in meters (optional)</value></data>
+  <data name="SplitPlaceholderTime" xml:space="preserve"><value>Split as m:ss (optional)</value></data>
+  <data name="SplitPlaceholderCalories" xml:space="preserve"><value>Split in calories (optional)</value></data>
   <data name="NotesPlaceholder" xml:space="preserve"><value>Coach's note (optional, shown when it starts)</value></data>
   <data name="ProblemNotes" xml:space="preserve"><value>A note has at most {0} characters.</value></data>
   <data name="BatteryTitle" xml:space="preserve"><value>Battery</value></data>
