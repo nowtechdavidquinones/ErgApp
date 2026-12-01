@@ -133,6 +133,14 @@ public sealed partial class WorkoutViewModel : ObservableObject
         Wod = new WodLink(wod.Id, wod.BoxId, wod.Title);
     }
 
+    /// <summary>An old workout done again as it was, straight to the machines, as the athlete's own.</summary>
+    public void Repeat(WorkoutPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        Editor.Load(plan);
+        Show(plan.Name);
+    }
+
     /// <summary>A blank workout in the editor.</summary>
     public void NewWorkout()
     {

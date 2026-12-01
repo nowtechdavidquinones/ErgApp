@@ -425,4 +425,8 @@
   <data name="HomeWodsOffline" xml:space="preserve"><value>Pas de réseau : ce sont les derniers reçus. Ce que tu fais compte s'il est ouvert.</value></data>
   <data name="HomeWodsOfflineNone" xml:space="preserve"><value>Pas de réseau, et rien d'ouvert gardé sur le téléphone.</value></data>
   <data name="UploadNotForWod" xml:space="preserve"><value>☁ Envoyé · n'a pas compté pour le WOD : {0}</value></data>
+  <data name="HistoryForWod" xml:space="preserve"><value>WOD · {0}</value></data>
+  <data name="HistoryRepeat" xml:space="preserve"><value>Refaire</value></data>
+  <data name="HistorySaveAsMine" xml:space="preserve"><value>Garder comme ma séance</value></data>
+  <data name="HistorySavedAsMine" xml:space="preserve"><value>« {0} » enregistrée dans Mes séances.</value></data>
 </root>

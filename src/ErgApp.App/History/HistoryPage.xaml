@@ -30,6 +30,7 @@
                             <Label Text="{Binding Summary.Headline}" Style="{StaticResource Figure}" FontSize="40" />
                             <Label Text="{Binding Machines}" FontFamily="BarlowCondensedExtraBold" FontSize="16" />
                             <Label Text="{x:Static strings:AppResources.ManualResultBadge}" Style="{StaticResource Kicker}" IsVisible="{Binding IsManualEntry}" />
+                            <Label Text="{Binding WodTitle}" Style="{StaticResource Kicker}" IsVisible="{Binding IsForWod}" />
                             <Label Text="{Binding Summary.Detail}" Style="{StaticResource Hint}" />
                             <Label Text="{Binding UploadText}" Style="{StaticResource Hint}" FontSize="13" IsVisible="{Binding HasUploadText}" />
                             <VerticalStackLayout Spacing="4" IsVisible="{Binding IsExpanded}" Margin="0,8,0,0">
@@ -43,6 +44,10 @@
                                     </BindableLayout.ItemTemplate>
                                 </VerticalStackLayout>
                                 <workout:SegmentResultsView BindingContext="{Binding Summary}" Margin="0,8,0,0" />
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,8,0,0" IsVisible="{Binding HasActions}">
+                                    <Button Grid.Column="0" Text="{x:Static strings:AppResources.HistoryRepeat}" Style="{StaticResource SecondaryButton}" Command="{Binding RepeatCommand}" />
+                                    <Button Grid.Column="1" Text="{x:Static strings:AppResources.HistorySaveAsMine}" Style="{StaticResource SecondaryButton}" Command="{Binding SaveAsMineCommand}" />
+                                </Grid>
                             </VerticalStackLayout>
                         </VerticalStackLayout>
                     </Border>
