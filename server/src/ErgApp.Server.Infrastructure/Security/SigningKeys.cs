@@ -36,11 +36,18 @@ public sealed partial class SigningKeys : IDisposable
             keys.Add(Key(algorithm, configured.KeyId));
         }
 
+        if (keys.Count == 0 && !string.IsNullOrWhiteSpace(options.Value.KeyDirectory))
+        {
+            ECDsa own = KeptKey(options.Value.KeyDirectory, logger);
+            _algorithms.Add(own);
+            keys.Add(Key(own, KeptKeyId));
+        }
+
         if (keys.Count == 0)
         {
             if (!allowTemporaryKey)
             {
-                throw new InvalidOperationException($"No token signing key: set {TokenOptions.Section}:SigningKeys in a secret store or the environment.");
+                throw new InvalidOperationException($"No token signing key: set {TokenOptions.Section}:SigningKeys in a secret store or the environment, or {TokenOptions.Section}:KeyDirectory for the server to keep its own.");
             }
 
             ECDsa temporary = ECDsa.Create(ECCurve.NamedCurves.nistP256);
@@ -52,6 +59,10 @@ public sealed partial class SigningKeys : IDisposable
         ValidationKeys = keys;
         Signing = new SigningCredentials(keys[0], SecurityAlgorithms.EcdsaSha256);
     }
+
+    internal const string KeptKeyFile = "token-key.pem";
+
+    private const string KeptKeyId = "kept-1";
 
     public SigningCredentials Signing { get; }
 
@@ -67,6 +78,33 @@ public sealed partial class SigningKeys : IDisposable
         CryptoProviderFactory = new CryptoProviderFactory { CacheSignatureProviders = false },
     };
 
+    /// <summary>The server's own key in its folder, made the first time with access for the server's user only.</summary>
+    private static ECDsa KeptKey(string directory, ILogger logger)
+    {
+        string path = Path.Combine(directory, KeptKeyFile);
+        ECDsa algorithm = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        if (File.Exists(path))
+        {
+            algorithm.ImportFromPem(File.ReadAllText(path));
+            return algorithm.KeySize == 256 ? algorithm : throw new InvalidOperationException($"{path} must hold an ECDSA P-256 key.");
+        }
+
+        Directory.CreateDirectory(directory);
+        FileStreamOptions create = new() { Mode = FileMode.CreateNew, Access = FileAccess.Write, Share = FileShare.None };
+        if (!OperatingSystem.IsWindows())
+        {
+            create.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        }
+
+        using (StreamWriter writer = new(path, create))
+        {
+            writer.Write(algorithm.ExportECPrivateKeyPem());
+        }
+
+        LogKeyCreated(logger, path);
+        return algorithm;
+    }
+
     public void Dispose()
     {
         foreach (ECDsa algorithm in _algorithms)
@@ -74,6 +112,9 @@ public sealed partial class SigningKeys : IDisposable
             algorithm.Dispose();
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Created the server's own token signing key in {Path}; it is reused from now on.")]
+    private static partial void LogKeyCreated(ILogger logger, string path);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "No token signing key configured: using a temporary one. Tokens stop working when the server restarts. Development only.")]
     private static partial void LogTemporaryKey(ILogger logger);

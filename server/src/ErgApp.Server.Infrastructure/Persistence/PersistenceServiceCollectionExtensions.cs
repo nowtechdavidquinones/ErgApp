@@ -29,7 +29,7 @@ public static class PersistenceServiceCollectionExtensions
         services.AddDbContext<ErgAppDbContext>((provider, builder) =>
         {
             DatabaseOptions options = provider.GetRequiredService<IOptions<DatabaseOptions>>().Value;
-            UseProvider(builder, options.Provider!.Value, options.ConnectionString!);
+            UseProvider(builder, options.Provider!.Value, options.EffectiveConnectionString());
         });
 
         services.AddHealthChecks()
