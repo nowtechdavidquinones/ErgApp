@@ -126,6 +126,12 @@
   <data name="DetailCutSegment" xml:space="preserve"><value>+ {0} du segment coupé · {1}</value></data>
   <data name="CutSuffix" xml:space="preserve"><value> (coupé)</value></data>
   <data name="ResultLine" xml:space="preserve"><value>{0} : {1} m en {2} · {3} · {4} cpm · {5} W</value></data>
+  <data name="ResultFigures" xml:space="preserve"><value>{0} m en {1} · {2} · {3} cpm · {4} W</value></data>
+  <data name="SplitsTitle" xml:space="preserve"><value>Fractions</value></data>
+  <data name="SplitTime" xml:space="preserve"><value>Temps</value></data>
+  <data name="SplitPace" xml:space="preserve"><value>Allure</value></data>
+  <data name="SplitRate" xml:space="preserve"><value>cpm</value></data>
+  <data name="SplitHeartRate" xml:space="preserve"><value>FC</value></data>
   <data name="HistoryTitle" xml:space="preserve"><value>Historique</value></data>
   <data name="HistoryEmpty" xml:space="preserve"><value>Aucune séance enregistrée pour l'instant. Quand tu en finis une, elle apparaîtra ici.</value></data>
   <data name="HistoryCountOne" xml:space="preserve"><value>1 séance enregistrée.</value></data>

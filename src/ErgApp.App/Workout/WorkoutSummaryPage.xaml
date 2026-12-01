@@ -28,14 +28,7 @@
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>
-                        <Label Text="{x:Static strings:AppResources.SegmentsTitle}" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
-                        <VerticalStackLayout Spacing="4" BindableLayout.ItemsSource="{Binding Summary.Segments}">
-                            <BindableLayout.ItemTemplate>
-                                <DataTemplate x:DataType="x:String">
-                                    <Label Text="{Binding .}" Style="{StaticResource Hint}" />
-                                </DataTemplate>
-                            </BindableLayout.ItemTemplate>
-                        </VerticalStackLayout>
+                        <workout:SegmentResultsView BindingContext="{Binding Summary}" Margin="0,8,0,0" />
                     </VerticalStackLayout>
                 </Border>
 

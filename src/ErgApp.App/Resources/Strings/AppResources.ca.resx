@@ -126,6 +126,12 @@
   <data name="DetailCutSegment" xml:space="preserve"><value>+ {0} del tram tallat · {1}</value></data>
   <data name="CutSuffix" xml:space="preserve"><value> (tallat)</value></data>
   <data name="ResultLine" xml:space="preserve"><value>{0}: {1} m en {2} · {3} · {4} spm · {5} W</value></data>
+  <data name="ResultFigures" xml:space="preserve"><value>{0} m en {1} · {2} · {3} spm · {4} W</value></data>
+  <data name="SplitsTitle" xml:space="preserve"><value>Parcials</value></data>
+  <data name="SplitTime" xml:space="preserve"><value>Temps</value></data>
+  <data name="SplitPace" xml:space="preserve"><value>Ritme</value></data>
+  <data name="SplitRate" xml:space="preserve"><value>spm</value></data>
+  <data name="SplitHeartRate" xml:space="preserve"><value>FC</value></data>
   <data name="HistoryTitle" xml:space="preserve"><value>Historial</value></data>
   <data name="HistoryEmpty" xml:space="preserve"><value>Encara no hi ha entrenaments desats. Quan n'acabis un, apareixerà aquí.</value></data>
   <data name="HistoryCountOne" xml:space="preserve"><value>1 entrenament desat.</value></data>

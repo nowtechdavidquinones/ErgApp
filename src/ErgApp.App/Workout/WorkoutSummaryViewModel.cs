@@ -30,7 +30,7 @@ public sealed partial class WorkoutSummaryViewModel : ObservableObject
 
     public ObservableCollection<string> Machines { get; } = [];
 
-    public ObservableCollection<string> Segments { get; } = [];
+    public ObservableCollection<SegmentResultRow> Segments { get; } = [];
 
     public void Show(CompletedWorkout workout)
     {
@@ -66,7 +66,7 @@ public sealed partial class WorkoutSummaryViewModel : ObservableObject
         Segments.Clear();
         foreach (SegmentResult result in workout.Results)
         {
-            Segments.Add(WorkoutFormat.Result(result));
+            Segments.Add(SegmentResultRow.For(result));
         }
 
         HasResult = true;
