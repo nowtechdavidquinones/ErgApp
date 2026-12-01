@@ -693,4 +693,6 @@
   <data name="HistoryImporting" xml:space="preserve"><value>Portant els teus entrenos del servidor…</value></data>
   <data name="HistoryImported" xml:space="preserve"><value>{0} entrenos portats del núvol.</value></data>
   <data name="HistoryImportedNone" xml:space="preserve"><value>Res de nou: aquest mòbil ja té tots els teus entrenos.</value></data>
+  <data name="AccountActiveBox" xml:space="preserve"><value>Box actiu</value></data>
+  <data name="AccountActiveBoxHint" xml:space="preserve"><value>Inici, els WOD, els reptes i els resultats que facis des d'ara van a aquest box.</value></data>
 </root>

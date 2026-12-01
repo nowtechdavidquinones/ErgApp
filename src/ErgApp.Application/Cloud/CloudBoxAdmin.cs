@@ -83,7 +83,9 @@ public sealed class BoxAdmin(CloudConnection cloud, ICloudBoxAdmin api)
     public async Task<CloudBox?> MyBoxAsync(CancellationToken cancellationToken)
     {
         CloudSession? session = await cloud.ReadySessionAsync(cancellationToken);
-        return session?.Account?.Boxes.FirstOrDefault(box => !box.IsSuspended && (box.IsCoach || box.CanManage));
+        return session?.ActiveBox is { } active && (active.IsCoach || active.CanManage)
+            ? active
+            : session?.Account?.Boxes.FirstOrDefault(box => !box.IsSuspended && (box.IsCoach || box.CanManage));
     }
 
     /// <summary>The signed-in account: a coach never reviews their own result, and the lists mark it.</summary>

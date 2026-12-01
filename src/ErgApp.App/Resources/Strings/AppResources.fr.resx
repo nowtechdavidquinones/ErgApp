@@ -693,4 +693,6 @@
   <data name="HistoryImporting" xml:space="preserve"><value>Récupération de tes entraînements…</value></data>
   <data name="HistoryImported" xml:space="preserve"><value>{0} entraînements récupérés du cloud.</value></data>
   <data name="HistoryImportedNone" xml:space="preserve"><value>Rien de nouveau : ce téléphone a déjà tous tes entraînements.</value></data>
+  <data name="AccountActiveBox" xml:space="preserve"><value>Box active</value></data>
+  <data name="AccountActiveBoxHint" xml:space="preserve"><value>L'accueil, les WOD, les défis et les résultats à venir vont à cette box.</value></data>
 </root>

@@ -76,7 +76,7 @@ public sealed partial class ResultSync(
             return Report(all, uploads, CloudProblem.NotSignedIn);
         }
 
-        Guid? box = session.Account!.Boxes.FirstOrDefault(candidate => !candidate.IsSuspended)?.BoxId;
+        Guid? box = session.ActiveBox?.BoxId;
         DateTimeOffset now = timeProvider.GetUtcNow();
         bool changed = false;
         CloudProblem stopped = CloudProblem.None;

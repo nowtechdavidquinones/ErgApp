@@ -78,6 +78,25 @@
                     <Button Text="{x:Static strings:AppResources.AdminOpen}" Style="{StaticResource ActionButton}" Command="{Binding RunBoxCommand}" IsVisible="{Binding CanRunBox}" Margin="0,8,0,0" />
                     <Button Text="{x:Static strings:AppResources.PlatformTitle}" Style="{StaticResource SecondaryButton}" Command="{Binding RunPlatformCommand}" IsVisible="{Binding CanRunPlatform}" />
                     <Button Text="{x:Static strings:AppResources.SecurityTitle}" Style="{StaticResource SecondaryButton}" Command="{Binding OpenSecurityCommand}" />
+                    <VerticalStackLayout Spacing="6" IsVisible="{Binding HasBoxChoice}" Margin="0,6,0,0">
+                        <Label Text="{x:Static strings:AppResources.AccountActiveBox}" Style="{StaticResource Hint}" />
+                        <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding BoxChoices}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="editor:OptionViewModel">
+                                    <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
+                                        <Button.Triggers>
+                                            <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+                                                <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                                <Setter Property="TextColor" Value="{StaticResource White}" />
+                                            </DataTrigger>
+                                        </Button.Triggers>
+                                    </Button>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </FlexLayout>
+                        <Label Text="{x:Static strings:AppResources.AccountActiveBoxHint}" Style="{StaticResource Hint}" FontSize="12" />
+                    </VerticalStackLayout>
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,12,0,0">
                         <Button Grid.Column="0" Text="{x:Static strings:AppResources.AccountRefresh}" Style="{StaticResource SecondaryButton}" Command="{Binding RefreshCommand}" />
                         <Button Grid.Column="1" Text="{x:Static strings:AppResources.AccountSignOut}" Style="{StaticResource SecondaryButton}" Command="{Binding SignOutCommand}" />

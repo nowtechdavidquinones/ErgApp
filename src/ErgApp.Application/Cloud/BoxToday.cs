@@ -29,7 +29,7 @@ public sealed partial class BoxToday(
     public async Task<WodsToday> LoadAsync(CancellationToken cancellationToken)
     {
         CloudSession? session = await cloud.ReadySessionAsync(cancellationToken);
-        CloudBox? box = session?.Account?.Boxes.FirstOrDefault(candidate => !candidate.IsSuspended);
+        CloudBox? box = session?.ActiveBox;
         if (box is null)
         {
             return session is null ? WodsToday.None : new WodsToday(null, null, [], false, CloudProblem.None);

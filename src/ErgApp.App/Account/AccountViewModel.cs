@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 
 using ErgApp.App.Navigation;
 using ErgApp.App.Resources.Strings;
+using ErgApp.App.Workout.Editor;
 using ErgApp.Application.Cloud;
 
 namespace ErgApp.App.Account;
@@ -106,6 +107,14 @@ public sealed partial class AccountViewModel : ObservableObject
     public partial string ServerName { get; private set; }
 
     public ObservableCollection<string> Boxes { get; } = [];
+
+    /// <summary>With more than one box: which one Home, the WODs, the challenges and the results go to.</summary>
+    public ObservableCollection<OptionViewModel> BoxChoices { get; } = [];
+
+    [ObservableProperty]
+    public partial bool HasBoxChoice { get; private set; }
+
+    private readonly List<Guid> _choosableBoxes = [];
 
     /// <summary>The account coaches or manages a box: the way in to running it. The server still checks every action.</summary>
     [ObservableProperty]
@@ -388,6 +397,18 @@ public sealed partial class AccountViewModel : ObservableObject
         ServerName = session.Server.Host;
         DisplayName = session.Account?.DisplayName ?? string.Empty;
         AccountEmail = session.Account?.Email ?? string.Empty;
+        BoxChoices.Clear();
+        _choosableBoxes.Clear();
+        CloudBox? active = session.ActiveBox;
+        foreach (CloudBox box in (session.Account?.Boxes ?? []).Where(box => !box.IsSuspended))
+        {
+            int index = _choosableBoxes.Count;
+            _choosableBoxes.Add(box.BoxId);
+            OptionViewModel choice = new(() => box.Name, index, ChooseBox) { IsSelected = box.BoxId == active?.BoxId };
+            BoxChoices.Add(choice);
+        }
+
+        HasBoxChoice = BoxChoices.Count > 1;
         foreach (CloudBox box in session.Account?.Boxes ?? [])
         {
             string role = box.CanManage ? AppResources.AccountRoleManager : box.IsCoach ? AppResources.AccountRoleCoach : AppResources.AccountRoleAthlete;
@@ -467,6 +488,29 @@ public sealed partial class AccountViewModel : ObservableObject
 
     private void ShowUploads(SyncReport report)
         => UploadsText = Localized.Format(AppResources.AccountUploads, report.Uploaded, report.Pending, report.Rejected);
+
+    private void ChooseBox(OptionViewModel option)
+    {
+        foreach (OptionViewModel other in BoxChoices)
+        {
+            other.IsSelected = ReferenceEquals(other, option);
+        }
+
+        _ = ChooseBoxAsync(_choosableBoxes[option.Value]);
+    }
+
+    private async Task ChooseBoxAsync(Guid boxId)
+    {
+        try
+        {
+            await _connection.ChooseBoxAsync(boxId, CancellationToken.None);
+            _uploads.Kick();
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            Problem = AppResources.AccountProblemOther;
+        }
+    }
 
     private static string Describe(CloudProblem problem) => problem switch
     {
