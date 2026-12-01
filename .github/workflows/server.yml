@@ -87,6 +87,8 @@ jobs:
             -e "Database__ConnectionString=Host=database;Database=ergapp;Username=ergapp;Password=ci-password" \
             -e Tokens__SigningKeys__0__KeyId=ci -e "Tokens__SigningKeys__0__PrivateKeyPem=$(cat token-key.pem)" \
             -e BreachedPasswords__Enabled=false \
+            -e "Bootstrap__Box__Name=Box de prueba" -e Bootstrap__Box__Admin__Email=admin@box.test -e Bootstrap__Box__Admin__Name=Admin \
+            -e Bootstrap__Box__Admin__Password=contrasena-de-arranque -e Bootstrap__PlatformAdmin__Email=admin@box.test \
             ergapp-server:${{ github.sha }}
           for attempt in $(seq 1 60); do
             curl -fsS http://localhost:8080/health/ready && break
@@ -94,7 +96,13 @@ jobs:
           done
           curl -fsS http://localhost:8080/health/ready
 
-      - name: Create a box from the console and sign in with its temporary password
+      - name: The configured first box and platform admin exist and can sign in
+        run: |
+          answer=$(curl -fsS -X POST http://localhost:8080/v1/auth/sign-in -H 'Content-Type: application/json' \
+            -d '{"email":"admin@box.test","password":"contrasena-de-arranque","device":"ci"}')
+          echo "$answer" | grep -q '"mustChangePassword":true'
+
+      - name: Create another box from the console and sign in with its temporary password
         run: |
           output=$(docker exec server dotnet ErgApp.Server.Api.dll create-box "Box CI" admin@ci.test "Admin CI")
           echo "$output" | grep "created"

@@ -17,8 +17,10 @@ no depende de nada del móvil; lo que comparten (los contratos de la API, v1) va
 
 ## Seguridad de las cuentas
 
-- Contraseñas con **Argon2id**, de 10 a 128 caracteres y comprobadas contra filtraciones (Have I Been Pwned por
-  k-anonimato: solo salen 5 caracteres del hash).
+- Contraseñas con **Argon2id**, de 10 a 128 caracteres por defecto (`Accounts:PasswordMinimumLength` y
+  `PasswordMaximumLength`; el mínimo nunca puede bajar de 8, el suelo de OWASP y NIST, o el servidor no arranca) y
+  comprobadas contra filtraciones (Have I Been Pwned por k-anonimato: solo salen 5 caracteres del hash;
+  `BreachedPasswords:Enabled`).
 - **Token de acceso** JWT firmado con ES256, **10 minutos**, con solo `sub`, `sid` y `stamp` (más `iss`, `aud`, `iat`,
   `exp`). Ni roles ni datos personales: el rol en cada box se mira en la base de datos en cada petición.
 - **Refresco** aleatorio, de un solo uso, guardado como hash. Si vuelve uno ya usado, se cierra la sesión entera.
@@ -53,16 +55,41 @@ vieja. En desarrollo, sin clave, se usa una temporal.
 Sin conexión o sin clave, el servidor no arranca y dice qué falta. Al arrancar aplica las migraciones pendientes
 (`Database__ApplyMigrationsOnStartup`).
 
-## Primer box
+## Puesta en marcha: primer box y admin de plataforma
 
-No hay endpoint para crear boxes: se hace desde la consola del servidor, por quien lo administra.
+Al arrancar, el servidor crea lo que diga **la configuración de esa instalación** y nada más. No hay cuentas ni
+contraseñas de serie iguales en todas las instalaciones, porque serían una puerta trasera.
+
+| Clave | Qué crea |
+|---|---|
+| `Bootstrap:Box:Name` + `Bootstrap:Box:Admin:Email` / `Name` | El primer box con su admin, solo si la base de datos aún no tiene ningún box |
+| `Bootstrap:PlatformAdmin:Email` / `Name` | El admin de plataforma (puede ser el mismo correo); si la cuenta ya existe, solo le da el rol |
+| `...:Password` o mejor `...:PasswordFile` | Su contraseña; sin ninguna se genera una temporal |
+
+Las cuentas creadas así **tienen que cambiar la contraseña al entrar la primera vez**. Una contraseña generada nunca va
+al registro: sale una sola vez por la consola de quien arranca el servidor (`docker compose logs server`,
+`journalctl -u ergapp-server` o la terminal). Volver a arrancar no cambia nada.
+
+La misma clave sirve en cualquier forma de arrancar:
+
+| Dónde | Cómo |
+|---|---|
+| Docker / Compose | `Bootstrap__Box__Name=Box de prueba` (variables en `.env`, ver `.env.example`) |
+| Servicio de Linux | Las mismas variables en `/etc/ergapp-server.env` (ver `deploy/ergapp-server.service`) |
+| Línea de comandos | `dotnet ErgApp.Server.Api.dll --Bootstrap:Box:Name="Box de prueba" --Bootstrap:Box:Admin:Email=…` |
+| Servicio de Windows / IIS | Variables de entorno del servicio o `appsettings.Production.json` junto al ejecutable |
+
+Más boxes después, solo desde la consola del servidor (no hay endpoint):
 
 ```bash
-dotnet ErgApp.Server.Api.dll create-box "Box Thre3ways" admin@correo.com "Nombre del admin"
+dotnet ErgApp.Server.Api.dll create-box "Otro box" admin@correo.com "Nombre del admin"
 ```
 
-Muestra una contraseña temporal una sola vez; el admin la cambia al entrar por primera vez y desde la app da de alta
-a los demás.
+## Admin de plataforma
+
+Cuida la seguridad de todas las cuentas y no ve nada de ningún box. Puede buscar una cuenta por su correo,
+bloquearla, desbloquearla y cerrar todas sus sesiones, siempre con un motivo que queda en la auditoría. No puede
+bloquearse a sí mismo ni a otro admin de plataforma. Para cualquier otro usuario estas rutas no existen (404).
 
 ## Endpoints (v1)
 
@@ -77,7 +104,14 @@ a los demás.
 | `POST` | `/v1/auth/sessions/revoke-all` | Cerrar todas (pide la contraseña) |
 | `GET` | `/v1/me` | Mi cuenta y mis boxes con mi rol |
 | `PUT` | `/v1/me/password` | Cambiar contraseña (cierra las demás sesiones) |
-| `POST` | `/v1/boxes/{boxId}/members` | Alta en un box (solo su admin) |
+| `GET` | `/v1/boxes/{boxId}` | El box y mi rol en él (sus miembros) |
+| `PUT` | `/v1/boxes/{boxId}` | Cambiar el nombre (su admin) |
+| `GET` | `/v1/boxes/{boxId}/members` | Miembros; el correo solo lo ven los admins |
+| `POST` | `/v1/boxes/{boxId}/members` | Alta en el box (su admin) |
+| `PUT` | `/v1/boxes/{boxId}/members/{userId}/role` | Cambiar rol (su admin; nunca se queda sin admin) |
+| `DELETE` | `/v1/boxes/{boxId}/members/{userId}` | Quitar a alguien (su admin) o salir del box (uno mismo) |
+| `GET` | `/v1/platform/accounts?email=` | Buscar una cuenta (admin de plataforma) |
+| `POST` | `/v1/platform/accounts/{id}/block`, `/unblock`, `/revoke-sessions` | Con motivo (admin de plataforma) |
 | `GET` | `/health/live`, `/health/ready` | Salud (sin token) |
 
 Los errores son `application/problem+json` con un `code` estable (`invalid_credentials`, `locked_out`,
