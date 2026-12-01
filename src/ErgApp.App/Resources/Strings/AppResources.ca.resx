@@ -265,7 +265,10 @@
   <data name="ManualPickPhoto" xml:space="preserve"><value>De la galeria</value></data>
   <data name="ManualSave" xml:space="preserve"><value>Desar resultat</value></data>
   <data name="ProblemManualTime" xml:space="preserve"><value>Escriu el temps com m:ss, per exemple 7:32.4.</value></data>
-  <data name="ProblemPhoto" xml:space="preserve"><value>No s'ha pogut fer la foto. Revisa el permís de la càmera.</value></data>
+  <data name="ProblemPhoto" xml:space="preserve"><value>No s'ha pogut desar la foto. Torna-ho a provar o tria-la de la galeria.</value></data>
+  <data name="ProblemPhotoPermission" xml:space="preserve"><value>El permís de la càmera està desactivat. Activa'l als ajustos del telèfon.</value></data>
+  <data name="ProblemNoCamera" xml:space="preserve"><value>Aquest telèfon no té càmera disponible. Tria la foto de la galeria.</value></data>
+  <data name="ManualPhotoBusy" xml:space="preserve"><value>Desant la foto…</value></data>
   <data name="WorkoutRunningTitle" xml:space="preserve"><value>Entrenament en marxa</value></data>
   <data name="WorkoutRunningText" xml:space="preserve"><value>Thre3ways segueix connectat als monitors amb la pantalla bloquejada.</value></data>
   <data name="Save" xml:space="preserve"><value>Desar</value></data>

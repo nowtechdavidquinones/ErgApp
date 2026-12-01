@@ -265,7 +265,10 @@
   <data name="ManualPickPhoto" xml:space="preserve"><value>De la galería</value></data>
   <data name="ManualSave" xml:space="preserve"><value>Guardar resultado</value></data>
   <data name="ProblemManualTime" xml:space="preserve"><value>Escribe el tiempo como m:ss, por ejemplo 7:32.4.</value></data>
-  <data name="ProblemPhoto" xml:space="preserve"><value>No se ha podido hacer la foto. Revisa el permiso de la cámara.</value></data>
+  <data name="ProblemPhoto" xml:space="preserve"><value>No se ha podido guardar la foto. Vuelve a probar o elígela de la galería.</value></data>
+  <data name="ProblemPhotoPermission" xml:space="preserve"><value>El permiso de la cámara está desactivado. Actívalo en los ajustes del teléfono.</value></data>
+  <data name="ProblemNoCamera" xml:space="preserve"><value>Este teléfono no tiene cámara disponible. Elige la foto de la galería.</value></data>
+  <data name="ManualPhotoBusy" xml:space="preserve"><value>Guardando la foto…</value></data>
   <data name="WorkoutRunningTitle" xml:space="preserve"><value>Entreno en marcha</value></data>
   <data name="WorkoutRunningText" xml:space="preserve"><value>Thre3ways sigue conectado a los monitores con la pantalla bloqueada.</value></data>
   <data name="Save" xml:space="preserve"><value>Guardar</value></data>

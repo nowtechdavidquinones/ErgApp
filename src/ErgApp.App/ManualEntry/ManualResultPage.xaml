@@ -42,6 +42,10 @@
                 <VerticalStackLayout Spacing="10">
                     <Label Text="{x:Static strings:AppResources.ManualPhotoTitle}" Style="{StaticResource SectionTitle}" />
                     <Image Source="{Binding PhotoPath}" HeightRequest="220" Aspect="AspectFit" IsVisible="{Binding HasPhoto}" />
+                    <HorizontalStackLayout Spacing="8" IsVisible="{Binding IsPhotoBusy}">
+                        <ActivityIndicator IsRunning="{Binding IsPhotoBusy}" HeightRequest="20" WidthRequest="20" />
+                        <Label Text="{x:Static strings:AppResources.ManualPhotoBusy}" Style="{StaticResource Hint}" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                         <Button Grid.Column="0" Text="{x:Static strings:AppResources.ManualTakePhoto}" Style="{StaticResource SecondaryButton}" Command="{Binding TakePhotoCommand}" />
                         <Button Grid.Column="1" Text="{x:Static strings:AppResources.ManualPickPhoto}" Style="{StaticResource SecondaryButton}" Command="{Binding PickPhotoCommand}" />

@@ -265,7 +265,10 @@
   <data name="ManualPickPhoto" xml:space="preserve"><value>Depuis la galerie</value></data>
   <data name="ManualSave" xml:space="preserve"><value>Enregistrer</value></data>
   <data name="ProblemManualTime" xml:space="preserve"><value>Indique le temps en m:ss, par exemple 7:32.4.</value></data>
-  <data name="ProblemPhoto" xml:space="preserve"><value>Impossible de prendre la photo. Vérifie l'autorisation de l'appareil photo.</value></data>
+  <data name="ProblemPhoto" xml:space="preserve"><value>Impossible de garder la photo. Réessaie ou choisis-la dans la galerie.</value></data>
+  <data name="ProblemPhotoPermission" xml:space="preserve"><value>L'autorisation de l'appareil photo est désactivée. Active-la dans les réglages du téléphone.</value></data>
+  <data name="ProblemNoCamera" xml:space="preserve"><value>Ce téléphone n'a pas d'appareil photo disponible. Choisis la photo dans la galerie.</value></data>
+  <data name="ManualPhotoBusy" xml:space="preserve"><value>Enregistrement de la photo…</value></data>
   <data name="WorkoutRunningTitle" xml:space="preserve"><value>Séance en cours</value></data>
   <data name="WorkoutRunningText" xml:space="preserve"><value>Thre3ways reste connecté aux moniteurs écran verrouillé.</value></data>
   <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
