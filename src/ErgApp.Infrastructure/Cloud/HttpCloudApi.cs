@@ -7,8 +7,11 @@ using System.Text.Json.Serialization.Metadata;
 using ErgApp.Application.Cloud;
 using ErgApp.Contracts.V1;
 using ErgApp.Contracts.V1.Accounts;
+using ErgApp.Contracts.V1.Athletes;
+using ErgApp.Contracts.V1.Challenges;
 using ErgApp.Contracts.V1.Results;
 using ErgApp.Contracts.V1.Wods;
+using ErgApp.Domain.Machines;
 using ErgApp.Domain.Results;
 
 namespace ErgApp.Infrastructure.Cloud;
@@ -17,7 +20,7 @@ namespace ErgApp.Infrastructure.Cloud;
 /// The Thre3ways server over HTTPS with the shared contracts. Anything that is not an answer (no network, timeout, a
 /// server error) is <see cref="CloudFailure.Unreachable"/>: the caller keeps its data and tries again later.
 /// </summary>
-public sealed class HttpCloudApi(HttpClient http) : ICloudApi, ICloudResults, ICloudWods
+public sealed class HttpCloudApi(HttpClient http) : ICloudApi, ICloudResults, ICloudWods, ICloudChallenges
 {
     public Task<CloudTokens> SignInAsync(Uri server, string email, string password, string device, CancellationToken cancellationToken)
         => SendAsync(server, HttpMethod.Post, "v1/auth/sign-in", null, new SignInRequest(email, password, device), ContractsJsonContext.Default.SignInRequest, ContractsJsonContext.Default.TokensResponse, ToTokens, cancellationToken);
@@ -55,6 +58,46 @@ public sealed class HttpCloudApi(HttpClient http) : ICloudApi, ICloudResults, IC
         return SendAsync<object, WodRankingResponse, CloudWodStanding>(
             server, HttpMethod.Get, path, accessToken, null, null, ContractsJsonContext.Default.WodRankingResponse,
             ranking => new CloudWodStanding([.. ranking.Rows.Select(ToRow)], ranking.Mine is null ? null : ToRow(ranking.Mine)), cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<CloudChallenge>> ListAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken)
+        => await SendAsync<object, IReadOnlyList<ChallengeResponse>, IReadOnlyList<CloudChallenge>>(
+            server, HttpMethod.Get, $"v1/boxes/{boxId}/challenges", accessToken, null, null, ContractsJsonContext.Default.IReadOnlyListChallengeResponse,
+            challenges => [.. challenges.Select(ToChallenge)], cancellationToken);
+
+    public Task<CloudChallengeStanding> StandingAsync(Uri server, string accessToken, Guid boxId, Guid challengeId, CloudRankingFilter filter, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+        List<string> query = [];
+        AddQuery(query, "sex", filter.Sex);
+        AddQuery(query, "age", filter.AgeGroup);
+        AddQuery(query, "weight", filter.WeightClass);
+        string path = $"v1/boxes/{boxId}/challenges/{challengeId}/ranking" + (query.Count == 0 ? string.Empty : "?" + string.Join('&', query));
+        return SendAsync<object, ChallengeRankingResponse, CloudChallengeStanding>(
+            server, HttpMethod.Get, path, accessToken, null, null, ContractsJsonContext.Default.ChallengeRankingResponse,
+            ranking => new CloudChallengeStanding(
+                ToChallenge(ranking.Challenge),
+                [.. ranking.Rows.Select(row => new CloudChallengeRow(row.Position, row.UserId, row.DisplayName, row.Total, row.Workouts))],
+                ranking.Mine.Position,
+                ranking.Mine.Total,
+                ranking.Mine.ByMachine.Where(item => MachineOf(item.Machine) is not null).ToDictionary(item => MachineOf(item.Machine)!.Value, item => item.Total),
+                ranking.Mine.Workouts,
+                ranking.DaysLeft),
+            cancellationToken);
+    }
+
+    public Task<CloudProfile> ProfileAsync(Uri server, string accessToken, CancellationToken cancellationToken)
+        => SendAsync<object, AthleteProfileDto, CloudProfile>(
+            server, HttpMethod.Get, "v1/me/profile", accessToken, null, null, ContractsJsonContext.Default.AthleteProfileDto,
+            profile => new CloudProfile(profile.Sex, profile.BirthYear, profile.WeightClass), cancellationToken);
+
+    public async Task SaveProfileAsync(Uri server, string accessToken, CloudProfile profile, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+        using HttpRequestMessage request = Request(server, HttpMethod.Put, "v1/me/profile", accessToken);
+        request.Content = JsonContent.Create(new AthleteProfileDto(profile.Sex, profile.BirthYear, profile.WeightClass), ContractsJsonContext.Default.AthleteProfileDto);
+        using HttpResponseMessage response = await SendAsync(request, cancellationToken);
+        await EnsureSuccessAsync(response, cancellationToken);
     }
 
     public async Task UploadAsync(Uri server, string accessToken, CompletedWorkout workout, Guid? boxId, Guid? wodId, CancellationToken cancellationToken)
@@ -172,6 +215,30 @@ public sealed class HttpCloudApi(HttpClient http) : ICloudApi, ICloudResults, IC
             throw new CloudApiException(CloudFailure.Unreachable, null, "The server sent an answer the app does not understand.", exception);
         }
     }
+
+    private static MachineType? MachineOf(string? machine) => machine switch
+    {
+        ResultMachines.Row => MachineType.RowErg,
+        ResultMachines.Ski => MachineType.SkiErg,
+        ResultMachines.Bike => MachineType.BikeErg,
+        _ => null,
+    };
+
+    private static CloudChallenge ToChallenge(ChallengeResponse challenge) => new(
+        challenge.Id,
+        challenge.BoxId,
+        challenge.Name,
+        challenge.Description,
+        challenge.FirstDay,
+        challenge.LastDay,
+        challenge.Metric switch
+        {
+            ChallengeMetrics.Calories => CloudChallengeMetric.Calories,
+            ChallengeMetrics.Time => CloudChallengeMetric.Time,
+            _ => CloudChallengeMetric.Meters,
+        },
+        [.. challenge.Machines.Select(MachineOf).OfType<MachineType>()],
+        challenge.Goal);
 
     private static void AddQuery(List<string> query, string name, string? value)
     {

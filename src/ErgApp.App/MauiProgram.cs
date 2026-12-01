@@ -1,11 +1,12 @@
 using ErgApp.App.Account;
-using ErgApp.App.ManualEntry;
-﻿using ErgApp.App.Composition;
+using ErgApp.App.Challenges;
+using ErgApp.App.Composition;
 using ErgApp.App.Diagnostics;
 using ErgApp.App.ErgTest;
 using ErgApp.App.Free;
 using ErgApp.App.History;
 using ErgApp.App.Home;
+using ErgApp.App.ManualEntry;
 using ErgApp.App.MyWorkouts;
 using ErgApp.App.Navigation;
 using ErgApp.App.Settings;
@@ -52,6 +53,9 @@ public static class MauiProgram
         builder.Services.AddSingleton<WodSelection>();
         builder.Services.AddTransient<WodViewModel>();
         builder.Services.AddTransient<WodPage>();
+        builder.Services.AddSingleton<ChallengeSelection>();
+        builder.Services.AddTransient<ChallengeViewModel>();
+        builder.Services.AddTransient<ChallengePage>();
         builder.Services.AddTransient<ErgTestViewModel>();
         builder.Services.AddTransient<ErgTestPage>();
         builder.Services.AddSingleton<INavigator, ShellNavigator>();

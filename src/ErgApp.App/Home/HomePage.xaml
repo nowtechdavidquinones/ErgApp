@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
              xmlns:wods="clr-namespace:ErgApp.App.Wods"
+             xmlns:challenges="clr-namespace:ErgApp.App.Challenges"
              xmlns:home="clr-namespace:ErgApp.App.Home"
              xmlns:history="clr-namespace:ErgApp.App.History"
              x:Class="ErgApp.App.Home.HomePage"
@@ -50,6 +51,24 @@
                         <Button Text="{x:Static strings:AppResources.AccountOpen}" Style="{StaticResource SecondaryButton}" Command="{Binding OpenAccountCommand}" IsVisible="{Binding IsSignedOut}" />
                     </VerticalStackLayout>
                 </Border>
+                <Label Text="{x:Static strings:AppResources.HomeChallenges}" Style="{StaticResource SectionTitle}" Margin="0,6,0,0" IsVisible="{Binding HasChallenges}" />
+                <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Challenges}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="challenges:ChallengeCardViewModel">
+                            <Border Style="{StaticResource Card}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenCommand}" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="6">
+                                    <Label Text="{Binding Name}" FontFamily="BarlowCondensedExtraBold" FontSize="22" />
+                                    <Label Text="{Binding PeriodText}" Style="{StaticResource Hint}" FontSize="13" />
+                                    <Label Text="{Binding ProgressText}" FontFamily="BarlowSemiBold" />
+                                    <ProgressBar Progress="{Binding Progress}" IsVisible="{Binding HasGoal}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
             </VerticalStackLayout>
 
             <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">

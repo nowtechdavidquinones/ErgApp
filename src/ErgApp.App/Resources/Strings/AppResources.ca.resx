@@ -429,4 +429,30 @@
   <data name="HistoryRepeat" xml:space="preserve"><value>Repetir</value></data>
   <data name="HistorySaveAsMine" xml:space="preserve"><value>Desar com a meu</value></data>
   <data name="HistorySavedAsMine" xml:space="preserve"><value>«{0}» desat a Els meus entrenaments.</value></data>
+  <data name="HomeChallenges" xml:space="preserve"><value>REPTES</value></data>
+  <data name="ChallengeKicker" xml:space="preserve"><value>REPTE DEL BOX</value></data>
+  <data name="ChallengeStartsIn" xml:space="preserve"><value>{0} · comença d'aquí {1} dies</value></data>
+  <data name="ChallengeDaysLeft" xml:space="preserve"><value>{0} · queden {1} dies</value></data>
+  <data name="ChallengeLastDay" xml:space="preserve"><value>{0} · últim dia</value></data>
+  <data name="ChallengeNotStarted" xml:space="preserve"><value>Encara no ha començat</value></data>
+  <data name="ChallengeOfGoal" xml:space="preserve"><value>{0} de {1}</value></data>
+  <data name="ChallengePlace" xml:space="preserve"><value>{0}è</value></data>
+  <data name="ChallengeYours" xml:space="preserve"><value>EL TEU TOTAL</value></data>
+  <data name="ChallengeHowItCounts" xml:space="preserve"><value>Suma tot el que comparteixes amb el box en aquestes màquines i dies, WOD inclosos. El que fas sense connexió compta quan es puja.</value></data>
+  <data name="ChallengeNobodyYet" xml:space="preserve"><value>Encara no ha sumat ningú.</value></data>
+  <data name="ProfileTitle" xml:space="preserve"><value>PERFIL PER A CLASSIFICACIONS</value></data>
+  <data name="ProfileHint" xml:space="preserve"><value>Només serveix per filtrar les classificacions com les de Concept2 (sexe, edat, pes). Cada dada és opcional.</value></data>
+  <data name="ProfileSex" xml:space="preserve"><value>Sexe</value></data>
+  <data name="ProfileBirthYear" xml:space="preserve"><value>Any de naixement</value></data>
+  <data name="ProfileWeight" xml:space="preserve"><value>Categoria de pes</value></data>
+  <data name="ProfileWeightHint" xml:space="preserve"><value>Lleuger: dones fins a 61,5 kg, homes fins a 75 kg.</value></data>
+  <data name="ProfileNotSaid" xml:space="preserve"><value>Sense indicar</value></data>
+  <data name="ProfileWoman" xml:space="preserve"><value>Dona</value></data>
+  <data name="ProfileMan" xml:space="preserve"><value>Home</value></data>
+  <data name="ProfileLight" xml:space="preserve"><value>Lleuger</value></data>
+  <data name="ProfileHeavy" xml:space="preserve"><value>Pesat</value></data>
+  <data name="ProfileSave" xml:space="preserve"><value>Desar perfil</value></data>
+  <data name="ProfileSaved" xml:space="preserve"><value>Perfil desat.</value></data>
+  <data name="ProfileBadYear" xml:space="preserve"><value>Escriu l'any amb quatre xifres, p. ex. 1990.</value></data>
+  <data name="ProfileRejected" xml:space="preserve"><value>El servidor no ha acceptat el perfil: revisa l'any.</value></data>
 </root>

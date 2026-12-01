@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
+             xmlns:challenges="clr-namespace:ErgApp.App.Challenges"
+             xmlns:editor="clr-namespace:ErgApp.App.Workout.Editor"
+             x:Class="ErgApp.App.Challenges.ChallengePage"
+             x:DataType="challenges:ChallengeViewModel"
+             Title="{Binding Name}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,28" Spacing="14">
+            <Label Text="{x:Static strings:AppResources.ChallengeKicker}" Style="{StaticResource Kicker}" />
+            <Label Text="{Binding Name}" Style="{StaticResource ScreenTitle}" />
+            <Label Text="{Binding PeriodText}" FontFamily="BarlowSemiBold" />
+            <Label Text="{Binding MachinesText}" Style="{StaticResource Hint}" />
+            <Label Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{x:Static strings:AppResources.ChallengeYours}" Style="{StaticResource SectionTitle}" />
+                    <Label Text="{Binding MineText}" Style="{StaticResource Figure}" FontSize="28" />
+                    <ProgressBar Progress="{Binding Progress}" IsVisible="{Binding HasGoal}" />
+                    <VerticalStackLayout Spacing="2" BindableLayout.ItemsSource="{Binding ByMachine}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Label Text="{Binding .}" Style="{StaticResource Hint}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Label Text="{x:Static strings:AppResources.ChallengeHowItCounts}" Style="{StaticResource Hint}" FontSize="13" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{x:Static strings:AppResources.RankingTitle}" Style="{StaticResource SectionTitle}" />
+                    <HorizontalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Sexes}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="editor:OptionViewModel">
+                                <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+                                            <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                            <Setter Property="TextColor" Value="{StaticResource White}" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </HorizontalStackLayout>
+                    <Label Text="{Binding Status}" Style="{StaticResource Hint}" />
+                    <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Rows}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="challenges:ChallengeRowViewModel">
+                                <Grid ColumnDefinitions="32,*,Auto" ColumnSpacing="8">
+                                    <Label Grid.Column="0" Text="{Binding Position}" Style="{StaticResource Hint}" />
+                                    <Label Grid.Column="1" Text="{Binding Name}" LineBreakMode="TailTruncation" />
+                                    <Label Grid.Column="2" Text="{Binding Total}" FontFamily="BarlowSemiBold" />
+                                    <Grid.Triggers>
+                                        <DataTrigger TargetType="Grid" Binding="{Binding IsMine}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LightCardBorder}, Dark={StaticResource DarkCardBorder}}" />
+                                        </DataTrigger>
+                                    </Grid.Triggers>
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

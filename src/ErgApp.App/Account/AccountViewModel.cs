@@ -16,12 +16,30 @@ public sealed partial class AccountViewModel : ObservableObject
 {
     private readonly CloudConnection _connection;
     private readonly ResultUploadTrigger _uploads;
+    private readonly BoxChallenges _profiles;
     private string? _temporaryPassword;
 
-    public AccountViewModel(CloudConnection connection, ResultUploadTrigger uploads)
+    public AccountViewModel(CloudConnection connection, ResultUploadTrigger uploads, BoxChallenges profiles)
     {
         _connection = connection;
         _uploads = uploads;
+        _profiles = profiles;
+        BirthYearText = string.Empty;
+        ProfileStatus = string.Empty;
+        Sexes =
+        [
+            new(() => AppResources.ProfileNotSaid, 0, option => Pick(Sexes!, option)),
+            new(() => AppResources.ProfileWoman, 1, option => Pick(Sexes!, option)),
+            new(() => AppResources.ProfileMan, 2, option => Pick(Sexes!, option)),
+        ];
+        Weights =
+        [
+            new(() => AppResources.ProfileNotSaid, 0, option => Pick(Weights!, option)),
+            new(() => AppResources.ProfileLight, 1, option => Pick(Weights!, option)),
+            new(() => AppResources.ProfileHeavy, 2, option => Pick(Weights!, option)),
+        ];
+        Sexes[0].IsSelected = true;
+        Weights[0].IsSelected = true;
         UploadsText = string.Empty;
         ServerText = string.Empty;
         Email = string.Empty;
@@ -47,7 +65,7 @@ public sealed partial class AccountViewModel : ObservableObject
     public bool IsSignedIn => !IsSignedOut && !IsChangingPassword;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(SignInCommand), nameof(ChangePasswordCommand), nameof(SignOutCommand), nameof(RefreshCommand), nameof(SendResultsCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SignInCommand), nameof(ChangePasswordCommand), nameof(SignOutCommand), nameof(RefreshCommand), nameof(SendResultsCommand), nameof(SaveProfileCommand))]
     public partial bool IsBusy { get; private set; }
 
     [ObservableProperty]
@@ -82,6 +100,17 @@ public sealed partial class AccountViewModel : ObservableObject
     public partial string ServerName { get; private set; }
 
     public ObservableCollection<string> Boxes { get; } = [];
+
+    /// <summary>Sex, birth year and weight class, for the rankings' filters (as Concept2's).</summary>
+    public IReadOnlyList<Workout.Editor.OptionViewModel> Sexes { get; }
+
+    public IReadOnlyList<Workout.Editor.OptionViewModel> Weights { get; }
+
+    [ObservableProperty]
+    public partial string BirthYearText { get; set; }
+
+    [ObservableProperty]
+    public partial string ProfileStatus { get; private set; }
 
     /// <summary>How many results are up, waiting or refused.</summary>
     [ObservableProperty]
@@ -120,6 +149,7 @@ public sealed partial class AccountViewModel : ObservableObject
         if (IsSignedIn)
         {
             _uploads.Kick();
+            await LoadProfileAsync(cancellationToken);
 
             // Quietly bring the boxes up to date; without network it keeps what it knew.
             CloudOutcome refreshed = await _connection.RefreshAccountAsync(cancellationToken);
@@ -274,6 +304,65 @@ public sealed partial class AccountViewModel : ObservableObject
         if (Boxes.Count == 0)
         {
             Boxes.Add(AppResources.AccountNoBoxes);
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private async Task SaveProfileAsync(CancellationToken cancellationToken)
+    {
+        int? year = null;
+        if (BirthYearText.Trim().Length > 0)
+        {
+            if (!int.TryParse(BirthYearText.Trim(), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.CurrentCulture, out int parsed))
+            {
+                ProfileStatus = AppResources.ProfileBadYear;
+                return;
+            }
+
+            year = parsed;
+        }
+
+        int sex = Sexes.First(option => option.IsSelected).Value;
+        int weight = Weights.First(option => option.IsSelected).Value;
+        CloudProfile profile = new(
+            sex switch { 1 => "female", 2 => "male", _ => null },
+            year,
+            weight switch { 1 => "light", 2 => "heavy", _ => null });
+        IsBusy = true;
+        try
+        {
+            CloudProblem problem = await _profiles.SaveProfileAsync(profile, cancellationToken);
+            ProfileStatus = problem switch
+            {
+                CloudProblem.None => AppResources.ProfileSaved,
+                CloudProblem.Unreachable => AppResources.AccountProblemUnreachable,
+                _ => AppResources.ProfileRejected,
+            };
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task LoadProfileAsync(CancellationToken cancellationToken)
+    {
+        (CloudProfile? profile, _) = await _profiles.ProfileAsync(cancellationToken);
+        if (profile is null)
+        {
+            return;
+        }
+
+        Pick(Sexes, Sexes[profile.Sex switch { "female" => 1, "male" => 2, _ => 0 }]);
+        Pick(Weights, Weights[profile.WeightClass switch { "light" => 1, "heavy" => 2, _ => 0 }]);
+        BirthYearText = profile.BirthYear?.ToString(System.Globalization.CultureInfo.CurrentCulture) ?? string.Empty;
+    }
+
+    private static void Pick(IReadOnlyList<Workout.Editor.OptionViewModel> options, Workout.Editor.OptionViewModel chosen)
+    {
+        foreach (Workout.Editor.OptionViewModel option in options)
+        {
+            option.IsSelected = ReferenceEquals(option, chosen);
         }
     }
 
