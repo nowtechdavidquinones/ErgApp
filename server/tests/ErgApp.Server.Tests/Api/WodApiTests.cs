@@ -148,6 +148,90 @@ public sealed class WodApiTests
         Assert.Equal(HttpStatusCode.OK, extended.StatusCode);
     }
 
+    [Fact]
+    public async Task ABoxHasOneDailyWodADay_AndAnyExtras_TheDailyListedFirst()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        HttpClient coach = Client(server, box.Coach);
+
+        HttpResponseMessage extra = await coach.PostAsJsonAsync($"/v1/boxes/{box.Id}/wods", Ladder(s_today) with { Title = "Extra de bici", Kind = WodKinds.Extra }, ContractsJsonContext.Default.WodRequest);
+        WodResponse daily = await CreateAsync(server, box);
+        HttpResponseMessage secondDaily = await coach.PostAsJsonAsync($"/v1/boxes/{box.Id}/wods", Ladder(s_today), ContractsJsonContext.Default.WodRequest);
+        HttpResponseMessage unknownKind = await coach.PostAsJsonAsync($"/v1/boxes/{box.Id}/wods", Ladder(s_today) with { Kind = "weekly" }, ContractsJsonContext.Default.WodRequest);
+        HttpResponseMessage tomorrowsDaily = await coach.PostAsJsonAsync($"/v1/boxes/{box.Id}/wods", Ladder(s_today.AddDays(1)), ContractsJsonContext.Default.WodRequest);
+        IReadOnlyList<WodResponse>? today = await Client(server, box.Athlete).GetFromJsonAsync($"/v1/boxes/{box.Id}/wods", ContractsJsonContext.Default.IReadOnlyListWodResponse);
+
+        Assert.Equal(HttpStatusCode.Created, extra.StatusCode);
+        Assert.Equal((WodKinds.Daily, WodAttemptRules.Best), (daily.Kind, daily.Attempts));
+        Assert.Contains("daily_taken", await secondDaily.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Contains("kind", await unknownKind.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.Created, tomorrowsDaily.StatusCode);
+        Assert.Equal([WodKinds.Daily, WodKinds.Extra], today!.Select(wod => wod.Kind));
+    }
+
+    [Fact]
+    public async Task AnAthleteSeesOnlyTheWodsOpenRightNow()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        HttpClient coach = Client(server, box.Coach);
+        DateTimeOffset now = DateTimeOffset.UtcNow;
+        WodResponse daily = await CreateAsync(server, box);
+        await coach.PostAsJsonAsync($"/v1/boxes/{box.Id}/wods", Ladder(s_today.AddDays(1)), ContractsJsonContext.Default.WodRequest);
+        await coach.PostAsJsonAsync($"/v1/boxes/{box.Id}/wods", Ladder(s_today) with { Kind = WodKinds.Extra, Title = "Clase pasada", OpensAt = now.AddHours(-3), ClosesAt = now.AddHours(-2) }, ContractsJsonContext.Default.WodRequest);
+        HttpResponseMessage weekend = await coach.PostAsJsonAsync($"/v1/boxes/{box.Id}/wods", Ladder(s_today.AddDays(-1)) with { Kind = WodKinds.Extra, Title = "Fin de semana", OpensAt = now.AddDays(-1), ClosesAt = now.AddDays(1) }, ContractsJsonContext.Default.WodRequest);
+
+        IReadOnlyList<WodResponse>? open = await Client(server, box.Athlete).GetFromJsonAsync($"/v1/boxes/{box.Id}/wods/open", ContractsJsonContext.Default.IReadOnlyListWodResponse);
+        HttpResponseMessage stranger = await server.CreateClient().GetAsync(new Uri($"/v1/boxes/{box.Id}/wods/open", UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.Created, weekend.StatusCode);
+        Assert.Equal([daily.Id, (await weekend.Content.ReadFromJsonAsync(ContractsJsonContext.Default.WodResponse))!.Id], open!.Select(wod => wod.Id));
+        Assert.Equal(HttpStatusCode.Unauthorized, stranger.StatusCode);
+    }
+
+    [Fact]
+    public async Task OnceSomebodyDidIt_ItsKindAttemptsAndOpeningAreFrozen_OnlyItsTextAndALaterCloseCanChange()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        HttpClient coach = Client(server, box.Coach);
+        DateTimeOffset opens = DateTimeOffset.UtcNow.AddHours(-1);
+        WodRequest plan = Ladder(s_today) with { OpensAt = opens, ClosesAt = opens.AddHours(3) };
+        WodResponse wod = (await (await coach.PostAsJsonAsync($"/v1/boxes/{box.Id}/wods", plan, ContractsJsonContext.Default.WodRequest)).Content.ReadFromJsonAsync(ContractsJsonContext.Default.WodResponse))!;
+        await Upload(server, box.Athlete, Result(box.Id, wod.Id, opens.AddMinutes(10), 420));
+
+        HttpResponseMessage asExtra = await coach.PutAsJsonAsync($"/v1/boxes/{box.Id}/wods/{wod.Id}", plan with { Kind = WodKinds.Extra }, ContractsJsonContext.Default.WodRequest);
+        HttpResponseMessage oneAttempt = await coach.PutAsJsonAsync($"/v1/boxes/{box.Id}/wods/{wod.Id}", plan with { Attempts = WodAttemptRules.First }, ContractsJsonContext.Default.WodRequest);
+        HttpResponseMessage closesSooner = await coach.PutAsJsonAsync($"/v1/boxes/{box.Id}/wods/{wod.Id}", plan with { ClosesAt = opens.AddHours(2) }, ContractsJsonContext.Default.WodRequest);
+        HttpResponseMessage opensLater = await coach.PutAsJsonAsync($"/v1/boxes/{box.Id}/wods/{wod.Id}", plan with { OpensAt = opens.AddMinutes(5) }, ContractsJsonContext.Default.WodRequest);
+        HttpResponseMessage fixedText = await coach.PutAsJsonAsync($"/v1/boxes/{box.Id}/wods/{wod.Id}", plan with { Description = "Ritmo de 2k, sin parar" }, ContractsJsonContext.Default.WodRequest);
+        HttpResponseMessage closesLater = await coach.PutAsJsonAsync($"/v1/boxes/{box.Id}/wods/{wod.Id}", plan with { ClosesAt = opens.AddHours(5) }, ContractsJsonContext.Default.WodRequest);
+
+        Assert.Equal(ErrorCodes.WodHasResults, await ApiClient.CodeOfAsync(asExtra));
+        Assert.Equal(ErrorCodes.WodHasResults, await ApiClient.CodeOfAsync(oneAttempt));
+        Assert.Equal(ErrorCodes.WodHasResults, await ApiClient.CodeOfAsync(closesSooner));
+        Assert.Equal(ErrorCodes.WodHasResults, await ApiClient.CodeOfAsync(opensLater));
+        Assert.Equal(HttpStatusCode.OK, fixedText.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, closesLater.StatusCode);
+    }
+
+    [Fact]
+    public async Task WithOneAttempt_TheFirstResultCounts_EvenIfALaterOneIsBetter()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        WodResponse wod = (await (await Client(server, box.Coach).PostAsJsonAsync($"/v1/boxes/{box.Id}/wods", Ladder(s_today) with { Attempts = WodAttemptRules.First }, ContractsJsonContext.Default.WodRequest)).Content.ReadFromJsonAsync(ContractsJsonContext.Default.WodResponse))!;
+        DateTimeOffset at = DateTimeOffset.UtcNow.AddMinutes(-60);
+        await Upload(server, box.Athlete, Result(box.Id, wod.Id, at, 430));
+        await Upload(server, box.Athlete, Result(box.Id, wod.Id, at.AddMinutes(20), 400));
+
+        WodRankingResponse ranking = await RankingAsync(server, box, wod.Id, "");
+
+        Assert.Equal(WodAttemptRules.First, wod.Attempts);
+        Assert.Equal(430_000, Assert.Single(ranking.Rows).TotalTimeMs);
+    }
+
     private static UploadResultRequest Result(Guid boxId, Guid wodId, DateTimeOffset at, int seconds)
     {
         int third = seconds * 1000 / 3;

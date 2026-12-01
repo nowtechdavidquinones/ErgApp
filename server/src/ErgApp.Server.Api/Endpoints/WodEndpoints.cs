@@ -24,6 +24,14 @@ internal static class WodEndpoints
                 : Problems.For(outcome.Error!.Value, outcome.Details);
         });
 
+        wods.MapGet("/open", async (Guid boxId, HttpContext context, BoxWods boxWods, CancellationToken cancellationToken) =>
+        {
+            Outcome<IReadOnlyList<Wod>> outcome = await boxWods.ListOpenAsync(context.Caller(), boxId, cancellationToken);
+            return outcome.Succeeded
+                ? Http.Ok<IReadOnlyList<WodResponse>>([.. outcome.Value!.Select(ToResponse)])
+                : Problems.For(outcome.Error!.Value, outcome.Details);
+        });
+
         wods.MapGet("/{wodId:guid}", async (Guid boxId, Guid wodId, HttpContext context, BoxWods boxWods, CancellationToken cancellationToken) =>
             Answer(await boxWods.GetAsync(context.Caller(), boxId, wodId, cancellationToken)));
 
@@ -76,7 +84,19 @@ internal static class WodEndpoints
             segment.TargetValue,
             segment.RestAfterMs is int rest ? TimeSpan.FromMilliseconds(rest) : null,
             segment.TargetStrokeRate,
-            segment.Note))]);
+            segment.Note))],
+        request.Kind switch
+        {
+            null or "" or WodKinds.Daily => WodKind.Daily,
+            WodKinds.Extra => WodKind.Extra,
+            _ => (WodKind)ResultMapping.Unknown,
+        },
+        request.Attempts switch
+        {
+            null or "" or WodAttemptRules.Best => WodAttempts.Best,
+            WodAttemptRules.First => WodAttempts.First,
+            _ => (WodAttempts)ResultMapping.Unknown,
+        });
 
     private static WodResponse ToResponse(Wod wod) => new(
         wod.Id,
@@ -96,7 +116,9 @@ internal static class WodEndpoints
             segment.TargetStrokeRate,
             segment.Note))],
         wod.OpensAt,
-        wod.ClosesAt);
+        wod.ClosesAt,
+        wod.Kind == WodKind.Extra ? WodKinds.Extra : WodKinds.Daily,
+        wod.Attempts == WodAttempts.First ? WodAttemptRules.First : WodAttemptRules.Best);
 
     private static WodRankingRowResponse ToRow(WodRankingRow row) => new(
         row.Position,

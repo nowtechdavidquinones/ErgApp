@@ -9,8 +9,9 @@ using ErgApp.Server.Domain.Wods;
 namespace ErgApp.Server.Application.Wods;
 
 /// <summary>
-/// A box's WODs: its members see them, its coaches plan, change and remove them. Once somebody has done a WOD its plan
-/// cannot change (their results would no longer follow it); its title, notes and day can.
+/// A box's WODs: its members see them, its coaches plan, change and remove them. A box has one daily WOD per day at
+/// most, and as many extras as it likes. Once somebody has done a WOD it is frozen: neither the workout, its kind, its
+/// rule for attempts nor its opening can change, and it can only close later; its title and notes can be corrected.
 /// </summary>
 public sealed class BoxWods(IWodStore wods, IAccountStore accounts, BoxAccess access, TimeProvider timeProvider)
 {
@@ -33,7 +34,24 @@ public sealed class BoxWods(IWodStore wods, IAccountStore accounts, BoxAccess ac
             return Outcome.Fail<IReadOnlyList<Wod>>(AccountError.InvalidWod, ["days"]);
         }
 
-        return Outcome.Success(await wods.OfBoxAsync(boxId, first, last, cancellationToken));
+        return Outcome.Success<IReadOnlyList<Wod>>(Ordered(await wods.OfBoxAsync(boxId, first, last, cancellationToken)));
+    }
+
+    /// <summary>What an athlete can do right now: the WODs open at this moment, the daily one first, then those closing soonest.</summary>
+    public async Task<Outcome<IReadOnlyList<Wod>>> ListOpenAsync(Caller caller, Guid boxId, CancellationToken cancellationToken)
+    {
+        Outcome<BoxCaller> member = await access.RequireAsync(caller, boxId, BoxPermissions.None, cancellationToken);
+        if (!member.Succeeded)
+        {
+            return Outcome.Fail<IReadOnlyList<Wod>>(member.Error!.Value);
+        }
+
+        DateTimeOffset now = timeProvider.GetUtcNow();
+        DateOnly today = member.Value!.Box.DayAt(now);
+        int longestInDays = (int)Math.Ceiling(Wod.LongestWindow.TotalDays) + 1;
+        IReadOnlyList<Wod> recent = await wods.OfBoxAsync(boxId, today.AddDays(-longestInDays), today.AddDays(1), cancellationToken);
+        return Outcome.Success<IReadOnlyList<Wod>>([.. recent.Where(wod => wod.IsOpenAt(now))
+            .OrderBy(wod => wod.Kind).ThenBy(wod => wod.ClosesAt).ThenBy(wod => wod.Title, StringComparer.CurrentCulture)]);
     }
 
     public async Task<Outcome<Wod>> GetAsync(Caller caller, Guid boxId, Guid wodId, CancellationToken cancellationToken)
@@ -68,6 +86,11 @@ public sealed class BoxWods(IWodStore wods, IAccountStore accounts, BoxAccess ac
         }
 
         (List<string> problems, WodWindow window) = Problems(coach.Value!.Box, day, opensAt, closesAt, input);
+        if (problems.Count == 0 && await DailyTakenAsync(boxId, window.Day, input, exceptWodId: null, cancellationToken))
+        {
+            problems.Add("daily_taken");
+        }
+
         if (problems.Count > 0)
         {
             return Outcome.Fail<Wod>(AccountError.InvalidWod, problems);
@@ -82,8 +105,7 @@ public sealed class BoxWods(IWodStore wods, IAccountStore accounts, BoxAccess ac
     }
 
     /// <summary>
-    /// Changes a WOD. Once somebody has done it, its plan cannot change, and its window can only change in a way that
-    /// still holds every result already done for it (it can be extended, for instance).
+    /// Changes a WOD. Once somebody has done it only its title and notes can change, and it can close later.
     /// </summary>
     public async Task<Outcome<Wod>> ChangeAsync(
         Caller caller,
@@ -103,13 +125,18 @@ public sealed class BoxWods(IWodStore wods, IAccountStore accounts, BoxAccess ac
 
         (BoxCaller coach, Wod wod) = found.Value;
         (List<string> problems, WodWindow window) = Problems(coach.Box, day, opensAt, closesAt, input);
+        if (problems.Count == 0 && await DailyTakenAsync(boxId, window.Day, input, wodId, cancellationToken))
+        {
+            problems.Add("daily_taken");
+        }
+
         if (problems.Count > 0)
         {
             return Outcome.Fail<Wod>(AccountError.InvalidWod, problems);
         }
 
         IReadOnlyList<WorkoutResult> done = await wods.ResultsOfAsync(wodId, cancellationToken);
-        if (done.Count > 0 && (!wod.HasSamePlan(input) || done.Any(result => result.StartedAt < window.Opens || result.StartedAt >= window.Closes)))
+        if (done.Count > 0 && (!wod.HasSamePlan(input) || !wod.AllowsWindowOnceDone(window.Opens, window.Closes)))
         {
             return Outcome.Fail<Wod>(AccountError.WodHasResults);
         }
@@ -135,6 +162,14 @@ public sealed class BoxWods(IWodStore wods, IAccountStore accounts, BoxAccess ac
         await wods.SaveChangesAsync(cancellationToken);
         return Outcome.Success(true);
     }
+
+    /// <summary>Day by day, the daily WOD first, then by the time they open.</summary>
+    private static List<Wod> Ordered(IEnumerable<Wod> list)
+        => [.. list.OrderBy(wod => wod.Day).ThenBy(wod => wod.Kind).ThenBy(wod => wod.OpensAt).ThenBy(wod => wod.Title, StringComparer.CurrentCulture)];
+
+    private async Task<bool> DailyTakenAsync(Guid boxId, DateOnly day, WodInput input, Guid? exceptWodId, CancellationToken cancellationToken)
+        => input.Kind == WodKind.Daily
+            && (await wods.OfBoxAsync(boxId, day, day, cancellationToken)).Any(other => other.Kind == WodKind.Daily && other.Id != exceptWodId);
 
     private async Task<Outcome<(BoxCaller Coach, Wod Wod)>> CoachAndWodAsync(Caller caller, Guid boxId, Guid wodId, CancellationToken cancellationToken)
     {
