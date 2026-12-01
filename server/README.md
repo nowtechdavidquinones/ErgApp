@@ -177,19 +177,26 @@ Cada box tiene su **zona horaria** (Europe/Madrid por defecto; la cambia quien l
 el WOD y qué días entran en un reto.
 
 **WOD del día.** Lo planifican los coaches del box: tramos en orden con máquina y objetivo (lo que acepta un PM5),
-descansos, cadencia objetivo, notas, y si es por tiempo, por intervalos o AMRAP con su tope. Los miembros lo ven (sin
-fechas, el de hoy). La app sube el resultado con `wodId`, y cuenta para el WOD si:
+descansos, cadencia objetivo, notas, y si es por tiempo, por intervalos o AMRAP con su tope. Se puede planificar la
+semana de una vez. Cada día del box tiene **un WOD diario** como mucho (`kind: daily`, por defecto; `daily_taken` si ya
+hay uno) y los **extras** que se quieran (`kind: extra`). Los miembros ven los de un rango de días (sin fechas, los de
+hoy, el diario primero) y `GET …/wods/open` da solo los abiertos en este momento, que es lo que la app enseña al atleta:
+aparecen y desaparecen solos con su ventana. La app sube el resultado con `wodId`, y cuenta para el WOD si:
 
 - está compartido con su box,
 - sigue su plan: mismas máquinas y objetivos en el mismo orden (el AMRAP repite la ronda),
 - se empezó **mientras el WOD estaba abierto**: todo su día en el box, o la ventana que ponga el coach (`opensAt` y
   `closesAt`, de un cuarto de hora a dos semanas: una clase de dos horas, el fin de semana…).
 
-Si no, `invalid_result` con `wod`, `wod_plan` o `wod_closed`. Cuando alguien ya lo ha hecho, el plan no se puede
-cambiar y la ventana solo de forma que siga cubriendo esos resultados (alargarla sí; `wod_has_results` si no); el título
-y las notas sí. Quitar el WOD deja los resultados en el box, sin WOD.
+Si no, `invalid_result` con `wod`, `wod_plan` o `wod_closed`. Nadie más que los coaches del box lo cambia, y **en cuanto
+alguien lo ha hecho queda congelado**: ni el plan, ni el tipo, ni los intentos, ni la apertura; solo puede cerrar más
+tarde (`wod_has_results` si no), y el título y las notas se pueden corregir. Quitar el WOD deja los resultados en el
+box, sin WOD.
 
-**Clasificación del WOD.** El mejor resultado de cada miembro actual que cuenta en el box (los de a mano, cuando un
+**Intentos.** Con `attempts: best` (por defecto) se puede repetir mientras está abierto y cuenta el mejor; con
+`attempts: first` cuenta el primero, y repetirlo es entrenar: queda en el historial pero no cambia la clasificación.
+
+**Clasificación del WOD.** El resultado que cuenta de cada miembro actual (según sus intentos; los de a mano, cuando un
 coach los aprueba): primero los terminados, por tiempo; luego por tramos hechos y lo hecho del último. Los empates
 comparten puesto.
 
@@ -250,7 +257,8 @@ En Docker: `docker compose exec server dotnet ErgApp.Server.Api.dll reset-passwo
 | `POST` | `/v1/boxes/{boxId}/results/{id}/review` | Aprobar o rechazar uno a mano (coach, nunca el suyo) |
 | `GET` / `PUT` | `/v1/me/profile` | Mi perfil de atleta |
 | `PUT` | `/v1/boxes/{boxId}/time-zone` | Zona horaria del box (gestor) |
-| `GET` | `/v1/boxes/{boxId}/wods?from=&to=` | WOD entre dos días del box; sin fechas, el de hoy |
+| `GET` | `/v1/boxes/{boxId}/wods?from=&to=` | WOD entre dos días del box; sin fechas, los de hoy |
+| `GET` | `/v1/boxes/{boxId}/wods/open` | WOD abiertos ahora mismo, el diario primero |
 | `POST` / `PUT` / `DELETE` | `/v1/boxes/{boxId}/wods[/{id}]` | Planificar, cambiar o quitar un WOD (coach) |
 | `GET` | `/v1/boxes/{boxId}/wods/{id}/ranking?sex=&age=&weight=&origin=` | Clasificación del WOD |
 | `GET` | `/v1/boxes/{boxId}/challenges[/{id}]` | Retos del box |
