@@ -45,8 +45,10 @@ Todo lo secreto va en variables de entorno o en ficheros de secretos, **nunca** 
 |---|---|
 | `Database__Provider` | `PostgreSql` (VPS), `SqlServer` o `Sqlite` (solo desarrollo) |
 | `Database__ConnectionString` | Conexión a la base de datos |
+| `Database__PasswordFile` | Opcional: fichero con la contraseña de la base de datos, que completa la conexión |
 | `Tokens__SigningKeys__0__KeyId` | Nombre de la clave de firma, p. ej. `key-1` |
 | `Tokens__SigningKeys__0__PrivateKeyPemFile` | Fichero con la clave ECDSA P-256 (o `PrivateKeyPem` con su contenido, también en una línea) |
+| `Tokens__KeyDirectory` | Sin `SigningKeys`: carpeta privada (un volumen) donde el servidor crea su clave la primera vez y la reutiliza |
 | `ReverseProxy__KnownProxies__0`, `ReverseProxy__KnownNetworks__0` | Proxies de confianza (IP o red CIDR; varias redes separadas por comas). Solo ellos pueden decir la IP del cliente |
 | `ReverseProxy__ForwardLimit` | Cuántos proxies seguidos (1; 2 con Cloudflare delante de Traefik) |
 
@@ -335,19 +337,24 @@ gris): por el proxy de Cloudflare las subidas de más de 100 MB fallan.
 |---|---|
 | `THRE3WAYS_IMAGE` | `registry.tudominio.com/thre3ways/server:latest` |
 | `BASE_DOMAIN` / `APP_SUBDOMAIN` | `tudominio.com` / `thre3ways` → `https://thre3ways.tudominio.com` |
-| `DATABASE_PASSWORD` | `openssl rand -base64 32` |
-| `TOKEN_SIGNING_KEY` | `openssl ecparam -name prime256v1 -genkey -noout \| tr -d '\n'` (la clave en una línea) |
 | `BOOTSTRAP_BOX_NAME`, `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_NAME` | El primer box y quien lo gestiona |
 | `BOOTSTRAP_PLATFORM_ADMIN_EMAIL`, `BOOTSTRAP_PLATFORM_ADMIN_NAME` | El admin de plataforma (puede ser el mismo correo) |
 | `EMAIL_*` | Opcional, para los códigos de contraseña olvidada |
 
+No hay que inventar ni pegar ninguna contraseña ni clave: la primera vez el stack genera la contraseña de la base de
+datos (volumen `secrets`) y el servidor su clave de firma de tokens (volumen `keys`), y las reutilizan siempre.
 Al arrancar aplica las migraciones y crea el box y los admins. **Las contraseñas temporales salen una sola vez en el
 log del contenedor `server`** (Portainer › el contenedor › *Logs*); hay que cambiarlas al entrar. Volver a arrancar no
 crea nada más. También sirve como plantilla de producto del portal de cenit: ya usa `APP_SUBDOMAIN` y `BASE_DOMAIN`.
 
 La base de datos va en una red sin salida y el servidor no publica ningún puerto: solo se llega por Traefik.
 
-**3. HTTPS con Cloudflare.** Dos formas:
+**3. HTTPS con Cloudflare.** Tres formas:
+
+- **Túnel de Cloudflare (cloudflared).** En Cloudflare Zero Trust › *Networks › Tunnels* › el túnel del servidor ›
+  *Public Hostname* › *Add*: `thre3ways.tudominio.com` con el mismo *Service* que los demás nombres de cenit (Traefik).
+  Cloudflare pone el HTTPS y Traefik reparte por el nombre, así que `BASE_DOMAIN` + `APP_SUBDOMAIN` deben dar justo ese
+  nombre. No hace falta abrir puertos ni redirecciones.
 
 - **Solo DNS (nube gris), recomendada.** El comodín `*.tudominio.com` de cenit ya apunta al servidor y Traefik saca el
   certificado de Let's Encrypt. El servidor ve la IP real de cada cliente sin tocar nada.
@@ -362,7 +369,8 @@ La base de datos va en una red sin salida y el servidor no publica ningún puert
 **Actualizar**: la imagen nueva llega al registry y Portainer la despliega con *Pull and redeploy* (o solo, con el
 webhook). Las migraciones se aplican al arrancar.
 
-**Copia de seguridad** de la base de datos (el volumen `<stack>_database` no entra en el `--backup` de cenit):
+**Copia de seguridad** de la base de datos (los volúmenes del stack no entran en el `--backup` de cenit). Guarda
+también el volumen `secrets`: sin la contraseña generada el servidor no entra en su propia base de datos.
 
 ```bash
 docker exec <stack>-database-1 pg_dump -U thre3ways -Fc thre3ways > thre3ways-$(date +%F).dump
