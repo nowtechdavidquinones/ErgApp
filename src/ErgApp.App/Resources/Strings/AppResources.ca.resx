@@ -685,4 +685,12 @@
   <data name="SecurityDeleteHint" xml:space="preserve"><value>Si ets l'únic que gestiona un box, dona abans aquest rol a una altra persona.</value></data>
   <data name="SecurityDeleted" xml:space="preserve"><value>El teu compte està esborrat. Els teus entrenos continuen en aquest mòbil.</value></data>
   <data name="SecurityLastManager" xml:space="preserve"><value>Ets l'únic que gestiona un box: dona el rol a una altra persona primer.</value></data>
+  <data name="PersonalBestsTitle" xml:space="preserve"><value>Marques personals</value></data>
+  <data name="PersonalBestsHint" xml:space="preserve"><value>La teva millor marca en cada prova estàndard (una sola peça en una màquina: 500 m, 2000 m, 1 minut…), de l'historial d'aquest mòbil.</value></data>
+  <data name="PersonalBestsEmpty" xml:space="preserve"><value>Encara no hi ha proves: fes un 500 m, un 2000 m o un minut en una màquina.</value></data>
+  <data name="PersonalBestNew" xml:space="preserve"><value>NOVA MARCA PERSONAL!</value></data>
+  <data name="HistoryImport" xml:space="preserve"><value>Portar els meus entrenos del núvol</value></data>
+  <data name="HistoryImporting" xml:space="preserve"><value>Portant els teus entrenos del servidor…</value></data>
+  <data name="HistoryImported" xml:space="preserve"><value>{0} entrenos portats del núvol.</value></data>
+  <data name="HistoryImportedNone" xml:space="preserve"><value>Res de nou: aquest mòbil ja té tots els teus entrenos.</value></data>
 </root>

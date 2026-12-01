@@ -70,6 +70,8 @@ public static class MauiProgram
         builder.Services.AddTransient<ContestEditPage>();
         builder.Services.AddSingleton<IDialogs, ShellDialogs>();
         builder.Services.AddSingleton<AdminSelection>();
+        builder.Services.AddTransient<PersonalBestsViewModel>();
+        builder.Services.AddTransient<PersonalBestsPage>();
         builder.Services.AddTransient<AccountSecurityViewModel>();
         builder.Services.AddTransient<AccountSecurityPage>();
         builder.Services.AddTransient<PlatformViewModel>();

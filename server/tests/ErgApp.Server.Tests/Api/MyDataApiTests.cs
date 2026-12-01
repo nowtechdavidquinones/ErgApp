@@ -71,6 +71,22 @@ public sealed class MyDataApiTests
         Assert.Equal(HttpStatusCode.NotFound, anasGone.StatusCode);
     }
 
+    [Fact]
+    public async Task MyResultsWithTheirSegments_ComeInPages_ForANewPhone()
+    {
+        using ServerFactory server = new();
+        (_, TokensResponse admin) = await server.BoxWithAdminAsync("Box", "admin@box.com");
+        HttpClient client = Client(server, admin.AccessToken);
+        await client.PostAsJsonAsync("/v1/results", Result(DateTimeOffset.UtcNow.AddHours(-2), null, null), ContractsJsonContext.Default.UploadResultRequest);
+        await client.PostAsJsonAsync("/v1/results", Result(DateTimeOffset.UtcNow.AddHours(-1), null, null), ContractsJsonContext.Default.UploadResultRequest);
+
+        ResultsDetailPageResponse? first = await client.GetFromJsonAsync("/v1/me/results/full?take=1", ContractsJsonContext.Default.ResultsDetailPageResponse);
+        ResultsDetailPageResponse? second = await client.GetFromJsonAsync($"/v1/me/results/full?take=1&before={Uri.EscapeDataString(first!.Next!.Value.ToString("O"))}", ContractsJsonContext.Default.ResultsDetailPageResponse);
+
+        Assert.Single(Assert.Single(first.Items).Segments);
+        Assert.NotEqual(first.Items[0].Summary.Id, Assert.Single(second!.Items).Summary.Id);
+    }
+
     private static UploadResultRequest Result(DateTimeOffset at, Guid? boxId, Guid? contestId)
         => new(Guid.NewGuid(), boxId, "500 remo", ResultOrigins.Monitor, ResultScorings.ForTime, false, 1, false, at,
             [new ResultSegmentDto(ResultMachines.Row, null, ResultTargets.Meters, 500, at, 100_000, 500, 50, 28, 250)], ContestId: contestId);

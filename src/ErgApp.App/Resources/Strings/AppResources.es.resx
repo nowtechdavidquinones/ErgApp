@@ -685,4 +685,12 @@
   <data name="SecurityDeleteHint" xml:space="preserve"><value>Si eres el único que gestiona un box, da antes ese rol a otra persona.</value></data>
   <data name="SecurityDeleted" xml:space="preserve"><value>Tu cuenta está borrada. Tus entrenos siguen en este móvil.</value></data>
   <data name="SecurityLastManager" xml:space="preserve"><value>Eres el único que gestiona un box: da el rol a otra persona primero.</value></data>
+  <data name="PersonalBestsTitle" xml:space="preserve"><value>Marcas personales</value></data>
+  <data name="PersonalBestsHint" xml:space="preserve"><value>Tu mejor marca en cada prueba estándar (una sola pieza en una máquina: 500 m, 2000 m, 1 minuto…), del historial de este móvil.</value></data>
+  <data name="PersonalBestsEmpty" xml:space="preserve"><value>Aún no hay pruebas: haz un 500 m, un 2000 m o un minuto en una máquina.</value></data>
+  <data name="PersonalBestNew" xml:space="preserve"><value>¡NUEVA MARCA PERSONAL!</value></data>
+  <data name="HistoryImport" xml:space="preserve"><value>Traer mis entrenos de la nube</value></data>
+  <data name="HistoryImporting" xml:space="preserve"><value>Trayendo tus entrenos del servidor…</value></data>
+  <data name="HistoryImported" xml:space="preserve"><value>{0} entrenos traídos de la nube.</value></data>
+  <data name="HistoryImportedNone" xml:space="preserve"><value>Nada nuevo: este móvil ya tiene todos tus entrenos.</value></data>
 </root>

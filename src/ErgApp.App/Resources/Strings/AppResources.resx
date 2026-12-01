@@ -685,4 +685,12 @@
   <data name="SecurityDeleteHint" xml:space="preserve"><value>If you are the only one who manages a box, give that role to someone else first.</value></data>
   <data name="SecurityDeleted" xml:space="preserve"><value>Your account is deleted. Your workouts are still on this phone.</value></data>
   <data name="SecurityLastManager" xml:space="preserve"><value>You are the only one who manages a box: give the role to someone else first.</value></data>
+  <data name="PersonalBestsTitle" xml:space="preserve"><value>Personal bests</value></data>
+  <data name="PersonalBestsHint" xml:space="preserve"><value>Your best in each standard test (a single piece on one machine: 500 m, 2000 m, 1 minute…), from this phone's history.</value></data>
+  <data name="PersonalBestsEmpty" xml:space="preserve"><value>No tests yet: do a 500 m, a 2000 m or a minute on one machine.</value></data>
+  <data name="PersonalBestNew" xml:space="preserve"><value>NEW PERSONAL BEST!</value></data>
+  <data name="HistoryImport" xml:space="preserve"><value>Bring my workouts from the cloud</value></data>
+  <data name="HistoryImporting" xml:space="preserve"><value>Bringing your workouts from the server…</value></data>
+  <data name="HistoryImported" xml:space="preserve"><value>{0} workouts brought from the cloud.</value></data>
+  <data name="HistoryImportedNone" xml:space="preserve"><value>Nothing new: this phone already has all your workouts.</value></data>
 </root>

@@ -10,6 +10,9 @@ public interface IResultStore
     /// <summary>Someone's results, newest first, started before that moment.</summary>
     Task<IReadOnlyList<WorkoutResult>> OfUserAsync(Guid userId, DateTimeOffset? before, int take, CancellationToken cancellationToken);
 
+    /// <summary>The same, each with its segments: to bring someone's history to a new phone.</summary>
+    Task<IReadOnlyList<WorkoutResult>> OfUserWithSegmentsAsync(Guid userId, DateTimeOffset? before, int take, CancellationToken cancellationToken);
+
     /// <summary>The results shared with a box, newest first, with the name of who did each.</summary>
     Task<IReadOnlyList<BoxResult>> OfBoxAsync(Guid boxId, bool pendingOnly, DateTimeOffset? before, int take, CancellationToken cancellationToken);
 

@@ -24,6 +24,18 @@ internal sealed class EfResultStore(ErgAppDbContext database) : IResultStore
         return await query.OrderByDescending(result => result.StartedAt).ThenBy(result => result.Id).Take(take).ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<WorkoutResult>> OfUserWithSegmentsAsync(Guid userId, DateTimeOffset? before, int take, CancellationToken cancellationToken)
+    {
+        IQueryable<WorkoutResult> query = database.Set<WorkoutResult>().AsNoTracking().Include(result => result.Segments).Where(result => result.UserId == userId);
+        if (before is DateTimeOffset until)
+        {
+            DateTimeOffset utc = until.ToUniversalTime();
+            query = query.Where(result => result.StartedAt < utc);
+        }
+
+        return await query.OrderByDescending(result => result.StartedAt).ThenBy(result => result.Id).Take(take).AsSplitQuery().ToListAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<BoxResult>> OfBoxAsync(Guid boxId, bool pendingOnly, DateTimeOffset? before, int take, CancellationToken cancellationToken)
     {
         IQueryable<WorkoutResult> query = database.Set<WorkoutResult>().AsNoTracking().Where(result => result.BoxId == boxId);

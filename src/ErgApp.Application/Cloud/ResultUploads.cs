@@ -39,9 +39,15 @@ public interface ICloudResults
 
     Task UploadPhotoAsync(Uri server, string accessToken, CompletedWorkoutId workoutId, Stream photo, string contentType, CancellationToken cancellationToken);
 
+    /// <summary>A page of the account's results, newest first, rebuilt as workouts; the next page starts before <c>Next</c>.</summary>
+    Task<CloudHistoryPage> HistoryPageAsync(Uri server, string accessToken, DateTimeOffset? before, CancellationToken cancellationToken);
+
     /// <summary>Likes someone else's result, or takes the like back.</summary>
     Task LikeAsync(Uri server, string accessToken, Guid resultId, bool liked, CancellationToken cancellationToken);
 }
+
+/// <summary>Results from the server as the phone keeps them; those it cannot rebuild are not in it.</summary>
+public sealed record CloudHistoryPage(IReadOnlyList<CompletedWorkout> Workouts, DateTimeOffset? Next);
 
 /// <summary>The photos of results typed in by hand, stored on the phone by file name.</summary>
 public interface IResultPhotoFiles

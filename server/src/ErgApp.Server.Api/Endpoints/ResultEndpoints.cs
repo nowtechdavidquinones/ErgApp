@@ -82,6 +82,21 @@ internal static class ResultEndpoints
                 : Problems.For(outcome.Error!.Value);
         }).WithTags("Results");
 
+        endpoints.MapGet("/v1/me/results/full", async (DateTimeOffset? before, int? take, HttpContext context, UseCases.MyResults mine, CancellationToken cancellationToken) =>
+        {
+            int size = Math.Clamp(take ?? DefaultPage, 1, UseCases.MyResults.LargestPage);
+            Outcome<IReadOnlyList<WorkoutResult>> outcome = await mine.ListWithSegmentsAsync(context.Caller(), before, size, cancellationToken);
+            if (!outcome.Succeeded)
+            {
+                return Problems.For(outcome.Error!.Value);
+            }
+
+            IReadOnlyList<WorkoutResult> page = outcome.Value!;
+            return Http.Ok(new ResultsDetailPageResponse(
+                [.. page.Select(result => ResultMapping.ToResponse(result, displayName: null))],
+                page.Count == size && page.Count > 0 ? page[^1].StartedAt : null));
+        }).WithTags("Results");
+
         RouteGroupBuilder box = endpoints.MapGroup("/v1/boxes/{boxId:guid}/results").WithTags("Results");
 
         box.MapGet("/", async (Guid boxId, bool? pending, DateTimeOffset? before, int? take, HttpContext context, UseCases.BoxResults boxResults, CancellationToken cancellationToken) =>
