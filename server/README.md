@@ -7,7 +7,7 @@ no depende de nada del móvil; lo que comparten (los contratos de la API, v1) va
 
 | Carpeta | Qué hay |
 |---|---|
-| `src/ErgApp.Server.Domain` | Reglas: cuenta, box, rol por box, sesión, auditoría |
+| `src/ErgApp.Server.Domain` | Reglas: cuenta, box, permisos por box, suspensiones, sesión, auditoría |
 | `src/ErgApp.Server.Application` | Casos de uso; cada uno recibe quién llama y comprueba el recurso |
 | `src/ErgApp.Server.Infrastructure` | EF Core sin nada propio de un motor, Argon2id, tokens, contraseñas filtradas |
 | `src/ErgApp.Server.Migrations.PostgreSql` / `.SqlServer` | Migraciones de cada motor, generadas del mismo modelo |
@@ -22,7 +22,8 @@ no depende de nada del móvil; lo que comparten (los contratos de la API, v1) va
   comprobadas contra filtraciones (Have I Been Pwned por k-anonimato: solo salen 5 caracteres del hash;
   `BreachedPasswords:Enabled`).
 - **Token de acceso** JWT firmado con ES256, **10 minutos**, con solo `sub`, `sid` y `stamp` (más `iss`, `aud`, `iat`,
-  `exp`). Ni roles ni datos personales: el rol en cada box se mira en la base de datos en cada petición.
+  `exp`). Ni permisos ni datos personales: lo que cada uno puede hacer en cada box, y si es admin de plataforma, se
+  mira en la base de datos en cada petición, así que quitar un permiso vale al instante, con el mismo token.
 - **Refresco** aleatorio, de un solo uso, guardado como hash. Si vuelve uno ya usado, se cierra la sesión entera.
 - Cada petición comprueba que su sesión siga viva y que el sello del usuario no haya cambiado (caché de 30 s que se
   borra al instante con cualquier cambio).
@@ -30,7 +31,7 @@ no depende de nada del móvil; lo que comparten (los contratos de la API, v1) va
 - Cinco fallos seguidos bloquean la cuenta 1 minuto, y el doble con cada fallo más, hasta 1 hora.
 - Todo cerrado por defecto: solo salud, entrar, renovar y registrarse van sin token, y una prueba recorre todos los
   endpoints para que ninguno nuevo quede abierto por error.
-- Las altas las hace el admin de cada box, solo en su box. El registro abierto está programado pero apagado
+- Las altas las hace quien gestiona cada box, solo en su box. El registro abierto está programado pero apagado
   (`Accounts__RegistrationEnabled`).
 - Auditoría de entradas, fallos, cambios de contraseña, sesiones y altas, con IP y dispositivo; nunca contraseñas ni
   tokens.
@@ -62,7 +63,7 @@ contraseñas de serie iguales en todas las instalaciones, porque serían una pue
 
 | Clave | Qué crea |
 |---|---|
-| `Bootstrap:Box:Name` + `Bootstrap:Box:Admin:Email` / `Name` | El primer box con su admin, solo si la base de datos aún no tiene ningún box |
+| `Bootstrap:Box:Name` + `Bootstrap:Box:Admin:Email` / `Name` | El primer box con quien lo gestiona (y entrena en él), solo si la base de datos aún no tiene ningún box |
 | `Bootstrap:PlatformAdmin:Email` / `Name` | El admin de plataforma (puede ser el mismo correo); si la cuenta ya existe, solo le da el rol |
 | `...:Password` o mejor `...:PasswordFile` | Su contraseña; sin ninguna se genera una temporal |
 
@@ -79,17 +80,55 @@ La misma clave sirve en cualquier forma de arrancar:
 | Línea de comandos | `dotnet ErgApp.Server.Api.dll --Bootstrap:Box:Name="Box de prueba" --Bootstrap:Box:Admin:Email=…` |
 | Servicio de Windows / IIS | Variables de entorno del servicio o `appsettings.Production.json` junto al ejecutable |
 
-Más boxes después, solo desde la consola del servidor (no hay endpoint):
+Después, los boxes nuevos los crea el admin de plataforma desde la app. La consola queda para el rescate.
+
+## Quién puede hacer qué
+
+Una cuenta por persona. En cada box tiene **dos permisos independientes**: **gestionar** (altas, permisos, suspender,
+quitar, reiniciar contraseñas, nombre del box) y **entrenar** (lo que hará el coach con los WOD y los resultados). Sin
+ninguno es atleta. Cualquiera puede ser atleta en un box y coach o gestor en otro.
+
+| Quién | Puede | No puede |
+|---|---|---|
+| Atleta | Ver su box y sus miembros (sin correos), salir del box | Cambiar nada del box |
+| Coach | Lo mismo (y, cuando lleguen, los WOD y resultados) | Gestionar el box ni darse permisos |
+| Gestor del box | Altas, permisos, suspender y reactivar a alguien **solo en su box**, quitarlo, reiniciar su contraseña si no está en ningún otro box | Tocar otros boxes, suspenderse o reiniciarse a sí mismo, dejar el box sin ningún gestor activo |
+| Admin de plataforma | Cuentas (buscar, bloquear, cerrar sesiones, reiniciar contraseña), boxes (crear, suspender, reactivar, darles gestor), otros admins de plataforma | Ver nada de dentro de un box, hacerse gestor de un box, actuar sobre sí mismo o sobre otro admin de plataforma |
+
+- Un box ajeno **no existe** (404) para quien no es miembro, admin de plataforma incluido; las rutas de plataforma no
+  existen para nadie más. Sin permiso dentro de tu box: 403 `forbidden`.
+- Suspendido en un box: no puede usarlo (403 `suspended_in_box`), pero sí entrar, usar sus otros boxes y salir de ese.
+  Box suspendido: nadie de dentro puede usarlo (403 `box_suspended`) hasta que el admin de plataforma lo reactive.
+- Lo que manda la app en el cuerpo no da permisos: los campos de más se ignoran.
+- Una prueba recorre **todos** los endpoints (leídos del propio servidor, así que los nuevos entran solos) con un atleta,
+  un coach, un gestor de otro box, el admin de plataforma, un suspendido y un box suspendido, y comprueba que nadie
+  sube de privilegios y que nada cambia.
+
+## Contraseña perdida
+
+| Quién | Cómo |
+|---|---|
+| Gestor del box | Reinicia la contraseña de alguien que solo está en su box: sale una temporal, una vez |
+| Admin de plataforma | La de cualquier cuenta menos la suya y la de otro admin de plataforma, con motivo |
+| Consola del servidor | La de cualquiera, admins de plataforma incluidos (rescate total) |
+| La propia persona | «¿Olvidaste la contraseña?» con un código por correo: llega con los avisos |
+
+Siempre se cierran todas sus sesiones y tiene que cambiar la temporal al entrar.
+
+## Rescate desde la consola
+
+Solo para quien tiene el servidor, cuando nadie puede entrar a arreglarlo; la gestión de cada día va en la app. No hay
+endpoint para nada de esto. Las contraseñas temporales salen por la consola, nunca al registro.
 
 ```bash
-dotnet ErgApp.Server.Api.dll create-box "Otro box" admin@correo.com "Nombre del admin"
+dotnet ErgApp.Server.Api.dll create-box "Otro box" gestor@correo.com "Nombre"   # el nombre, solo si la cuenta no existe
+dotnet ErgApp.Server.Api.dll reset-password persona@correo.com
+dotnet ErgApp.Server.Api.dll unblock persona@correo.com                          # quita el bloqueo y el de intentos fallidos
+dotnet ErgApp.Server.Api.dll make-platform-admin persona@correo.com "Nombre"
+dotnet ErgApp.Server.Api.dll reactivate-box <id del box>
 ```
 
-## Admin de plataforma
-
-Cuida la seguridad de todas las cuentas y no ve nada de ningún box. Puede buscar una cuenta por su correo,
-bloquearla, desbloquearla y cerrar todas sus sesiones, siempre con un motivo que queda en la auditoría. No puede
-bloquearse a sí mismo ni a otro admin de plataforma. Para cualquier otro usuario estas rutas no existen (404).
+En Docker: `docker compose exec server dotnet ErgApp.Server.Api.dll reset-password persona@correo.com`.
 
 ## Endpoints (v1)
 
@@ -102,20 +141,28 @@ bloquearse a sí mismo ni a otro admin de plataforma. Para cualquier otro usuari
 | `GET` | `/v1/auth/sessions` | Mis dispositivos con sesión |
 | `DELETE` | `/v1/auth/sessions/{id}` | Cerrar una de mis sesiones |
 | `POST` | `/v1/auth/sessions/revoke-all` | Cerrar todas (pide la contraseña) |
-| `GET` | `/v1/me` | Mi cuenta y mis boxes con mi rol |
+| `GET` | `/v1/me` | Mi cuenta y mis boxes, con mis permisos y si estoy suspendido |
 | `PUT` | `/v1/me/password` | Cambiar contraseña (cierra las demás sesiones) |
-| `GET` | `/v1/boxes/{boxId}` | El box y mi rol en él (sus miembros) |
-| `PUT` | `/v1/boxes/{boxId}` | Cambiar el nombre (su admin) |
-| `GET` | `/v1/boxes/{boxId}/members` | Miembros; el correo solo lo ven los admins |
-| `POST` | `/v1/boxes/{boxId}/members` | Alta en el box (su admin) |
-| `PUT` | `/v1/boxes/{boxId}/members/{userId}/role` | Cambiar rol (su admin; nunca se queda sin admin) |
-| `DELETE` | `/v1/boxes/{boxId}/members/{userId}` | Quitar a alguien (su admin) o salir del box (uno mismo) |
-| `GET` | `/v1/platform/accounts?email=` | Buscar una cuenta (admin de plataforma) |
-| `POST` | `/v1/platform/accounts/{id}/block`, `/unblock`, `/revoke-sessions` | Con motivo (admin de plataforma) |
+| `GET` | `/v1/boxes/{boxId}` | El box y mis permisos en él (sus miembros) |
+| `PUT` | `/v1/boxes/{boxId}` | Cambiar el nombre (gestor) |
+| `GET` | `/v1/boxes/{boxId}/members` | Miembros; el correo solo lo ven los gestores |
+| `POST` | `/v1/boxes/{boxId}/members` | Alta en el box con sus permisos (gestor) |
+| `PUT` | `/v1/boxes/{boxId}/members/{userId}/permissions` | Gestionar y entrenar (gestor; nunca sin gestor activo) |
+| `POST` | `/v1/boxes/{boxId}/members/{userId}/suspend`, `/reactivate` | Suspender o reactivar en este box (gestor) |
+| `POST` | `/v1/boxes/{boxId}/members/{userId}/reset-password` | Contraseña temporal (gestor; solo si no está en otro box) |
+| `DELETE` | `/v1/boxes/{boxId}/members/{userId}` | Quitar a alguien (gestor) o salir del box (uno mismo, aunque esté suspendido) |
+| `GET` | `/v1/platform/accounts?email=` | Buscar una cuenta |
+| `POST` | `/v1/platform/accounts/{id}/block`, `/unblock`, `/revoke-sessions`, `/reset-password` | Con motivo |
+| `GET` / `POST` | `/v1/platform/boxes` | Los boxes (nombre, gente, gestores, suspendido) / crear uno con su gestor |
+| `POST` | `/v1/platform/boxes/{boxId}/managers` | Darle gestor a un box que se ha quedado sin ninguno |
+| `POST` | `/v1/platform/boxes/{boxId}/suspend`, `/reactivate` | Suspender o reactivar un box |
+| `GET` / `POST` | `/v1/platform/admins` | Admins de plataforma / hacer admin a una cuenta |
+| `POST` | `/v1/platform/admins/{id}/revoke` | Quitarle el admin a otro |
 | `GET` | `/health/live`, `/health/ready` | Salud (sin token) |
 
-Los errores son `application/problem+json` con un `code` estable (`invalid_credentials`, `locked_out`,
-`weak_password`…) para que la app los traduzca.
+Todas las acciones de plataforma piden motivo (`reason`), que queda en la auditoría. Los errores son
+`application/problem+json` con un `code` estable (`invalid_credentials`, `locked_out`, `weak_password`,
+`last_manager`, `suspended_in_box`, `box_suspended`, `in_other_boxes`…) para que la app los traduzca.
 
 ## Ejecutar
 
