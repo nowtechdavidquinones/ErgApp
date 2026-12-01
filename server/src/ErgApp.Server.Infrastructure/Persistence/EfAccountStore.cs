@@ -1,6 +1,7 @@
 using ErgApp.Server.Application.Abstractions;
 using ErgApp.Server.Domain.Accounts;
 using ErgApp.Server.Domain.Auditing;
+using ErgApp.Server.Domain.Notifications;
 
 using Microsoft.EntityFrameworkCore;
 
@@ -64,6 +65,8 @@ internal sealed class EfAccountStore(ErgAppDbContext database) : IAccountStore
     public void Add(Session session) => database.Add(session);
 
     public void Add(AuditEntry entry) => database.Add(entry);
+
+    public void Add(Notification notification) => database.Add(notification);
 
     public void Remove(Membership membership) => database.Remove(membership);
 

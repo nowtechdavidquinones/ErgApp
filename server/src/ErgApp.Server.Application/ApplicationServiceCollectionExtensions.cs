@@ -1,5 +1,6 @@
 using ErgApp.Server.Application.Accounts;
 using ErgApp.Server.Application.Boxes;
+using ErgApp.Server.Application.Notifications;
 using ErgApp.Server.Application.Platform;
 using ErgApp.Server.Application.Rescue;
 using ErgApp.Server.Application.Setup;
@@ -37,6 +38,14 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<PlatformBoxes>();
         services.AddScoped<PlatformAdmins>();
         services.AddScoped<ConsoleRescue>();
+
+        services.AddOptions<NotificationOptions>().Bind(configuration.GetSection(NotificationOptions.Section))
+            .Validate(options => options.PollInterval >= TimeSpan.FromSeconds(1) && options.MaximumAttempts is >= 1 and <= 20 && options.BatchSize is >= 1 and <= 200
+                && options.ClaimFor >= TimeSpan.FromSeconds(30) && !string.IsNullOrWhiteSpace(options.ProductName),
+                $"{NotificationOptions.Section}: the poll interval must be at least a second, attempts 1 to 20, batch 1 to 200, the claim at least 30 seconds and the product name set.")
+            .ValidateOnStart();
+        services.AddScoped<Notifier>();
+        services.AddScoped<NotificationDispatcher>();
         return services;
     }
 }

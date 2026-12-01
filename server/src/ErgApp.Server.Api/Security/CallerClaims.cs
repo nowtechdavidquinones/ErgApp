@@ -28,7 +28,18 @@ internal static class CallerClaims
 
     public static ClientInfo Client(this HttpContext context, string? device = null)
     {
+        ArgumentNullException.ThrowIfNull(context);
         string? fromHeader = context.Request.Headers[DeviceHeader].FirstOrDefault();
-        return new ClientInfo(context.Connection.RemoteIpAddress?.ToString(), device ?? fromHeader);
+        return new ClientInfo(context.Connection.RemoteIpAddress?.ToString(), device ?? fromHeader, Language(context));
+    }
+
+    /// <summary>The language the app asks for (Accept-Language), only to write messages in it.</summary>
+    private static string? Language(HttpContext context)
+    {
+        string? language = context.Request.GetTypedHeaders().AcceptLanguage
+            .OrderByDescending(value => value.Quality ?? 1)
+            .Select(value => value.Value.Value)
+            .FirstOrDefault(value => value is not null && value != "*");
+        return language is { Length: <= 16 } ? language : null;
     }
 }

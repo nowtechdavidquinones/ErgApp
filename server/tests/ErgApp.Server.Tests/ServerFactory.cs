@@ -1,5 +1,8 @@
 using System.Security.Cryptography;
 
+using ErgApp.Server.Application.Abstractions;
+using ErgApp.Server.Tests.Notifications;
+
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -69,6 +72,9 @@ internal sealed class ServerFactory : WebApplicationFactory<Program>
         return new ServerFactory(_databaseFile, ownsDatabase: false, merged, _clock);
     }
 
+    /// <summary>What the server would have sent by email.</summary>
+    public TestInbox Inbox { get; } = new();
+
     /// <summary>Errors the server logged, to explain a failing test.</summary>
     public System.Collections.Concurrent.ConcurrentQueue<string> Errors { get; } = new();
 
@@ -87,6 +93,11 @@ internal sealed class ServerFactory : WebApplicationFactory<Program>
         }
 
         builder.ConfigureLogging(logging => logging.AddProvider(new ErrorCapture(Errors)));
+        builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<INotificationChannel>();
+            services.AddSingleton<INotificationChannel>(Inbox);
+        });
         if (_clock is not null)
         {
             builder.ConfigureTestServices(services => services.Replace(ServiceDescriptor.Singleton(_clock)));

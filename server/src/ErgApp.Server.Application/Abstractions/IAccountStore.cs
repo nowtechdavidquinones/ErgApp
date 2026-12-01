@@ -1,5 +1,6 @@
 using ErgApp.Server.Domain.Accounts;
 using ErgApp.Server.Domain.Auditing;
+using ErgApp.Server.Domain.Notifications;
 
 namespace ErgApp.Server.Application.Abstractions;
 
@@ -41,6 +42,9 @@ public interface IAccountStore
     void Add(Session session);
 
     void Add(AuditEntry entry);
+
+    /// <summary>Saved with the change that caused it, and sent afterwards.</summary>
+    void Add(Notification notification);
 
     void Remove(Membership membership);
 
