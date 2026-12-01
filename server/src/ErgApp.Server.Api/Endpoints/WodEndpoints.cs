@@ -29,14 +29,14 @@ internal static class WodEndpoints
 
         wods.MapPost("/", async (Guid boxId, WodRequest request, HttpContext context, BoxWods boxWods, CancellationToken cancellationToken) =>
         {
-            Outcome<Wod> outcome = await boxWods.CreateAsync(context.Caller(), boxId, request.Day, ToInput(request), cancellationToken);
+            Outcome<Wod> outcome = await boxWods.CreateAsync(context.Caller(), boxId, request.Day, ToInput(request), cancellationToken, request.OpensAt, request.ClosesAt);
             return outcome.Succeeded
                 ? Http.Created($"/v1/boxes/{boxId}/wods/{outcome.Value!.Id}", ToResponse(outcome.Value))
                 : Problems.For(outcome.Error!.Value, outcome.Details);
         });
 
         wods.MapPut("/{wodId:guid}", async (Guid boxId, Guid wodId, WodRequest request, HttpContext context, BoxWods boxWods, CancellationToken cancellationToken) =>
-            Answer(await boxWods.ChangeAsync(context.Caller(), boxId, wodId, request.Day, ToInput(request), cancellationToken)));
+            Answer(await boxWods.ChangeAsync(context.Caller(), boxId, wodId, request.Day, ToInput(request), cancellationToken, request.OpensAt, request.ClosesAt)));
 
         wods.MapDelete("/{wodId:guid}", async (Guid boxId, Guid wodId, HttpContext context, BoxWods boxWods, CancellationToken cancellationToken) =>
             AccountEndpoints.Done(await boxWods.DeleteAsync(context.Caller(), boxId, wodId, cancellationToken)));
@@ -94,7 +94,9 @@ internal static class WodEndpoints
             segment.TargetValue,
             segment.RestAfter is TimeSpan rest ? ResultMapping.Milliseconds(rest) : null,
             segment.TargetStrokeRate,
-            segment.Note))]);
+            segment.Note))],
+        wod.OpensAt,
+        wod.ClosesAt);
 
     private static WodRankingRowResponse ToRow(WodRankingRow row) => new(
         row.Position,

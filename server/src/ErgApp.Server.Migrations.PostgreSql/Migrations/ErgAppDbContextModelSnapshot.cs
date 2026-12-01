@@ -560,6 +560,9 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                     b.Property<Guid>("BoxId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTimeOffset>("ClosesAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -572,6 +575,9 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                     b.Property<string>("Description")
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTimeOffset>("OpensAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Scoring")
                         .HasColumnType("integer");

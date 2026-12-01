@@ -3,6 +3,7 @@ using ErgApp.Server.Application.Accounts;
 using ErgApp.Server.Application.Boxes;
 using ErgApp.Server.Domain.Accounts;
 using ErgApp.Server.Domain.Auditing;
+using ErgApp.Server.Domain.Results;
 using ErgApp.Server.Domain.Wods;
 
 namespace ErgApp.Server.Application.Wods;
@@ -47,7 +48,18 @@ public sealed class BoxWods(IWodStore wods, IAccountStore accounts, BoxAccess ac
         return wod?.BoxId == boxId ? Outcome.Success(wod) : Outcome.Fail<Wod>(AccountError.NotFound);
     }
 
-    public async Task<Outcome<Wod>> CreateAsync(Caller caller, Guid boxId, DateOnly day, WodInput input, CancellationToken cancellationToken)
+    /// <summary>
+    /// A new WOD. Without a window it is open the whole of its day in the box; with one (from <paramref name="opensAt"/>
+    /// to <paramref name="closesAt"/>, both or neither) it is listed under the day it opens.
+    /// </summary>
+    public async Task<Outcome<Wod>> CreateAsync(
+        Caller caller,
+        Guid boxId,
+        DateOnly day,
+        WodInput input,
+        CancellationToken cancellationToken,
+        DateTimeOffset? opensAt = null,
+        DateTimeOffset? closesAt = null)
     {
         Outcome<BoxCaller> coach = await access.RequireAsync(caller, boxId, BoxPermissions.Coach, cancellationToken);
         if (!coach.Succeeded)
@@ -55,21 +67,33 @@ public sealed class BoxWods(IWodStore wods, IAccountStore accounts, BoxAccess ac
             return Outcome.Fail<Wod>(coach.Error!.Value);
         }
 
-        List<string> problems = Problems(coach.Value!.Box, day, input);
+        (List<string> problems, WodWindow window) = Problems(coach.Value!.Box, day, opensAt, closesAt, input);
         if (problems.Count > 0)
         {
             return Outcome.Fail<Wod>(AccountError.InvalidWod, problems);
         }
 
         DateTimeOffset now = timeProvider.GetUtcNow();
-        Wod wod = Wod.Plan(boxId, day, input, caller.UserId, now);
+        Wod wod = Wod.Plan(boxId, window.Day, window.Opens, window.Closes, input, caller.UserId, now);
         wods.Add(wod);
         accounts.Add(AuditEntry.Record(now, "wod_created", caller.UserId, boxId, caller.Client.IpAddress, caller.Client.Device, $"wod {wod.Id} for {day:yyyy-MM-dd}"));
         await wods.SaveChangesAsync(cancellationToken);
         return Outcome.Success(wod);
     }
 
-    public async Task<Outcome<Wod>> ChangeAsync(Caller caller, Guid boxId, Guid wodId, DateOnly day, WodInput input, CancellationToken cancellationToken)
+    /// <summary>
+    /// Changes a WOD. Once somebody has done it, its plan cannot change, and its window can only change in a way that
+    /// still holds every result already done for it (it can be extended, for instance).
+    /// </summary>
+    public async Task<Outcome<Wod>> ChangeAsync(
+        Caller caller,
+        Guid boxId,
+        Guid wodId,
+        DateOnly day,
+        WodInput input,
+        CancellationToken cancellationToken,
+        DateTimeOffset? opensAt = null,
+        DateTimeOffset? closesAt = null)
     {
         Outcome<(BoxCaller Coach, Wod Wod)> found = await CoachAndWodAsync(caller, boxId, wodId, cancellationToken);
         if (!found.Succeeded)
@@ -78,19 +102,20 @@ public sealed class BoxWods(IWodStore wods, IAccountStore accounts, BoxAccess ac
         }
 
         (BoxCaller coach, Wod wod) = found.Value;
-        List<string> problems = Problems(coach.Box, day, input);
+        (List<string> problems, WodWindow window) = Problems(coach.Box, day, opensAt, closesAt, input);
         if (problems.Count > 0)
         {
             return Outcome.Fail<Wod>(AccountError.InvalidWod, problems);
         }
 
-        if ((!wod.HasSamePlan(input) || day != wod.Day) && await wods.HasResultsAsync(wodId, cancellationToken))
+        IReadOnlyList<WorkoutResult> done = await wods.ResultsOfAsync(wodId, cancellationToken);
+        if (done.Count > 0 && (!wod.HasSamePlan(input) || done.Any(result => result.StartedAt < window.Opens || result.StartedAt >= window.Closes)))
         {
             return Outcome.Fail<Wod>(AccountError.WodHasResults);
         }
 
         DateTimeOffset now = timeProvider.GetUtcNow();
-        wod.Change(day, input, now);
+        wod.Change(window.Day, window.Opens, window.Closes, input, now);
         accounts.Add(AuditEntry.Record(now, "wod_changed", caller.UserId, boxId, caller.Client.IpAddress, caller.Client.Device, $"wod {wodId}"));
         await wods.SaveChangesAsync(cancellationToken);
         return Outcome.Success(wod);
@@ -123,16 +148,31 @@ public sealed class BoxWods(IWodStore wods, IAccountStore accounts, BoxAccess ac
         return wod?.BoxId == boxId ? Outcome.Success((coach.Value!, wod)) : Outcome.Fail<(BoxCaller, Wod)>(AccountError.NotFound);
     }
 
-    /// <summary>The plan's problems, and a day within a year of the box's today.</summary>
-    private List<string> Problems(Box box, DateOnly day, WodInput input)
+    /// <summary>
+    /// The plan's problems and the WOD's window: the whole day in the box without one, or the coach's, which must be
+    /// given whole (open and close) and last between a quarter of an hour and two weeks. Within a year of today.
+    /// </summary>
+    private (List<string> Problems, WodWindow Window) Problems(Box box, DateOnly day, DateTimeOffset? opensAt, DateTimeOffset? closesAt, WodInput input)
     {
         List<string> problems = [.. Wod.Problems(input)];
+        WodWindow window = new(day, box.StartOf(day), box.StartOf(day.AddDays(1)));
+        if (opensAt is DateTimeOffset opens && closesAt is DateTimeOffset closes && Wod.IsValidWindow(opens, closes))
+        {
+            window = new WodWindow(box.DayAt(opens), opens, closes);
+        }
+        else if (opensAt is not null || closesAt is not null)
+        {
+            problems.Add("window");
+        }
+
         DateOnly today = box.DayAt(timeProvider.GetUtcNow());
-        if (Math.Abs(day.DayNumber - today.DayNumber) > 366)
+        if (Math.Abs(window.Day.DayNumber - today.DayNumber) > 366)
         {
             problems.Add("day");
         }
 
-        return problems;
+        return (problems, window);
     }
+
+    private sealed record WodWindow(DateOnly Day, DateTimeOffset Opens, DateTimeOffset Closes);
 }
