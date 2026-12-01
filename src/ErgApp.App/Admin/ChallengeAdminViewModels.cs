@@ -141,6 +141,10 @@ public sealed partial class ChallengeEditViewModel : ObservableObject
     [ObservableProperty]
     public partial string GoalText { get; set; }
 
+    /// <summary>Athletes see only their own progress until it ends; coaches see everything.</summary>
+    [ObservableProperty]
+    public partial bool HideRanking { get; set; }
+
     [ObservableProperty]
     public partial bool CanDelete { get; private set; }
 
@@ -174,6 +178,7 @@ public sealed partial class ChallengeEditViewModel : ObservableObject
             machine.IsSelected = _challenge.Machines.Contains((MachineType)machine.Value);
         }
 
+        HideRanking = _challenge.HidesRanking;
         GoalText = _challenge.Goal is long goal
             ? (_challenge.Metric == CloudChallengeMetric.Time ? (goal / 3_600_000d).ToString("0.#", CultureInfo.CurrentCulture) : goal.ToString(CultureInfo.CurrentCulture))
             : string.Empty;
@@ -227,7 +232,8 @@ public sealed partial class ChallengeEditViewModel : ObservableObject
             DateOnly.FromDateTime(LastDay ?? FirstDay ?? DateTime.Today),
             metric,
             [.. Machines.Where(option => option.IsSelected).Select(option => (MachineType)option.Value)],
-            goal);
+            goal,
+            HideRanking);
         Guid boxId = _selection.BoxId;
         Guid? challengeId = _challenge?.Id;
         CloudReply<CloudChallenge> saved = await _admin.RunAsync((api, server, token, call) => api.SaveChallengeAsync(server, token, boxId, challengeId, draft, call), cancellationToken);

@@ -705,4 +705,22 @@
   <data name="SameWorkoutKicker" xml:space="preserve"><value>TOTES LES VEGADES QUE L'HAS FET</value></data>
   <data name="SameWorkoutSummary" xml:space="preserve"><value>{0} vegades · millor {1}</value></data>
   <data name="SameWorkoutHint" xml:space="preserve"><value>El mateix pla, o un amb les mateixes màquines i objectius. En verd, el teu millor; la xifra és el canvi respecte a la vegada anterior.</value></data>
+  <data name="RankingAllDivisions" xml:space="preserve"><value>Rx i escalat</value></data>
+  <data name="RankingRx" xml:space="preserve"><value>Rx</value></data>
+  <data name="RankingScaled" xml:space="preserve"><value>Escalat</value></data>
+  <data name="RankingScaledTag" xml:space="preserve"><value>(esc.)</value></data>
+  <data name="WodDoScaled" xml:space="preserve"><value>El faig escalat</value></data>
+  <data name="WodDoScaledHint" xml:space="preserve"><value>Els resultats escalats van darrere dels Rx.</value></data>
+  <data name="WodRankingHidden" xml:space="preserve"><value>El coach amaga la classificació fins que tanqui el WOD: de moment només veus el teu resultat.</value></data>
+  <data name="WodYourResult" xml:space="preserve"><value>el teu resultat {0}</value></data>
+  <data name="ChallengeRankingHidden" xml:space="preserve"><value>El coach amaga la classificació fins que acabi el repte: de moment només veus el teu progrés.</value></data>
+  <data name="AdminHideRankingWod" xml:space="preserve"><value>Amagar la classificació fins que tanqui</value></data>
+  <data name="AdminHideRankingChallenge" xml:space="preserve"><value>Amagar la classificació fins que acabi</value></data>
+  <data name="AdminHideRankingHint" xml:space="preserve"><value>Els atletes només veuen el seu resultat; els coaches ho veuen tot. Ho pots treure quan vulguis.</value></data>
+  <data name="HistoryHide" xml:space="preserve"><value>Amagar de les classificacions</value></data>
+  <data name="HistoryShow" xml:space="preserve"><value>Mostrar a les classificacions</value></data>
+  <data name="HistoryHiddenTag" xml:space="preserve"><value>AMAGAT A LES CLASSIFICACIONS</value></data>
+  <data name="HistoryScaledTag" xml:space="preserve"><value>ESCALAT</value></data>
+  <data name="HistoryHiddenStatus" xml:space="preserve"><value>Amagat a les classificacions; el canvi s'envia quan hi hagi xarxa.</value></data>
+  <data name="HistoryShownStatus" xml:space="preserve"><value>Torna a sortir a les classificacions.</value></data>
 </root>

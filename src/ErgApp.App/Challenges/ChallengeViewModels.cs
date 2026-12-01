@@ -219,13 +219,15 @@ public sealed partial class ChallengeViewModel : ObservableObject
             Rows.Add(new ChallengeRowViewModel(row, row.UserId == me, _challenge.Metric));
         }
 
-        Status = Rows.Count == 0 ? AppResources.ChallengeNobodyYet : string.Empty;
+        Status = standing.Hidden ? AppResources.ChallengeRankingHidden
+            : Rows.Count == 0 ? AppResources.ChallengeNobodyYet : string.Empty;
     }
 }
 
 public sealed class ChallengeRowViewModel(CloudChallengeRow row, bool isMine, CloudChallengeMetric metric)
 {
-    public string Position { get; } = row.Position.ToString(CultureInfo.CurrentCulture);
+    /// <summary>A dash while the ranking is hidden (position 0).</summary>
+    public string Position { get; } = row.Position > 0 ? row.Position.ToString(CultureInfo.CurrentCulture) : "–";
 
     public string Name { get; } = row.DisplayName;
 

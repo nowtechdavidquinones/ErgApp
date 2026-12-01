@@ -16,7 +16,8 @@ public sealed class RunWorkout(WorkoutPreparer preparer, WorkoutRunner runner, I
         WorkoutObservers observers,
         CancellationToken cancellationToken,
         WorkoutStart? start = null,
-        SharedPlanLink? doneFor = null)
+        SharedPlanLink? doneFor = null,
+        bool scaled = false)
     {
         ArgumentNullException.ThrowIfNull(observers);
         CompletedWorkout? workout = null;
@@ -31,7 +32,7 @@ public sealed class RunWorkout(WorkoutPreparer preparer, WorkoutRunner runner, I
             {
                 workout = await runner.RunAsync(plan, ergs.Connections, observers.Progress, cancellationToken, start, async soFar =>
                 {
-                    await repository.SaveAsync(For(soFar, doneFor), CancellationToken.None);
+                    await repository.SaveAsync(For(soFar, doneFor, scaled), CancellationToken.None);
                     kept = soFar.Id;
                 });
             }
@@ -50,14 +51,19 @@ public sealed class RunWorkout(WorkoutPreparer preparer, WorkoutRunner runner, I
         // Saved once the workout is over, so the final version is the one that goes to the server.
         if (interrupted is not null)
         {
-            await repository.SaveAsync(For(interrupted.IncompleteWorkout!, doneFor), cancellationToken);
+            await repository.SaveAsync(For(interrupted.IncompleteWorkout!, doneFor, scaled), cancellationToken);
             ExceptionDispatchInfo.Capture(interrupted).Throw();
         }
 
-        CompletedWorkout done = For(workout!, doneFor);
+        CompletedWorkout done = For(workout!, doneFor, scaled);
         await repository.SaveAsync(done, cancellationToken);
         return done;
     }
 
-    private static CompletedWorkout For(CompletedWorkout workout, SharedPlanLink? link) => link is null ? workout : workout.DoneFor(link);
+    /// <summary>The workout as it is kept: for the WOD or contest it was done for, and scaled if the athlete said so.</summary>
+    private static CompletedWorkout For(CompletedWorkout workout, SharedPlanLink? link, bool scaled)
+    {
+        CompletedWorkout kept = link is null ? workout : workout.DoneFor(link);
+        return scaled ? kept.Scaled(true) : kept;
+    }
 }

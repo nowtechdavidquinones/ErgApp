@@ -91,6 +91,21 @@
                                         </DataTemplate>
                                     </BindableLayout.ItemTemplate>
                                 </HorizontalStackLayout>
+                                <HorizontalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Divisions}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="editor:OptionViewModel">
+                                            <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
+                                                <Button.Triggers>
+                                                    <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+                                                        <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                                        <Setter Property="TextColor" Value="{StaticResource White}" />
+                                                    </DataTrigger>
+                                                </Button.Triggers>
+                                            </Button>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </HorizontalStackLayout>
                             </HorizontalStackLayout>
                         </ScrollView>
                         <Label Text="{Binding RankingStatus}" Style="{StaticResource Hint}" />
@@ -121,6 +136,13 @@
             </VerticalStackLayout>
         </ScrollView>
         <VerticalStackLayout Grid.Row="1" Padding="20,10,20,14" Spacing="8">
+            <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding CanStart}">
+                <VerticalStackLayout Grid.Column="0" VerticalOptions="Center">
+                    <Label Text="{x:Static strings:AppResources.WodDoScaled}" FontFamily="BarlowSemiBold" />
+                    <Label Text="{x:Static strings:AppResources.WodDoScaledHint}" Style="{StaticResource Hint}" FontSize="13" />
+                </VerticalStackLayout>
+                <Switch Grid.Column="1" IsToggled="{Binding DoScaled}" VerticalOptions="Center" />
+            </Grid>
             <Button Text="{x:Static strings:AppResources.Start}" Style="{StaticResource ActionButton}" Command="{Binding StartCommand}" />
             <Button Text="{x:Static strings:AppResources.WodSaveAsMine}" Style="{StaticResource SecondaryButton}" Command="{Binding SaveAsMineCommand}" />
         </VerticalStackLayout>

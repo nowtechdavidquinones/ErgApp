@@ -705,4 +705,22 @@
   <data name="SameWorkoutKicker" xml:space="preserve"><value>TODAS LAS VECES QUE LO HICISTE</value></data>
   <data name="SameWorkoutSummary" xml:space="preserve"><value>{0} veces · mejor {1}</value></data>
   <data name="SameWorkoutHint" xml:space="preserve"><value>El mismo plan, o uno con las mismas máquinas y objetivos. En verde, tu mejor; la cifra es el cambio respecto a la vez anterior.</value></data>
+  <data name="RankingAllDivisions" xml:space="preserve"><value>Rx y escalado</value></data>
+  <data name="RankingRx" xml:space="preserve"><value>Rx</value></data>
+  <data name="RankingScaled" xml:space="preserve"><value>Escalado</value></data>
+  <data name="RankingScaledTag" xml:space="preserve"><value>(esc.)</value></data>
+  <data name="WodDoScaled" xml:space="preserve"><value>Lo hago escalado</value></data>
+  <data name="WodDoScaledHint" xml:space="preserve"><value>Los resultados escalados van detrás de los Rx.</value></data>
+  <data name="WodRankingHidden" xml:space="preserve"><value>El coach oculta la clasificación hasta que cierre el WOD: de momento solo ves tu resultado.</value></data>
+  <data name="WodYourResult" xml:space="preserve"><value>tu resultado {0}</value></data>
+  <data name="ChallengeRankingHidden" xml:space="preserve"><value>El coach oculta la clasificación hasta que acabe el reto: de momento solo ves tu progreso.</value></data>
+  <data name="AdminHideRankingWod" xml:space="preserve"><value>Ocultar la clasificación hasta que cierre</value></data>
+  <data name="AdminHideRankingChallenge" xml:space="preserve"><value>Ocultar la clasificación hasta que acabe</value></data>
+  <data name="AdminHideRankingHint" xml:space="preserve"><value>Los atletas solo ven su resultado; los coaches lo ven todo. Puedes quitarlo cuando quieras.</value></data>
+  <data name="HistoryHide" xml:space="preserve"><value>Ocultar de las clasificaciones</value></data>
+  <data name="HistoryShow" xml:space="preserve"><value>Mostrar en las clasificaciones</value></data>
+  <data name="HistoryHiddenTag" xml:space="preserve"><value>OCULTO EN CLASIFICACIONES</value></data>
+  <data name="HistoryScaledTag" xml:space="preserve"><value>ESCALADO</value></data>
+  <data name="HistoryHiddenStatus" xml:space="preserve"><value>Oculto en las clasificaciones; el cambio se envía en cuanto haya red.</value></data>
+  <data name="HistoryShownStatus" xml:space="preserve"><value>Vuelve a salir en las clasificaciones.</value></data>
 </root>

@@ -137,16 +137,20 @@ public sealed partial class WorkoutViewModel : ObservableObject
     /// <summary>The contest between friends the next run is for; empty for the athlete's own workouts.</summary>
     public ContestLink? Contest { get; private set; }
 
+    /// <summary>The next run of the WOD is done scaled, not as prescribed.</summary>
+    public bool Scaled { get; private set; }
+
     /// <summary>
     /// The box's WOD, to be done as the coach planned it: it goes straight to the machines and is never opened in the
-    /// editor. The result is sent with the WOD.
+    /// editor. The result is sent with the WOD, scaled if the athlete said so.
     /// </summary>
-    public void StartWod(CloudWod wod)
+    public void StartWod(CloudWod wod, bool scaled = false)
     {
         ArgumentNullException.ThrowIfNull(wod);
         Editor.Load(wod.Plan ?? throw new ArgumentException("This WOD cannot be run by this version.", nameof(wod)));
         Show(wod.Title);
         Wod = new WodLink(wod.Id, wod.BoxId, wod.Title);
+        Scaled = scaled;
     }
 
     /// <summary>A contest between friends, done as its creator set it, straight to the machines; the result goes with it.</summary>
@@ -192,6 +196,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
     {
         Wod = null;
         Contest = null;
+        Scaled = false;
         EditorTitle = title;
         EditorNotice = string.Empty;
         ShowsEditorNotice = false;
@@ -342,7 +347,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         string outcome;
         try
         {
-            CompletedWorkout workout = await _runWorkout.ExecuteAsync(plan, selectedErgs, new WorkoutObservers(progress, connectionChanges, liveSamples, readiness), cancellationToken, _start, (SharedPlanLink?)Wod ?? Contest);
+            CompletedWorkout workout = await _runWorkout.ExecuteAsync(plan, selectedErgs, new WorkoutObservers(progress, connectionChanges, liveSamples, readiness), cancellationToken, _start, (SharedPlanLink?)Wod ?? Contest, Wod is not null && Scaled);
             outcome = AppResources.WorkoutSaved;
             LogWorkoutSaved(_logger, workout.Results.Count);
             Summary.Show(workout);
