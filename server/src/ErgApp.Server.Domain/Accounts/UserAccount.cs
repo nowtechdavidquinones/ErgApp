@@ -42,6 +42,9 @@ public sealed class UserAccount
 
     public bool IsBlocked { get; private set; }
 
+    /// <summary>Looks after the security of every account (block, end sessions) and sees no box's data.</summary>
+    public bool IsPlatformAdmin { get; private set; }
+
     public int FailedSignIns { get; private set; }
 
     public DateTimeOffset? LockedUntil { get; private set; }
@@ -99,6 +102,8 @@ public sealed class UserAccount
     }
 
     public void Unblock() => IsBlocked = false;
+
+    public void MakePlatformAdmin() => IsPlatformAdmin = true;
 
     private static string CleanName(string displayName)
     {

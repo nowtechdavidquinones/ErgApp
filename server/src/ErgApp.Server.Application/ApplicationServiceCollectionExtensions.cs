@@ -1,7 +1,11 @@
 using ErgApp.Server.Application.Accounts;
+using ErgApp.Server.Application.Boxes;
+using ErgApp.Server.Application.Platform;
+using ErgApp.Server.Application.Setup;
 
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace ErgApp.Server.Application;
 
@@ -10,7 +14,8 @@ public static class ApplicationServiceCollectionExtensions
     public static IServiceCollection AddServerApplication(this IServiceCollection services, IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(configuration);
-        services.AddOptions<AccountOptions>().Bind(configuration.GetSection(AccountOptions.Section));
+        services.AddOptions<AccountOptions>().Bind(configuration.GetSection(AccountOptions.Section)).ValidateOnStart();
+        services.AddSingleton<IValidateOptions<AccountOptions>, AccountOptionsValidator>();
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<PasswordPolicy>();
         services.AddScoped<SessionStarter>();
@@ -22,6 +27,11 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<Register>();
         services.AddScoped<MyAccount>();
         services.AddScoped<CreateBoxWithAdmin>();
+        services.AddOptions<BootstrapOptions>().Bind(configuration.GetSection(BootstrapOptions.Section));
+        services.AddScoped<InitialSetup>();
+        services.AddScoped<BoxAccess>();
+        services.AddScoped<ManageBox>();
+        services.AddScoped<PlatformSecurity>();
         return services;
     }
 }

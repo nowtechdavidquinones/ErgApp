@@ -30,6 +30,12 @@ services:
       Database__ConnectionString: Host=database;Database=ergapp;Username=ergapp;Password=${DATABASE_PASSWORD}
       Tokens__SigningKeys__0__KeyId: ${TOKEN_KEY_ID:-key-1}
       Tokens__SigningKeys__0__PrivateKeyPemFile: /run/secrets/token-key
+      # First start: the first box and the platform admin (leave empty to create nothing).
+      Bootstrap__Box__Name: ${BOOTSTRAP_BOX_NAME:-}
+      Bootstrap__Box__Admin__Email: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      Bootstrap__Box__Admin__Name: ${BOOTSTRAP_ADMIN_NAME:-}
+      Bootstrap__PlatformAdmin__Email: ${BOOTSTRAP_PLATFORM_ADMIN_EMAIL:-}
+      Bootstrap__PlatformAdmin__Name: ${BOOTSTRAP_PLATFORM_ADMIN_NAME:-}
     secrets:
       - token-key
     ports:

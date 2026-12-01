@@ -1,4 +1,5 @@
 using ErgApp.Server.Application.Abstractions;
+using ErgApp.Server.Application.Boxes;
 using ErgApp.Server.Domain.Accounts;
 using ErgApp.Server.Domain.Auditing;
 
@@ -8,7 +9,7 @@ namespace ErgApp.Server.Application.Accounts;
 /// A box admin adds someone to their own box, and only to it. Someone new gets an account with a temporary password;
 /// someone who already has one keeps it and just joins the box.
 /// </summary>
-public sealed class CreateBoxAccount(IAccountStore store, IPasswordHasher hasher, ITemporaryPasswords temporaryPasswords, TimeProvider timeProvider)
+public sealed class CreateBoxAccount(IAccountStore store, BoxAccess access, IPasswordHasher hasher, ITemporaryPasswords temporaryPasswords, TimeProvider timeProvider)
 {
     public async Task<Outcome<CreatedAccount>> ExecuteAsync(
         Caller caller,
@@ -19,21 +20,10 @@ public sealed class CreateBoxAccount(IAccountStore store, IPasswordHasher hasher
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(caller);
-        UserAccount? admin = await store.FindUserAsync(caller.UserId, cancellationToken);
-        Membership? adminMembership = await store.FindMembershipAsync(boxId, caller.UserId, cancellationToken);
-        if (admin is null || adminMembership is null)
+        Outcome<Membership> admin = await access.RequireAsync(caller, boxId, BoxRole.Admin, cancellationToken);
+        if (!admin.Succeeded)
         {
-            return Outcome.Fail<CreatedAccount>(AccountError.NotFound);
-        }
-
-        if (!adminMembership.CanAtLeast(BoxRole.Admin))
-        {
-            return Outcome.Fail<CreatedAccount>(AccountError.Forbidden);
-        }
-
-        if (admin.MustChangePassword)
-        {
-            return Outcome.Fail<CreatedAccount>(AccountError.MustChangePassword);
+            return Outcome.Fail<CreatedAccount>(admin.Error!.Value);
         }
 
         if (!Enum.IsDefined(role))

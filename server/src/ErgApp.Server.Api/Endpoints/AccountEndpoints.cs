@@ -62,6 +62,7 @@ internal static class AccountEndpoints
                 view.Email,
                 view.DisplayName,
                 view.MustChangePassword,
+                view.IsPlatformAdmin,
                 [.. view.Boxes.Select(box => new BoxMembershipResponse(box.BoxId, box.Name, RoleNames.Of(box.Role)))]));
         });
 
@@ -97,7 +98,7 @@ internal static class AccountEndpoints
         return Results.Ok(new TokensResponse(signedIn.AccessToken, signedIn.AccessTokenExpiresAt, signedIn.RefreshToken, signedIn.SessionId, signedIn.MustChangePassword));
     }
 
-    private static IResult Done(Outcome<bool> outcome) => outcome.Succeeded ? Results.NoContent() : Problems.For(outcome.Error!.Value);
+    internal static IResult Done(Outcome<bool> outcome) => outcome.Succeeded ? Results.NoContent() : Problems.For(outcome.Error!.Value);
 }
 
 internal static class RoleNames

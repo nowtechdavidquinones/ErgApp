@@ -131,6 +131,9 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.Property<bool>("IsBlocked")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsPlatformAdmin")
+                        .HasColumnType("bit");
+
                     b.Property<DateTimeOffset?>("LockedUntil")
                         .HasColumnType("datetimeoffset");
 

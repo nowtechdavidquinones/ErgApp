@@ -1,6 +1,5 @@
 using ErgApp.Server.Api.Commands;
 using ErgApp.Server.Api.Hosting;
-using ErgApp.Server.Infrastructure.Persistence;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 builder.ConfigureServer();
@@ -11,7 +10,7 @@ if (ServerCommands.IsCommand(args))
     return await ServerCommands.RunAsync(app, args, Console.Out);
 }
 
-await DatabaseInitializer.InitializeAsync(app.Services, app.Lifetime.ApplicationStopping);
+await StartupTasks.RunAsync(app.Services, Console.Out, app.Lifetime.ApplicationStopping);
 app.UseServer();
 await app.RunAsync();
 return 0;

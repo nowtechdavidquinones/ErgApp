@@ -1,5 +1,5 @@
 using ErgApp.Server.Application.Accounts;
-using ErgApp.Server.Infrastructure.Persistence;
+using ErgApp.Server.Api.Hosting;
 
 namespace ErgApp.Server.Api.Commands;
 
@@ -21,7 +21,7 @@ internal static class ServerCommands
             return 2;
         }
 
-        await DatabaseInitializer.InitializeAsync(app.Services, CancellationToken.None);
+        await StartupTasks.RunAsync(app.Services, output, CancellationToken.None);
         await using AsyncServiceScope scope = app.Services.CreateAsyncScope();
         Outcome<CreatedBox> outcome = await scope.ServiceProvider.GetRequiredService<CreateBoxWithAdmin>()
             .ExecuteAsync(args[1], args[2], args[3], CancellationToken.None);

@@ -51,3 +51,29 @@ public sealed class PasswordTests
         Assert.True((await harness.SignInAsync("admin@box.com", "otra-contraseña-larga")).Succeeded);
     }
 }
+
+public sealed class PasswordLengthTests
+{
+    [Fact]
+    public async Task TheMinimumLength_IsWhatTheInstallationConfigures()
+    {
+        await using AccountsHarness harness = new(settings: new() { ["Accounts:PasswordMinimumLength"] = "14" });
+        await harness.BoxWithAdminAsync();
+        Caller caller = await harness.SignedInCallerAsync("admin@box.com");
+
+        Outcome<SignedIn> thirteen = await harness.RunAsync<ChangePassword, Outcome<SignedIn>>(change => change.ExecuteAsync(caller, AccountsHarness.GoodPassword, "trece-letras!", CancellationToken.None));
+
+        Assert.Equal([PasswordPolicy.TooShort], thirteen.Details);
+    }
+
+    [Fact]
+    public async Task AMinimumBelowEight_IsRefusedSoTheServerDoesNotStart()
+    {
+        await using AccountsHarness harness = new(settings: new() { ["Accounts:PasswordMinimumLength"] = "6" });
+
+        Microsoft.Extensions.Options.OptionsValidationException failure = await Assert.ThrowsAsync<Microsoft.Extensions.Options.OptionsValidationException>(
+            () => harness.RunAsync<Microsoft.Extensions.Options.IOptions<AccountOptions>, AccountOptions>(options => Task.FromResult(options.Value)));
+
+        Assert.Contains("PasswordMinimumLength", failure.Message, StringComparison.Ordinal);
+    }
+}

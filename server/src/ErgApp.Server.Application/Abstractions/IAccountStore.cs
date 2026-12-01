@@ -12,6 +12,11 @@ public interface IAccountStore
 
     Task<Box?> FindBoxAsync(Guid boxId, CancellationToken cancellationToken);
 
+    Task<bool> AnyBoxAsync(CancellationToken cancellationToken);
+
+    /// <summary>Everyone in a box with their account, for the box's own members list.</summary>
+    Task<IReadOnlyList<BoxMember>> MembersOfAsync(Guid boxId, CancellationToken cancellationToken);
+
     Task<Membership?> FindMembershipAsync(Guid boxId, Guid userId, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<BoxMembership>> MembershipsOfAsync(Guid userId, CancellationToken cancellationToken);
@@ -33,7 +38,11 @@ public interface IAccountStore
 
     void Add(AuditEntry entry);
 
+    void Remove(Membership membership);
+
     Task SaveChangesAsync(CancellationToken cancellationToken);
 }
 
 public sealed record BoxMembership(Box Box, Membership Membership);
+
+public sealed record BoxMember(Membership Membership, UserAccount User);

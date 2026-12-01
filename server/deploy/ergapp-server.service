@@ -9,7 +9,14 @@
 #   Tokens__SigningKeys__0__PrivateKeyPemFile=/etc/ergapp-server/token-key.pem
 # Create the key once (and keep it only readable by the service user):
 #   sudo openssl ecparam -name prime256v1 -genkey -noout -out /etc/ergapp-server/token-key.pem
-# The first box and its admin are created from the console, never from outside:
+# First start (optional) in the same file: the first box with its admin, and the platform admin:
+#   Bootstrap__Box__Name=Box de prueba
+#   Bootstrap__Box__Admin__Email=admin@example.com
+#   Bootstrap__Box__Admin__Name=Admin
+#   Bootstrap__Box__Admin__PasswordFile=/etc/ergapp-server/admin-password   (or leave it out: printed once in journalctl)
+#   Bootstrap__PlatformAdmin__Email=admin@example.com
+#   Bootstrap__PlatformAdmin__Name=Admin
+# More boxes later, from the console, never from outside:
 #   sudo -u ergapp dotnet /opt/ergapp-server/ErgApp.Server.Api.dll create-box "Box name" admin@email "Admin name"
 [Unit]
 Description=Thre3ways server
