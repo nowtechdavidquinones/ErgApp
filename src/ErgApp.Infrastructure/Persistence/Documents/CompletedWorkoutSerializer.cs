@@ -23,7 +23,8 @@ internal static class CompletedWorkoutSerializer
             workout.IsInterrupted,
             workout.IsManualEntry,
             workout.PhotoFileName,
-            workout.Wod is { } wod ? new WodLinkDocument(wod.WodId, wod.BoxId, wod.Title) : null);
+            workout.Wod is { } wod ? new WodLinkDocument(wod.WodId, wod.BoxId, wod.Title) : null,
+            workout.Contest is { } contest ? new ContestLinkDocument(contest.ContestId, contest.Title) : null);
 
         return JsonSerializer.Serialize(document, PersistenceJsonContext.Default.CompletedWorkoutDocument);
     }
@@ -50,6 +51,9 @@ internal static class CompletedWorkoutSerializer
                 PhotoFileName = document.PhotoFileName,
                 Wod = document.Wod is { WodId: var wodId, BoxId: var boxId } link && wodId != Guid.Empty && boxId != Guid.Empty
                     ? new WodLink(wodId, boxId, link.Title ?? string.Empty)
+                    : null,
+                Contest = document.Contest is { ContestId: var contestId } contest && contestId != Guid.Empty
+                    ? new ContestLink(contestId, contest.Title ?? string.Empty)
                     : null,
             };
         }

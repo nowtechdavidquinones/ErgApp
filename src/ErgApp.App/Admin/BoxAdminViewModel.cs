@@ -62,7 +62,7 @@ public sealed partial class BoxAdminViewModel : ObservableObject
         IsCoach = box.IsCoach;
         CanManage = box.CanManage;
         RoleText = box.CanManage && box.IsCoach ? AppResources.AdminRoleBoth : box.CanManage ? AppResources.AdminRoleManager : AppResources.AdminRoleCoach;
-        AdminResult<CloudBoxInfo> info = await _admin.RunAsync((api, server, token, call) => api.BoxAsync(server, token, _boxId, call), cancellationToken);
+        CloudReply<CloudBoxInfo> info = await _admin.RunAsync((api, server, token, call) => api.BoxAsync(server, token, _boxId, call), cancellationToken);
         if (info.Value is { } details)
         {
             NameText = details.Name;
@@ -71,7 +71,7 @@ public sealed partial class BoxAdminViewModel : ObservableObject
 
         if (box.IsCoach)
         {
-            AdminResult<IReadOnlyList<CloudPendingResult>> pending = await _admin.RunAsync((api, server, token, call) => api.PendingAsync(server, token, _boxId, call), cancellationToken);
+            CloudReply<IReadOnlyList<CloudPendingResult>> pending = await _admin.RunAsync((api, server, token, call) => api.PendingAsync(server, token, _boxId, call), cancellationToken);
             PendingText = pending.Value is { } list ? Localized.Format(AppResources.AdminPendingCount, list.Count) : string.Empty;
         }
 
@@ -93,14 +93,14 @@ public sealed partial class BoxAdminViewModel : ObservableObject
     [RelayCommand]
     private async Task SaveBoxAsync(CancellationToken cancellationToken)
     {
-        AdminResult<bool> renamed = await _admin.RunAsync((api, server, token, call) => api.RenameAsync(server, token, _boxId, NameText.Trim(), call), cancellationToken);
+        CloudReply<bool> renamed = await _admin.RunAsync((api, server, token, call) => api.RenameAsync(server, token, _boxId, NameText.Trim(), call), cancellationToken);
         if (!renamed.Succeeded)
         {
             Status = AdminText.Of(renamed);
             return;
         }
 
-        AdminResult<bool> zone = await _admin.RunAsync((api, server, token, call) => api.ChangeTimeZoneAsync(server, token, _boxId, TimeZoneText.Trim(), call), cancellationToken);
+        CloudReply<bool> zone = await _admin.RunAsync((api, server, token, call) => api.ChangeTimeZoneAsync(server, token, _boxId, TimeZoneText.Trim(), call), cancellationToken);
         Status = zone.Succeeded ? AppResources.AdminSaved : AdminText.Of(zone);
         BoxName = NameText.Trim();
     }

@@ -47,7 +47,7 @@ public sealed partial class ReviewViewModel : ObservableObject
 
         _selection.BoxId = box.BoxId;
         Guid? me = await _admin.MeAsync(cancellationToken);
-        AdminResult<IReadOnlyList<CloudPendingResult>> pending = await _admin.RunAsync((api, server, token, call) => api.PendingAsync(server, token, box.BoxId, call), cancellationToken);
+        CloudReply<IReadOnlyList<CloudPendingResult>> pending = await _admin.RunAsync((api, server, token, call) => api.PendingAsync(server, token, box.BoxId, call), cancellationToken);
         Results.Clear();
         foreach (CloudPendingResult result in (pending.Value ?? []).OrderBy(result => result.StartedAt))
         {
@@ -60,7 +60,7 @@ public sealed partial class ReviewViewModel : ObservableObject
     internal async Task<string?> DecideAsync(PendingResultViewModel row, bool approve, string? note, CancellationToken cancellationToken)
     {
         Guid boxId = _selection.BoxId;
-        AdminResult<bool> decided = await _admin.RunAsync((api, server, token, call) => api.ReviewAsync(server, token, boxId, row.Id, approve, note, call), cancellationToken);
+        CloudReply<bool> decided = await _admin.RunAsync((api, server, token, call) => api.ReviewAsync(server, token, boxId, row.Id, approve, note, call), cancellationToken);
         if (!decided.Succeeded && decided.Code != "not_pending")
         {
             return AdminText.Of(decided);
@@ -74,7 +74,7 @@ public sealed partial class ReviewViewModel : ObservableObject
     /// <summary>The photo, fetched only when asked for and kept in the cache folder (the system may clear it).</summary>
     internal async Task<string?> PhotoAsync(Guid resultId, CancellationToken cancellationToken)
     {
-        AdminResult<byte[]?> photo = await _admin.RunAsync((api, server, token, call) => api.PhotoAsync(server, token, resultId, call), cancellationToken);
+        CloudReply<byte[]?> photo = await _admin.RunAsync((api, server, token, call) => api.PhotoAsync(server, token, resultId, call), cancellationToken);
         if (photo.Value is not { Length: > 0 } bytes)
         {
             return null;

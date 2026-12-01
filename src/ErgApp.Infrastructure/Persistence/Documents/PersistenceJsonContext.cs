@@ -11,4 +11,5 @@ namespace ErgApp.Infrastructure.Persistence.Documents;
 [JsonSerializable(typeof(CompletedWorkoutDocument))]
 [JsonSerializable(typeof(SavedWorkoutDocument))]
 [JsonSerializable(typeof(IReadOnlyList<CachedWodDocument>))]
+[JsonSerializable(typeof(IReadOnlyList<CachedContestDocument>))]
 internal sealed partial class PersistenceJsonContext : JsonSerializerContext;

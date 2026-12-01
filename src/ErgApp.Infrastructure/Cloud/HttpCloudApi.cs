@@ -100,10 +100,10 @@ public sealed partial class HttpCloudApi(HttpClient http) : ICloudApi, ICloudRes
         await EnsureSuccessAsync(response, cancellationToken);
     }
 
-    public async Task UploadAsync(Uri server, string accessToken, CompletedWorkout workout, Guid? boxId, Guid? wodId, CancellationToken cancellationToken)
+    public async Task UploadAsync(Uri server, string accessToken, CompletedWorkout workout, Guid? boxId, Guid? wodId, Guid? contestId, CancellationToken cancellationToken)
     {
         using HttpRequestMessage request = Request(server, HttpMethod.Post, "v1/results", accessToken);
-        request.Content = JsonContent.Create(ResultUploadMapping.ToRequest(workout, boxId, wodId), ContractsJsonContext.Default.UploadResultRequest);
+        request.Content = JsonContent.Create(ResultUploadMapping.ToRequest(workout, boxId, wodId, contestId), ContractsJsonContext.Default.UploadResultRequest);
         using HttpResponseMessage response = await SendAsync(request, cancellationToken);
         await EnsureSuccessAsync(response, cancellationToken);
     }

@@ -1,4 +1,5 @@
 using ErgApp.Application.Cloud;
+using ErgApp.Contracts.V1.Contests;
 using ErgApp.Contracts.V1.Results;
 using ErgApp.Contracts.V1.Wods;
 using ErgApp.Domain.Machines;
@@ -71,16 +72,19 @@ public sealed class WodPlanMappingTests : IDisposable
     }
 
     [Fact]
-    public async Task TheLastWods_AreKeptOnThePhone_WithTheirPlans()
+    public async Task TheLastWods_AreKeptOnThePhone_WithTheirPlans_EvenWithoutNotes()
     {
         SqliteWodCache cache = new(new SqliteDatabase(_file.Options), new FakeTimeProvider());
         CloudWod wod = WodPlanMapping.ToWod(Ladder());
+        CloudWod withoutNotes = WodPlanMapping.ToWod(Ladder() with { Description = null, BoxId = wod.BoxId });
 
-        await cache.SaveAsync(wod.BoxId, [wod], CancellationToken.None);
-        CloudWod kept = Assert.Single(await cache.LoadAsync(wod.BoxId, CancellationToken.None));
+        await cache.SaveAsync(wod.BoxId, [wod, withoutNotes], CancellationToken.None);
+        IReadOnlyList<CloudWod> both = await cache.LoadAsync(wod.BoxId, CancellationToken.None);
+        CloudWod kept = both[0];
 
         Assert.Equal((wod.Id, wod.Title, wod.ClosesAt, wod.Attempts), (kept.Id, kept.Title, kept.ClosesAt, kept.Attempts));
         Assert.Equal(wod.Plan!.OneRound.Count, kept.Plan!.OneRound.Count);
+        Assert.Null(both[1].Description);
         Assert.Empty(await cache.LoadAsync(Guid.NewGuid(), CancellationToken.None));
     }
 
@@ -92,6 +96,30 @@ public sealed class WodPlanMappingTests : IDisposable
         CompletedWorkout read = CompletedWorkoutSerializer.Deserialize(CompletedWorkoutSerializer.Serialize(workout));
 
         Assert.Equal(workout.Wod, read.Wod);
+    }
+
+    [Fact]
+    public async Task AContest_RunsLikeAWod_IsKeptOnThePhone_AndAWorkoutDoneForItKeepsItsLink()
+    {
+        WodResponse ladder = Ladder();
+        ContestResponse response = new(Guid.NewGuid(), "ABCD2345", "Duelo", null, ladder.Scoring, ladder.TransitionsIncluded, null, ladder.Segments, s_opens, s_opens.AddDays(2), WodAttemptRules.First, true, 3);
+        CloudContest contest = WodPlanMapping.ToContest(response);
+        SqliteContestCache cache = new(new SqliteDatabase(_file.Options), new FakeTimeProvider());
+        Guid me = Guid.NewGuid();
+        CompletedWorkout workout = StoredWorkouts.ForTime(s_opens).DoneFor(new ContestLink(contest.Id, contest.Title));
+
+        await cache.SaveAsync(me, [contest], CancellationToken.None);
+        CloudContest kept = Assert.Single(await cache.LoadAsync(me, CancellationToken.None));
+        ContestRequest request = WodPlanMapping.ToRequest(new ContestDraft("Duelo", null, CloudWodAttempts.First, s_opens, s_opens.AddDays(2), contest.Plan!));
+        CompletedWorkout read = CompletedWorkoutSerializer.Deserialize(CompletedWorkoutSerializer.Serialize(workout));
+
+        Assert.Equal((3, CloudWodAttempts.First, true), (contest.Plan!.OneRound.Count, contest.Attempts, contest.IsMine));
+        Assert.Equal((contest.Id, contest.Code, contest.Plan.OneRound.Count), (kept.Id, kept.Code, kept.Plan!.OneRound.Count));
+        Assert.Equal(ladder.Segments, request.Segments);
+        Assert.Equal(WodAttemptRules.First, request.Attempts);
+        Assert.Equal(workout.Contest, read.Contest);
+        Assert.Null(read.Wod);
+        Assert.Empty(await cache.LoadAsync(Guid.NewGuid(), CancellationToken.None));
     }
 
     public void Dispose() => _file.Dispose();

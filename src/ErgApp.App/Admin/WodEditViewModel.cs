@@ -176,7 +176,7 @@ public sealed partial class WodEditViewModel : ObservableObject
         Status = AppResources.AccountBusy;
         Guid boxId = _selection.BoxId;
         Guid? wodId = _wod?.Id;
-        AdminResult<CloudWod> saved = await _admin.RunAsync((api, server, token, call) => api.SaveWodAsync(server, token, boxId, wodId, draft, call), cancellationToken);
+        CloudReply<CloudWod> saved = await _admin.RunAsync((api, server, token, call) => api.SaveWodAsync(server, token, boxId, wodId, draft, call), cancellationToken);
         if (saved.Succeeded)
         {
             await _navigator.GoToAsync("..");
@@ -196,7 +196,7 @@ public sealed partial class WodEditViewModel : ObservableObject
 
         Guid boxId = _selection.BoxId;
         Guid wodId = _wod.Id;
-        AdminResult<bool> deleted = await _admin.RunAsync((api, server, token, call) => api.DeleteWodAsync(server, token, boxId, wodId, call), cancellationToken);
+        CloudReply<bool> deleted = await _admin.RunAsync((api, server, token, call) => api.DeleteWodAsync(server, token, boxId, wodId, call), cancellationToken);
         if (deleted.Succeeded)
         {
             await _navigator.GoToAsync("..");
