@@ -42,6 +42,10 @@ public sealed class Wod
 
     public string Title { get; private set; }
 
+    public WodKind Kind { get; private set; }
+
+    public WodAttempts Attempts { get; private set; }
+
     public string? Description { get; private set; }
 
     public ResultScoring Scoring { get; private set; }
@@ -71,6 +75,16 @@ public sealed class Wod
         if (input.Description?.Trim().Length > MaximumDescriptionLength)
         {
             problems.Add("description");
+        }
+
+        if (!Enum.IsDefined(input.Kind))
+        {
+            problems.Add("kind");
+        }
+
+        if (!Enum.IsDefined(input.Attempts))
+        {
+            problems.Add("attempts");
         }
 
         if (!Enum.IsDefined(input.Scoring) || input.Scoring == ResultScoring.Free)
@@ -132,10 +146,12 @@ public sealed class Wod
         }
 
         Day = day;
-        OpensAt = opensAt.ToUniversalTime();
-        ClosesAt = closesAt.ToUniversalTime();
+        OpensAt = ToSecond(opensAt);
+        ClosesAt = ToSecond(closesAt);
         Title = input.Title!.Trim();
         Description = string.IsNullOrWhiteSpace(input.Description) ? null : input.Description.Trim();
+        Kind = input.Kind;
+        Attempts = input.Attempts;
         Scoring = input.Scoring;
         TransitionsIncluded = TransitionsCount(input);
         TimeCap = input.TimeCap;
@@ -147,11 +163,14 @@ public sealed class Wod
         }
     }
 
-    /// <summary>Whether a new plan is the same workout as this one, so results already done still follow it.</summary>
+    /// <summary>
+    /// Whether a new plan is the same competition as this one, so results already done still stand: the same workout,
+    /// the same kind and the same rule for attempts.
+    /// </summary>
     public bool HasSamePlan(WodInput input)
     {
         ArgumentNullException.ThrowIfNull(input);
-        return Scoring == input.Scoring && TransitionsIncluded == TransitionsCount(input) && TimeCap == input.TimeCap && _segments.Count == input.Segments.Count
+        return Kind == input.Kind && Attempts == input.Attempts && Scoring == input.Scoring && TransitionsIncluded == TransitionsCount(input) && TimeCap == input.TimeCap && _segments.Count == input.Segments.Count
             && _segments.Zip(input.Segments).All(pair => pair.First.SameWorkAs(pair.Second));
     }
 
@@ -182,8 +201,22 @@ public sealed class Wod
         return true;
     }
 
+    /// <summary>
+    /// Once somebody has done it, the window can only stay open longer: it opens at the same moment and closes at the
+    /// same moment or later, so nobody who already did it or was counting on doing it loses out.
+    /// </summary>
+    public bool AllowsWindowOnceDone(DateTimeOffset opensAt, DateTimeOffset closesAt)
+        => ToSecond(opensAt) == OpensAt && ToSecond(closesAt) >= ClosesAt;
+
     /// <summary>A result started at that moment counts for this WOD: only while it is open.</summary>
     public bool IsOpenAt(DateTimeOffset moment) => moment >= OpensAt && moment < ClosesAt;
+
+    /// <summary>A window is kept to the second, in UTC: every database stores that exactly, so it compares the same later.</summary>
+    private static DateTimeOffset ToSecond(DateTimeOffset moment)
+    {
+        long ticks = moment.UtcTicks;
+        return new DateTimeOffset(ticks - (ticks % TimeSpan.TicksPerSecond), TimeSpan.Zero);
+    }
 
     /// <summary>Intervals never count the changes of machine, an AMRAP always does, a for-time workout as the coach says.</summary>
     private static bool TransitionsCount(WodInput input)
@@ -245,7 +278,9 @@ public sealed record WodInput(
     ResultScoring Scoring,
     bool TransitionsIncluded,
     TimeSpan? TimeCap,
-    IReadOnlyList<WodSegmentInput> Segments);
+    IReadOnlyList<WodSegmentInput> Segments,
+    WodKind Kind = WodKind.Daily,
+    WodAttempts Attempts = WodAttempts.Best);
 
 public sealed record WodSegmentInput(
     ErgMachine? Machine,

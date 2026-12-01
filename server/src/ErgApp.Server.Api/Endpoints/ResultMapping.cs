@@ -6,7 +6,7 @@ namespace ErgApp.Server.Api.Endpoints;
 /// <summary>Between the contract's words and milliseconds and the server's types. An unknown word becomes a value the checks refuse.</summary>
 internal static class ResultMapping
 {
-    private const int Unknown = -1;
+    internal const int Unknown = -1;
 
     public static ResultInput ToInput(UploadResultRequest request)
     {

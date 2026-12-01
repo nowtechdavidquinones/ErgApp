@@ -101,6 +101,31 @@ public sealed class WodTests
     }
 
     [Fact]
+    public void ItsKindAndRuleForAttempts_ArePartOfThePlan()
+    {
+        Wod wod = Wod.Plan(Guid.NewGuid(), new DateOnly(2026, 12, 1), s_opens, s_opens.AddDays(1), ThreeMachines() with { Attempts = WodAttempts.First }, Guid.NewGuid(), s_now);
+
+        Assert.Equal((WodKind.Daily, WodAttempts.First), (wod.Kind, wod.Attempts));
+        Assert.False(wod.HasSamePlan(ThreeMachines() with { Attempts = WodAttempts.Best }));
+        Assert.False(wod.HasSamePlan(ThreeMachines() with { Kind = WodKind.Extra, Attempts = WodAttempts.First }));
+        Assert.Contains("kind", Wod.Problems(ThreeMachines() with { Kind = (WodKind)7 }));
+        Assert.Contains("attempts", Wod.Problems(ThreeMachines() with { Attempts = (WodAttempts)7 }));
+    }
+
+    [Fact]
+    public void OnceDone_TheWindowCanOnlyCloseLater_ToTheSecond()
+    {
+        DateTimeOffset opens = s_opens.AddTicks(4_321);
+        Wod wod = Wod.Plan(Guid.NewGuid(), new DateOnly(2026, 12, 1), opens, opens.AddHours(2), ThreeMachines(), Guid.NewGuid(), s_now);
+
+        Assert.Equal(s_opens, wod.OpensAt);
+        Assert.True(wod.AllowsWindowOnceDone(opens, opens.AddHours(2)));
+        Assert.True(wod.AllowsWindowOnceDone(opens.ToOffset(TimeSpan.FromHours(1)), opens.AddDays(1)));
+        Assert.False(wod.AllowsWindowOnceDone(opens, opens.AddHours(1)));
+        Assert.False(wod.AllowsWindowOnceDone(opens.AddMinutes(-5), opens.AddHours(2)));
+    }
+
+    [Fact]
     public void Finished_BeatsUnfinished_AndThenTheFastestOrTheMostWork()
     {
         WorkoutResult fast = Result(TimeSpan.FromSeconds(400));

@@ -6,6 +6,9 @@ namespace ErgApp.Contracts.V1.Wods;
 /// contracts. Intervals never count the changes of machine and an AMRAP always does.
 /// Doing it counts only while it is open: the whole <see cref="Day"/> in the box, or from <see cref="OpensAt"/> to
 /// <see cref="ClosesAt"/> (both or neither; from a quarter of an hour to two weeks), for a class or a weekend.
+/// <see cref="Kind"/> is <c>daily</c> (one per day in the box, the default) or <c>extra</c>; <see cref="Attempts"/> is
+/// <c>best</c> (do it again while open, the best counts; the default) or <c>first</c> (the first result counts).
+/// Once somebody has done it only the title and notes can change, and it can close later.
 /// </summary>
 public sealed record WodRequest(
     DateOnly Day,
@@ -16,7 +19,9 @@ public sealed record WodRequest(
     int? TimeCapMs,
     IReadOnlyList<WodSegmentDto> Segments,
     DateTimeOffset? OpensAt = null,
-    DateTimeOffset? ClosesAt = null);
+    DateTimeOffset? ClosesAt = null,
+    string? Kind = null,
+    string? Attempts = null);
 
 /// <summary>A segment of the plan: a machine with its target (meters, milliseconds or calories), or a named activity without one.</summary>
 public sealed record WodSegmentDto(
@@ -39,7 +44,21 @@ public sealed record WodResponse(
     int? TimeCapMs,
     IReadOnlyList<WodSegmentDto> Segments,
     DateTimeOffset OpensAt,
-    DateTimeOffset ClosesAt);
+    DateTimeOffset ClosesAt,
+    string Kind,
+    string Attempts);
+
+public static class WodKinds
+{
+    public const string Daily = "daily";
+    public const string Extra = "extra";
+}
+
+public static class WodAttemptRules
+{
+    public const string Best = "best";
+    public const string First = "first";
+}
 
 /// <summary>
 /// The WOD's ranking with the filters applied (sex, age, weight class, origin), best first. Equal scores share a

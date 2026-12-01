@@ -557,6 +557,9 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int>("Attempts")
+                        .HasColumnType("int");
+
                     b.Property<Guid>("BoxId")
                         .HasColumnType("uniqueidentifier");
 
@@ -575,6 +578,9 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.Property<string>("Description")
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
 
                     b.Property<DateTimeOffset>("OpensAt")
                         .HasColumnType("datetimeoffset");

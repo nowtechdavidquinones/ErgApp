@@ -9,8 +9,9 @@ using ErgApp.Server.Domain.Wods;
 namespace ErgApp.Server.Application.Wods;
 
 /// <summary>
-/// The WOD's ranking for the box's members: each current member's best result for it that counts in the box (read from
-/// the monitor, or typed in by hand and approved by a coach), best first, with the filters of the Concept2 rankings.
+/// The WOD's ranking for the box's members: for each current member, the result for it that counts in the box (read
+/// from the monitor, or typed in by hand and approved by a coach) — their best, or their first when the WOD allows only
+/// one attempt — best first, with the filters of the Concept2 rankings.
 /// </summary>
 public sealed class WodRanking(IWodStore wods, BoxAccess access, BoxAthletes athletes)
 {
@@ -39,7 +40,7 @@ public sealed class WodRanking(IWodStore wods, BoxAccess access, BoxAthletes ath
         List<(Athlete Athlete, WorkoutResult Best)> best = [.. (await wods.ResultsOfAsync(wodId, cancellationToken))
             .Where(result => result.BoxId == boxId && result.CountsInBox && people.ContainsKey(result.UserId))
             .GroupBy(result => result.UserId)
-            .Select(results => (people[results.Key], results.OrderBy(result => result, ResultScore.BestFirst).ThenBy(result => result.StartedAt).First()))
+            .Select(results => (people[results.Key], Counting(wod, results)))
             .Where(row => filter.Fits(row.Item1, row.Item2.Origin))
             .OrderBy(row => row.Item2, ResultScore.BestFirst)
             .ThenBy(row => row.Item1.DisplayName, StringComparer.CurrentCultureIgnoreCase)];
@@ -47,6 +48,11 @@ public sealed class WodRanking(IWodStore wods, BoxAccess access, BoxAthletes ath
         List<WodRankingRow> rows = [.. best.Select((row, index) => new WodRankingRow(positions[index], row.Athlete, row.Best))];
         return Outcome.Success(new WodStanding(wod, rows, rows.FirstOrDefault(row => row.Athlete.UserId == caller.UserId)));
     }
+
+    /// <summary>The athlete's result that the WOD's rule for attempts counts.</summary>
+    private static WorkoutResult Counting(Wod wod, IEnumerable<WorkoutResult> results) => wod.Attempts == WodAttempts.First
+        ? results.OrderBy(result => result.StartedAt).First()
+        : results.OrderBy(result => result, ResultScore.BestFirst).ThenBy(result => result.StartedAt).First();
 }
 
 public sealed record WodRankingRow(int Position, Athlete Athlete, WorkoutResult Result);

@@ -174,6 +174,8 @@ jobs:
           curl -fsS -o /dev/null -X POST http://localhost:8080/v1/results -H "Authorization: Bearer $token" -H 'Content-Type: application/json' -d "$body"
           curl -fsS "http://localhost:8080/v1/boxes/$box/wods/$wod/ranking" -H "Authorization: Bearer $token" | jq -e \
             '.rows | length == 1 and .[0].position == 1 and .[0].totalTimeMs == 470000'
+          curl -fsS "http://localhost:8080/v1/boxes/$box/wods/open" -H "Authorization: Bearer $token" | jq -e --arg wod "$wod" \
+            'any(.[]; .id == $wod and .kind == "daily" and .attempts == "best")'
           challenge=$(curl -fsS -X POST "http://localhost:8080/v1/boxes/$box/challenges" -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
             -d "{\"name\":\"Diciembre\",\"firstDay\":\"$today\",\"lastDay\":\"$today\",\"metric\":\"meters\",\"machines\":[\"row\"],\"goal\":10000}" | jq -r '.id')
           curl -fsS "http://localhost:8080/v1/boxes/$box/challenges/$challenge/ranking" -H "Authorization: Bearer $token" | jq -e '.mine.total >= 2000'
