@@ -1,4 +1,5 @@
 using ErgApp.Application.CompletedWorkouts;
+using ErgApp.Application.Workouts;
 using ErgApp.Domain.Results;
 
 using Microsoft.Extensions.Logging;
@@ -18,6 +19,7 @@ public sealed record SyncReport(int Uploaded, int Pending, int Rejected, CloudPr
 public sealed partial class ResultSync(
     CloudConnection cloud,
     ICompletedWorkoutRepository workouts,
+    RunningWorkouts running,
     IResultUploadLog log,
     ICloudResults results,
     IResultPhotoFiles photos,
@@ -62,6 +64,12 @@ public sealed partial class ResultSync(
     {
         Dictionary<CompletedWorkoutId, ResultUpload> uploads = new(await log.ListAsync(cancellationToken));
         IReadOnlyList<CompletedWorkout> all = await workouts.ListAsync(cancellationToken);
+        if (running.Any)
+        {
+            // A workout is on: what it keeps along the way is not final, and the monitors come first.
+            return Report(all, uploads, CloudProblem.None);
+        }
+
         CloudSession? session = await cloud.ReadySessionAsync(cancellationToken);
         if (session is null)
         {

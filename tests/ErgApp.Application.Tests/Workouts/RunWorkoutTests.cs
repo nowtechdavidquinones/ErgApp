@@ -184,7 +184,7 @@ public sealed class RunWorkoutTests
     private Task<CompletedWorkout> Execute(CancellationToken cancellationToken, WorkoutObservers? observers = null)
     {
         WorkoutPreparer preparer = new(new ErgConnectionRetry(_connector, ErgConnectionRetryOptions.Default, _clock, NullLogger<ErgConnectionRetry>.Instance), NullLogger<WorkoutPreparer>.Instance);
-        RunWorkout runWorkout = new(preparer, new WorkoutRunner(_clock), _repository);
+        RunWorkout runWorkout = new(preparer, new WorkoutRunner(_clock), _repository, new RunningWorkouts());
         Dictionary<MachineType, DiscoveredErg> selection = new()
         {
             [MachineType.SkiErg] = s_skiDevice,
