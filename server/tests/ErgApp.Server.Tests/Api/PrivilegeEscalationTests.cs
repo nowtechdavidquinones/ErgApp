@@ -6,6 +6,7 @@ using ErgApp.Contracts.V1;
 using ErgApp.Contracts.V1.Accounts;
 using ErgApp.Contracts.V1.Boxes;
 using ErgApp.Contracts.V1.Platform;
+using ErgApp.Contracts.V1.Results;
 using ErgApp.Server.Application.Boxes;
 using ErgApp.Server.Application.Rescue;
 
@@ -22,6 +23,10 @@ public sealed class PrivilegeEscalationTests
 {
     private const string BoxRoutes = "/v1/boxes/{boxId";
     private const string PlatformRoutes = "/v1/platform";
+    private const string ResultRoutes = "/v1/results/{resultId";
+
+    /// <summary>Changes a coach may make in their box; every other change needs the manage permission.</summary>
+    private static readonly HashSet<string> CoachRoutes = ["POST /v1/boxes/{boxId:guid}/results/{resultId:guid}/review"];
 
     [Fact]
     public async Task EveryBoxEndpoint_DoesNotExist_ForAnotherBoxsManagerOrThePlatformAdmin()
@@ -62,23 +67,63 @@ public sealed class PrivilegeEscalationTests
     }
 
     [Fact]
-    public async Task EveryChangeInTheBox_IsForbidden_ForAnAthleteOrACoach()
+    public async Task EveryChangeInTheBox_IsForbidden_ForAnAthlete_AndForACoachExceptCoaching()
     {
         using ServerFactory server = Server();
         World world = await World.CreateAsync(server);
         using HttpClient client = server.CreateClient();
 
-        foreach (string token in new[] { world.Athlete, world.Coach })
+        foreach ((string token, bool isCoach) in new[] { (world.Athlete, false), (world.Coach, true) })
         {
             foreach (ApiEndpoint endpoint in Routes(server, BoxRoutes).Where(endpoint => endpoint.IsChange))
             {
                 HttpResponseMessage response = await client.SendAsync(endpoint.Request(world.Ids(world.ManagerId), token));
-                Assert.True(response.StatusCode == HttpStatusCode.Forbidden, $"{endpoint.Name} answered {response.StatusCode} to someone who does not manage the box.");
+                if (isCoach && CoachRoutes.Contains(endpoint.Name))
+                {
+                    // Coaching is the coach's job: past the permission, a result that is not in the box does not exist.
+                    Assert.True(response.StatusCode == HttpStatusCode.NotFound, $"{endpoint.Name} answered {response.StatusCode} to a coach.");
+                    continue;
+                }
+
+                Assert.True(response.StatusCode == HttpStatusCode.Forbidden, $"{endpoint.Name} answered {response.StatusCode} to someone without the permission.");
                 Assert.Equal(ErrorCodes.Forbidden, await ApiClient.CodeOfAsync(response));
             }
         }
 
         await world.AssertNothingChangedAsync(client);
+    }
+
+    [Fact]
+    public async Task SomeoneElsesResult_DoesNotExistOutsideItsBox_AndInsideItOnlyItsOwnerChangesIt()
+    {
+        using ServerFactory server = Server();
+        World world = await World.CreateAsync(server);
+        using HttpClient client = server.CreateClient();
+        Guid resultId = Guid.NewGuid();
+        DateTimeOffset start = DateTimeOffset.UtcNow.AddHours(-1);
+        UploadResultRequest result = new(resultId, world.BoxId, "Remo", ResultOrigins.Manual, ResultScorings.ForTime, true, 1, false, start,
+            [new ResultSegmentDto(ResultMachines.Row, null, ResultTargets.Meters, 500, start, 120_000, 500, 30, 26, 200)]);
+        (await client.SendAsync(Post("/v1/results", world.Athlete, result))).EnsureSuccessStatusCode();
+        Dictionary<string, string> ids = world.Ids(world.AthleteId);
+        ids["resultId"] = resultId.ToString();
+
+        foreach (ApiEndpoint endpoint in Routes(server, ResultRoutes))
+        {
+            foreach (string token in new[] { world.OtherManager, world.PlatformAdmin })
+            {
+                HttpResponseMessage response = await client.SendAsync(endpoint.Request(ids, token));
+                Assert.True(response.StatusCode == HttpStatusCode.NotFound, $"{endpoint.Name} answered {response.StatusCode} to someone outside the box.");
+            }
+
+            if (endpoint.IsChange)
+            {
+                HttpResponseMessage byMember = await client.SendAsync(endpoint.Request(ids, world.Manager));
+                Assert.True(byMember.StatusCode == HttpStatusCode.Forbidden, $"{endpoint.Name} answered {byMember.StatusCode} to a member who does not own the result.");
+            }
+        }
+
+        ResultResponse? still = await Get(client, $"/v1/results/{resultId}", world.Athlete, ContractsJsonContext.Default.ResultResponse);
+        Assert.Equal((world.BoxId, ResultReviews.Pending, false), (still!.Summary.BoxId, still.Summary.Review, still.Summary.HasPhoto));
     }
 
     [Fact]

@@ -38,6 +38,18 @@ public enum AccountError
     /// <summary>The email code is wrong, expired, used, or there is none: never says which, nor whether the account exists.</summary>
     InvalidCode,
 
+    /// <summary>The result is not possible; the details say why.</summary>
+    InvalidResult,
+
+    /// <summary>Another account already used that result id.</summary>
+    ResultIdTaken,
+
+    /// <summary>The result is not waiting for a coach.</summary>
+    NotPending,
+
+    /// <summary>Not a JPEG or PNG photo, or too large.</summary>
+    InvalidPhoto,
+
     /// <summary>The platform would be left without a platform admin.</summary>
     LastPlatformAdmin,
 

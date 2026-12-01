@@ -302,6 +302,177 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.ToTable("Notifications", (string)null);
                 });
 
+            modelBuilder.Entity("ErgApp.Server.Domain.Results.ResultPhoto", b =>
+                {
+                    b.Property<Guid>("ResultId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasMaxLength(2097152)
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTimeOffset>("UploadedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("ResultId");
+
+                    b.ToTable("ResultPhotos", (string)null);
+                });
+
+            modelBuilder.Entity("ErgApp.Server.Domain.Results.ResultSegment", b =>
+                {
+                    b.Property<Guid>("ResultId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Activity")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<int?>("AverageHeartRate")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AverageStrokeRate")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AverageWatts")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Calories")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DragFactor")
+                        .HasColumnType("int");
+
+                    b.Property<long>("Elapsed")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsPartial")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("Machine")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaximumHeartRate")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaximumWatts")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Meters")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int?>("StrokeCount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TargetKind")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TargetValue")
+                        .HasColumnType("int");
+
+                    b.HasKey("ResultId", "Position");
+
+                    b.ToTable("ResultSegments", (string)null);
+                });
+
+            modelBuilder.Entity("ErgApp.Server.Domain.Results.WorkoutResult", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("ActiveTime")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid?>("BoxId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("CompletedSegments")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("FinishedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("HasPhoto")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsFinished")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsInterrupted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<int>("Origin")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PartialWork")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PlannedSegments")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Review")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ReviewNote")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTimeOffset?>("ReviewedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("ReviewedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Scoring")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("TotalCalories")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalMeters")
+                        .HasColumnType("int");
+
+                    b.Property<long>("TotalTime")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("TransitionsIncluded")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset>("UploadedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BoxId", "StartedAt");
+
+                    b.HasIndex("UserId", "StartedAt");
+
+                    b.ToTable("Results", (string)null);
+                });
+
             modelBuilder.Entity("ErgApp.Server.Domain.Accounts.Membership", b =>
                 {
                     b.HasOne("ErgApp.Server.Domain.Accounts.Box", null)
@@ -333,6 +504,43 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("ErgApp.Server.Domain.Results.ResultPhoto", b =>
+                {
+                    b.HasOne("ErgApp.Server.Domain.Results.WorkoutResult", null)
+                        .WithOne()
+                        .HasForeignKey("ErgApp.Server.Domain.Results.ResultPhoto", "ResultId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ErgApp.Server.Domain.Results.ResultSegment", b =>
+                {
+                    b.HasOne("ErgApp.Server.Domain.Results.WorkoutResult", null)
+                        .WithMany("Segments")
+                        .HasForeignKey("ResultId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ErgApp.Server.Domain.Results.WorkoutResult", b =>
+                {
+                    b.HasOne("ErgApp.Server.Domain.Accounts.Box", null)
+                        .WithMany()
+                        .HasForeignKey("BoxId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("ErgApp.Server.Domain.Accounts.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ErgApp.Server.Domain.Results.WorkoutResult", b =>
+                {
+                    b.Navigation("Segments");
                 });
 #pragma warning restore 612, 618
         }

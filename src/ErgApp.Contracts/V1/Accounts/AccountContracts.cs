@@ -56,6 +56,10 @@ public static class ErrorCodes
     public const string AlreadyMember = "already_member";
     public const string InvalidCode = "invalid_code";
     public const string LastManager = "last_manager";
+    public const string InvalidResult = "invalid_result";
+    public const string ResultIdTaken = "result_id_taken";
+    public const string NotPending = "not_pending";
+    public const string InvalidPhoto = "invalid_photo";
     public const string BoxSuspended = "box_suspended";
     public const string SuspendedInBox = "suspended_in_box";
     public const string InOtherBoxes = "in_other_boxes";

@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using ErgApp.Contracts.V1.Accounts;
 using ErgApp.Contracts.V1.Boxes;
 using ErgApp.Contracts.V1.Platform;
+using ErgApp.Contracts.V1.Results;
 
 namespace ErgApp.Contracts.V1;
 
@@ -25,6 +26,11 @@ namespace ErgApp.Contracts.V1;
 [JsonSerializable(typeof(ChangePermissionsRequest))]
 [JsonSerializable(typeof(TemporaryPasswordResponse))]
 [JsonSerializable(typeof(ForgotPasswordRequest))]
+[JsonSerializable(typeof(UploadResultRequest))]
+[JsonSerializable(typeof(ResultResponse))]
+[JsonSerializable(typeof(ResultsPageResponse))]
+[JsonSerializable(typeof(ShareResultRequest))]
+[JsonSerializable(typeof(ReviewResultRequest))]
 [JsonSerializable(typeof(ResetPasswordRequest))]
 [JsonSerializable(typeof(PlatformAccountResponse))]
 [JsonSerializable(typeof(PlatformActionRequest))]

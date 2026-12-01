@@ -84,6 +84,7 @@ internal static class ServerHosting
         app.MapAccountEndpoints();
         app.MapBoxEndpoints();
         app.MapPlatformEndpoints();
+        app.MapResultEndpoints();
 
         return app;
     }

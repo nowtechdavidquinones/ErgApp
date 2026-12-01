@@ -29,6 +29,10 @@ internal static class Problems
             AccountError.SuspendedInBox => (StatusCodes.Status403Forbidden, ErrorCodes.SuspendedInBox),
             AccountError.InOtherBoxes => (StatusCodes.Status403Forbidden, ErrorCodes.InOtherBoxes),
             AccountError.LastPlatformAdmin => (StatusCodes.Status409Conflict, ErrorCodes.LastPlatformAdmin),
+            AccountError.InvalidResult => (StatusCodes.Status400BadRequest, ErrorCodes.InvalidResult),
+            AccountError.ResultIdTaken => (StatusCodes.Status409Conflict, ErrorCodes.ResultIdTaken),
+            AccountError.NotPending => (StatusCodes.Status409Conflict, ErrorCodes.NotPending),
+            AccountError.InvalidPhoto => (StatusCodes.Status400BadRequest, ErrorCodes.InvalidPhoto),
             AccountError.ReasonRequired => (StatusCodes.Status400BadRequest, ErrorCodes.ReasonRequired),
             _ => (StatusCodes.Status400BadRequest, "error"),
         };
