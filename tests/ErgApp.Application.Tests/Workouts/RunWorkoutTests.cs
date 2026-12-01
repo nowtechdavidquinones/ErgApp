@@ -183,7 +183,7 @@ public sealed class RunWorkoutTests
 
     private Task<CompletedWorkout> Execute(CancellationToken cancellationToken, WorkoutObservers? observers = null)
     {
-        WorkoutPreparer preparer = new(_connector, ErgConnectionRetryOptions.Default, _clock, NullLogger<WorkoutPreparer>.Instance);
+        WorkoutPreparer preparer = new(new ErgConnectionRetry(_connector, ErgConnectionRetryOptions.Default, _clock, NullLogger<ErgConnectionRetry>.Instance), NullLogger<WorkoutPreparer>.Instance);
         RunWorkout runWorkout = new(preparer, new WorkoutRunner(_clock), _repository);
         Dictionary<MachineType, DiscoveredErg> selection = new()
         {

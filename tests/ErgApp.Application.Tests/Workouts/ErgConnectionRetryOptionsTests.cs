@@ -19,9 +19,9 @@ public sealed class ErgConnectionRetryOptionsTests
     }
 
     [Fact]
-    public void Default_RetriesAFewTimesWithAShortPause()
+    public void Default_LeavesTimeToWakeAMonitorThatFellAsleep()
     {
-        Assert.Equal(3, ErgConnectionRetryOptions.Default.MaxAttempts);
-        Assert.Equal(TimeSpan.FromSeconds(2), ErgConnectionRetryOptions.Default.DelayBetweenAttempts);
+        Assert.Equal(6, ErgConnectionRetryOptions.Default.MaxAttempts);
+        Assert.Equal(TimeSpan.FromSeconds(3), ErgConnectionRetryOptions.Default.DelayBetweenAttempts);
     }
 }

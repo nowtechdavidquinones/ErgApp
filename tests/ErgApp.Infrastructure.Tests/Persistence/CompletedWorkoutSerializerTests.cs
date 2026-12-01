@@ -51,6 +51,8 @@ public sealed class CompletedWorkoutSerializerTests
         Assert.Equal(85, restored.Plan.Segments[0].TargetStrokeRate);
         Assert.Equal(original.Results[0].Measurement, restored.Results[0].Measurement);
         Assert.Equal(10300, restored.Results[0].Measurement.Details.StrokeCount);
+        Assert.Equal(12, restored.Results[0].Measurement.Splits.Count);
+        Assert.Null(restored.Results[0].Measurement.Splits[2].HeartRate);
     }
 
     [Fact]

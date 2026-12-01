@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
              xmlns:history="clr-namespace:ErgApp.App.History"
+             xmlns:workout="clr-namespace:ErgApp.App.Workout"
              x:Class="ErgApp.App.History.HistoryPage"
              x:DataType="history:HistoryViewModel"
              Shell.NavBarIsVisible="False"
@@ -40,14 +41,7 @@
                                         </DataTemplate>
                                     </BindableLayout.ItemTemplate>
                                 </VerticalStackLayout>
-                                <Label Text="{x:Static strings:AppResources.SegmentsTitle}" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
-                                <VerticalStackLayout Spacing="4" BindableLayout.ItemsSource="{Binding Summary.Segments}">
-                                    <BindableLayout.ItemTemplate>
-                                        <DataTemplate x:DataType="x:String">
-                                            <Label Text="{Binding .}" Style="{StaticResource Hint}" />
-                                        </DataTemplate>
-                                    </BindableLayout.ItemTemplate>
-                                </VerticalStackLayout>
+                                <workout:SegmentResultsView BindingContext="{Binding Summary}" Margin="0,8,0,0" />
                             </VerticalStackLayout>
                         </VerticalStackLayout>
                     </Border>

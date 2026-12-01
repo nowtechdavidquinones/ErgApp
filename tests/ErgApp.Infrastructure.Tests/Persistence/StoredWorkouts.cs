@@ -44,6 +44,7 @@ internal static class StoredWorkouts
         SegmentMeasurement measurement = new SegmentMeasurement(Distance.FromMeters(60000), TimeSpan.FromHours(2), 1500, 86, 210, 140)
         {
             Details = new SegmentDetails(strokeCount: 10300, maximumWatts: 480, maximumHeartRate: 171, dragFactor: 95),
+            Splits = [.. Enumerable.Range(1, 12).Select(number => new SplitMeasurement(number, Distance.FromMeters(5000), TimeSpan.FromMinutes(10), 86, 210 + number, 125, number == 3 ? null : 140))],
         };
         return new CompletedWorkout(CompletedWorkoutId.New(), plan, [new SegmentResult(bike, clockStartedAt, measurement)], clockStartedAt);
     }

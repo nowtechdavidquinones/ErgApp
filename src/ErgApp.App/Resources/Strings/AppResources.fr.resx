@@ -87,6 +87,7 @@
   <data name="NoPm5Found" xml:space="preserve"><value>Aucun PM5 trouvé. Vérifie qu'ils sont réveillés, qu'ils ne sont pas connectés à un autre téléphone et que le Bluetooth (et la localisation sur les anciens Android) est activé.</value></data>
   <data name="ChoosePm5PerMachine" xml:space="preserve"><value>Choisis quel PM5 utiliser pour chaque machine.</value></data>
   <data name="ConnectingMachines" xml:space="preserve"><value>Connexion aux machines…</value></data>
+  <data name="WakeMonitorHint" xml:space="preserve"><value>Si l'écran d'un moniteur est éteint, appuie sur n'importe quel bouton pour le réveiller.</value></data>
   <data name="WorkoutSaved" xml:space="preserve"><value>Entraînement terminé et enregistré !</value></data>
   <data name="CouldNotConnect" xml:space="preserve"><value>Connexion impossible : {0}. Vérifie ces machines ou choisis-en d'autres.</value></data>
   <data name="MachineLost" xml:space="preserve"><value>{0} {1} a été perdue.</value></data>
@@ -126,6 +127,12 @@
   <data name="DetailCutSegment" xml:space="preserve"><value>+ {0} du segment coupé · {1}</value></data>
   <data name="CutSuffix" xml:space="preserve"><value> (coupé)</value></data>
   <data name="ResultLine" xml:space="preserve"><value>{0} : {1} m en {2} · {3} · {4} cpm · {5} W</value></data>
+  <data name="ResultFigures" xml:space="preserve"><value>{0} m en {1} · {2} · {3} cpm · {4} W</value></data>
+  <data name="SplitsTitle" xml:space="preserve"><value>Fractions</value></data>
+  <data name="SplitTime" xml:space="preserve"><value>Temps</value></data>
+  <data name="SplitPace" xml:space="preserve"><value>Allure</value></data>
+  <data name="SplitRate" xml:space="preserve"><value>cpm</value></data>
+  <data name="SplitHeartRate" xml:space="preserve"><value>FC</value></data>
   <data name="HistoryTitle" xml:space="preserve"><value>Historique</value></data>
   <data name="HistoryEmpty" xml:space="preserve"><value>Aucune séance enregistrée pour l'instant. Quand tu en finis une, elle apparaîtra ici.</value></data>
   <data name="HistoryCountOne" xml:space="preserve"><value>1 séance enregistrée.</value></data>
@@ -259,7 +266,10 @@
   <data name="ManualPickPhoto" xml:space="preserve"><value>Depuis la galerie</value></data>
   <data name="ManualSave" xml:space="preserve"><value>Enregistrer</value></data>
   <data name="ProblemManualTime" xml:space="preserve"><value>Indique le temps en m:ss, par exemple 7:32.4.</value></data>
-  <data name="ProblemPhoto" xml:space="preserve"><value>Impossible de prendre la photo. Vérifie l'autorisation de l'appareil photo.</value></data>
+  <data name="ProblemPhoto" xml:space="preserve"><value>Impossible de garder la photo. Réessaie ou choisis-la dans la galerie.</value></data>
+  <data name="ProblemPhotoPermission" xml:space="preserve"><value>L'autorisation de l'appareil photo est désactivée. Active-la dans les réglages du téléphone.</value></data>
+  <data name="ProblemNoCamera" xml:space="preserve"><value>Ce téléphone n'a pas d'appareil photo disponible. Choisis la photo dans la galerie.</value></data>
+  <data name="ManualPhotoBusy" xml:space="preserve"><value>Enregistrement de la photo…</value></data>
   <data name="WorkoutRunningTitle" xml:space="preserve"><value>Séance en cours</value></data>
   <data name="WorkoutRunningText" xml:space="preserve"><value>Thre3ways reste connecté aux moniteurs écran verrouillé.</value></data>
   <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>

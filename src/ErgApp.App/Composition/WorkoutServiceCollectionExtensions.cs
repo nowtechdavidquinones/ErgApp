@@ -17,6 +17,7 @@ public static class WorkoutServiceCollectionExtensions
         services.AddSingleton<ICompletedWorkoutRepository, SqliteCompletedWorkoutRepository>();
         services.AddSingleton<ISavedWorkoutRepository, SqliteSavedWorkoutRepository>();
         services.AddTransient<WorkoutLibrary>();
+        services.AddTransient<ErgConnectionRetry>();
         services.AddTransient<WorkoutPreparer>();
         services.AddTransient<WorkoutRunner>();
         services.AddTransient<RunWorkout>();

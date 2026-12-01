@@ -1,5 +1,6 @@
 using ErgApp.Application.CompletedWorkouts;
 using ErgApp.Application.Ergs;
+using ErgApp.Application.Workouts;
 using ErgApp.Domain.Results;
 
 namespace ErgApp.Application.FreeWorkouts;
@@ -8,12 +9,12 @@ namespace ErgApp.Application.FreeWorkouts;
 /// A free workout: connect to a monitor, leave it on its main screen so it starts a Just Row as soon as the athlete moves,
 /// stop it when they are done, and keep everything they did.
 /// </summary>
-public sealed class FreeWorkout(IErgConnector connector, ICompletedWorkoutRepository repository)
+public sealed class FreeWorkout(ErgConnectionRetry connections, ICompletedWorkoutRepository repository)
 {
     public async Task<IErgConnection> ConnectAsync(DiscoveredErg erg, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(erg);
-        IErgConnection connection = await connector.ConnectAsync(erg, expectedMachine: null, cancellationToken);
+        IErgConnection connection = await connections.ConnectAsync(erg, expectedMachine: null, cancellationToken);
         try
         {
             await connection.LeaveAsync(cancellationToken);

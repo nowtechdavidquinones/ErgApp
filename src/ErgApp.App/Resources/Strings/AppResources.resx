@@ -87,6 +87,7 @@
   <data name="NoPm5Found" xml:space="preserve"><value>No PM5 found. Make sure they're awake, not connected to another phone, and that Bluetooth (and location on older Androids) is on.</value></data>
   <data name="ChoosePm5PerMachine" xml:space="preserve"><value>Pick which PM5 to use for each machine.</value></data>
   <data name="ConnectingMachines" xml:space="preserve"><value>Connecting to the machines…</value></data>
+  <data name="WakeMonitorHint" xml:space="preserve"><value>If a monitor's screen is off, press any button on it to wake it up.</value></data>
   <data name="WorkoutSaved" xml:space="preserve"><value>Workout finished and saved!</value></data>
   <data name="CouldNotConnect" xml:space="preserve"><value>Couldn't connect: {0}. Check those machines or pick others.</value></data>
   <data name="MachineLost" xml:space="preserve"><value>{0} {1} was lost.</value></data>
@@ -126,6 +127,12 @@
   <data name="DetailCutSegment" xml:space="preserve"><value>+ {0} of the cut segment · {1}</value></data>
   <data name="CutSuffix" xml:space="preserve"><value> (cut)</value></data>
   <data name="ResultLine" xml:space="preserve"><value>{0}: {1} m in {2} · {3} · {4} spm · {5} W</value></data>
+  <data name="ResultFigures" xml:space="preserve"><value>{0} m in {1} · {2} · {3} spm · {4} W</value></data>
+  <data name="SplitsTitle" xml:space="preserve"><value>Splits</value></data>
+  <data name="SplitTime" xml:space="preserve"><value>Time</value></data>
+  <data name="SplitPace" xml:space="preserve"><value>Pace</value></data>
+  <data name="SplitRate" xml:space="preserve"><value>spm</value></data>
+  <data name="SplitHeartRate" xml:space="preserve"><value>HR</value></data>
   <data name="HistoryTitle" xml:space="preserve"><value>History</value></data>
   <data name="HistoryEmpty" xml:space="preserve"><value>No saved workouts yet. Once you finish one, it will show up here.</value></data>
   <data name="HistoryCountOne" xml:space="preserve"><value>1 saved workout.</value></data>
@@ -259,7 +266,10 @@
   <data name="ManualPickPhoto" xml:space="preserve"><value>From gallery</value></data>
   <data name="ManualSave" xml:space="preserve"><value>Save result</value></data>
   <data name="ProblemManualTime" xml:space="preserve"><value>Type the time as m:ss, for example 7:32.4.</value></data>
-  <data name="ProblemPhoto" xml:space="preserve"><value>The photo could not be taken. Check the camera permission.</value></data>
+  <data name="ProblemPhoto" xml:space="preserve"><value>The photo could not be kept. Try again or pick it from the gallery.</value></data>
+  <data name="ProblemPhotoPermission" xml:space="preserve"><value>The camera permission is off. Turn it on in the phone's settings.</value></data>
+  <data name="ProblemNoCamera" xml:space="preserve"><value>This phone has no camera available. Pick the photo from the gallery.</value></data>
+  <data name="ManualPhotoBusy" xml:space="preserve"><value>Keeping the photo…</value></data>
   <data name="WorkoutRunningTitle" xml:space="preserve"><value>Workout in progress</value></data>
   <data name="WorkoutRunningText" xml:space="preserve"><value>Thre3ways stays connected to the monitors with the screen locked.</value></data>
   <data name="Save" xml:space="preserve"><value>Save</value></data>

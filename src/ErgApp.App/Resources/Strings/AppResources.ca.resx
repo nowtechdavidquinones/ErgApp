@@ -87,6 +87,7 @@
   <data name="NoPm5Found" xml:space="preserve"><value>No s'ha trobat cap PM5. Comprova que estan desperts, que no estan connectats a un altre mòbil i que el Bluetooth (i en Android antics, la ubicació) està activat.</value></data>
   <data name="ChoosePm5PerMachine" xml:space="preserve"><value>Tria quin PM5 fer servir per a cada màquina.</value></data>
   <data name="ConnectingMachines" xml:space="preserve"><value>Connectant amb les màquines…</value></data>
+  <data name="WakeMonitorHint" xml:space="preserve"><value>Si algun monitor té la pantalla apagada, prem qualsevol botó per despertar-lo.</value></data>
   <data name="WorkoutSaved" xml:space="preserve"><value>Entrenament acabat i desat!</value></data>
   <data name="CouldNotConnect" xml:space="preserve"><value>No s'han pogut connectar: {0}. Revisa aquestes màquines o tria'n d'altres.</value></data>
   <data name="MachineLost" xml:space="preserve"><value>S'ha perdut {0} {1}.</value></data>
@@ -126,6 +127,12 @@
   <data name="DetailCutSegment" xml:space="preserve"><value>+ {0} del tram tallat · {1}</value></data>
   <data name="CutSuffix" xml:space="preserve"><value> (tallat)</value></data>
   <data name="ResultLine" xml:space="preserve"><value>{0}: {1} m en {2} · {3} · {4} spm · {5} W</value></data>
+  <data name="ResultFigures" xml:space="preserve"><value>{0} m en {1} · {2} · {3} spm · {4} W</value></data>
+  <data name="SplitsTitle" xml:space="preserve"><value>Parcials</value></data>
+  <data name="SplitTime" xml:space="preserve"><value>Temps</value></data>
+  <data name="SplitPace" xml:space="preserve"><value>Ritme</value></data>
+  <data name="SplitRate" xml:space="preserve"><value>spm</value></data>
+  <data name="SplitHeartRate" xml:space="preserve"><value>FC</value></data>
   <data name="HistoryTitle" xml:space="preserve"><value>Historial</value></data>
   <data name="HistoryEmpty" xml:space="preserve"><value>Encara no hi ha entrenaments desats. Quan n'acabis un, apareixerà aquí.</value></data>
   <data name="HistoryCountOne" xml:space="preserve"><value>1 entrenament desat.</value></data>
@@ -259,7 +266,10 @@
   <data name="ManualPickPhoto" xml:space="preserve"><value>De la galeria</value></data>
   <data name="ManualSave" xml:space="preserve"><value>Desar resultat</value></data>
   <data name="ProblemManualTime" xml:space="preserve"><value>Escriu el temps com m:ss, per exemple 7:32.4.</value></data>
-  <data name="ProblemPhoto" xml:space="preserve"><value>No s'ha pogut fer la foto. Revisa el permís de la càmera.</value></data>
+  <data name="ProblemPhoto" xml:space="preserve"><value>No s'ha pogut desar la foto. Torna-ho a provar o tria-la de la galeria.</value></data>
+  <data name="ProblemPhotoPermission" xml:space="preserve"><value>El permís de la càmera està desactivat. Activa'l als ajustos del telèfon.</value></data>
+  <data name="ProblemNoCamera" xml:space="preserve"><value>Aquest telèfon no té càmera disponible. Tria la foto de la galeria.</value></data>
+  <data name="ManualPhotoBusy" xml:space="preserve"><value>Desant la foto…</value></data>
   <data name="WorkoutRunningTitle" xml:space="preserve"><value>Entrenament en marxa</value></data>
   <data name="WorkoutRunningText" xml:space="preserve"><value>Thre3ways segueix connectat als monitors amb la pantalla bloquejada.</value></data>
   <data name="Save" xml:space="preserve"><value>Desar</value></data>

@@ -191,7 +191,7 @@ public sealed partial class FreeWorkoutViewModel : ObservableObject, IDisposable
         }
 
         IsConnecting = true;
-        Status = Localized.Format(AppResources.FreeConnecting, erg.SerialNumber);
+        Status = $"{Localized.Format(AppResources.FreeConnecting, erg.SerialNumber)} {AppResources.WakeMonitorHint}";
         try
         {
             _connection = await _freeWorkout.ConnectAsync(erg, CancellationToken.None);

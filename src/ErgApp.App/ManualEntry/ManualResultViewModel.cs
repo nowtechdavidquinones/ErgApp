@@ -18,6 +18,10 @@ namespace ErgApp.App.ManualEntry;
 public sealed partial class ManualResultViewModel : ObservableObject
 {
     private const string PhotosFolder = "photos";
+
+    /// <summary>Big enough to read every figure on the monitor, small enough to store and upload without a wait.</summary>
+    private const int PhotoMaximumSide = 1600;
+    private const int PhotoQuality = 80;
     private static readonly string[] s_timeFormats = [@"m\:ss", @"mm\:ss", @"h\:mm\:ss", @"m\:ss\.f", @"mm\:ss\.f", @"h\:mm\:ss\.f"];
 
     private readonly AddManualResult _addManualResult;
@@ -73,6 +77,15 @@ public sealed partial class ManualResultViewModel : ObservableObject
     [ObservableProperty]
     public partial string Problem { get; private set; }
 
+    /// <summary>While the camera or the gallery is open and the photo is being kept; both photo buttons wait.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(TakePhotoCommand))]
+    [NotifyCanExecuteChangedFor(nameof(PickPhotoCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    public partial bool IsPhotoBusy { get; private set; }
+
+    private bool CanUsePhoto => !IsPhotoBusy;
+
     public void Reset()
     {
         Choose(Machines[0]);
@@ -84,13 +97,22 @@ public sealed partial class ManualResultViewModel : ObservableObject
         Problem = string.Empty;
     }
 
-    [RelayCommand]
-    private Task TakePhotoAsync() => KeepPhotoAsync(() => _mediaPicker.CapturePhotoAsync());
+    [RelayCommand(CanExecute = nameof(CanUsePhoto))]
+    private Task TakePhotoAsync()
+    {
+        if (!_mediaPicker.IsCaptureSupported)
+        {
+            Problem = AppResources.ProblemNoCamera;
+            return Task.CompletedTask;
+        }
 
-    [RelayCommand]
-    private Task PickPhotoAsync() => KeepPhotoAsync(() => _mediaPicker.PickPhotoAsync());
+        return KeepPhotoAsync(() => _mediaPicker.CapturePhotoAsync(PhotoOptions()));
+    }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanUsePhoto))]
+    private Task PickPhotoAsync() => KeepPhotoAsync(() => _mediaPicker.PickPhotoAsync(PhotoOptions()));
+
+    [RelayCommand(CanExecute = nameof(CanUsePhoto))]
     private async Task SaveAsync(CancellationToken cancellationToken)
     {
         if (!int.TryParse(MetersText.Trim(), NumberStyles.Integer, CultureInfo.CurrentCulture, out int meters) || meters <= 0)
@@ -117,6 +139,7 @@ public sealed partial class ManualResultViewModel : ObservableObject
     [RelayCommand]
     private Task CancelAsync()
     {
+        DeleteQuietly(PhotoPath);
         Reset();
         return _navigator.GoToAsync("..");
     }
@@ -128,8 +151,23 @@ public sealed partial class ManualResultViewModel : ObservableObject
         return Path.Combine(fileSystem.AppDataDirectory, PhotosFolder, fileName);
     }
 
+    private static MediaPickerOptions PhotoOptions() => new()
+    {
+        Title = AppResources.ManualPhotoTitle,
+        MaximumWidth = PhotoMaximumSide,
+        MaximumHeight = PhotoMaximumSide,
+        CompressionQuality = PhotoQuality,
+        RotateImage = true,
+        PreserveMetaData = false,
+    };
+
+    /// <summary>
+    /// Keeps a reduced, upright copy without metadata (no location) in the app's own folder. Whatever goes wrong with
+    /// the camera or the gallery leaves the form as it was, with a message, never a frozen screen.
+    /// </summary>
     private async Task KeepPhotoAsync(Func<Task<FileResult?>> takePhoto)
     {
+        IsPhotoBusy = true;
         try
         {
             FileResult? photo = await takePhoto();
@@ -138,18 +176,45 @@ public sealed partial class ManualResultViewModel : ObservableObject
                 return;
             }
 
-            string path = PhotoPathOf(_fileSystem, $"{Guid.NewGuid():N}{Path.GetExtension(photo.FileName)}");
+            string extension = Path.GetExtension(photo.FileName);
+            string path = PhotoPathOf(_fileSystem, $"{Guid.NewGuid():N}{(extension.Length == 0 ? ".jpg" : extension)}");
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            await using Stream source = await photo.OpenReadAsync();
-            await using FileStream target = File.Create(path);
-            await source.CopyToAsync(target);
+            await using (Stream source = await photo.OpenReadAsync())
+            await using (FileStream target = File.Create(path))
+            {
+                await source.CopyToAsync(target);
+            }
+
+            string? previous = PhotoPath;
             PhotoPath = path;
             Problem = string.Empty;
+            DeleteQuietly(previous);
         }
-        catch (Exception exception) when (exception is FeatureNotSupportedException or PermissionException or IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (exception is not OutOfMemoryException)
         {
             LogPhotoFailed(_logger, exception);
-            Problem = AppResources.ProblemPhoto;
+            Problem = exception is PermissionException ? AppResources.ProblemPhotoPermission : AppResources.ProblemPhoto;
+        }
+        finally
+        {
+            IsPhotoBusy = false;
+        }
+    }
+
+    private void DeleteQuietly(string? path)
+    {
+        if (path is null)
+        {
+            return;
+        }
+
+        try
+        {
+            File.Delete(path);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            LogPhotoFailed(_logger, exception);
         }
     }
 

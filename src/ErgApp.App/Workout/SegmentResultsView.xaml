@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
+             xmlns:workout="clr-namespace:ErgApp.App.Workout"
+             x:Class="ErgApp.App.Workout.SegmentResultsView"
+             x:DataType="workout:WorkoutSummaryViewModel">
+    <VerticalStackLayout Spacing="10">
+        <Label Text="{x:Static strings:AppResources.SegmentsTitle}" Style="{StaticResource SectionTitle}" />
+        <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Segments}">
+            <BindableLayout.ItemTemplate>
+                <DataTemplate x:DataType="workout:SegmentResultRow">
+                    <Border Style="{StaticResource InnerCard}">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="{Binding Title}" FontFamily="BarlowCondensedExtraBold" FontSize="16" />
+                            <Label Text="{Binding Figures}" FontFamily="BarlowSemiBold" />
+                            <Label Text="{Binding Details}" Style="{StaticResource Hint}" IsVisible="{Binding HasDetails}" />
+                            <VerticalStackLayout Spacing="2" IsVisible="{Binding HasSplits}" Margin="0,8,0,0">
+                                <Grid ColumnDefinitions="26,*,*,*,38,44,40" ColumnSpacing="4" SemanticProperties.Description="{x:Static strings:AppResources.SplitsTitle}">
+                                    <Label Grid.Column="0" Text="#" Style="{StaticResource SectionTitle}" FontSize="12" />
+                                    <Label Grid.Column="1" Text="{x:Static strings:AppResources.SplitTime}" Style="{StaticResource SectionTitle}" FontSize="12" />
+                                    <Label Grid.Column="2" Text="m" Style="{StaticResource SectionTitle}" FontSize="12" HorizontalTextAlignment="End" />
+                                    <Label Grid.Column="3" Text="{x:Static strings:AppResources.SplitPace}" Style="{StaticResource SectionTitle}" FontSize="12" HorizontalTextAlignment="End" />
+                                    <Label Grid.Column="4" Text="{x:Static strings:AppResources.SplitRate}" Style="{StaticResource SectionTitle}" FontSize="12" HorizontalTextAlignment="End" />
+                                    <Label Grid.Column="5" Text="W" Style="{StaticResource SectionTitle}" FontSize="12" HorizontalTextAlignment="End" />
+                                    <Label Grid.Column="6" Text="{x:Static strings:AppResources.SplitHeartRate}" Style="{StaticResource SectionTitle}" FontSize="12" HorizontalTextAlignment="End" IsVisible="{Binding HasHeartRate}" />
+                                </Grid>
+                                <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Splits}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="workout:SplitRow">
+                                            <VerticalStackLayout Spacing="2">
+                                                <Grid ColumnDefinitions="26,*,*,*,38,44,40" ColumnSpacing="4">
+                                                    <Label Grid.Column="0" Text="{Binding Number}" Style="{StaticResource Hint}" FontSize="13" />
+                                                    <Label Grid.Column="1" Text="{Binding Time}" FontFamily="BarlowSemiBold" FontSize="14" />
+                                                    <Label Grid.Column="2" Text="{Binding Meters}" FontSize="14" HorizontalTextAlignment="End" />
+                                                    <Label Grid.Column="3" Text="{Binding Pace}" FontFamily="BarlowSemiBold" FontSize="14" HorizontalTextAlignment="End">
+                                                        <Label.Triggers>
+                                                            <DataTrigger TargetType="Label" Binding="{Binding IsFastest}" Value="True">
+                                                                <Setter Property="TextColor" Value="{StaticResource ReadyGreen}" />
+                                                            </DataTrigger>
+                                                        </Label.Triggers>
+                                                    </Label>
+                                                    <Label Grid.Column="4" Text="{Binding StrokeRate}" FontSize="14" HorizontalTextAlignment="End" />
+                                                    <Label Grid.Column="5" Text="{Binding Watts}" FontSize="14" HorizontalTextAlignment="End" />
+                                                    <Label Grid.Column="6" Text="{Binding HeartRate}" FontSize="14" HorizontalTextAlignment="End" IsVisible="{Binding HasHeartRate}" />
+                                                </Grid>
+                                                <ProgressBar Progress="{Binding Bar}" HeightRequest="4" ProgressColor="{StaticResource Thre3Red}" />
+                                            </VerticalStackLayout>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </BindableLayout.ItemTemplate>
+        </VerticalStackLayout>
+    </VerticalStackLayout>
+</ContentView>

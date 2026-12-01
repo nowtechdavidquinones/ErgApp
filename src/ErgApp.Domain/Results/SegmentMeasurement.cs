@@ -43,6 +43,23 @@ public sealed record SegmentMeasurement
 
     public SegmentDetails Details { get; init; } = SegmentDetails.None;
 
+    /// <summary>The splits the monitor reported, in order; empty when the piece had none.</summary>
+    public IReadOnlyList<SplitMeasurement> Splits { get; init; } = [];
+
+    /// <summary>Two measurements are the same when every figure and every split is.</summary>
+    public bool Equals(SegmentMeasurement? other)
+        => other is not null
+            && Distance == other.Distance
+            && ElapsedTime == other.ElapsedTime
+            && Calories == other.Calories
+            && AverageStrokeRate == other.AverageStrokeRate
+            && AverageWatts == other.AverageWatts
+            && AverageHeartRate == other.AverageHeartRate
+            && Details == other.Details
+            && Splits.SequenceEqual(other.Splits);
+
+    public override int GetHashCode() => HashCode.Combine(Distance, ElapsedTime, Calories, AverageStrokeRate, AverageWatts, AverageHeartRate, Details, Splits.Count);
+
     /// <summary>Meters per stroke, when the monitor counted the strokes.</summary>
     public double? DistancePerStroke => Details.StrokeCount is int strokes && Distance.Meters > 0 ? (double)Distance.Meters / strokes : null;
 

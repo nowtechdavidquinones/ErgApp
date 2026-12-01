@@ -551,6 +551,11 @@ public sealed partial class Pm5ErgConnection : IErgConnection
             if (characteristicId == Pm5Uuids.SplitIntervalData)
             {
                 Pm5SplitIntervalData split = Pm5SplitIntervalData.Parse(payload);
+                if (_hasSegmentInProgress && !_intervals.IsFollowing)
+                {
+                    _details.OnSplit(split);
+                }
+
                 DeliverIntervals(_intervals.OnSplit(split, Latest()));
                 return;
             }
@@ -558,6 +563,11 @@ public sealed partial class Pm5ErgConnection : IErgConnection
             if (characteristicId == Pm5Uuids.AdditionalSplitIntervalData)
             {
                 Pm5AdditionalSplitIntervalData additionalSplit = Pm5AdditionalSplitIntervalData.Parse(payload);
+                if (_hasSegmentInProgress && !_intervals.IsFollowing)
+                {
+                    _details.OnAdditionalSplit(additionalSplit);
+                }
+
                 DeliverIntervals(_intervals.OnAdditionalSplit(additionalSplit, Latest()));
                 return;
             }
