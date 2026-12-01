@@ -8,6 +8,10 @@ COPY server/ server/
 RUN dotnet publish server/src/ErgApp.Server.Api/ErgApp.Server.Api.csproj --configuration Release --output /app
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+# The PostgreSQL driver looks for Kerberos at start; without it, it logs an error on every start.
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends libgssapi-krb5-2 \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /app ./
 ENV ASPNETCORE_HTTP_PORTS=8080
