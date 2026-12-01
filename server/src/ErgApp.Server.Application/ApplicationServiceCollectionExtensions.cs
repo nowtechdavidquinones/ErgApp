@@ -2,6 +2,7 @@ using ErgApp.Server.Application.Accounts;
 
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace ErgApp.Server.Application;
 
@@ -10,7 +11,8 @@ public static class ApplicationServiceCollectionExtensions
     public static IServiceCollection AddServerApplication(this IServiceCollection services, IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(configuration);
-        services.AddOptions<AccountOptions>().Bind(configuration.GetSection(AccountOptions.Section));
+        services.AddOptions<AccountOptions>().Bind(configuration.GetSection(AccountOptions.Section)).ValidateOnStart();
+        services.AddSingleton<IValidateOptions<AccountOptions>, AccountOptionsValidator>();
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<PasswordPolicy>();
         services.AddScoped<SessionStarter>();

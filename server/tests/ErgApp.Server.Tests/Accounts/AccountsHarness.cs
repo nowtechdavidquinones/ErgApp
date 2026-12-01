@@ -20,16 +20,22 @@ internal sealed class AccountsHarness : IAsyncDisposable
     private readonly string _databaseFile = Path.Combine(Path.GetTempPath(), $"ergapp-accounts-{Guid.NewGuid():N}.db");
     private readonly ServiceProvider _services;
 
-    public AccountsHarness(bool registrationEnabled = false)
+    public AccountsHarness(bool registrationEnabled = false, Dictionary<string, string?>? settings = null)
     {
-        IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        Dictionary<string, string?> values = new()
         {
             ["Database:Provider"] = "Sqlite",
             ["Database:ConnectionString"] = $"Data Source={_databaseFile};Pooling=False",
             ["PasswordHashing:MemoryKiB"] = "1024",
             ["PasswordHashing:Iterations"] = "1",
             ["Accounts:RegistrationEnabled"] = registrationEnabled.ToString(),
-        }).Build();
+        };
+        foreach ((string key, string? value) in settings ?? [])
+        {
+            values[key] = value;
+        }
+
+        IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
 
         ServiceCollection services = new();
         services.AddLogging();

@@ -1,13 +1,12 @@
 using ErgApp.Server.Application.Abstractions;
 
+using Microsoft.Extensions.Options;
+
 namespace ErgApp.Server.Application.Accounts;
 
-/// <summary>At least 10 characters, at most 128, and not one that appears in known leaks.</summary>
-public sealed class PasswordPolicy(IBreachedPasswords breachedPasswords)
+/// <summary>As long as the installation asks (10 to 128 characters unless configured otherwise), and not one that appears in known leaks.</summary>
+public sealed class PasswordPolicy(IBreachedPasswords breachedPasswords, IOptions<AccountOptions> options)
 {
-    public const int MinimumLength = 10;
-    public const int MaximumLength = 128;
-
     public const string TooShort = "too_short";
     public const string TooLong = "too_long";
     public const string Breached = "breached";
@@ -15,12 +14,12 @@ public sealed class PasswordPolicy(IBreachedPasswords breachedPasswords)
     public async Task<IReadOnlyList<string>> ProblemsAsync(string? password, CancellationToken cancellationToken)
     {
         string candidate = password ?? string.Empty;
-        if (candidate.Length < MinimumLength)
+        if (candidate.Length < options.Value.PasswordMinimumLength)
         {
             return [TooShort];
         }
 
-        if (candidate.Length > MaximumLength)
+        if (candidate.Length > options.Value.PasswordMaximumLength)
         {
             return [TooLong];
         }
