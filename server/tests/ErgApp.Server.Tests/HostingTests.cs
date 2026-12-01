@@ -23,14 +23,14 @@ public sealed class HostingTests
     }
 
     [Fact]
-    public async Task AnUnknownAddress_IsAProblemDetailsNotFound()
+    public async Task AnUnknownAddressWithoutAToken_SaysNothingAboutWhatExists()
     {
         using ServerFactory server = new();
         using HttpClient client = server.CreateClient();
 
         HttpResponseMessage response = await client.GetAsync(new Uri("/nothing-here", UriKind.Relative));
 
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
     }
 
@@ -46,7 +46,7 @@ public sealed class HostingTests
             statuses[request] = (await client.GetAsync(new Uri("/nothing-here", UriKind.Relative))).StatusCode;
         }
 
-        Assert.Equal([HttpStatusCode.NotFound, HttpStatusCode.NotFound, HttpStatusCode.TooManyRequests], statuses);
+        Assert.Equal([HttpStatusCode.Unauthorized, HttpStatusCode.Unauthorized, HttpStatusCode.TooManyRequests], statuses);
     }
 
     [Fact]

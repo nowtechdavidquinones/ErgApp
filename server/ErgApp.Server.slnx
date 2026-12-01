@@ -1,9 +1,14 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/ErgApp.Server.Api/ErgApp.Server.Api.csproj" />
+    <Project Path="src/ErgApp.Server.Application/ErgApp.Server.Application.csproj" />
+    <Project Path="src/ErgApp.Server.Domain/ErgApp.Server.Domain.csproj" />
     <Project Path="src/ErgApp.Server.Infrastructure/ErgApp.Server.Infrastructure.csproj" />
+    <Project Path="src/ErgApp.Server.Migrations.PostgreSql/ErgApp.Server.Migrations.PostgreSql.csproj" />
+    <Project Path="src/ErgApp.Server.Migrations.SqlServer/ErgApp.Server.Migrations.SqlServer.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/ErgApp.Server.Domain.Tests/ErgApp.Server.Domain.Tests.csproj" />
     <Project Path="tests/ErgApp.Server.Tests/ErgApp.Server.Tests.csproj" />
   </Folder>
 </Solution>

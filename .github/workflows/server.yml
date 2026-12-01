@@ -47,12 +47,63 @@ jobs:
 
       - name: Start it and check it answers
         run: |
+          openssl ecparam -name prime256v1 -genkey -noout -out token-key.pem
           docker run -d --name server -p 8080:8080 \
             -e Database__Provider=Sqlite -e "Database__ConnectionString=Data Source=/tmp/check.db" \
+            -e Tokens__SigningKeys__0__KeyId=ci -e "Tokens__SigningKeys__0__PrivateKeyPem=$(cat token-key.pem)" \
             ergapp-server:${{ github.sha }}
           for attempt in $(seq 1 30); do
-            if curl -fsS http://localhost:8080/health/live; then exit 0; fi
+            if curl -fsS http://localhost:8080/health/ready; then
+              test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/v1/me)" = "401"
+              exit 0
+            fi
             sleep 1
           done
           docker logs server
           exit 1
+
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: tests
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build the Docker image
+        run: docker build -f server/Dockerfile -t ergapp-server:${{ github.sha }} .
+
+      - name: Run it against a real PostgreSQL
+        run: |
+          docker network create ergapp
+          docker run -d --name database --network ergapp \
+            -e POSTGRES_DB=ergapp -e POSTGRES_USER=ergapp -e POSTGRES_PASSWORD=ci-password postgres:17
+          for attempt in $(seq 1 30); do
+            docker exec database pg_isready -U ergapp -d ergapp && break
+            sleep 1
+          done
+          openssl ecparam -name prime256v1 -genkey -noout -out token-key.pem
+          docker run -d --name server --network ergapp -p 8080:8080 \
+            -e Database__Provider=PostgreSql \
+            -e "Database__ConnectionString=Host=database;Database=ergapp;Username=ergapp;Password=ci-password" \
+            -e Tokens__SigningKeys__0__KeyId=ci -e "Tokens__SigningKeys__0__PrivateKeyPem=$(cat token-key.pem)" \
+            -e BreachedPasswords__Enabled=false \
+            ergapp-server:${{ github.sha }}
+          for attempt in $(seq 1 60); do
+            curl -fsS http://localhost:8080/health/ready && break
+            sleep 1
+          done
+          curl -fsS http://localhost:8080/health/ready
+
+      - name: Create a box from the console and sign in with its temporary password
+        run: |
+          output=$(docker exec server dotnet ErgApp.Server.Api.dll create-box "Box CI" admin@ci.test "Admin CI")
+          echo "$output" | grep "created"
+          password=$(echo "$output" | grep -o 'shown only now: [A-Za-z0-9]*' | cut -d' ' -f4)
+          answer=$(curl -fsS -X POST http://localhost:8080/v1/auth/sign-in -H 'Content-Type: application/json' \
+            -d "{\"email\":\"admin@ci.test\",\"password\":\"$password\",\"device\":\"ci\"}")
+          echo "$answer" | grep -q '"mustChangePassword":true'
+
+      - name: Server log
+        if: always()
+        run: docker logs server || true
+

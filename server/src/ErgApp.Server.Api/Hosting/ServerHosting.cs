@@ -1,6 +1,11 @@
 using System.Net;
 using System.Threading.RateLimiting;
 
+using ErgApp.Contracts.V1;
+using ErgApp.Server.Api.Endpoints;
+using ErgApp.Server.Api.Security;
+using ErgApp.Server.Application;
+using ErgApp.Server.Infrastructure;
 using ErgApp.Server.Infrastructure.Persistence;
 
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -18,7 +23,11 @@ internal static class ServerHosting
     {
         builder.Host.UseSystemd();
         builder.Host.UseWindowsService();
-        builder.WebHost.ConfigureKestrel(kestrel => kestrel.AddServerHeader = false);
+        builder.WebHost.ConfigureKestrel(kestrel =>
+        {
+            kestrel.AddServerHeader = false;
+            kestrel.Limits.MaxRequestBodySize = 1024 * 1024;
+        });
 
         if (!builder.Environment.IsDevelopment())
         {
@@ -28,7 +37,10 @@ internal static class ServerHosting
 
         builder.Services.AddProblemDetails();
         builder.Services.AddOpenApi();
-        builder.Services.AddServerPersistence(builder.Configuration);
+        builder.Services.ConfigureHttpJsonOptions(json => json.SerializerOptions.TypeInfoResolverChain.Insert(0, ContractsJsonContext.Default));
+        builder.Services.AddServerApplication(builder.Configuration);
+        builder.Services.AddServerInfrastructure(builder.Configuration, builder.Environment.IsDevelopment());
+        builder.Services.AddServerAuthentication();
         AddReverseProxy(builder);
         AddRequestLimits(builder);
         builder.Services.AddHsts(hsts =>
@@ -42,6 +54,9 @@ internal static class ServerHosting
 
     public static WebApplication UseServer(this WebApplication app)
     {
+        // Fails now, not at the first sign-in, when no signing key is configured.
+        _ = app.Services.GetRequiredService<ErgApp.Server.Infrastructure.Security.SigningKeys>();
+
         app.UseForwardedHeaders();
         app.UseExceptionHandler();
         app.UseStatusCodePages();
@@ -51,18 +66,21 @@ internal static class ServerHosting
         }
 
         app.UseMiddleware<SecurityHeadersMiddleware>();
+        app.UseAuthentication();
         app.UseRateLimiter();
+        app.UseAuthorization();
 
         if (app.Environment.IsDevelopment())
         {
-            app.MapOpenApi();
+            app.MapOpenApi().AllowAnonymous();
         }
 
-        app.MapHealthChecks(LivePath, new HealthCheckOptions { Predicate = _ => false }).DisableRateLimiting();
+        app.MapHealthChecks(LivePath, new HealthCheckOptions { Predicate = _ => false }).DisableRateLimiting().AllowAnonymous();
         app.MapHealthChecks(ReadyPath, new HealthCheckOptions
         {
             Predicate = check => check.Tags.Contains(PersistenceServiceCollectionExtensions.ReadinessTag),
-        }).DisableRateLimiting();
+        }).DisableRateLimiting().AllowAnonymous();
+        app.MapAccountEndpoints();
 
         return app;
     }
@@ -86,6 +104,25 @@ internal static class ServerHosting
         });
     }
 
+    /// <summary>Signed-in callers are counted per user, everybody else per address.</summary>
+    private static string CallerKey(HttpContext context)
+    {
+        string? user = context.User.FindFirst(System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Sub)?.Value;
+        return user is null ? $"ip:{AddressOf(context)}" : $"user:{user}";
+    }
+
+    private static string AddressOf(HttpContext context) => context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+    private static RateLimitPartition<string> PerMinute(string key, int permits)
+    {
+        return RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = permits,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0,
+        });
+    }
+
     private static void AddRequestLimits(WebApplicationBuilder builder)
     {
         RequestLimitOptions limits = new();
@@ -94,14 +131,9 @@ internal static class ServerHosting
         {
             limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             limiter.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
-                RateLimitPartition.GetFixedWindowLimiter(
-                    context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                    _ => new FixedWindowRateLimiterOptions
-                    {
-                        PermitLimit = limits.PermitsPerMinute,
-                        Window = TimeSpan.FromMinutes(1),
-                        QueueLimit = 0,
-                    }));
+                PerMinute(CallerKey(context), limits.PermitsPerMinute));
+            limiter.AddPolicy(AccountEndpoints.CredentialsLimit, context => PerMinute(AddressOf(context), limits.CredentialAttemptsPerMinute));
+            limiter.AddPolicy(AccountEndpoints.RefreshLimit, context => PerMinute(AddressOf(context), limits.RefreshesPerMinute));
         });
     }
 }

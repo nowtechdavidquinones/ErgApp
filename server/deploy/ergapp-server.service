@@ -5,6 +5,12 @@
 # The connection string goes in /etc/ergapp-server.env (readable only by root and the service user):
 #   Database__Provider=PostgreSql
 #   Database__ConnectionString=Host=localhost;Database=ergapp;Username=ergapp;Password=...
+#   Tokens__SigningKeys__0__KeyId=key-1
+#   Tokens__SigningKeys__0__PrivateKeyPemFile=/etc/ergapp-server/token-key.pem
+# Create the key once (and keep it only readable by the service user):
+#   sudo openssl ecparam -name prime256v1 -genkey -noout -out /etc/ergapp-server/token-key.pem
+# The first box and its admin are created from the console, never from outside:
+#   sudo -u ergapp dotnet /opt/ergapp-server/ErgApp.Server.Api.dll create-box "Box name" admin@email "Admin name"
 [Unit]
 Description=Thre3ways server
 After=network-online.target postgresql.service

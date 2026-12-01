@@ -1,0 +1,53 @@
+using ErgApp.Server.Application.Abstractions;
+using ErgApp.Server.Domain.Accounts;
+using ErgApp.Server.Domain.Auditing;
+
+using Microsoft.EntityFrameworkCore;
+
+namespace ErgApp.Server.Infrastructure.Persistence;
+
+internal sealed class EfAccountStore(ErgAppDbContext database) : IAccountStore
+{
+    public Task<UserAccount?> FindUserAsync(Guid userId, CancellationToken cancellationToken)
+        => database.Set<UserAccount>().FirstOrDefaultAsync(user => user.Id == userId, cancellationToken);
+
+    public Task<UserAccount?> FindUserByEmailAsync(EmailAddress email, CancellationToken cancellationToken)
+        => database.Set<UserAccount>().FirstOrDefaultAsync(user => user.Email == email, cancellationToken);
+
+    public Task<Box?> FindBoxAsync(Guid boxId, CancellationToken cancellationToken)
+        => database.Set<Box>().FirstOrDefaultAsync(box => box.Id == boxId, cancellationToken);
+
+    public Task<Membership?> FindMembershipAsync(Guid boxId, Guid userId, CancellationToken cancellationToken)
+        => database.Set<Membership>().FirstOrDefaultAsync(membership => membership.BoxId == boxId && membership.UserId == userId, cancellationToken);
+
+    public async Task<IReadOnlyList<BoxMembership>> MembershipsOfAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        return await database.Set<Membership>()
+            .Where(membership => membership.UserId == userId)
+            .Join(database.Set<Box>(), membership => membership.BoxId, box => box.Id, (membership, box) => new BoxMembership(box, membership))
+            .ToListAsync(cancellationToken);
+    }
+
+    public Task<Session?> FindSessionAsync(Guid sessionId, CancellationToken cancellationToken)
+        => database.Set<Session>().FirstOrDefaultAsync(session => session.Id == sessionId, cancellationToken);
+
+    public Task<Session?> FindSessionByRefreshHashAsync(string refreshTokenHash, CancellationToken cancellationToken)
+        => database.Set<Session>().FirstOrDefaultAsync(
+            session => session.RefreshTokenHash == refreshTokenHash || session.PreviousRefreshTokenHash == refreshTokenHash,
+            cancellationToken);
+
+    public async Task<IReadOnlyList<Session>> SessionsOfAsync(Guid userId, CancellationToken cancellationToken)
+        => await database.Set<Session>().Where(session => session.UserId == userId && session.RevokedAt == null).ToListAsync(cancellationToken);
+
+    public void Add(UserAccount user) => database.Add(user);
+
+    public void Add(Box box) => database.Add(box);
+
+    public void Add(Membership membership) => database.Add(membership);
+
+    public void Add(Session session) => database.Add(session);
+
+    public void Add(AuditEntry entry) => database.Add(entry);
+
+    public Task SaveChangesAsync(CancellationToken cancellationToken) => database.SaveChangesAsync(cancellationToken);
+}

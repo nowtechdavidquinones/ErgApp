@@ -3,6 +3,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /repo
 COPY global.json Directory.Build.props .editorconfig ./
+COPY src/ErgApp.Contracts/ src/ErgApp.Contracts/
 COPY server/ server/
 RUN dotnet publish server/src/ErgApp.Server.Api/ErgApp.Server.Api.csproj --configuration Release --output /app
 

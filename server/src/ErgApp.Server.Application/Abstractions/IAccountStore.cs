@@ -1,0 +1,39 @@
+using ErgApp.Server.Domain.Accounts;
+using ErgApp.Server.Domain.Auditing;
+
+namespace ErgApp.Server.Application.Abstractions;
+
+/// <summary>Where accounts, boxes, memberships, sessions and the audit are kept. Changes are written together by <see cref="SaveChangesAsync"/>.</summary>
+public interface IAccountStore
+{
+    Task<UserAccount?> FindUserAsync(Guid userId, CancellationToken cancellationToken);
+
+    Task<UserAccount?> FindUserByEmailAsync(EmailAddress email, CancellationToken cancellationToken);
+
+    Task<Box?> FindBoxAsync(Guid boxId, CancellationToken cancellationToken);
+
+    Task<Membership?> FindMembershipAsync(Guid boxId, Guid userId, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<BoxMembership>> MembershipsOfAsync(Guid userId, CancellationToken cancellationToken);
+
+    Task<Session?> FindSessionAsync(Guid sessionId, CancellationToken cancellationToken);
+
+    /// <summary>The session whose current or previous refresh token has this hash.</summary>
+    Task<Session?> FindSessionByRefreshHashAsync(string refreshTokenHash, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Session>> SessionsOfAsync(Guid userId, CancellationToken cancellationToken);
+
+    void Add(UserAccount user);
+
+    void Add(Box box);
+
+    void Add(Membership membership);
+
+    void Add(Session session);
+
+    void Add(AuditEntry entry);
+
+    Task SaveChangesAsync(CancellationToken cancellationToken);
+}
+
+public sealed record BoxMembership(Box Box, Membership Membership);
