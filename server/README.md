@@ -111,9 +111,47 @@ ninguno es atleta. Cualquiera puede ser atleta en un box y coach o gestor en otr
 | Gestor del box | Reinicia la contraseña de alguien que solo está en su box: sale una temporal, una vez |
 | Admin de plataforma | La de cualquier cuenta menos la suya y la de otro admin de plataforma, con motivo |
 | Consola del servidor | La de cualquiera, admins de plataforma incluidos (rescate total) |
-| La propia persona | «¿Olvidaste la contraseña?» con un código por correo: llega con los avisos |
+| La propia persona | «¿Olvidaste la contraseña?»: un código de 8 cifras por correo y elige la nueva ella misma |
 
-Siempre se cierran todas sus sesiones y tiene que cambiar la temporal al entrar.
+Siempre se cierran todas sus sesiones. Con una temporal tiene que cambiarla al entrar; con el código ya elige la suya.
+
+El código por correo:
+
+- `POST /v1/auth/forgot-password` contesta siempre lo mismo (202), exista la cuenta o no: nadie averigua qué correos
+  tienen cuenta. A una cuenta bloqueada no se le manda.
+- Caduca a los 15 minutos (`Accounts__PasswordResetCodeLifetime`), sirve una vez y se cierra tras 5 intentos fallidos.
+  Pedir otro cierra el anterior. Como mucho 3 por hora y cuenta (`Accounts__PasswordResetCodesPerHour`), para que nadie
+  llene el buzón de otro; encima, el límite por IP de los endpoints de credenciales.
+- Solo se guarda su huella (SHA-256); el texto del correo se borra de la base de datos en cuanto sale o se descarta.
+- `POST /v1/auth/reset-password` con el correo, el código (acepta espacios y guiones) y la nueva. Código malo,
+  caducado o usado: siempre `invalid_code`. Una contraseña débil no gasta el código.
+- Al cambiarla, y también cuando alguien cambia la suya desde la app, le llega un aviso «Tu contraseña ha cambiado».
+- Se apaga con `Accounts__PasswordResetByEmail=false` (entonces esas rutas dan 404).
+
+## Avisos
+
+Los avisos (hoy el código y el «tu contraseña ha cambiado») están desacoplados de cómo se envían:
+
+1. El caso de uso deja el aviso en la tabla `Notifications` **en la misma transacción** que el cambio que lo provoca
+   (patrón *outbox*): o se guardan los dos, o ninguno.
+2. Un proceso en segundo plano los envía por todos los **canales** que pueden llegar a la persona. Hoy hay uno, el
+   correo (SMTP). Otro canal (push, WhatsApp…) es una clase nueva que implementa `INotificationChannel`; los casos de
+   uso no cambian.
+3. Si falla, reintenta a los 1, 4 y 16 minutos y luego cada hora, hasta 5 intentos. Lo que ya no sirve (un código
+   caducado) se descarta en vez de llegar tarde. Varios servidores a la vez nunca mandan el mismo aviso dos veces.
+4. Los textos están en castellano, catalán, inglés y francés, según el idioma de la app (`Accept-Language`); en texto
+   plano y sin enlaces, para que nadie aprenda a fiarse de un enlace en nuestro nombre.
+
+| Variable | Qué es |
+|---|---|
+| `Email__Enabled` | `true` para mandar correo |
+| `Email__Host`, `Email__Port` | El servidor SMTP (el del proveedor del dominio o un servicio transaccional) |
+| `Email__Security` | `StartTls` (587, por defecto) o `SslOnConnect` (465). Sin cifrar solo con `AllowUnencrypted` y para un buzón de pruebas local |
+| `Email__Username`, `Email__Password` o `Email__PasswordFile` | Credenciales SMTP |
+| `Email__FromAddress`, `Email__FromName` | Remitente |
+
+Sin correo configurado el servidor arranca, avisa en el registro y descarta los avisos. En desarrollo, sin correo, los
+escribe en el registro para poder probar.
 
 ## Rescate desde la consola
 
@@ -137,6 +175,8 @@ En Docker: `docker compose exec server dotnet ErgApp.Server.Api.dll reset-passwo
 | `POST` | `/v1/auth/sign-in` | Entrar (sin token) |
 | `POST` | `/v1/auth/refresh` | Renovar (sin token) |
 | `POST` | `/v1/auth/register` | Registro abierto, apagado (sin token) |
+| `POST` | `/v1/auth/forgot-password` | Pedir el código por correo (sin token; siempre 202) |
+| `POST` | `/v1/auth/reset-password` | Nueva contraseña con el código (sin token) |
 | `POST` | `/v1/auth/sign-out` | Cerrar esta sesión |
 | `GET` | `/v1/auth/sessions` | Mis dispositivos con sesión |
 | `DELETE` | `/v1/auth/sessions/{id}` | Cerrar una de mis sesiones |

@@ -1,4 +1,5 @@
 using ErgApp.Server.Application.Abstractions;
+using ErgApp.Server.Infrastructure.Notifications;
 using ErgApp.Server.Infrastructure.Persistence;
 using ErgApp.Server.Infrastructure.Security;
 
@@ -11,7 +12,10 @@ namespace ErgApp.Server.Infrastructure;
 
 public static class InfrastructureServiceCollectionExtensions
 {
-    /// <summary>Database, password hashing, tokens and session checks. A temporary signing key is only allowed in development.</summary>
+    /// <summary>
+    /// Database, password hashing, tokens, session checks and the notification sender with its channels. A temporary
+    /// signing key, and messages written to the log instead of sent, are only allowed in development.
+    /// </summary>
     public static IServiceCollection AddServerInfrastructure(this IServiceCollection services, IConfiguration configuration, bool isDevelopment)
     {
         ArgumentNullException.ThrowIfNull(configuration);
@@ -36,6 +40,22 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<SessionStateCache>();
         services.AddSingleton<ISessionCache>(provider => provider.GetRequiredService<SessionStateCache>());
         services.AddScoped<SessionValidator>();
+
+        services.AddScoped<INotificationStore, EfNotificationStore>();
+        services.AddSingleton<NotificationSignal>();
+        services.AddSingleton<INotificationSignal>(provider => provider.GetRequiredService<NotificationSignal>());
+        services.AddOptions<EmailOptions>().Bind(configuration.GetSection(EmailOptions.Section)).ValidateOnStart();
+        services.AddSingleton<IValidateOptions<EmailOptions>, EmailOptionsValidator>();
+        if (configuration.GetSection(EmailOptions.Section).GetValue<bool>(nameof(EmailOptions.Enabled)))
+        {
+            services.AddSingleton<INotificationChannel, SmtpEmailChannel>();
+        }
+        else if (isDevelopment)
+        {
+            services.AddSingleton<INotificationChannel, DevelopmentLogChannel>();
+        }
+
+        services.AddHostedService<NotificationSender>();
         return services;
     }
 }

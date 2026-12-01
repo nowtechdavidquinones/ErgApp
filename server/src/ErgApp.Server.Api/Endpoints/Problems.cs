@@ -23,6 +23,7 @@ internal static class Problems
             AccountError.RegistrationClosed => (StatusCodes.Status403Forbidden, ErrorCodes.RegistrationClosed),
             AccountError.EmailTaken => (StatusCodes.Status409Conflict, ErrorCodes.EmailTaken),
             AccountError.AlreadyMember => (StatusCodes.Status409Conflict, ErrorCodes.AlreadyMember),
+            AccountError.InvalidCode => (StatusCodes.Status400BadRequest, ErrorCodes.InvalidCode),
             AccountError.LastManager => (StatusCodes.Status409Conflict, ErrorCodes.LastManager),
             AccountError.BoxSuspended => (StatusCodes.Status403Forbidden, ErrorCodes.BoxSuspended),
             AccountError.SuspendedInBox => (StatusCodes.Status403Forbidden, ErrorCodes.SuspendedInBox),

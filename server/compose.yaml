@@ -36,6 +36,14 @@ services:
       Bootstrap__Box__Admin__Name: ${BOOTSTRAP_ADMIN_NAME:-}
       Bootstrap__PlatformAdmin__Email: ${BOOTSTRAP_PLATFORM_ADMIN_EMAIL:-}
       Bootstrap__PlatformAdmin__Name: ${BOOTSTRAP_PLATFORM_ADMIN_NAME:-}
+      # Email for codes and notices (off until EMAIL_ENABLED=true): any SMTP server, encrypted.
+      Email__Enabled: ${EMAIL_ENABLED:-false}
+      Email__Host: ${EMAIL_HOST:-}
+      Email__Port: ${EMAIL_PORT:-587}
+      Email__Security: ${EMAIL_SECURITY:-StartTls}
+      Email__Username: ${EMAIL_USERNAME:-}
+      Email__Password: ${EMAIL_PASSWORD:-}
+      Email__FromAddress: ${EMAIL_FROM:-}
     secrets:
       - token-key
     ports:

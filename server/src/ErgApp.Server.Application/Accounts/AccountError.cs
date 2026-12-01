@@ -35,6 +35,9 @@ public enum AccountError
     /// <summary>The person also belongs to other boxes: only the platform admin may reset their password.</summary>
     InOtherBoxes,
 
+    /// <summary>The email code is wrong, expired, used, or there is none: never says which, nor whether the account exists.</summary>
+    InvalidCode,
+
     /// <summary>The platform would be left without a platform admin.</summary>
     LastPlatformAdmin,
 

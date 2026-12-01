@@ -14,6 +14,8 @@ public sealed class AuthorizationMatrixTests
     [
         "GET /health/live",
         "GET /health/ready",
+        "POST /v1/auth/forgot-password",
+        "POST /v1/auth/reset-password",
         "POST /v1/auth/sign-in",
         "POST /v1/auth/refresh",
         "POST /v1/auth/register",

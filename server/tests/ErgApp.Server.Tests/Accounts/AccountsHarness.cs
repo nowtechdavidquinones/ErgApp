@@ -2,10 +2,12 @@ using ErgApp.Server.Application;
 using ErgApp.Server.Application.Abstractions;
 using ErgApp.Server.Application.Accounts;
 using ErgApp.Server.Application.Boxes;
+using ErgApp.Server.Application.Notifications;
 using ErgApp.Server.Application.Rescue;
 using ErgApp.Server.Domain.Accounts;
 using ErgApp.Server.Infrastructure;
 using ErgApp.Server.Infrastructure.Persistence;
+using ErgApp.Server.Tests.Notifications;
 
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -45,6 +47,8 @@ internal sealed class AccountsHarness : IAsyncDisposable
         services.AddServerInfrastructure(configuration, isDevelopment: true);
         services.Replace(ServiceDescriptor.Singleton<TimeProvider>(Clock));
         services.Replace(ServiceDescriptor.Singleton<IBreachedPasswords>(Breached));
+        services.RemoveAll<INotificationChannel>();
+        services.AddSingleton<INotificationChannel>(Inbox);
         _services = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
 
         using IServiceScope scope = _services.CreateScope();
@@ -54,6 +58,13 @@ internal sealed class AccountsHarness : IAsyncDisposable
     public FakeTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero));
 
     public FakeBreachedPasswords Breached { get; } = new();
+
+    public TestInbox Inbox { get; } = new();
+
+    public IServiceProvider Services => _services;
+
+    /// <summary>One round of the background sender, run here so the test decides when.</summary>
+    public Task<int> SendNotificationsAsync() => RunAsync<NotificationDispatcher, int>(dispatcher => dispatcher.DispatchDueAsync(CancellationToken.None));
 
     public static ClientInfo Phone { get; } = new("203.0.113.7", "Pixel 8");
 
