@@ -1,6 +1,7 @@
 using ErgApp.Server.Application.Abstractions;
 using ErgApp.Server.Application.Accounts;
 using ErgApp.Server.Application.Boxes;
+using ErgApp.Server.Application.Inbox;
 using ErgApp.Server.Domain.Accounts;
 using ErgApp.Server.Domain.Auditing;
 using ErgApp.Server.Domain.Results;
@@ -13,7 +14,7 @@ namespace ErgApp.Server.Application.Wods;
 /// most, and as many extras as it likes. Once somebody has done a WOD it is frozen: neither the workout, its kind, its
 /// rule for attempts nor its opening can change, and it can only close later; its title and notes can be corrected.
 /// </summary>
-public sealed class BoxWods(IWodStore wods, IAccountStore accounts, BoxAccess access, TimeProvider timeProvider)
+public sealed class BoxWods(IWodStore wods, IAccountStore accounts, BoxAccess access, NoticePoster notices, TimeProvider timeProvider)
 {
     public const int LongestRangeInDays = 62;
 
@@ -100,6 +101,7 @@ public sealed class BoxWods(IWodStore wods, IAccountStore accounts, BoxAccess ac
         Wod wod = Wod.Plan(boxId, window.Day, window.Opens, window.Closes, input, caller.UserId, now);
         wods.Add(wod);
         accounts.Add(AuditEntry.Record(now, "wod_created", caller.UserId, boxId, caller.Client.IpAddress, caller.Client.Device, $"wod {wod.Id} for {day:yyyy-MM-dd}"));
+        await notices.WodPublishedAsync(wod, caller.UserId, cancellationToken);
         await wods.SaveChangesAsync(cancellationToken);
         return Outcome.Success(wod);
     }

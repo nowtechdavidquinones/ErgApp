@@ -25,6 +25,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IWodStore, EfWodStore>();
         services.AddScoped<IContestStore, EfContestStore>();
         services.AddScoped<IChallengeStore, EfChallengeStore>();
+        services.AddScoped<INoticeStore, EfNoticeStore>();
 
         services.AddOptions<PasswordHashingOptions>().Bind(configuration.GetSection(PasswordHashingOptions.Section));
         services.AddSingleton<IPasswordHasher, Argon2idPasswordHasher>();

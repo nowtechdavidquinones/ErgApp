@@ -63,6 +63,17 @@ public sealed class WodRanking(IWodStore wods, IResultStore resultStore, BoxAcce
         return Outcome.Success(new WodStanding(wod, rows, mine, likes, hidden));
     }
 
+    /// <summary>The athlete's result that counts in the whole ranking, if any (it may be hidden).</summary>
+    internal static WorkoutResult? CountingOf(Wod wod, IEnumerable<WorkoutResult> results)
+    {
+        List<WorkoutResult> list = [.. results];
+        return list.Count == 0 ? null : Counting(wod, list, RankingFilter.Everyone);
+    }
+
+    /// <summary>Whether one result goes before another in the ranking: Rx before scaled, then the better score (a tie is not ahead).</summary>
+    internal static bool IsAhead(WorkoutResult result, WorkoutResult other)
+        => result.IsScaled != other.IsScaled ? !result.IsScaled : ResultScore.BestFirst.Compare(result, other) < 0;
+
     /// <summary>
     /// The athlete's result that the WOD's rule for attempts counts: the first one, hidden or not, or the best one
     /// shown in the division asked for, Rx before scaled.

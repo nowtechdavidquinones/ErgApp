@@ -3,6 +3,7 @@ using ErgApp.Server.Application.Athletes;
 using ErgApp.Server.Application.Boxes;
 using ErgApp.Server.Application.Challenges;
 using ErgApp.Server.Application.Contests;
+using ErgApp.Server.Application.Inbox;
 using ErgApp.Server.Application.Notifications;
 using ErgApp.Server.Application.Platform;
 using ErgApp.Server.Application.Rescue;
@@ -60,6 +61,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<ChallengeRanking>();
         services.AddScoped<FriendContests>();
         services.AddScoped<ContestRanking>();
+        services.AddScoped<NoticePoster>();
+        services.AddScoped<MyNotices>();
 
         services.AddOptions<NotificationOptions>().Bind(configuration.GetSection(NotificationOptions.Section))
             .Validate(options => options.PollInterval >= TimeSpan.FromSeconds(1) && options.MaximumAttempts is >= 1 and <= 20 && options.BatchSize is >= 1 and <= 200

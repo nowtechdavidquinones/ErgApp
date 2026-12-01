@@ -2,6 +2,7 @@ using ErgApp.Server.Application.Abstractions;
 using ErgApp.Server.Domain.Accounts;
 using ErgApp.Server.Domain.Results;
 using ErgApp.Server.Domain.Contests;
+using ErgApp.Server.Domain.Inbox;
 using ErgApp.Server.Domain.Athletes;
 using ErgApp.Server.Domain.Auditing;
 using ErgApp.Server.Domain.Notifications;
@@ -101,6 +102,7 @@ internal sealed class EfAccountStore(ErgAppDbContext database) : IAccountStore
 
         database.RemoveRange(await database.Set<ContestMember>().Where(member => member.UserId == user.Id).ToListAsync(cancellationToken));
         database.RemoveRange(await database.Set<ResultLike>().Where(like => like.UserId == user.Id).ToListAsync(cancellationToken));
+        database.RemoveRange(await database.Set<Notice>().Where(notice => notice.UserId == user.Id || notice.ActorId == user.Id).ToListAsync(cancellationToken));
         database.Remove(user);
     }
 }
