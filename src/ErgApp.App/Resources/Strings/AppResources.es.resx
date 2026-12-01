@@ -425,4 +425,8 @@
   <data name="HomeWodsOffline" xml:space="preserve"><value>Sin conexión: son los últimos que bajaste. Lo que hagas cuenta igual si está abierto.</value></data>
   <data name="HomeWodsOfflineNone" xml:space="preserve"><value>Sin conexión, y nada abierto guardado en el teléfono.</value></data>
   <data name="UploadNotForWod" xml:space="preserve"><value>☁ Subido · no contó para el WOD: {0}</value></data>
+  <data name="HistoryForWod" xml:space="preserve"><value>WOD · {0}</value></data>
+  <data name="HistoryRepeat" xml:space="preserve"><value>Repetir</value></data>
+  <data name="HistorySaveAsMine" xml:space="preserve"><value>Guardar como mío</value></data>
+  <data name="HistorySavedAsMine" xml:space="preserve"><value>«{0}» guardado en Mis entrenos.</value></data>
 </root>

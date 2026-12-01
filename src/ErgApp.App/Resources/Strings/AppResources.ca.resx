@@ -425,4 +425,8 @@
   <data name="HomeWodsOffline" xml:space="preserve"><value>Sense connexió: són els últims que vas baixar. El que facis compta igual si està obert.</value></data>
   <data name="HomeWodsOfflineNone" xml:space="preserve"><value>Sense connexió, i res obert desat al telèfon.</value></data>
   <data name="UploadNotForWod" xml:space="preserve"><value>☁ Pujat · no va comptar per al WOD: {0}</value></data>
+  <data name="HistoryForWod" xml:space="preserve"><value>WOD · {0}</value></data>
+  <data name="HistoryRepeat" xml:space="preserve"><value>Repetir</value></data>
+  <data name="HistorySaveAsMine" xml:space="preserve"><value>Desar com a meu</value></data>
+  <data name="HistorySavedAsMine" xml:space="preserve"><value>«{0}» desat a Els meus entrenaments.</value></data>
 </root>

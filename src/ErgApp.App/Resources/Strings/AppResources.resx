@@ -425,4 +425,8 @@
   <data name="HomeWodsOffline" xml:space="preserve"><value>No network: these are the last ones you got. What you do still counts if it is open.</value></data>
   <data name="HomeWodsOfflineNone" xml:space="preserve"><value>No network, and nothing kept open on the phone.</value></data>
   <data name="UploadNotForWod" xml:space="preserve"><value>☁ Sent · did not count for the WOD: {0}</value></data>
+  <data name="HistoryForWod" xml:space="preserve"><value>WOD · {0}</value></data>
+  <data name="HistoryRepeat" xml:space="preserve"><value>Repeat</value></data>
+  <data name="HistorySaveAsMine" xml:space="preserve"><value>Save as mine</value></data>
+  <data name="HistorySavedAsMine" xml:space="preserve"><value>«{0}» saved in My workouts.</value></data>
 </root>
