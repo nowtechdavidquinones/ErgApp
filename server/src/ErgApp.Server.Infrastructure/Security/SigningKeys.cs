@@ -17,20 +17,23 @@ public sealed partial class SigningKeys : IDisposable
         List<SecurityKey> keys = [];
         foreach (SigningKeyOptions configured in options.Value.SigningKeys)
         {
-            if (string.IsNullOrWhiteSpace(configured.KeyId) || string.IsNullOrWhiteSpace(configured.PrivateKeyPem))
+            string pem = !string.IsNullOrWhiteSpace(configured.PrivateKeyPem) || string.IsNullOrWhiteSpace(configured.PrivateKeyPemFile)
+                ? configured.PrivateKeyPem
+                : File.ReadAllText(configured.PrivateKeyPemFile);
+            if (string.IsNullOrWhiteSpace(configured.KeyId) || string.IsNullOrWhiteSpace(pem))
             {
-                throw new InvalidOperationException($"Every {TokenOptions.Section}:SigningKeys entry needs a KeyId and a PrivateKeyPem.");
+                throw new InvalidOperationException($"Every {TokenOptions.Section}:SigningKeys entry needs a KeyId and a PrivateKeyPem or PrivateKeyPemFile.");
             }
 
             ECDsa algorithm = ECDsa.Create();
             _algorithms.Add(algorithm);
-            algorithm.ImportFromPem(configured.PrivateKeyPem);
+            algorithm.ImportFromPem(pem);
             if (algorithm.KeySize != 256)
             {
                 throw new InvalidOperationException($"Signing key {configured.KeyId} must be an ECDSA P-256 key.");
             }
 
-            keys.Add(new ECDsaSecurityKey(algorithm) { KeyId = configured.KeyId });
+            keys.Add(Key(algorithm, configured.KeyId));
         }
 
         if (keys.Count == 0)
@@ -42,7 +45,7 @@ public sealed partial class SigningKeys : IDisposable
 
             ECDsa temporary = ECDsa.Create(ECCurve.NamedCurves.nistP256);
             _algorithms.Add(temporary);
-            keys.Add(new ECDsaSecurityKey(temporary) { KeyId = "temporary" });
+            keys.Add(Key(temporary, "temporary"));
             LogTemporaryKey(logger);
         }
 
@@ -53,6 +56,16 @@ public sealed partial class SigningKeys : IDisposable
     public SigningCredentials Signing { get; }
 
     public IReadOnlyList<SecurityKey> ValidationKeys { get; }
+
+    /// <summary>
+    /// The library would otherwise cache a signer per key id for the whole process, and keep using it after these keys
+    /// are disposed or replaced by others with the same id.
+    /// </summary>
+    private static ECDsaSecurityKey Key(ECDsa algorithm, string keyId) => new(algorithm)
+    {
+        KeyId = keyId,
+        CryptoProviderFactory = new CryptoProviderFactory { CacheSignatureProviders = false },
+    };
 
     public void Dispose()
     {

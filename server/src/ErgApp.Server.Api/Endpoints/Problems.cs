@@ -1,0 +1,41 @@
+using ErgApp.Contracts.V1.Accounts;
+using ErgApp.Server.Application.Accounts;
+
+namespace ErgApp.Server.Api.Endpoints;
+
+/// <summary>Every refusal is a problem answer with a stable <c>code</c>, never a stack trace or a hint about other users.</summary>
+internal static class Problems
+{
+    public static IResult For(AccountError error, IReadOnlyList<string>? details = null)
+    {
+        (int status, string code) = error switch
+        {
+            AccountError.InvalidCredentials => (StatusCodes.Status401Unauthorized, ErrorCodes.InvalidCredentials),
+            AccountError.LockedOut => (StatusCodes.Status423Locked, ErrorCodes.LockedOut),
+            AccountError.Blocked => (StatusCodes.Status403Forbidden, ErrorCodes.Blocked),
+            AccountError.InvalidRefreshToken => (StatusCodes.Status401Unauthorized, ErrorCodes.InvalidRefreshToken),
+            AccountError.NotFound => (StatusCodes.Status404NotFound, ErrorCodes.NotFound),
+            AccountError.Forbidden => (StatusCodes.Status403Forbidden, ErrorCodes.Forbidden),
+            AccountError.MustChangePassword => (StatusCodes.Status403Forbidden, ErrorCodes.MustChangePassword),
+            AccountError.WeakPassword => (StatusCodes.Status400BadRequest, ErrorCodes.WeakPassword),
+            AccountError.InvalidEmail => (StatusCodes.Status400BadRequest, ErrorCodes.InvalidEmail),
+            AccountError.InvalidName => (StatusCodes.Status400BadRequest, ErrorCodes.InvalidName),
+            AccountError.RegistrationClosed => (StatusCodes.Status403Forbidden, ErrorCodes.RegistrationClosed),
+            AccountError.EmailTaken => (StatusCodes.Status409Conflict, ErrorCodes.EmailTaken),
+            AccountError.AlreadyMember => (StatusCodes.Status409Conflict, ErrorCodes.AlreadyMember),
+            _ => (StatusCodes.Status400BadRequest, "error"),
+        };
+        return Code(status, code, details);
+    }
+
+    public static IResult Code(int status, string code, IReadOnlyList<string>? details = null)
+    {
+        Dictionary<string, object?> extensions = new() { ["code"] = code };
+        if (details is { Count: > 0 })
+        {
+            extensions["details"] = details;
+        }
+
+        return Results.Problem(statusCode: status, extensions: extensions);
+    }
+}

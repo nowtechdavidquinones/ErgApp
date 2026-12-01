@@ -5,7 +5,6 @@ using ErgApp.Server.Domain.Accounts;
 using ErgApp.Server.Infrastructure;
 using ErgApp.Server.Infrastructure.Persistence;
 
-using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -26,7 +25,7 @@ internal sealed class AccountsHarness : IAsyncDisposable
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["Database:Provider"] = "Sqlite",
-            ["Database:ConnectionString"] = $"Data Source={_databaseFile}",
+            ["Database:ConnectionString"] = $"Data Source={_databaseFile};Pooling=False",
             ["PasswordHashing:MemoryKiB"] = "1024",
             ["PasswordHashing:Iterations"] = "1",
             ["Accounts:RegistrationEnabled"] = registrationEnabled.ToString(),
@@ -101,7 +100,6 @@ internal sealed class AccountsHarness : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         await _services.DisposeAsync();
-        SqliteConnection.ClearAllPools();
         File.Delete(_databaseFile);
     }
 }

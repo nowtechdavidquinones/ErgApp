@@ -21,7 +21,6 @@ public sealed class HealthTests
     {
         using ServerFactory server = new();
         using HttpClient client = server.CreateClient();
-        await server.CreateDatabaseAsync();
 
         HttpResponseMessage response = await client.GetAsync(new Uri("/health/ready", UriKind.Relative));
 
@@ -31,7 +30,7 @@ public sealed class HealthTests
     [Fact]
     public async Task Ready_WithoutTheDatabase_IsUnavailable()
     {
-        using ServerFactory server = new();
+        using ServerFactory server = new(new() { ["Database:ApplyMigrationsOnStartup"] = "false" });
         using HttpClient client = server.CreateClient();
 
         HttpResponseMessage response = await client.GetAsync(new Uri("/health/ready", UriKind.Relative));

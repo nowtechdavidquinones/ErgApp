@@ -24,4 +24,7 @@ public sealed class SigningKeyOptions
 
     /// <summary>An ECDSA P-256 private key in PEM; it comes from a secret store, never from the repository.</summary>
     public string PrivateKeyPem { get; set; } = string.Empty;
+
+    /// <summary>Or the path of a file holding it (a Docker secret, a systemd credential), readable only by the server.</summary>
+    public string PrivateKeyPemFile { get; set; } = string.Empty;
 }

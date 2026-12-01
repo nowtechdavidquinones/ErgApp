@@ -12,7 +12,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\src\ErgApp.Contracts\ErgApp.Contracts.csproj" />
+    <ProjectReference Include="..\ErgApp.Server.Application\ErgApp.Server.Application.csproj" />
     <ProjectReference Include="..\ErgApp.Server.Infrastructure\ErgApp.Server.Infrastructure.csproj" />
+    <ProjectReference Include="..\ErgApp.Server.Migrations.PostgreSql\ErgApp.Server.Migrations.PostgreSql.csproj" />
+    <ProjectReference Include="..\ErgApp.Server.Migrations.SqlServer\ErgApp.Server.Migrations.SqlServer.csproj" />
   </ItemGroup>
 
   <ItemGroup>
