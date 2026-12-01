@@ -9,6 +9,7 @@ using ErgApp.App.Home;
 using ErgApp.App.MyWorkouts;
 using ErgApp.App.Navigation;
 using ErgApp.App.Settings;
+using ErgApp.App.Wods;
 using ErgApp.App.Workout;
 using ErgApp.Infrastructure.Diagnostics;
 
@@ -48,6 +49,9 @@ public static class MauiProgram
         builder.Services.AddCloud();
         builder.Services.AddTransient<AccountViewModel>();
         builder.Services.AddTransient<AccountPage>();
+        builder.Services.AddSingleton<WodSelection>();
+        builder.Services.AddTransient<WodViewModel>();
+        builder.Services.AddTransient<WodPage>();
         builder.Services.AddTransient<ErgTestViewModel>();
         builder.Services.AddTransient<ErgTestPage>();
         builder.Services.AddSingleton<INavigator, ShellNavigator>();

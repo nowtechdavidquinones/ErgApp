@@ -22,7 +22,8 @@ internal static class CompletedWorkoutSerializer
             [.. workout.Results.Select(ToDocument)],
             workout.IsInterrupted,
             workout.IsManualEntry,
-            workout.PhotoFileName);
+            workout.PhotoFileName,
+            workout.Wod is { } wod ? new WodLinkDocument(wod.WodId, wod.BoxId, wod.Title) : null);
 
         return JsonSerializer.Serialize(document, PersistenceJsonContext.Default.CompletedWorkoutDocument);
     }
@@ -47,6 +48,9 @@ internal static class CompletedWorkoutSerializer
             {
                 IsManualEntry = document.IsManualEntry,
                 PhotoFileName = document.PhotoFileName,
+                Wod = document.Wod is { WodId: var wodId, BoxId: var boxId } link && wodId != Guid.Empty && boxId != Guid.Empty
+                    ? new WodLink(wodId, boxId, link.Title ?? string.Empty)
+                    : null,
             };
         }
         catch (Exception exception) when (exception is JsonException or ArgumentException or NotSupportedException)

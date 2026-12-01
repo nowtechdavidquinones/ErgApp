@@ -8,6 +8,8 @@ public static class UploadFormat
 {
     public static string Describe(ResultUpload? upload) => upload?.State switch
     {
+        UploadState.Uploaded when upload.Problem?.StartsWith("wod:", StringComparison.Ordinal) == true
+            => Localized.Format(AppResources.UploadNotForWod, Reason(upload.Problem)),
         UploadState.Uploaded => AppResources.UploadDone,
         UploadState.Rejected => Localized.Format(AppResources.UploadRefused, Reason(upload.Problem)),
         _ => AppResources.UploadWaiting,

@@ -94,7 +94,8 @@ public sealed partial class ResultSync(
             {
                 if (needsResult)
                 {
-                    upload = await SendResultAsync(workout, workout.StartedAt >= session.LinkedAt ? box : null, now, cancellationToken);
+                    Guid? sharedWith = workout.Wod?.BoxId ?? (workout.StartedAt >= session.LinkedAt ? box : null);
+                    upload = await SendResultAsync(workout, sharedWith, now, cancellationToken);
                 }
 
                 if (upload.PhotoPending)
@@ -134,15 +135,25 @@ public sealed partial class ResultSync(
     private async Task<ResultUpload> SendResultAsync(CompletedWorkout workout, Guid? box, DateTimeOffset now, CancellationToken cancellationToken)
     {
         bool hasPhoto = workout.IsManualEntry && !string.IsNullOrEmpty(workout.PhotoFileName);
+        Guid? wod = workout.Wod?.WodId;
+        string? note = null;
         try
         {
-            await cloud.CallAsync((server, token, call) => SendAsync(server, token, workout, box, call), cancellationToken);
+            await cloud.CallAsync((server, token, call) => SendAsync(server, token, workout, box, wod, call), cancellationToken);
+        }
+        catch (CloudApiException refused) when (refused.Failure == CloudFailure.Rejected && wod is not null && IsAboutTheWod(refused))
+        {
+            // It did not count for the WOD (closed, a different plan): it still goes up, as the athlete's own workout.
+            string details = string.Join(',', refused.Details);
+            LogNotForTheWod(logger, workout.Id.Value, details);
+            note = $"wod:{details}";
+            return await SendAgainAsync(workout, box, null, now, hasPhoto, note, cancellationToken);
         }
         catch (CloudApiException refused) when (refused.Failure == CloudFailure.Rejected && box is not null && s_boxRefusals.Contains(refused.Code))
         {
             // The box no longer takes it (suspended, no longer a member): it still goes up, private.
             LogSentPrivate(logger, workout.Id.Value, refused.Code);
-            await cloud.CallAsync((server, token, call) => SendAsync(server, token, workout, null, call), cancellationToken);
+            return await SendAgainAsync(workout, null, null, now, hasPhoto, refused.Code, cancellationToken);
         }
         catch (CloudApiException refused) when (refused.Failure == CloudFailure.Rejected)
         {
@@ -150,8 +161,25 @@ public sealed partial class ResultSync(
             return new ResultUpload(workout.Id, UploadState.Rejected, Problem: ProblemOf(refused));
         }
 
-        return new ResultUpload(workout.Id, UploadState.Uploaded, UploadedAt: now, PhotoPending: hasPhoto);
+        return new ResultUpload(workout.Id, UploadState.Uploaded, UploadedAt: now, PhotoPending: hasPhoto, Problem: note);
     }
+
+    private async Task<ResultUpload> SendAgainAsync(CompletedWorkout workout, Guid? box, Guid? wod, DateTimeOffset now, bool hasPhoto, string? note, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await cloud.CallAsync((server, token, call) => SendAsync(server, token, workout, box, wod, call), cancellationToken);
+            return new ResultUpload(workout.Id, UploadState.Uploaded, UploadedAt: now, PhotoPending: hasPhoto, Problem: note);
+        }
+        catch (CloudApiException refused) when (refused.Failure == CloudFailure.Rejected)
+        {
+            LogRefused(logger, workout.Id.Value, refused.Code, string.Join(',', refused.Details));
+            return new ResultUpload(workout.Id, UploadState.Rejected, Problem: ProblemOf(refused));
+        }
+    }
+
+    private static bool IsAboutTheWod(CloudApiException refused)
+        => refused.Code == "invalid_result" && refused.Details.Count > 0 && refused.Details.All(detail => detail.StartsWith("wod", StringComparison.Ordinal));
 
     private async Task<ResultUpload> SendPhotoAsync(CompletedWorkout workout, ResultUpload upload, CancellationToken cancellationToken)
     {
@@ -183,9 +211,9 @@ public sealed partial class ResultSync(
         return upload with { PhotoPending = false };
     }
 
-    private async Task<bool> SendAsync(Uri server, string token, CompletedWorkout workout, Guid? box, CancellationToken cancellationToken)
+    private async Task<bool> SendAsync(Uri server, string token, CompletedWorkout workout, Guid? box, Guid? wod, CancellationToken cancellationToken)
     {
-        await results.UploadAsync(server, token, workout, box, cancellationToken);
+        await results.UploadAsync(server, token, workout, box, wod, cancellationToken);
         return true;
     }
 
@@ -198,6 +226,9 @@ public sealed partial class ResultSync(
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The server refused result {ResultId}: {Code} {Details}. It stays on the phone.")]
     private static partial void LogRefused(ILogger logger, Guid resultId, string? code, string details);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Result {ResultId} did not count for its WOD ({Details}); it went up as the athlete's own.")]
+    private static partial void LogNotForTheWod(ILogger logger, Guid resultId, string details);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "The box refused result {ResultId} ({Code}); it went up private.")]
     private static partial void LogSentPrivate(ILogger logger, Guid resultId, string? code);

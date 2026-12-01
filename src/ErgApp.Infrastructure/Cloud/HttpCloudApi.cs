@@ -7,6 +7,8 @@ using System.Text.Json.Serialization.Metadata;
 using ErgApp.Application.Cloud;
 using ErgApp.Contracts.V1;
 using ErgApp.Contracts.V1.Accounts;
+using ErgApp.Contracts.V1.Results;
+using ErgApp.Contracts.V1.Wods;
 using ErgApp.Domain.Results;
 
 namespace ErgApp.Infrastructure.Cloud;
@@ -15,7 +17,7 @@ namespace ErgApp.Infrastructure.Cloud;
 /// The Thre3ways server over HTTPS with the shared contracts. Anything that is not an answer (no network, timeout, a
 /// server error) is <see cref="CloudFailure.Unreachable"/>: the caller keeps its data and tries again later.
 /// </summary>
-public sealed class HttpCloudApi(HttpClient http) : ICloudApi, ICloudResults
+public sealed class HttpCloudApi(HttpClient http) : ICloudApi, ICloudResults, ICloudWods
 {
     public Task<CloudTokens> SignInAsync(Uri server, string email, string password, string device, CancellationToken cancellationToken)
         => SendAsync(server, HttpMethod.Post, "v1/auth/sign-in", null, new SignInRequest(email, password, device), ContractsJsonContext.Default.SignInRequest, ContractsJsonContext.Default.TokensResponse, ToTokens, cancellationToken);
@@ -36,10 +38,29 @@ public sealed class HttpCloudApi(HttpClient http) : ICloudApi, ICloudResults
         await EnsureSuccessAsync(response, cancellationToken);
     }
 
-    public async Task UploadAsync(Uri server, string accessToken, CompletedWorkout workout, Guid? boxId, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<CloudWod>> OpenAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken)
+        => await SendAsync<object, IReadOnlyList<WodResponse>, IReadOnlyList<CloudWod>>(
+            server, HttpMethod.Get, $"v1/boxes/{boxId}/wods/open", accessToken, null, null, ContractsJsonContext.Default.IReadOnlyListWodResponse,
+            wods => [.. wods.Select(WodPlanMapping.ToWod)], cancellationToken);
+
+    public Task<CloudWodStanding> RankingAsync(Uri server, string accessToken, Guid boxId, Guid wodId, CloudRankingFilter filter, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+        List<string> query = [];
+        AddQuery(query, "sex", filter.Sex);
+        AddQuery(query, "age", filter.AgeGroup);
+        AddQuery(query, "weight", filter.WeightClass);
+        AddQuery(query, "origin", filter.Origin);
+        string path = $"v1/boxes/{boxId}/wods/{wodId}/ranking" + (query.Count == 0 ? string.Empty : "?" + string.Join('&', query));
+        return SendAsync<object, WodRankingResponse, CloudWodStanding>(
+            server, HttpMethod.Get, path, accessToken, null, null, ContractsJsonContext.Default.WodRankingResponse,
+            ranking => new CloudWodStanding([.. ranking.Rows.Select(ToRow)], ranking.Mine is null ? null : ToRow(ranking.Mine)), cancellationToken);
+    }
+
+    public async Task UploadAsync(Uri server, string accessToken, CompletedWorkout workout, Guid? boxId, Guid? wodId, CancellationToken cancellationToken)
     {
         using HttpRequestMessage request = Request(server, HttpMethod.Post, "v1/results", accessToken);
-        request.Content = JsonContent.Create(ResultUploadMapping.ToRequest(workout, boxId), ContractsJsonContext.Default.UploadResultRequest);
+        request.Content = JsonContent.Create(ResultUploadMapping.ToRequest(workout, boxId, wodId), ContractsJsonContext.Default.UploadResultRequest);
         using HttpResponseMessage response = await SendAsync(request, cancellationToken);
         await EnsureSuccessAsync(response, cancellationToken);
     }
@@ -151,6 +172,26 @@ public sealed class HttpCloudApi(HttpClient http) : ICloudApi, ICloudResults
             throw new CloudApiException(CloudFailure.Unreachable, null, "The server sent an answer the app does not understand.", exception);
         }
     }
+
+    private static void AddQuery(List<string> query, string name, string? value)
+    {
+        if (!string.IsNullOrEmpty(value))
+        {
+            query.Add($"{name}={Uri.EscapeDataString(value)}");
+        }
+    }
+
+    private static CloudRankingRow ToRow(WodRankingRowResponse row) => new(
+        row.Position,
+        row.UserId,
+        row.DisplayName,
+        row.Origin == ResultOrigins.Manual,
+        row.IsFinished,
+        TimeSpan.FromMilliseconds(row.TotalTimeMs),
+        row.CompletedSegments,
+        row.PartialWork,
+        row.TotalMeters,
+        row.TotalCalories);
 
     private static CloudTokens ToTokens(TokensResponse tokens)
         => new(tokens.AccessToken, tokens.AccessTokenExpiresAt, tokens.RefreshToken, tokens.SessionId, tokens.MustChangePassword);

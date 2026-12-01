@@ -15,7 +15,8 @@ public sealed class RunWorkout(WorkoutPreparer preparer, WorkoutRunner runner, I
         IReadOnlyDictionary<MachineType, DiscoveredErg> selectedErgs,
         WorkoutObservers observers,
         CancellationToken cancellationToken,
-        WorkoutStart? start = null)
+        WorkoutStart? start = null,
+        WodLink? wod = null)
     {
         ArgumentNullException.ThrowIfNull(observers);
         CompletedWorkout? workout = null;
@@ -30,7 +31,7 @@ public sealed class RunWorkout(WorkoutPreparer preparer, WorkoutRunner runner, I
             {
                 workout = await runner.RunAsync(plan, ergs.Connections, observers.Progress, cancellationToken, start, async soFar =>
                 {
-                    await repository.SaveAsync(soFar, CancellationToken.None);
+                    await repository.SaveAsync(For(soFar, wod), CancellationToken.None);
                     kept = soFar.Id;
                 });
             }
@@ -49,11 +50,14 @@ public sealed class RunWorkout(WorkoutPreparer preparer, WorkoutRunner runner, I
         // Saved once the workout is over, so the final version is the one that goes to the server.
         if (interrupted is not null)
         {
-            await repository.SaveAsync(interrupted.IncompleteWorkout!, cancellationToken);
+            await repository.SaveAsync(For(interrupted.IncompleteWorkout!, wod), cancellationToken);
             ExceptionDispatchInfo.Capture(interrupted).Throw();
         }
 
-        await repository.SaveAsync(workout!, cancellationToken);
-        return workout!;
+        CompletedWorkout done = For(workout!, wod);
+        await repository.SaveAsync(done, cancellationToken);
+        return done;
     }
+
+    private static CompletedWorkout For(CompletedWorkout workout, WodLink? wod) => wod is null ? workout : workout.DoneFor(wod);
 }

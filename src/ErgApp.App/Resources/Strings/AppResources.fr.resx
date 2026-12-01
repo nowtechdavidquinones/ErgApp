@@ -382,4 +382,47 @@
   <data name="AccountUploads" xml:space="preserve"><value>{0} envoyés · {1} en attente · {2} non acceptés</value></data>
   <data name="AccountSendNow" xml:space="preserve"><value>Envoyer maintenant</value></data>
   <data name="AccountResultsHint" xml:space="preserve"><value>Ils partent seuls après chaque séance et quand le réseau revient. Ceux faits depuis ta connexion sont partagés avec ta box.</value></data>
+  <data name="WodDaily" xml:space="preserve"><value>WOD DU JOUR</value></data>
+  <data name="WodExtra" xml:space="preserve"><value>EXTRA</value></data>
+  <data name="WodAttemptsBest" xml:space="preserve"><value>Le meilleur essai compte</value></data>
+  <data name="WodAttemptsFirst" xml:space="preserve"><value>Un seul essai</value></data>
+  <data name="WodAttemptsBestLong" xml:space="preserve"><value>Le meilleur compte : refais-le tant qu'il est ouvert</value></data>
+  <data name="WodAttemptsFirstLong" xml:space="preserve"><value>Le premier compte</value></data>
+  <data name="WodCannotRun" xml:space="preserve"><value>Cette version de l'appli ne peut pas faire ce WOD. Mets l'appli à jour.</value></data>
+  <data name="WodClosesIn" xml:space="preserve"><value>Ferme dans {0}</value></data>
+  <data name="WodClosesToday" xml:space="preserve"><value>Jusqu'à aujourd'hui {0}</value></data>
+  <data name="WodClosesOn" xml:space="preserve"><value>Jusqu'au {0} à {1}</value></data>
+  <data name="WodClosed" xml:space="preserve"><value>Fermé : le faire ne compte plus</value></data>
+  <data name="WodSavedAsMine" xml:space="preserve"><value>Enregistré dans Mes séances. Cette copie est à toi, modifiable, et ne compte pas pour le classement.</value></data>
+  <data name="WodSaveAsMine" xml:space="preserve"><value>Enregistrer comme ma séance</value></data>
+  <data name="WodReadOnly" xml:space="preserve"><value>🔒 Lecture seule</value></data>
+  <data name="WodReadOnlyHint" xml:space="preserve"><value>Un WOD ne se modifie pas : tout le monde le fait pareil. Pour le faire à ta façon, enregistre-le comme ta séance (elle ne compte plus).</value></data>
+  <data name="WodOpenLabel" xml:space="preserve"><value>Ouvert</value></data>
+  <data name="WodAttemptsLabel" xml:space="preserve"><value>Essais</value></data>
+  <data name="WodCoachNotes" xml:space="preserve"><value>NOTES DU COACH</value></data>
+  <data name="WodNotDoneYet" xml:space="preserve"><value>Pas encore fait.</value></data>
+  <data name="WodDoneOnce" xml:space="preserve"><value>Fait 1 fois</value></data>
+  <data name="WodDoneTimes" xml:space="preserve"><value>Fait {0} fois</value></data>
+  <data name="WodYourPlace" xml:space="preserve"><value>ton résultat {0}, place {1}</value></data>
+  <data name="WodAgainDoesNotCount" xml:space="preserve"><value>Si tu le refais, il ne comptera pas.</value></data>
+  <data name="WodAgainBestCounts" xml:space="preserve"><value>Refais-le si tu veux : ton meilleur compte.</value></data>
+  <data name="RankingTitle" xml:space="preserve"><value>CLASSEMENT</value></data>
+  <data name="RankingEverybody" xml:space="preserve"><value>Tous</value></data>
+  <data name="RankingWomen" xml:space="preserve"><value>Femmes</value></data>
+  <data name="RankingMen" xml:space="preserve"><value>Hommes</value></data>
+  <data name="RankingAllOrigins" xml:space="preserve"><value>Moniteur et à la main</value></data>
+  <data name="RankingMonitor" xml:space="preserve"><value>Moniteur</value></data>
+  <data name="RankingByHand" xml:space="preserve"><value>À la main</value></data>
+  <data name="RankingLoading" xml:space="preserve"><value>Chargement du classement…</value></data>
+  <data name="RankingOffline" xml:space="preserve"><value>Pas de réseau : le classement apparaîtra à son retour.</value></data>
+  <data name="RankingUnavailable" xml:space="preserve"><value>Le classement n'est pas disponible.</value></data>
+  <data name="RankingEmpty" xml:space="preserve"><value>Personne ne l'a encore fait. Sois le premier !</value></data>
+  <data name="RankingSegments" xml:space="preserve"><value>{0} segments</value></data>
+  <data name="HomeWodsOfBox" xml:space="preserve"><value>AUJOURD'HUI À {0}</value></data>
+  <data name="HomeWodsSignIn" xml:space="preserve"><value>Connecte-toi au compte de ta box pour voir ses WOD.</value></data>
+  <data name="HomeWodsNoBox" xml:space="preserve"><value>Ton compte n'est encore dans aucune box active.</value></data>
+  <data name="HomeWodsNone" xml:space="preserve"><value>Rien d'ouvert dans ta box pour l'instant.</value></data>
+  <data name="HomeWodsOffline" xml:space="preserve"><value>Pas de réseau : ce sont les derniers reçus. Ce que tu fais compte s'il est ouvert.</value></data>
+  <data name="HomeWodsOfflineNone" xml:space="preserve"><value>Pas de réseau, et rien d'ouvert gardé sur le téléphone.</value></data>
+  <data name="UploadNotForWod" xml:space="preserve"><value>☁ Envoyé · n'a pas compté pour le WOD : {0}</value></data>
 </root>

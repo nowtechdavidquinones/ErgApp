@@ -53,6 +53,17 @@ public sealed class CompletedWorkout
     /// <summary>The photo of the monitor's screen that backs a result typed in by hand, if one was taken.</summary>
     public string? PhotoFileName { get; init; }
 
+    /// <summary>The box's WOD it was done for, if any.</summary>
+    public WodLink? Wod { get; init; }
+
+    /// <summary>The same workout, done for that WOD.</summary>
+    public CompletedWorkout DoneFor(WodLink wod) => new(Id, Plan, Results, StartedAt, IsInterrupted)
+    {
+        IsManualEntry = IsManualEntry,
+        PhotoFileName = PhotoFileName,
+        Wod = wod,
+    };
+
     public DateTimeOffset FinishedAt => Results[^1].FinishedAt;
 
     public TimeSpan ElapsedTime => FinishedAt - StartedAt;

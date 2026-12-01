@@ -8,6 +8,8 @@ using ErgApp.App.Resources.Strings;
 using ErgApp.App.History;
 using ErgApp.App.Navigation;
 using ErgApp.App.Workout;
+using ErgApp.App.Wods;
+using ErgApp.Application.Cloud;
 using ErgApp.Application.CompletedWorkouts;
 using ErgApp.Domain.Results;
 
@@ -22,9 +24,15 @@ public sealed partial class HomeViewModel : ObservableObject
     private readonly WorkoutViewModel _session;
     private readonly INavigator _navigator;
     private readonly TimeProvider _timeProvider;
+    private readonly BoxToday _box;
+    private readonly WodSelection _selection;
 
-    public HomeViewModel(ICompletedWorkoutRepository repository, WorkoutViewModel session, INavigator navigator, TimeProvider timeProvider, IFileSystem fileSystem)
+    public HomeViewModel(ICompletedWorkoutRepository repository, WorkoutViewModel session, INavigator navigator, TimeProvider timeProvider, IFileSystem fileSystem, BoxToday box, WodSelection selection)
     {
+        _box = box;
+        _selection = selection;
+        WodsStatus = string.Empty;
+        WodsTitle = AppResources.HomeWodTitle;
         _fileSystem = fileSystem;
         _repository = repository;
         _session = session;
@@ -37,6 +45,21 @@ public sealed partial class HomeViewModel : ObservableObject
     }
 
     public ObservableCollection<HistoryItemViewModel> LastWorkout { get; } = [];
+
+    /// <summary>The box's WODs open now: the daily one first, then the extras.</summary>
+    public ObservableCollection<WodCardViewModel> Wods { get; } = [];
+
+    [ObservableProperty]
+    public partial string WodsTitle { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasWodsStatus))]
+    public partial string WodsStatus { get; private set; }
+
+    public bool HasWodsStatus => WodsStatus.Length > 0;
+
+    [ObservableProperty]
+    public partial bool IsSignedOut { get; private set; }
 
     [ObservableProperty]
     public partial string Greeting { get; private set; }
@@ -85,7 +108,46 @@ public sealed partial class HomeViewModel : ObservableObject
         }
 
         HasWorkouts = workouts.Count > 0;
+        await LoadWodsAsync(cancellationToken);
     }
+
+    private async Task LoadWodsAsync(CancellationToken cancellationToken)
+    {
+        WodsToday today;
+        try
+        {
+            today = await _box.LoadAsync(cancellationToken);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException and not OutOfMemoryException)
+        {
+            today = WodsToday.None with { Problem = CloudProblem.Other };
+        }
+
+        DateTimeOffset now = _timeProvider.GetUtcNow();
+        Wods.Clear();
+        foreach (CloudWod wod in today.Wods)
+        {
+            Wods.Add(new WodCardViewModel(wod, now, OpenWodAsync));
+        }
+
+        IsSignedOut = today.BoxId is null && today.Problem is CloudProblem.NotSignedIn or CloudProblem.SessionEnded or CloudProblem.Blocked;
+        WodsTitle = today.BoxName is string box ? Localized.Format(AppResources.HomeWodsOfBox, box) : AppResources.HomeWodTitle;
+        WodsStatus = IsSignedOut
+            ? AppResources.HomeWodsSignIn
+            : today.BoxId is null ? AppResources.HomeWodsNoBox
+            : today.FromPhone ? (Wods.Count == 0 ? AppResources.HomeWodsOfflineNone : AppResources.HomeWodsOffline)
+            : Wods.Count == 0 ? AppResources.HomeWodsNone
+            : string.Empty;
+    }
+
+    private Task OpenWodAsync(CloudWod wod)
+    {
+        _selection.Current = wod;
+        return _navigator.GoToAsync(Routes.Wod);
+    }
+
+    [RelayCommand]
+    private Task OpenAccountAsync() => _navigator.GoToAsync(Routes.Account);
 
     [RelayCommand]
     private Task FreeWorkoutAsync() => _navigator.GoToAsync(Routes.Free);

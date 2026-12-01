@@ -34,6 +34,13 @@ internal static class SqliteSchema
             photo_pending INTEGER NOT NULL
         );
         """,
+        """
+        CREATE TABLE cloud_cache (
+            key TEXT NOT NULL PRIMARY KEY,
+            saved_at_unix_ms INTEGER NOT NULL,
+            document TEXT NOT NULL
+        );
+        """,
     ];
 
     public static int CurrentVersion => s_migrations.Length;

@@ -19,14 +19,14 @@ public sealed class ResultSyncTests : IDisposable
     private readonly FakeCompletedWorkoutRepository _workouts = new();
     private readonly MemoryLog _log = new();
     private readonly FakeResults _results = new();
-    private readonly SessionStore _store = new();
+    private readonly FakeSessionStore _store = new();
     private readonly RunningWorkouts _running = new();
     private readonly CloudConnection _cloud;
     private readonly ResultSync _sync;
 
     public ResultSyncTests()
     {
-        _cloud = new CloudConnection(new NoRefresh(), _store, new CloudOptions("Pixel"), _clock, NullLogger<CloudConnection>.Instance);
+        _cloud = new CloudConnection(new NoCallsCloudApi(), _store, new CloudOptions("Pixel"), _clock, NullLogger<CloudConnection>.Instance);
         _sync = new ResultSync(_cloud, _workouts, _running, _log, _results, new Photos(), _clock, NullLogger<ResultSync>.Instance);
     }
 
@@ -75,6 +75,27 @@ public sealed class ResultSyncTests : IDisposable
         Assert.Equal(new SyncReport(0, 1, 0, CloudProblem.None), during);
         Assert.Equal(new SyncReport(1, 0, 0, CloudProblem.None), after);
         Assert.Equal([(soFar.Id, s_box)], _results.Sent);
+    }
+
+    [Fact]
+    public async Task AWodResult_GoesToTheWodsBox_AndIfItDidNotCount_ItStillGoesUpAsOwn()
+    {
+        SignedIn();
+        Guid otherBox = Guid.NewGuid();
+        CompletedWorkout counted = Row(_clock.GetUtcNow().AddMinutes(5)).DoneFor(new WodLink(Guid.NewGuid(), otherBox, "Escalera"));
+        CompletedWorkout late = Row(_clock.GetUtcNow().AddMinutes(30)).DoneFor(new WodLink(Guid.NewGuid(), s_box, "Clase"));
+        await _workouts.SaveAsync(counted, CancellationToken.None);
+        await _sync.SyncAsync(CancellationToken.None);
+        _results.WodClosed = true;
+        await _workouts.SaveAsync(late, CancellationToken.None);
+
+        await _sync.SyncAsync(CancellationToken.None);
+        IReadOnlyDictionary<CompletedWorkoutId, ResultUpload> log = await _log.ListAsync(CancellationToken.None);
+
+        Assert.Equal([(counted.Id, (Guid?)otherBox), (late.Id, s_box)], _results.Sent);
+        Assert.Equal([counted.Wod!.WodId, null], _results.Wods);
+        Assert.Equal((UploadState.Uploaded, "wod:wod_closed"), (log[late.Id].State, log[late.Id].Problem));
+        Assert.Null(log[counted.Id].Problem);
     }
 
     [Fact]
@@ -153,19 +174,30 @@ public sealed class ResultSyncTests : IDisposable
     {
         public List<(CompletedWorkoutId Id, Guid? Box)> Sent { get; } = [];
 
+        public List<Guid?> Wods { get; } = [];
+
         public CloudApiException? Failure { get; set; }
 
         public bool RefuseBox { get; set; }
 
+        public bool WodClosed { get; set; }
+
         public int Tries { get; private set; }
 
-        public Task UploadAsync(Uri server, string accessToken, CompletedWorkout workout, Guid? boxId, CancellationToken cancellationToken)
+        public Task UploadAsync(Uri server, string accessToken, CompletedWorkout workout, Guid? boxId, Guid? wodId, CancellationToken cancellationToken)
         {
             Tries++;
             if (Failure is not null)
             {
                 throw Failure;
             }
+
+            if (WodClosed && wodId is not null)
+            {
+                throw new CloudApiException(CloudFailure.Rejected, "invalid_result", "No.", details: ["wod_closed"]);
+            }
+
+            Wods.Add(wodId);
 
             if (RefuseBox && boxId is not null)
             {
@@ -192,38 +224,6 @@ public sealed class ResultSyncTests : IDisposable
             _uploads[upload.WorkoutId] = upload;
             return Task.CompletedTask;
         }
-    }
-
-    private sealed class SessionStore : ICloudSessionStore
-    {
-        public CloudSession? Session { get; set; }
-
-        public Task<CloudSession?> LoadAsync(CancellationToken cancellationToken) => Task.FromResult(Session);
-
-        public Task SaveAsync(CloudSession session, CancellationToken cancellationToken)
-        {
-            Session = session;
-            return Task.CompletedTask;
-        }
-
-        public Task ClearAsync(CancellationToken cancellationToken)
-        {
-            Session = null;
-            return Task.CompletedTask;
-        }
-    }
-
-    private sealed class NoRefresh : ICloudApi
-    {
-        public Task<CloudTokens> SignInAsync(Uri server, string email, string password, string device, CancellationToken cancellationToken) => throw new NotSupportedException();
-
-        public Task<CloudTokens> RefreshAsync(Uri server, string refreshToken, CancellationToken cancellationToken) => throw new NotSupportedException();
-
-        public Task<CloudAccount> MeAsync(Uri server, string accessToken, CancellationToken cancellationToken) => throw new NotSupportedException();
-
-        public Task<CloudTokens> ChangePasswordAsync(Uri server, string accessToken, string currentPassword, string newPassword, CancellationToken cancellationToken) => throw new NotSupportedException();
-
-        public Task SignOutAsync(Uri server, string accessToken, CancellationToken cancellationToken) => throw new NotSupportedException();
     }
 
     private sealed class Photos : IResultPhotoFiles

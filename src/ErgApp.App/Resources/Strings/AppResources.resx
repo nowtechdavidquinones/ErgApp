@@ -382,4 +382,47 @@
   <data name="AccountUploads" xml:space="preserve"><value>{0} sent · {1} waiting · {2} not accepted</value></data>
   <data name="AccountSendNow" xml:space="preserve"><value>Send now</value></data>
   <data name="AccountResultsHint" xml:space="preserve"><value>They go up by themselves after each workout and when the network comes back. Those done since you signed in are shared with your box.</value></data>
+  <data name="WodDaily" xml:space="preserve"><value>DAILY WOD</value></data>
+  <data name="WodExtra" xml:space="preserve"><value>EXTRA</value></data>
+  <data name="WodAttemptsBest" xml:space="preserve"><value>Best attempt counts</value></data>
+  <data name="WodAttemptsFirst" xml:space="preserve"><value>Only one attempt</value></data>
+  <data name="WodAttemptsBestLong" xml:space="preserve"><value>Best counts: repeat it while open</value></data>
+  <data name="WodAttemptsFirstLong" xml:space="preserve"><value>The first one counts</value></data>
+  <data name="WodCannotRun" xml:space="preserve"><value>This version of the app cannot run this WOD. Update the app.</value></data>
+  <data name="WodClosesIn" xml:space="preserve"><value>Closes in {0}</value></data>
+  <data name="WodClosesToday" xml:space="preserve"><value>Until today {0}</value></data>
+  <data name="WodClosesOn" xml:space="preserve"><value>Until {0} {1}</value></data>
+  <data name="WodClosed" xml:space="preserve"><value>Closed: doing it no longer counts</value></data>
+  <data name="WodSavedAsMine" xml:space="preserve"><value>Saved in My workouts. That copy is yours to change, and it does not compete.</value></data>
+  <data name="WodSaveAsMine" xml:space="preserve"><value>Save as my workout</value></data>
+  <data name="WodReadOnly" xml:space="preserve"><value>🔒 Read only</value></data>
+  <data name="WodReadOnlyHint" xml:space="preserve"><value>Nobody can change a WOD: everybody does the same. To do it your way, save it as your own workout (it no longer competes).</value></data>
+  <data name="WodOpenLabel" xml:space="preserve"><value>Open</value></data>
+  <data name="WodAttemptsLabel" xml:space="preserve"><value>Attempts</value></data>
+  <data name="WodCoachNotes" xml:space="preserve"><value>COACH'S NOTES</value></data>
+  <data name="WodNotDoneYet" xml:space="preserve"><value>Not done yet.</value></data>
+  <data name="WodDoneOnce" xml:space="preserve"><value>Done once</value></data>
+  <data name="WodDoneTimes" xml:space="preserve"><value>Done {0} times</value></data>
+  <data name="WodYourPlace" xml:space="preserve"><value>your result {0}, place {1}</value></data>
+  <data name="WodAgainDoesNotCount" xml:space="preserve"><value>If you do it again, it will not count.</value></data>
+  <data name="WodAgainBestCounts" xml:space="preserve"><value>Repeat it if you like: your best counts.</value></data>
+  <data name="RankingTitle" xml:space="preserve"><value>RANKING</value></data>
+  <data name="RankingEverybody" xml:space="preserve"><value>Everybody</value></data>
+  <data name="RankingWomen" xml:space="preserve"><value>Women</value></data>
+  <data name="RankingMen" xml:space="preserve"><value>Men</value></data>
+  <data name="RankingAllOrigins" xml:space="preserve"><value>Monitor and by hand</value></data>
+  <data name="RankingMonitor" xml:space="preserve"><value>Monitor</value></data>
+  <data name="RankingByHand" xml:space="preserve"><value>By hand</value></data>
+  <data name="RankingLoading" xml:space="preserve"><value>Loading the ranking…</value></data>
+  <data name="RankingOffline" xml:space="preserve"><value>No network: the ranking shows when it comes back.</value></data>
+  <data name="RankingUnavailable" xml:space="preserve"><value>The ranking is not available right now.</value></data>
+  <data name="RankingEmpty" xml:space="preserve"><value>Nobody has done it yet. Be the first!</value></data>
+  <data name="RankingSegments" xml:space="preserve"><value>{0} segments</value></data>
+  <data name="HomeWodsOfBox" xml:space="preserve"><value>{0} TODAY</value></data>
+  <data name="HomeWodsSignIn" xml:space="preserve"><value>Sign in to your box's account to see its WODs.</value></data>
+  <data name="HomeWodsNoBox" xml:space="preserve"><value>Your account is not in any active box yet.</value></data>
+  <data name="HomeWodsNone" xml:space="preserve"><value>Nothing open in your box right now.</value></data>
+  <data name="HomeWodsOffline" xml:space="preserve"><value>No network: these are the last ones you got. What you do still counts if it is open.</value></data>
+  <data name="HomeWodsOfflineNone" xml:space="preserve"><value>No network, and nothing kept open on the phone.</value></data>
+  <data name="UploadNotForWod" xml:space="preserve"><value>☁ Sent · did not count for the WOD: {0}</value></data>
 </root>
