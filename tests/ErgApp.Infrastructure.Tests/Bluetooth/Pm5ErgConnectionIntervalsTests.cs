@@ -75,6 +75,26 @@ public sealed partial class Pm5ErgConnectionTests
     }
 
     [Fact]
+    public async Task APieceWithSplits_KeepsEachSplitTheMonitorCloses_WithItsAverages()
+    {
+        await using Pm5ErgConnection connection = await StartConnectionWithSplitsAsync();
+        Notify(_generalStatus, Pm5Payloads.GeneralStatus(elapsedHundredths: 0, distanceTenths: 0, workoutState: (byte)Pm5WorkoutState.WaitToBegin, workoutType: (byte)Pm5WorkoutType.JustRowSplits, rowingState: 0));
+        ThePm5TakesEveryProgramAs(Pm5WorkoutType.FixedTimeSplits);
+        await connection.ProgramSegmentsAsync([new ErgInterval(new TimeTarget(TimeSpan.FromMinutes(4)), split: new TimeTarget(TimeSpan.FromMinutes(2)))], CancellationToken.None);
+
+        Notify(_additionalSplit, Pm5Payloads.AdditionalSplitIntervalData(averageStrokeRate: 84, workHeartRate: 140, calories: 18, powerWatts: 210, intervalNumber: 1));
+        Notify(_split, Pm5Payloads.SplitIntervalData(intervalTenths: 1200, intervalMeters: 1210, intervalNumber: 1));
+        Notify(_split, Pm5Payloads.SplitIntervalData(intervalTenths: 1200, intervalMeters: 1190, intervalNumber: 2));
+        Notify(_summary, Pm5Payloads.EndOfWorkoutSummary(elapsedHundredths: 24000, distanceTenths: 24000, averageStrokeRate: 84));
+        SegmentMeasurement piece = await connection.WaitForSegmentMeasurementAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(5));
+
+        Assert.Equal(2, piece.Splits.Count);
+        SplitMeasurement first = piece.Splits[0];
+        Assert.Equal((1, 1210, TimeSpan.FromMinutes(2), 84, 210, 18, 140), (first.Number, first.Distance.Meters, first.ElapsedTime, first.AverageStrokeRate, first.AverageWatts, first.Calories, first.HeartRate));
+        Assert.Equal((2, 1190, (int?)null), (piece.Splits[1].Number, piece.Splits[1].Distance.Meters, piece.Splits[1].AverageWatts));
+    }
+
+    [Fact]
     public async Task WhenTheLastIntervalArrivesBeforeTheSummary_TheSummaryIsNotASecondMeasurement()
     {
         await using Pm5ErgConnection connection = await StartConnectionWithSplitsAsync();

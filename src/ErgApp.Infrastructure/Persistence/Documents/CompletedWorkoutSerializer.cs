@@ -72,7 +72,15 @@ internal static class CompletedWorkoutSerializer
             measurement.Details.StrokeCount,
             measurement.Details.MaximumWatts,
             measurement.Details.MaximumHeartRate,
-            measurement.Details.DragFactor);
+            measurement.Details.DragFactor,
+            measurement.Splits.Count == 0 ? null : [.. measurement.Splits.Select(split => new SplitDocument(
+                split.Number,
+                split.Distance.Meters,
+                split.ElapsedTime,
+                split.AverageStrokeRate,
+                split.AverageWatts,
+                split.Calories,
+                split.HeartRate))]);
     }
 
 
@@ -91,6 +99,14 @@ internal static class CompletedWorkoutSerializer
             document.AverageHeartRate)
         {
             Details = new SegmentDetails(document.StrokeCount, document.MaximumWatts, document.MaximumHeartRate, document.DragFactor),
+            Splits = [.. (document.Splits ?? []).Select(split => new SplitMeasurement(
+                split.Number,
+                Distance.FromMeters(split.Meters),
+                split.ElapsedTime,
+                split.AverageStrokeRate,
+                split.AverageWatts,
+                split.Calories,
+                split.HeartRate))],
         };
 
         return new SegmentResult(planned.Segment, document.StartedAt, measurement, document.IsPartial);
