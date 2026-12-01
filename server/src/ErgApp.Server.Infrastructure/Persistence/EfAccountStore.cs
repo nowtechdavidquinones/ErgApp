@@ -68,6 +68,11 @@ internal sealed class EfAccountStore(ErgAppDbContext database) : IAccountStore
 
     public void Add(Notification notification) => database.Add(notification);
 
+    public void Add(PasswordResetCode code) => database.Add(code);
+
+    public async Task<IReadOnlyList<PasswordResetCode>> ResetCodesOfAsync(Guid userId, CancellationToken cancellationToken)
+        => await database.Set<PasswordResetCode>().Where(code => code.UserId == userId).ToListAsync(cancellationToken);
+
     public void Remove(Membership membership) => database.Remove(membership);
 
     public Task SaveChangesAsync(CancellationToken cancellationToken) => database.SaveChangesAsync(cancellationToken);

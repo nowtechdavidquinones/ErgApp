@@ -47,6 +47,7 @@ jobs:
 
       - name: Start it and check it answers
         run: |
+          docker run -d --name mail --network ergapp -p 8025:8025 axllent/mailpit:v1.33.1
           openssl ecparam -name prime256v1 -genkey -noout -out token-key.pem
           docker run -d --name server -p 8080:8080 \
             -e Database__Provider=Sqlite -e "Database__ConnectionString=Data Source=/tmp/check.db" \
@@ -89,6 +90,8 @@ jobs:
             -e BreachedPasswords__Enabled=false \
             -e "Bootstrap__Box__Name=Box de prueba" -e Bootstrap__Box__Admin__Email=admin@box.test -e Bootstrap__Box__Admin__Name=Admin \
             -e Bootstrap__Box__Admin__Password=contrasena-de-arranque -e Bootstrap__PlatformAdmin__Email=admin@box.test \
+            -e Email__Enabled=true -e Email__Host=mail -e Email__Port=1025 -e Email__Security=None -e Email__AllowUnencrypted=true \
+            -e Email__FromAddress=no-reply@thre3ways.test \
             ergapp-server:${{ github.sha }}
           for attempt in $(seq 1 60); do
             curl -fsS http://localhost:8080/health/ready && break
@@ -118,6 +121,23 @@ jobs:
           answer=$(curl -fsS -X POST http://localhost:8080/v1/auth/sign-in -H 'Content-Type: application/json' \
             -d "{\"email\":\"admin@ci.test\",\"password\":\"$password\",\"device\":\"ci\"}")
           echo "$answer" | grep -q '"mustChangePassword":true'
+
+      - name: Forgotten password, end to end through a real mail server
+        run: |
+          curl -fsS -o /dev/null -w '%{http_code}\n' -X POST http://localhost:8080/v1/auth/forgot-password \
+            -H 'Content-Type: application/json' -H 'Accept-Language: es-ES' -d '{"email":"admin@box.test"}' | grep -q 202
+          for attempt in $(seq 1 30); do
+            id=$(curl -fsS http://localhost:8025/api/v1/messages | jq -r '.messages[0].ID // empty')
+            [ -n "$id" ] && break
+            sleep 1
+          done
+          code=$(curl -fsS "http://localhost:8025/api/v1/message/$id" | jq -r '.Text' | grep -oE '[0-9]{4} [0-9]{4}' | head -1)
+          test -n "$code"
+          curl -fsS -X POST http://localhost:8080/v1/auth/reset-password -H 'Content-Type: application/json' \
+            -d "{\"email\":\"admin@box.test\",\"code\":\"$code\",\"newPassword\":\"contrasena-nueva-de-ci\"}"
+          answer=$(curl -fsS -X POST http://localhost:8080/v1/auth/sign-in -H 'Content-Type: application/json' \
+            -d '{"email":"admin@box.test","password":"contrasena-nueva-de-ci","device":"ci"}')
+          echo "$answer" | grep -q '"mustChangePassword":false'
 
       - name: Server log
         if: always()

@@ -1,4 +1,5 @@
 using ErgApp.Server.Application.Abstractions;
+using ErgApp.Server.Application.Accounts;
 using ErgApp.Server.Application.Notifications;
 using ErgApp.Server.Domain.Notifications;
 using ErgApp.Server.Infrastructure.Persistence;
@@ -17,7 +18,7 @@ public sealed class NotificationDispatcherTests
         await using AccountsHarness harness = new();
         await harness.BoxWithAdminAsync();
         harness.Inbox.Failing = true;
-        await QueueAsync(harness);
+        await RequestCodeAsync(harness);
 
         await harness.SendNotificationsAsync();
         Notification waiting = await OnlyAsync(harness);
@@ -38,7 +39,7 @@ public sealed class NotificationDispatcherTests
     {
         await using AccountsHarness harness = new();
         await harness.BoxWithAdminAsync();
-        await QueueAsync(harness, expiresAt: harness.Clock.GetUtcNow().AddMinutes(15));
+        await RequestCodeAsync(harness);
 
         harness.Clock.Advance(TimeSpan.FromMinutes(20));
         await harness.SendNotificationsAsync();
@@ -53,7 +54,7 @@ public sealed class NotificationDispatcherTests
     {
         await using AccountsHarness harness = new();
         await harness.BoxWithAdminAsync();
-        await QueueAsync(harness);
+        await RequestCodeAsync(harness);
 
         await using AsyncServiceScope first = harness.Services.CreateAsyncScope();
         await using AsyncServiceScope second = harness.Services.CreateAsyncScope();
@@ -73,7 +74,7 @@ public sealed class NotificationDispatcherTests
     public void EveryKind_HasItsTextsInEveryLanguage_AndAnUnknownLanguageFallsBackToSpanish()
     {
         Dictionary<string, string> values = new() { ["name"] = "Ana", ["code"] = "1234 5678", ["minutes"] = "15" };
-        foreach (string kind in new[] { NotificationKinds.PasswordChanged })
+        foreach (string kind in new[] { NotificationKinds.PasswordResetCode, NotificationKinds.PasswordChanged })
         {
             foreach (string language in new[] { "es", "ca", "en", "fr" })
             {
@@ -88,14 +89,8 @@ public sealed class NotificationDispatcherTests
         Assert.Equal("es", NotificationTexts.LanguageFor(null));
     }
 
-    /// <summary>A notice for the admin, as a use case would leave it.</summary>
-    private static Task<bool> QueueAsync(AccountsHarness harness, DateTimeOffset? expiresAt = null)
-        => harness.WithStoreAsync(async store =>
-        {
-            store.Add(Notification.Create(null, "admin@box.com", NotificationKinds.PasswordChanged, "es", """{"name":"Admin"}""", harness.Clock.GetUtcNow(), expiresAt));
-            await store.SaveChangesAsync(CancellationToken.None);
-            return true;
-        });
+    private static Task<Outcome<bool>> RequestCodeAsync(AccountsHarness harness)
+        => harness.RunAsync<PasswordResetByEmail, Outcome<bool>>(reset => reset.RequestCodeAsync("admin@box.com", AccountsHarness.Phone, CancellationToken.None));
 
     private static Task<Notification> OnlyAsync(AccountsHarness harness)
         => harness.RunAsync<ErgAppDbContext, Notification>(database => database.Set<Notification>().AsNoTracking().SingleAsync());

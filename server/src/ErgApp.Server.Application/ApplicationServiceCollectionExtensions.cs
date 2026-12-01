@@ -25,6 +25,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<RefreshSession>();
         services.AddScoped<MySessions>();
         services.AddScoped<ChangePassword>();
+        services.AddScoped<PasswordResetByEmail>();
         services.AddScoped<CreateBoxAccount>();
         services.AddScoped<Register>();
         services.AddScoped<MyAccount>();

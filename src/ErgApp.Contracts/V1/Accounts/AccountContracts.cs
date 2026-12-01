@@ -29,6 +29,12 @@ public sealed record CreateMemberRequest(string Email, string? DisplayName, bool
 /// <summary>The temporary password is shown once; none when the person already had an account.</summary>
 public sealed record CreatedMemberResponse(Guid UserId, string Email, string? TemporaryPassword);
 
+/// <summary>«¿Olvidaste la contraseña?»: the answer is always the same, whether the account exists or not.</summary>
+public sealed record ForgotPasswordRequest(string Email);
+
+/// <summary>The code from the email (spaces and dashes are ignored) and the new password.</summary>
+public sealed record ResetPasswordRequest(string Email, string Code, string NewPassword);
+
 /// <summary>A temporary password, shown only once; its owner must replace it at the next sign-in.</summary>
 public sealed record TemporaryPasswordResponse(string TemporaryPassword);
 
@@ -48,6 +54,7 @@ public static class ErrorCodes
     public const string RegistrationClosed = "registration_closed";
     public const string EmailTaken = "email_taken";
     public const string AlreadyMember = "already_member";
+    public const string InvalidCode = "invalid_code";
     public const string LastManager = "last_manager";
     public const string BoxSuspended = "box_suspended";
     public const string SuspendedInBox = "suspended_in_box";

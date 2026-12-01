@@ -29,6 +29,19 @@ internal static class AccountEndpoints
             .AllowAnonymous()
             .RequireRateLimiting(CredentialsLimit);
 
+        auth.MapPost("/forgot-password", async (ForgotPasswordRequest request, HttpContext context, PasswordResetByEmail reset, CancellationToken cancellationToken) =>
+            {
+                Outcome<bool> outcome = await reset.RequestCodeAsync(request.Email, context.Client(), cancellationToken);
+                return outcome.Succeeded ? Results.Accepted() : Problems.For(outcome.Error!.Value);
+            })
+            .AllowAnonymous()
+            .RequireRateLimiting(CredentialsLimit);
+
+        auth.MapPost("/reset-password", async (ResetPasswordRequest request, HttpContext context, PasswordResetByEmail reset, CancellationToken cancellationToken) =>
+                Done(await reset.ResetAsync(request.Email, request.Code, request.NewPassword, context.Client(), cancellationToken)))
+            .AllowAnonymous()
+            .RequireRateLimiting(CredentialsLimit);
+
         auth.MapPost("/sign-out", async (HttpContext context, MySessions sessions, CancellationToken cancellationToken) =>
             Done(await sessions.SignOutAsync(context.Caller(), cancellationToken)));
 

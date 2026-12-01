@@ -13,6 +13,18 @@ public static class NotificationTexts
 
     private static readonly Dictionary<(string Kind, string Language), (string Subject, string Body)> s_texts = new()
     {
+        [(NotificationKinds.PasswordResetCode, "es")] = (
+            "Tu código para cambiar la contraseña",
+            "Hola, {name}:\n\nTu código para elegir una contraseña nueva en {product} es:\n\n    {code}\n\nCaduca en {minutes} minutos y solo sirve una vez. Escríbelo en la app; nadie de {product} te lo pedirá nunca.\n\nSi no lo has pedido tú, no hagas nada: tu contraseña sigue siendo la misma."),
+        [(NotificationKinds.PasswordResetCode, "ca")] = (
+            "El teu codi per canviar la contrasenya",
+            "Hola, {name}:\n\nEl teu codi per triar una contrasenya nova a {product} és:\n\n    {code}\n\nCaduca d'aquí a {minutes} minuts i només serveix una vegada. Escriu-lo a l'app; ningú de {product} no te'l demanarà mai.\n\nSi no l'has demanat tu, no facis res: la teva contrasenya continua sent la mateixa."),
+        [(NotificationKinds.PasswordResetCode, "en")] = (
+            "Your code to change your password",
+            "Hi {name},\n\nYour code to choose a new password in {product} is:\n\n    {code}\n\nIt expires in {minutes} minutes and works only once. Type it in the app; nobody from {product} will ever ask you for it.\n\nIf you did not ask for it, do nothing: your password stays the same."),
+        [(NotificationKinds.PasswordResetCode, "fr")] = (
+            "Votre code pour changer de mot de passe",
+            "Bonjour {name},\n\nVotre code pour choisir un nouveau mot de passe sur {product} est :\n\n    {code}\n\nIl expire dans {minutes} minutes et ne sert qu'une fois. Saisissez-le dans l'app ; personne de {product} ne vous le demandera jamais.\n\nSi vous ne l'avez pas demandé, ne faites rien : votre mot de passe reste le même."),
         [(NotificationKinds.PasswordChanged, "es")] = (
             "Tu contraseña ha cambiado",
             "Hola, {name}:\n\nLa contraseña de tu cuenta de {product} acaba de cambiar y se han cerrado tus otras sesiones.\n\nSi no has sido tú, pide ya a quien gestiona tu box que te dé una contraseña nueva."),

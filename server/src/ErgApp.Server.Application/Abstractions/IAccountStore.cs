@@ -46,6 +46,11 @@ public interface IAccountStore
     /// <summary>Saved with the change that caused it, and sent afterwards.</summary>
     void Add(Notification notification);
 
+    void Add(PasswordResetCode code);
+
+    /// <summary>Every email code the account has asked for since then, open or not.</summary>
+    Task<IReadOnlyList<PasswordResetCode>> ResetCodesOfAsync(Guid userId, CancellationToken cancellationToken);
+
     void Remove(Membership membership);
 
     Task SaveChangesAsync(CancellationToken cancellationToken);
