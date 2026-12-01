@@ -15,7 +15,7 @@ public sealed class BoxChallenges(CloudConnection cloud, ICloudChallenges api, T
     public async Task<ChallengesToday> LoadAsync(CancellationToken cancellationToken)
     {
         CloudSession? session = await cloud.ReadySessionAsync(cancellationToken);
-        CloudBox? box = session?.Account?.Boxes.FirstOrDefault(candidate => !candidate.IsSuspended);
+        CloudBox? box = session?.ActiveBox;
         if (box is null)
         {
             return session is null ? ChallengesToday.None : new ChallengesToday([], CloudProblem.None);

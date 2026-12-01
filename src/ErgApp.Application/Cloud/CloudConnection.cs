@@ -137,7 +137,7 @@ public sealed partial class CloudConnection(
                     CloudTokens tokens = await api.ChangePasswordAsync(server, accessToken, currentPassword, newPassword, token);
                     CloudAccount account = await api.MeAsync(server, tokens.AccessToken, token);
                     CloudSession? before = await store.LoadAsync(token);
-                    await store.SaveAsync(new CloudSession(server, tokens, account) { LinkedAt = before?.LinkedAt ?? timeProvider.GetUtcNow() }, token);
+                    await store.SaveAsync(new CloudSession(server, tokens, account) { LinkedAt = before?.LinkedAt ?? timeProvider.GetUtcNow(), ActiveBoxId = before?.ActiveBoxId }, token);
                     SessionChanged?.Invoke(this, EventArgs.Empty);
                     return CloudOutcome.Done;
                 },
@@ -184,6 +184,19 @@ public sealed partial class CloudConnection(
             LogCallFailed(logger, "me", exception.Failure, exception.Code, exception);
             return new CloudOutcome(ProblemOf(exception));
         }
+    }
+
+    /// <summary>The box to see and share with from now on, when the athlete is in more than one.</summary>
+    public async Task ChooseBoxAsync(Guid boxId, CancellationToken cancellationToken)
+    {
+        CloudSession? session = await store.LoadAsync(cancellationToken);
+        if (session?.Account?.Boxes.Any(box => box.BoxId == boxId) != true)
+        {
+            return;
+        }
+
+        await store.SaveAsync(session with { ActiveBoxId = boxId }, cancellationToken);
+        SessionChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Ends the session on the server when it can, and always on the phone. The phone's workouts stay.</summary>

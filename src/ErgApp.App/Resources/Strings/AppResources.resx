@@ -693,4 +693,6 @@
   <data name="HistoryImporting" xml:space="preserve"><value>Bringing your workouts from the server…</value></data>
   <data name="HistoryImported" xml:space="preserve"><value>{0} workouts brought from the cloud.</value></data>
   <data name="HistoryImportedNone" xml:space="preserve"><value>Nothing new: this phone already has all your workouts.</value></data>
+  <data name="AccountActiveBox" xml:space="preserve"><value>Active box</value></data>
+  <data name="AccountActiveBoxHint" xml:space="preserve"><value>Home, the WODs, the challenges and the results you do from now on go to this box.</value></data>
 </root>

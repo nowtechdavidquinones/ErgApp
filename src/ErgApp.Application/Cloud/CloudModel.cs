@@ -21,5 +21,13 @@ public sealed record CloudSession(Uri Server, CloudTokens Tokens, CloudAccount? 
     /// <summary>When this phone signed in to this account: results done from then on are shared with the box.</summary>
     public DateTimeOffset LinkedAt { get; init; }
 
+    /// <summary>The box the athlete chose to see and share with, when they are in more than one.</summary>
+    public Guid? ActiveBoxId { get; init; }
+
     public bool MustChangePassword => Tokens.MustChangePassword;
+
+    /// <summary>The box chosen, or the first the athlete can use; none while suspended in all of them.</summary>
+    public CloudBox? ActiveBox
+        => Account?.Boxes.FirstOrDefault(box => box.BoxId == ActiveBoxId && !box.IsSuspended)
+            ?? Account?.Boxes.FirstOrDefault(box => !box.IsSuspended);
 }

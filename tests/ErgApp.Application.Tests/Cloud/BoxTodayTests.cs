@@ -47,6 +47,21 @@ public sealed class BoxTodayTests : IDisposable
     }
 
     [Fact]
+    public async Task InMoreThanOneBox_TheOneChosenIsShown_AndTheChoiceIsKept()
+    {
+        Guid other = Guid.NewGuid();
+        _store.Session = _store.Session! with { Account = _store.Session.Account! with { Boxes = [new CloudBox(s_box, "Thre3ways", false, false, false), new CloudBox(other, "Otro box", false, false, false)] } };
+        WodsToday before = await _today.LoadAsync(CancellationToken.None);
+
+        await _cloud.ChooseBoxAsync(other, CancellationToken.None);
+        WodsToday after = await _today.LoadAsync(CancellationToken.None);
+        await _cloud.ChooseBoxAsync(Guid.NewGuid(), CancellationToken.None);
+
+        Assert.Equal(("Thre3ways", "Otro box"), (before.BoxName, after.BoxName));
+        Assert.Equal(other, _store.Session!.ActiveBox!.BoxId);
+    }
+
+    [Fact]
     public async Task WithoutNetwork_ThePhonesList_StillShows_OnlyWhatIsStillOpen()
     {
         _api.Open = [Wod("Clase", hours: 1), Wod("Fin de semana", hours: 48)];
