@@ -12,8 +12,9 @@ public sealed class Wod
     public const int MaximumDescriptionLength = 1000;
     public const int MaximumSegments = 100;
 
-    /// <summary>Days after the WOD's own day on which doing it still counts.</summary>
-    public const int DaysToDoIt = 6;
+    /// <summary>The shortest and longest time a WOD can stay open: from a class of a few minutes to a couple of weeks.</summary>
+    public static readonly TimeSpan ShortestWindow = TimeSpan.FromMinutes(15);
+    public static readonly TimeSpan LongestWindow = TimeSpan.FromDays(14);
 
     private static readonly TimeSpan s_longestRest = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan s_shortestCap = TimeSpan.FromMinutes(1);
@@ -30,8 +31,14 @@ public sealed class Wod
 
     public Guid BoxId { get; private set; }
 
-    /// <summary>The box's day it is for.</summary>
+    /// <summary>The box's day it is listed under.</summary>
     public DateOnly Day { get; private set; }
+
+    /// <summary>From when doing it counts (included).</summary>
+    public DateTimeOffset OpensAt { get; private set; }
+
+    /// <summary>Until when doing it counts (excluded): a class of a few hours, the day, or a few days, as the coach decides.</summary>
+    public DateTimeOffset ClosesAt { get; private set; }
 
     public string Title { get; private set; }
 
@@ -98,7 +105,11 @@ public sealed class Wod
         return [.. problems.Distinct()];
     }
 
-    public static Wod Plan(Guid boxId, DateOnly day, WodInput input, Guid coachId, DateTimeOffset now)
+    /// <summary>Whether a WOD can stay open from one moment to the other.</summary>
+    public static bool IsValidWindow(DateTimeOffset opensAt, DateTimeOffset closesAt)
+        => closesAt - opensAt >= ShortestWindow && closesAt - opensAt <= LongestWindow;
+
+    public static Wod Plan(Guid boxId, DateOnly day, DateTimeOffset opensAt, DateTimeOffset closesAt, WodInput input, Guid coachId, DateTimeOffset now)
     {
         Wod wod = new()
         {
@@ -107,20 +118,22 @@ public sealed class Wod
             CreatedBy = coachId,
             CreatedAt = now,
         };
-        wod.Change(day, input, now);
+        wod.Change(day, opensAt, closesAt, input, now);
         return wod;
     }
 
     /// <summary>Changes everything; the caller makes sure nobody has done it yet if the plan itself changes.</summary>
-    public void Change(DateOnly day, WodInput input, DateTimeOffset now)
+    public void Change(DateOnly day, DateTimeOffset opensAt, DateTimeOffset closesAt, WodInput input, DateTimeOffset now)
     {
         IReadOnlyList<string> problems = Problems(input);
-        if (problems.Count > 0)
+        if (problems.Count > 0 || !IsValidWindow(opensAt, closesAt))
         {
             throw new ArgumentException($"The WOD cannot be planned: {string.Join(", ", problems)}.", nameof(input));
         }
 
         Day = day;
+        OpensAt = opensAt.ToUniversalTime();
+        ClosesAt = closesAt.ToUniversalTime();
         Title = input.Title!.Trim();
         Description = string.IsNullOrWhiteSpace(input.Description) ? null : input.Description.Trim();
         Scoring = input.Scoring;
@@ -169,8 +182,8 @@ public sealed class Wod
         return true;
     }
 
-    /// <summary>A result started on that day of the box counts for this WOD: its own day, or up to <see cref="DaysToDoIt"/> later.</summary>
-    public bool CountsOn(DateOnly day) => day >= Day && day <= Day.AddDays(DaysToDoIt);
+    /// <summary>A result started at that moment counts for this WOD: only while it is open.</summary>
+    public bool IsOpenAt(DateTimeOffset moment) => moment >= OpensAt && moment < ClosesAt;
 
     /// <summary>Intervals never count the changes of machine, an AMRAP always does, a for-time workout as the coach says.</summary>
     private static bool TransitionsCount(WodInput input)

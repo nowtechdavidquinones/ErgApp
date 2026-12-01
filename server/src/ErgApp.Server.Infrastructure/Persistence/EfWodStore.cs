@@ -20,9 +20,6 @@ internal sealed class EfWodStore(ErgAppDbContext database) : IWodStore
     public async Task<IReadOnlyList<WorkoutResult>> ResultsOfAsync(Guid wodId, CancellationToken cancellationToken)
         => await database.Set<WorkoutResult>().AsNoTracking().Where(result => result.WodId == wodId).ToListAsync(cancellationToken);
 
-    public Task<bool> HasResultsAsync(Guid wodId, CancellationToken cancellationToken)
-        => database.Set<WorkoutResult>().AnyAsync(result => result.WodId == wodId, cancellationToken);
-
     public void Add(Wod wod) => database.Add(wod);
 
     public async Task RemoveAsync(Wod wod, CancellationToken cancellationToken)

@@ -560,6 +560,9 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.Property<Guid>("BoxId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTimeOffset>("ClosesAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
 
@@ -572,6 +575,9 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.Property<string>("Description")
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTimeOffset>("OpensAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<int>("Scoring")
                         .HasColumnType("int");

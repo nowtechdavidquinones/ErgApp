@@ -6,6 +6,7 @@ namespace ErgApp.Server.Domain.Tests;
 public sealed class WodTests
 {
     private static readonly DateTimeOffset s_now = new(2026, 12, 1, 18, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset s_opens = new(2026, 11, 30, 23, 0, 0, TimeSpan.Zero);
 
     private static WodInput ThreeMachines(ResultScoring scoring = ResultScoring.ForTime, TimeSpan? cap = null) => new(
         "Escalera", "Ritmo de 2k", scoring, true, cap,
@@ -35,7 +36,7 @@ public sealed class WodTests
     [Fact]
     public void AResult_FollowsTheWod_OnlyWithTheSameMachinesAndTargetsInOrder()
     {
-        Wod wod = Wod.Plan(Guid.NewGuid(), new DateOnly(2026, 12, 1), ThreeMachines(), Guid.NewGuid(), s_now);
+        Wod wod = Wod.Plan(Guid.NewGuid(), new DateOnly(2026, 12, 1), s_opens, s_opens.AddDays(1), ThreeMachines(), Guid.NewGuid(), s_now);
         ResultInput followed = Done(wod, 3);
         ResultInput otherTarget = Done(wod, 3, index => index == 1 ? followed.Segments[1] with { TargetValue = 400 } : followed.Segments[index]);
         ResultInput otherMachine = Done(wod, 3, index => index == 0 ? followed.Segments[0] with { Machine = ErgMachine.Bike } : followed.Segments[index]);
@@ -50,21 +51,32 @@ public sealed class WodTests
     [Fact]
     public void AnAmrap_RepeatsItsRound_AndAlwaysCountsTheChanges()
     {
-        Wod amrap = Wod.Plan(Guid.NewGuid(), new DateOnly(2026, 12, 1), ThreeMachines(ResultScoring.Amrap, TimeSpan.FromMinutes(20)) with { TransitionsIncluded = false }, Guid.NewGuid(), s_now);
+        Wod amrap = Wod.Plan(Guid.NewGuid(), new DateOnly(2026, 12, 1), s_opens, s_opens.AddDays(1), ThreeMachines(ResultScoring.Amrap, TimeSpan.FromMinutes(20)) with { TransitionsIncluded = false }, Guid.NewGuid(), s_now);
 
         Assert.True(amrap.TransitionsIncluded);
         Assert.True(amrap.IsFollowedBy(Done(amrap, 7)));
     }
 
     [Fact]
-    public void AWod_CountsOnItsDay_AndTheSixDaysAfter()
+    public void AWod_CountsOnlyWhileItIsOpen()
     {
-        Wod wod = Wod.Plan(Guid.NewGuid(), new DateOnly(2026, 12, 1), ThreeMachines(), Guid.NewGuid(), s_now);
+        DateTimeOffset classStarts = new(2026, 12, 1, 17, 0, 0, TimeSpan.Zero);
+        Wod wod = Wod.Plan(Guid.NewGuid(), new DateOnly(2026, 12, 1), classStarts, classStarts.AddHours(2), ThreeMachines(), Guid.NewGuid(), s_now);
 
-        Assert.False(wod.CountsOn(new DateOnly(2026, 11, 30)));
-        Assert.True(wod.CountsOn(new DateOnly(2026, 12, 1)));
-        Assert.True(wod.CountsOn(new DateOnly(2026, 12, 7)));
-        Assert.False(wod.CountsOn(new DateOnly(2026, 12, 8)));
+        Assert.False(wod.IsOpenAt(classStarts.AddMinutes(-1)));
+        Assert.True(wod.IsOpenAt(classStarts));
+        Assert.True(wod.IsOpenAt(classStarts.AddMinutes(119)));
+        Assert.False(wod.IsOpenAt(classStarts.AddHours(2)));
+    }
+
+    [Fact]
+    public void AWindow_LastsFromAQuarterOfAnHourToTwoWeeks()
+    {
+        Assert.False(Wod.IsValidWindow(s_now, s_now.AddMinutes(10)));
+        Assert.True(Wod.IsValidWindow(s_now, s_now.AddHours(1)));
+        Assert.True(Wod.IsValidWindow(s_now, s_now.AddDays(2)));
+        Assert.False(Wod.IsValidWindow(s_now, s_now.AddDays(15)));
+        Assert.False(Wod.IsValidWindow(s_now, s_now.AddHours(-1)));
     }
 
     [Fact]
@@ -82,7 +94,7 @@ public sealed class WodTests
     [Fact]
     public void ChangingTheTitleOrNotes_KeepsThePlan()
     {
-        Wod wod = Wod.Plan(Guid.NewGuid(), new DateOnly(2026, 12, 1), ThreeMachines(), Guid.NewGuid(), s_now);
+        Wod wod = Wod.Plan(Guid.NewGuid(), new DateOnly(2026, 12, 1), s_opens, s_opens.AddDays(1), ThreeMachines(), Guid.NewGuid(), s_now);
 
         Assert.True(wod.HasSamePlan(ThreeMachines() with { Title = "Otro nombre", Description = null }));
         Assert.False(wod.HasSamePlan(ThreeMachines() with { TransitionsIncluded = false }));

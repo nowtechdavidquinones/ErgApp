@@ -4,6 +4,8 @@ namespace ErgApp.Contracts.V1.Wods;
 /// A WOD as a coach plans it: the box's day, segments in order and how it is scored (<c>for_time</c>, <c>intervals</c>
 /// or <c>amrap</c> with its <see cref="TimeCapMs"/>). Machines, targets and scorings use the words of the results
 /// contracts. Intervals never count the changes of machine and an AMRAP always does.
+/// Doing it counts only while it is open: the whole <see cref="Day"/> in the box, or from <see cref="OpensAt"/> to
+/// <see cref="ClosesAt"/> (both or neither; from a quarter of an hour to two weeks), for a class or a weekend.
 /// </summary>
 public sealed record WodRequest(
     DateOnly Day,
@@ -12,7 +14,9 @@ public sealed record WodRequest(
     string Scoring,
     bool TransitionsIncluded,
     int? TimeCapMs,
-    IReadOnlyList<WodSegmentDto> Segments);
+    IReadOnlyList<WodSegmentDto> Segments,
+    DateTimeOffset? OpensAt = null,
+    DateTimeOffset? ClosesAt = null);
 
 /// <summary>A segment of the plan: a machine with its target (meters, milliseconds or calories), or a named activity without one.</summary>
 public sealed record WodSegmentDto(
@@ -33,7 +37,9 @@ public sealed record WodResponse(
     string Scoring,
     bool TransitionsIncluded,
     int? TimeCapMs,
-    IReadOnlyList<WodSegmentDto> Segments);
+    IReadOnlyList<WodSegmentDto> Segments,
+    DateTimeOffset OpensAt,
+    DateTimeOffset ClosesAt);
 
 /// <summary>
 /// The WOD's ranking with the filters applied (sex, age, weight class, origin), best first. Equal scores share a

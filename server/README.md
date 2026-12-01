@@ -182,10 +182,12 @@ fechas, el de hoy). La app sube el resultado con `wodId`, y cuenta para el WOD s
 
 - está compartido con su box,
 - sigue su plan: mismas máquinas y objetivos en el mismo orden (el AMRAP repite la ronda),
-- se hizo su día o los **seis siguientes**.
+- se empezó **mientras el WOD estaba abierto**: todo su día en el box, o la ventana que ponga el coach (`opensAt` y
+  `closesAt`, de un cuarto de hora a dos semanas: una clase de dos horas, el fin de semana…).
 
-Si no, `invalid_result` con `wod`, `wod_plan` o `wod_day`. Cuando alguien ya lo ha hecho, el plan y el día no se pueden
-cambiar (`wod_has_results`); el título y las notas sí. Quitar el WOD deja los resultados en el box, sin WOD.
+Si no, `invalid_result` con `wod`, `wod_plan` o `wod_closed`. Cuando alguien ya lo ha hecho, el plan no se puede
+cambiar y la ventana solo de forma que siga cubriendo esos resultados (alargarla sí; `wod_has_results` si no); el título
+y las notas sí. Quitar el WOD deja los resultados en el box, sin WOD.
 
 **Clasificación del WOD.** El mejor resultado de cada miembro actual que cuenta en el box (los de a mano, cuando un
 coach los aprueba): primero los terminados, por tiempo; luego por tramos hechos y lo hecho del último. Los empates

@@ -47,12 +47,12 @@ public sealed class WodApiTests
         UploadResultRequest done = Result(box.Id, wod.Id, DateTimeOffset.UtcNow.AddMinutes(-30), 420);
 
         HttpResponseMessage otherPlan = await Upload(server, box.Athlete, done with { Id = Guid.NewGuid(), Segments = [done.Segments[0] with { TargetValue = 400, Meters = 400 }, done.Segments[1], done.Segments[2]] });
-        HttpResponseMessage tooEarly = await Upload(server, box.Athlete, Result(box.Id, wod.Id, DateTimeOffset.UtcNow.AddDays(-3), 420));
+        HttpResponseMessage tooEarly = await Upload(server, box.Athlete, Result(box.Id, wod.Id, DateTimeOffset.UtcNow.AddDays(-1), 420));
         HttpResponseMessage notShared = await Upload(server, box.Athlete, done with { Id = Guid.NewGuid(), BoxId = null });
         HttpResponseMessage good = await Upload(server, box.Athlete, done);
 
         Assert.Contains("wod_plan", await otherPlan.Content.ReadAsStringAsync(), StringComparison.Ordinal);
-        Assert.Contains("wod_day", await tooEarly.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Contains("wod_closed", await tooEarly.Content.ReadAsStringAsync(), StringComparison.Ordinal);
         Assert.Contains("\"wod\"", await notShared.Content.ReadAsStringAsync(), StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.Created, good.StatusCode);
     }
@@ -120,6 +120,32 @@ public sealed class WodApiTests
         Assert.Equal(ErrorCodes.WodHasResults, await ApiClient.CodeOfAsync(newPlan));
         Assert.Equal(HttpStatusCode.NoContent, removed.StatusCode);
         Assert.Equal((box.Id, (Guid?)null), (result!.Summary.BoxId!.Value, result.Summary.WodId));
+    }
+
+    [Fact]
+    public async Task AWodForAClass_CountsOnlyDuringItsWindow_WhichCanBeExtendedButNotCutUnderSomebodysResult()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        DateTimeOffset classStarts = DateTimeOffset.UtcNow.AddHours(-1);
+        HttpClient coach = Client(server, box.Coach);
+        HttpResponseMessage tooShort = await coach.PostAsJsonAsync($"/v1/boxes/{box.Id}/wods", Ladder(s_today) with { OpensAt = classStarts, ClosesAt = classStarts.AddMinutes(5) }, ContractsJsonContext.Default.WodRequest);
+        HttpResponseMessage half = await coach.PostAsJsonAsync($"/v1/boxes/{box.Id}/wods", Ladder(s_today) with { OpensAt = classStarts }, ContractsJsonContext.Default.WodRequest);
+        HttpResponseMessage created = await coach.PostAsJsonAsync($"/v1/boxes/{box.Id}/wods", Ladder(s_today) with { OpensAt = classStarts, ClosesAt = classStarts.AddMinutes(90) }, ContractsJsonContext.Default.WodRequest);
+        WodResponse wod = (await created.Content.ReadFromJsonAsync(ContractsJsonContext.Default.WodResponse))!;
+
+        HttpResponseMessage inClass = await Upload(server, box.Athlete, Result(box.Id, wod.Id, classStarts.AddMinutes(10), 420));
+        HttpResponseMessage beforeClass = await Upload(server, box.Coach, Result(box.Id, wod.Id, classStarts.AddMinutes(-20), 420));
+        HttpResponseMessage cut = await coach.PutAsJsonAsync($"/v1/boxes/{box.Id}/wods/{wod.Id}", Ladder(s_today) with { OpensAt = classStarts.AddMinutes(30), ClosesAt = classStarts.AddMinutes(90) }, ContractsJsonContext.Default.WodRequest);
+        HttpResponseMessage extended = await coach.PutAsJsonAsync($"/v1/boxes/{box.Id}/wods/{wod.Id}", Ladder(s_today) with { OpensAt = classStarts, ClosesAt = classStarts.AddDays(1) }, ContractsJsonContext.Default.WodRequest);
+
+        Assert.Contains("window", await tooShort.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Contains("window", await half.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Equal((classStarts.ToUnixTimeSeconds(), classStarts.AddMinutes(90).ToUnixTimeSeconds()), (wod.OpensAt.ToUnixTimeSeconds(), wod.ClosesAt.ToUnixTimeSeconds()));
+        Assert.Equal(HttpStatusCode.Created, inClass.StatusCode);
+        Assert.Contains("wod_closed", await beforeClass.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Equal(ErrorCodes.WodHasResults, await ApiClient.CodeOfAsync(cut));
+        Assert.Equal(HttpStatusCode.OK, extended.StatusCode);
     }
 
     private static UploadResultRequest Result(Guid boxId, Guid wodId, DateTimeOffset at, int seconds)

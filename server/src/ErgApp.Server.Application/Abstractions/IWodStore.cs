@@ -14,8 +14,6 @@ public interface IWodStore
     /// <summary>The results done for a WOD (without their segments).</summary>
     Task<IReadOnlyList<WorkoutResult>> ResultsOfAsync(Guid wodId, CancellationToken cancellationToken);
 
-    Task<bool> HasResultsAsync(Guid wodId, CancellationToken cancellationToken);
-
     void Add(Wod wod);
 
     /// <summary>Removes the WOD; the results done for it stay, no longer linked to it.</summary>

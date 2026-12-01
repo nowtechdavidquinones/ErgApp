@@ -76,7 +76,7 @@ public sealed class UploadResult(IResultStore results, IWodStore wods, ResultAcc
             : Outcome.Fail<UploadedResult>(AccountError.ResultIdTaken);
     }
 
-    /// <summary>A result for a WOD is shared with the WOD's box, follows its plan and was done on its day or the days after.</summary>
+    /// <summary>A result for a WOD is shared with the WOD's box, follows its plan and was started while the WOD was open.</summary>
     private async Task<IReadOnlyList<string>> WodProblemsAsync(Guid wodId, Box? box, ResultInput input, CancellationToken cancellationToken)
     {
         Wod? wod = box is null ? null : await wods.FindAsync(wodId, cancellationToken);
@@ -91,9 +91,9 @@ public sealed class UploadResult(IResultStore results, IWodStore wods, ResultAcc
             problems.Add("wod_plan");
         }
 
-        if (!wod.CountsOn(box.DayAt(input.StartedAt)))
+        if (!wod.IsOpenAt(input.StartedAt))
         {
-            problems.Add("wod_day");
+            problems.Add("wod_closed");
         }
 
         return problems;
