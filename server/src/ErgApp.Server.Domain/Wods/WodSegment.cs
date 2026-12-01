@@ -3,7 +3,7 @@ using ErgApp.Server.Domain.Results;
 namespace ErgApp.Server.Domain.Wods;
 
 /// <summary>One segment of a WOD's plan.</summary>
-public sealed class WodSegment
+public sealed class WodSegment : IPlannedSegment
 {
     public const int MaximumNoteLength = 120;
 
@@ -43,12 +43,4 @@ public sealed class WodSegment
         TargetStrokeRate = input.TargetStrokeRate,
         Note = string.IsNullOrWhiteSpace(input.Note) ? null : input.Note.Trim(),
     };
-
-    internal bool SameWorkAs(WodSegmentInput other)
-        => Machine == other.Machine && TargetKind == other.TargetKind && TargetValue == (other.TargetKind == SegmentTargetKind.None ? 0 : other.TargetValue)
-            && string.Equals(Activity, other.Machine is null ? other.Activity?.Trim() : null, StringComparison.OrdinalIgnoreCase);
-
-    internal bool IsDoneBy(SegmentInput done)
-        => Machine == done.Machine && TargetKind == done.TargetKind && TargetValue == (done.TargetKind == SegmentTargetKind.None ? 0 : done.TargetValue)
-            && (Machine is not null || string.Equals(Activity, done.Activity?.Trim(), StringComparison.OrdinalIgnoreCase));
 }

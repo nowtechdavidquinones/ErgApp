@@ -171,35 +171,11 @@ public sealed class Wod
     {
         ArgumentNullException.ThrowIfNull(input);
         return Kind == input.Kind && Attempts == input.Attempts && Scoring == input.Scoring && TransitionsIncluded == TransitionsCount(input) && TimeCap == input.TimeCap && _segments.Count == input.Segments.Count
-            && _segments.Zip(input.Segments).All(pair => pair.First.SameWorkAs(pair.Second));
+            && _segments.Zip(input.Segments).All(pair => PlanFollowing.SameWork(pair.First, pair.Second));
     }
 
     /// <summary>A result follows this WOD: same scoring, and each segment on the same machine with the same target.</summary>
-    public bool IsFollowedBy(ResultInput result)
-    {
-        ArgumentNullException.ThrowIfNull(result);
-        if (result.Scoring != Scoring || result.TransitionsIncluded != TransitionsIncluded || result.PlannedSegments != _segments.Count)
-        {
-            return false;
-        }
-
-        IReadOnlyList<SegmentInput> done = result.Segments ?? [];
-        if (Scoring != ResultScoring.Amrap && done.Count > _segments.Count)
-        {
-            return false;
-        }
-
-        for (int index = 0; index < done.Count; index++)
-        {
-            WodSegment planned = _segments[index % _segments.Count];
-            if (!planned.IsDoneBy(done[index]))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
+    public bool IsFollowedBy(ResultInput result) => PlanFollowing.IsFollowedBy(Scoring, TransitionsIncluded, _segments, result);
 
     /// <summary>
     /// Once somebody has done it, the window can only stay open longer: it opens at the same moment and closes at the
@@ -218,11 +194,9 @@ public sealed class Wod
         return new DateTimeOffset(ticks - (ticks % TimeSpan.TicksPerSecond), TimeSpan.Zero);
     }
 
-    /// <summary>Intervals never count the changes of machine, an AMRAP always does, a for-time workout as the coach says.</summary>
-    private static bool TransitionsCount(WodInput input)
-        => input.Scoring != ResultScoring.Intervals && (input.Scoring == ResultScoring.Amrap || input.TransitionsIncluded);
+    private static bool TransitionsCount(WodInput input) => PlanFollowing.TransitionsCount(input);
 
-    private static IEnumerable<string> SegmentProblems(WodSegmentInput segment)
+    internal static IEnumerable<string> SegmentProblems(WodSegmentInput segment)
     {
         if (segment.RestAfter is TimeSpan rest && (rest < TimeSpan.Zero || rest > s_longestRest))
         {
