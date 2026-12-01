@@ -7,6 +7,7 @@ using System.Text.Json.Serialization.Metadata;
 using ErgApp.Application.Cloud;
 using ErgApp.Contracts.V1;
 using ErgApp.Contracts.V1.Accounts;
+using ErgApp.Domain.Results;
 
 namespace ErgApp.Infrastructure.Cloud;
 
@@ -14,7 +15,7 @@ namespace ErgApp.Infrastructure.Cloud;
 /// The Thre3ways server over HTTPS with the shared contracts. Anything that is not an answer (no network, timeout, a
 /// server error) is <see cref="CloudFailure.Unreachable"/>: the caller keeps its data and tries again later.
 /// </summary>
-public sealed class HttpCloudApi(HttpClient http) : ICloudApi
+public sealed class HttpCloudApi(HttpClient http) : ICloudApi, ICloudResults
 {
     public Task<CloudTokens> SignInAsync(Uri server, string email, string password, string device, CancellationToken cancellationToken)
         => SendAsync(server, HttpMethod.Post, "v1/auth/sign-in", null, new SignInRequest(email, password, device), ContractsJsonContext.Default.SignInRequest, ContractsJsonContext.Default.TokensResponse, ToTokens, cancellationToken);
@@ -35,19 +36,44 @@ public sealed class HttpCloudApi(HttpClient http) : ICloudApi
         await EnsureSuccessAsync(response, cancellationToken);
     }
 
-    /// <summary>The problem's stable <c>code</c>, when the server sent one.</summary>
-    internal static async Task<string?> CodeOfAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    public async Task UploadAsync(Uri server, string accessToken, CompletedWorkout workout, Guid? boxId, CancellationToken cancellationToken)
+    {
+        using HttpRequestMessage request = Request(server, HttpMethod.Post, "v1/results", accessToken);
+        request.Content = JsonContent.Create(ResultUploadMapping.ToRequest(workout, boxId), ContractsJsonContext.Default.UploadResultRequest);
+        using HttpResponseMessage response = await SendAsync(request, cancellationToken);
+        await EnsureSuccessAsync(response, cancellationToken);
+    }
+
+    public async Task UploadPhotoAsync(Uri server, string accessToken, CompletedWorkoutId workoutId, Stream photo, string contentType, CancellationToken cancellationToken)
+    {
+        using HttpRequestMessage request = Request(server, HttpMethod.Put, $"v1/results/{workoutId.Value}/photo", accessToken);
+        request.Content = new StreamContent(photo);
+        request.Content.Headers.ContentType = new MediaTypeHeaderValue(contentType);
+        using HttpResponseMessage response = await SendAsync(request, cancellationToken);
+        await EnsureSuccessAsync(response, cancellationToken);
+    }
+
+    /// <summary>The problem's stable <c>code</c> and its <c>details</c>, when the server sent them.</summary>
+    internal static async Task<(string? Code, IReadOnlyList<string> Details)> ProblemOfAsync(HttpResponseMessage response, CancellationToken cancellationToken)
     {
         try
         {
             using JsonDocument problem = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(cancellationToken), cancellationToken: cancellationToken);
-            return problem.RootElement.ValueKind == JsonValueKind.Object && problem.RootElement.TryGetProperty("code", out JsonElement code) && code.ValueKind == JsonValueKind.String
-                ? code.GetString()
-                : null;
+            JsonElement root = problem.RootElement;
+            if (root.ValueKind != JsonValueKind.Object)
+            {
+                return (null, []);
+            }
+
+            string? code = root.TryGetProperty("code", out JsonElement codeElement) && codeElement.ValueKind == JsonValueKind.String ? codeElement.GetString() : null;
+            List<string> details = root.TryGetProperty("details", out JsonElement detailsElement) && detailsElement.ValueKind == JsonValueKind.Array
+                ? [.. detailsElement.EnumerateArray().Where(item => item.ValueKind == JsonValueKind.String).Select(item => item.GetString()!)]
+                : [];
+            return (code, details);
         }
         catch (JsonException)
         {
-            return null;
+            return (null, []);
         }
     }
 
@@ -64,9 +90,9 @@ public sealed class HttpCloudApi(HttpClient http) : ICloudApi
             throw new CloudApiException(CloudFailure.Unreachable, null, $"The server answered {status}.");
         }
 
-        string? code = await CodeOfAsync(response, cancellationToken);
+        (string? code, IReadOnlyList<string> details) = await ProblemOfAsync(response, cancellationToken);
         CloudFailure failure = response.StatusCode == HttpStatusCode.Unauthorized ? CloudFailure.Unauthorized : CloudFailure.Rejected;
-        throw new CloudApiException(failure, code, $"The server refused the call with {status} {code}.");
+        throw new CloudApiException(failure, code, $"The server refused the call with {status} {code}.", details: details);
     }
 
     internal static HttpRequestMessage Request(Uri server, HttpMethod method, string path, string? accessToken)
