@@ -20,6 +20,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(Routes.Diagnostics, typeof(DiagnosticsPage));
         Routing.RegisterRoute(Routes.ManualResult, typeof(ManualResultPage));
         Routing.RegisterRoute(Routes.PersonalBests, typeof(History.PersonalBestsPage));
+        Routing.RegisterRoute(Routes.SameWorkout, typeof(History.SameWorkoutPage));
         Routing.RegisterRoute(Routes.Account, typeof(Account.AccountPage));
         Routing.RegisterRoute(Routes.AccountSecurity, typeof(Account.AccountSecurityPage));
         Routing.RegisterRoute(Routes.Wod, typeof(Wods.WodPage));

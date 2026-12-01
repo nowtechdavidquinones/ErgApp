@@ -19,6 +19,8 @@ public static class Routes
 
     public const string PersonalBests = "personalbests";
 
+    public const string SameWorkout = "sameworkout";
+
     public const string Account = "account";
 
     public const string AccountSecurity = "accountsecurity";
