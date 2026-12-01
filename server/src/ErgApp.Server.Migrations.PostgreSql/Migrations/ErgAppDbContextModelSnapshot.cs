@@ -38,6 +38,13 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                     b.Property<DateTimeOffset?>("SuspendedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("TimeZone")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasDefaultValue("Europe/Madrid");
+
                     b.HasKey("Id");
 
                     b.ToTable("Boxes", (string)null);

@@ -53,6 +53,9 @@ public enum AccountError
     /// <summary>The athlete profile values are not valid; the details say which.</summary>
     InvalidProfile,
 
+    /// <summary>Not a time zone the server knows (an IANA name such as Europe/Madrid).</summary>
+    InvalidTimeZone,
+
     /// <summary>The platform would be left without a platform admin.</summary>
     LastPlatformAdmin,
 

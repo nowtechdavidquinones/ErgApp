@@ -57,6 +57,7 @@ public static class ErrorCodes
     public const string InvalidCode = "invalid_code";
     public const string LastManager = "last_manager";
     public const string InvalidProfile = "invalid_profile";
+    public const string InvalidTimeZone = "invalid_time_zone";
     public const string InvalidResult = "invalid_result";
     public const string ResultIdTaken = "result_id_taken";
     public const string NotPending = "not_pending";

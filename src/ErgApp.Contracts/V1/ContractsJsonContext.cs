@@ -25,6 +25,7 @@ namespace ErgApp.Contracts.V1;
 [JsonSerializable(typeof(IReadOnlyList<MemberResponse>))]
 [JsonSerializable(typeof(RenameBoxRequest))]
 [JsonSerializable(typeof(ChangePermissionsRequest))]
+[JsonSerializable(typeof(ChangeTimeZoneRequest))]
 [JsonSerializable(typeof(TemporaryPasswordResponse))]
 [JsonSerializable(typeof(ForgotPasswordRequest))]
 [JsonSerializable(typeof(AthleteProfileDto))]

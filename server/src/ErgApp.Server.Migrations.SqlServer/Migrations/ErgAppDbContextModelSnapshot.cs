@@ -38,6 +38,13 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.Property<DateTimeOffset?>("SuspendedAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<string>("TimeZone")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasDefaultValue("Europe/Madrid");
+
                     b.HasKey("Id");
 
                     b.ToTable("Boxes", (string)null);
