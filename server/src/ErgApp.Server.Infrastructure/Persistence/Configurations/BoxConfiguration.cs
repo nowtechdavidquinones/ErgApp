@@ -1,0 +1,17 @@
+using ErgApp.Server.Domain.Accounts;
+
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace ErgApp.Server.Infrastructure.Persistence.Configurations;
+
+internal sealed class BoxConfiguration : IEntityTypeConfiguration<Box>
+{
+    public void Configure(EntityTypeBuilder<Box> builder)
+    {
+        builder.ToTable("Boxes");
+        builder.HasKey(box => box.Id);
+        builder.Property(box => box.Id).ValueGeneratedNever();
+        builder.Property(box => box.Name).HasMaxLength(Box.MaximumNameLength).IsRequired();
+    }
+}
