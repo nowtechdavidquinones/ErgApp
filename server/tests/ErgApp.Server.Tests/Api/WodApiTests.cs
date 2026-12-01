@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using ErgApp.Contracts.V1;
 using ErgApp.Contracts.V1.Accounts;
 using ErgApp.Contracts.V1.Athletes;
+using ErgApp.Contracts.V1.Boxes;
 using ErgApp.Contracts.V1.Inbox;
 using ErgApp.Contracts.V1.Results;
 using ErgApp.Contracts.V1.Wods;
@@ -12,8 +13,8 @@ namespace ErgApp.Server.Tests.Api;
 
 public sealed class WodApiTests
 {
-    /// <summary>Today in the box (Europe/Madrid, the default).</summary>
-    private static readonly DateOnly s_today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("Europe/Madrid")).DateTime);
+    /// <summary>Today in the box, on a clock in the middle of its day.</summary>
+    private static readonly DateOnly s_today = DaytimeZone.Today;
 
     private static WodRequest Ladder(DateOnly day) => new(day, "Escalera 3 máquinas", "Ritmo de 2k", ResultScorings.ForTime, true, null,
     [
@@ -470,6 +471,7 @@ public sealed class WodApiTests
         public static async Task<Box> CreateAsync(ServerFactory server)
         {
             (Guid boxId, TokensResponse manager) = await server.BoxWithAdminAsync("Box Thre3ways", "admin@box.com");
+            (await server.CreateClient().WithToken(manager.AccessToken).PutAsJsonAsync($"/v1/boxes/{boxId}/time-zone", new ChangeTimeZoneRequest(DaytimeZone.Id), ContractsJsonContext.Default.ChangeTimeZoneRequest)).EnsureSuccessStatusCode();
             CreatedMemberResponse coach = await server.AddMemberAsync(boxId, manager.AccessToken, "coach@box.com", isCoach: true);
             CreatedMemberResponse athlete = await server.AddMemberAsync(boxId, manager.AccessToken, "ana@box.com");
             return new Box(
