@@ -7,7 +7,10 @@ using ErgApp.Server.Domain.Challenges;
 
 namespace ErgApp.Server.Application.Challenges;
 
-/// <summary>A box's challenges: its members see them, its coaches set them up, change and remove them.</summary>
+/// <summary>
+/// A box's challenges: its members see them, its coaches set them up, change and remove them. Once a challenge has
+/// started (its first day has come in the box), only its name and notes can change, and it can end later.
+/// </summary>
 public sealed class BoxChallenges(IChallengeStore challenges, IAccountStore accounts, BoxAccess access, TimeProvider timeProvider)
 {
     public async Task<Outcome<IReadOnlyList<Challenge>>> ListAsync(Caller caller, Guid boxId, CancellationToken cancellationToken)
@@ -67,7 +70,14 @@ public sealed class BoxChallenges(IChallengeStore challenges, IAccountStore acco
         }
 
         DateTimeOffset now = timeProvider.GetUtcNow();
-        found.Value!.Change(input, now);
+        Challenge challenge = found.Value!;
+        Box? box = await accounts.FindBoxAsync(boxId, cancellationToken);
+        if (box is not null && box.DayAt(now) >= challenge.FirstDay && !challenge.AllowsChangeOnceStarted(input))
+        {
+            return Outcome.Fail<Challenge>(AccountError.ChallengeStarted);
+        }
+
+        challenge.Change(input, now);
         accounts.Add(AuditEntry.Record(now, "challenge_changed", caller.UserId, boxId, caller.Client.IpAddress, caller.Client.Device, $"challenge {challengeId}"));
         await challenges.SaveChangesAsync(cancellationToken);
         return found;

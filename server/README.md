@@ -207,7 +207,8 @@ comparten puesto.
 **Retos acumulados.** Los crean los coaches entre dos días del box, en metros, calorías o tiempo, con las máquinas
 que cuentan y una meta por persona opcional. Suma todo lo compartido con el box esos días en esas máquinas: WOD,
 entrenos propios, libres y los de a mano aprobados. La clasificación va del que más al que menos; mi progreso sale
-siempre, máquina a máquina, con los días que quedan.
+siempre, máquina a máquina, con los días que quedan. En cuanto empieza (llega su primer día en el box) solo se corrigen el nombre y las notas, y puede
+terminar más tarde (`challenge_started` si no): lo que cuenta, desde cuándo, las máquinas y la meta ya no cambian.
 
 **Filtros**, como en las clasificaciones de Concept2: `sex` (`female`, `male`), `age` (`u19`, `19-29`, `30-39`,
 `40-49`, `50-59`, `60-69`, `70+`, según el año), `weight` (`light`, `heavy`) y, en el WOD, `origin` (`monitor`,

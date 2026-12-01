@@ -32,6 +32,7 @@ internal static class Problems
             AccountError.InvalidTimeZone => (StatusCodes.Status400BadRequest, ErrorCodes.InvalidTimeZone),
             AccountError.InvalidWod => (StatusCodes.Status400BadRequest, ErrorCodes.InvalidWod),
             AccountError.WodHasResults => (StatusCodes.Status409Conflict, ErrorCodes.WodHasResults),
+            AccountError.ChallengeStarted => (StatusCodes.Status409Conflict, ErrorCodes.ChallengeStarted),
             AccountError.InvalidChallenge => (StatusCodes.Status400BadRequest, ErrorCodes.InvalidChallenge),
             AccountError.InvalidFilter => (StatusCodes.Status400BadRequest, ErrorCodes.InvalidFilter),
             AccountError.InvalidProfile => (StatusCodes.Status400BadRequest, ErrorCodes.InvalidProfile),

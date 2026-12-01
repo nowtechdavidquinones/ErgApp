@@ -119,6 +119,16 @@ public sealed class Challenge
         UpdatedAt = now;
     }
 
+    /// <summary>
+    /// Once it has started, a change may only correct the name and notes, or end it later: what counts, from when, the
+    /// machines and the goal stay, so nobody's work done so far counts differently.
+    /// </summary>
+    public bool AllowsChangeOnceStarted(ChallengeInput input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        return input.FirstDay == FirstDay && input.LastDay >= LastDay && input.Metric == Metric && input.Machines == Machines && input.Goal == Goal;
+    }
+
     public bool Counts(ErgMachine machine) => Machines.HasFlag(machine switch
     {
         ErgMachine.Row => ChallengeMachines.Row,

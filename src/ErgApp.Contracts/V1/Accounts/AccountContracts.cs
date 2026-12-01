@@ -61,6 +61,7 @@ public static class ErrorCodes
     public const string InvalidResult = "invalid_result";
     public const string InvalidWod = "invalid_wod";
     public const string WodHasResults = "wod_has_results";
+    public const string ChallengeStarted = "challenge_started";
     public const string InvalidFilter = "invalid_filter";
     public const string InvalidChallenge = "invalid_challenge";
     public const string ResultIdTaken = "result_id_taken";
