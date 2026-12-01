@@ -304,6 +304,9 @@
   <data name="MyWorkoutsNoMatch" xml:space="preserve"><value>No workout matches.</value></data>
   <data name="MyWorkoutsLoadFailed" xml:space="preserve"><value>Your workouts could not be read.</value></data>
   <data name="MyWorkoutsSwipeHint" xml:space="preserve"><value>Swipe left on a workout to delete it.</value></data>
+  <data name="MyWorkoutsSortRecent" xml:space="preserve"><value>Recent</value></data>
+  <data name="MyWorkoutsSortName" xml:space="preserve"><value>A–Z</value></data>
+  <data name="MyWorkoutsCount" xml:space="preserve"><value>{0} of {1} · favourites first</value></data>
   <data name="LiveCards" xml:space="preserve"><value>Cards</value></data>
   <data name="LiveTable" xml:space="preserve"><value>Table</value></data>
   <data name="LivePaceColumn" xml:space="preserve"><value>Pace</value></data>

@@ -18,6 +18,7 @@ public sealed partial class SavedWorkoutItemViewModel : ObservableObject
     {
         _owner = owner;
         Plan = entry.Workout.Plan;
+        LastTouchedAt = entry.LastTouchedAt;
         IsFavorite = entry.Workout.IsFavorite;
         Machines = [.. Plan.RequiredMachines.Select(MachineBadgeViewModel.For)];
         Summary = WorkoutEditorViewModel.Describe(Plan);
@@ -35,6 +36,9 @@ public sealed partial class SavedWorkoutItemViewModel : ObservableObject
     }
 
     public WorkoutPlan Plan { get; }
+
+    /// <summary>When it was last saved or done: the order of «recent».</summary>
+    public DateTimeOffset LastTouchedAt { get; }
 
     public string Name => Plan.Name;
 
