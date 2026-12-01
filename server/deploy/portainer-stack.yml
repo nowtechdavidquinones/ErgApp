@@ -1,20 +1,22 @@
-# Thre3ways server for Portainer (a stack) or as an ahora-cenit product template.
+# Thre3ways server for Portainer: one stack with everything it needs, on its own private networks.
 #
-# The server and its own PostgreSQL. The database is only on a private network with no way out; the server is
-# reached only through Traefik (network "proxy"), never through a published port.
+#   cloudflared  the Cloudflare tunnel: the only way in, and HTTPS (thre3ways.tudominio.com -> http://server:8080)
+#   server       the API; reachable only by cloudflared, never by other containers or through a published port
+#   database     PostgreSQL; reachable only by the server, with no way out at all
 #
-# Nothing secret is typed anywhere: on its first start the stack makes the database password, and the server makes
-# its token signing key, each in its own volume, and keeps them.
+# Nothing of this stack is on the machine's shared networks (no Traefik, no "proxy"), so other stacks cannot see it.
+# Nothing secret is typed except the tunnel's token: on its first start the stack makes the database password, and
+# the server makes its token signing key, each in its own volume, and keeps them.
 #
 # Stack variables (Portainer: Stacks > Add stack > Environment variables):
-#   THRE3WAYS_IMAGE      registry.tudominio.com/thre3ways/server:latest   (the image CI pushes)
-#   BASE_DOMAIN          tudominio.com
-#   APP_SUBDOMAIN        thre3ways   ->  thre3ways.tudominio.com  (what the app uses as server)
+#   THRE3WAYS_IMAGE   registry.tudominio.com/thre3ways/server:latest   (the image CI pushes)
+#   TUNNEL_TOKEN      the tunnel's token (Cloudflare Zero Trust > Networks > Tunnels > the tunnel > install connector:
+#                     the long value after "--token"). In Cloudflare the tunnel publishes thre3ways.tudominio.com with
+#                     service http://server:8080 and no TLS options.
 #   First start only (empty = create nothing; the temporary passwords appear once in the server's log):
 #   BOOTSTRAP_BOX_NAME, BOOTSTRAP_ADMIN_EMAIL, BOOTSTRAP_ADMIN_NAME,
 #   BOOTSTRAP_PLATFORM_ADMIN_EMAIL, BOOTSTRAP_PLATFORM_ADMIN_NAME
 #   Email (optional): EMAIL_ENABLED=true, EMAIL_HOST, EMAIL_PORT, EMAIL_SECURITY, EMAIL_USERNAME, EMAIL_PASSWORD, EMAIL_FROM
-#   Behind a proxy that adds itself (Cloudflare's, cloudflared), see server/README.md: PROXY_FORWARD_LIMIT, PROXY_EXTRA_NETWORKS.
 
 services:
   # Runs once per start and stops: makes the database password the first time, and the folder for the server's key.
@@ -72,14 +74,11 @@ services:
       Database__ConnectionString: Host=database;Database=thre3ways;Username=thre3ways
       Database__PasswordFile: /run/thre3ways/db-password
       Tokens__KeyDirectory: /var/lib/thre3ways/keys
-      # Only Traefik (on Docker's private ranges) may say who the client is. No port is published, so nothing
-      # else on those ranges can reach the server.
+      # Only cloudflared reaches the server (on the stack's own network), and it says who the client is.
       ReverseProxy__KnownNetworks__0: 172.16.0.0/12
       ReverseProxy__KnownNetworks__1: 10.0.0.0/8
       ReverseProxy__KnownNetworks__2: 192.168.0.0/16
-      # Behind Cloudflare's proxy (orange cloud) reaching Traefik directly: its ranges, separated by commas.
-      ReverseProxy__KnownNetworks__3: ${PROXY_EXTRA_NETWORKS:-127.0.0.0/8}
-      ReverseProxy__ForwardLimit: ${PROXY_FORWARD_LIMIT:-1}
+      ReverseProxy__ForwardLimit: 1
       Bootstrap__Box__Name: ${BOOTSTRAP_BOX_NAME:-}
       Bootstrap__Box__Admin__Email: ${BOOTSTRAP_ADMIN_EMAIL:-}
       Bootstrap__Box__Admin__Name: ${BOOTSTRAP_ADMIN_NAME:-}
@@ -96,24 +95,27 @@ services:
       - secrets:/run/thre3ways:ro
       - keys:/var/lib/thre3ways/keys
     networks:
-      database:
-      proxy:
-        # A fixed name on the shared network, so a Cloudflare tunnel can go straight to http://thre3ways-server:8080.
-        aliases: [thre3ways-server]
-    labels:
-      # ahora-cenit's Traefik: HTTPS comes from its websecure entrypoint, so no entrypoints or certresolver here.
-      - traefik.enable=true
-      - traefik.docker.network=proxy
-      - traefik.http.routers.${APP_SUBDOMAIN:-thre3ways}.rule=Host(`${APP_SUBDOMAIN:-thre3ways}.${BASE_DOMAIN:?Set BASE_DOMAIN}`)
-      - traefik.http.services.${APP_SUBDOMAIN:-thre3ways}.loadbalancer.server.port=8080
-      - traefik.http.services.${APP_SUBDOMAIN:-thre3ways}.loadbalancer.healthcheck.path=/health/live
-      - traefik.http.services.${APP_SUBDOMAIN:-thre3ways}.loadbalancer.healthcheck.interval=30s
+      - database
+      - tunnel
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Set TUNNEL_TOKEN}
+    depends_on:
+      - server
+    networks:
+      - tunnel
+
 networks:
-  proxy:
-    external: true
-  # Private: the database cannot reach anything, and only the server reaches it.
+  # Only the server and its database; no way out.
   database:
     internal: true
+  # Only cloudflared and the server. It can reach the internet (the tunnel to Cloudflare, the server's email), but no
+  # other container can reach it: it is not shared with any other stack.
+  tunnel:
 
 volumes:
   database:

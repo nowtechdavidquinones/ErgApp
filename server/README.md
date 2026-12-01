@@ -314,8 +314,8 @@ dotnet ef migrations add <Nombre> --project server/src/ErgApp.Server.Migrations.
 
 ## Desplegar con Portainer y Cloudflare (ahora-cenit)
 
-En una máquina con [ahora-cenit](https://github.com/AHORAFLX/ahora-cenit) ya están Traefik con HTTPS, Portainer y el
-registry Docker privado. El servidor va como un stack más: su imagen en el registry y su propia PostgreSQL.
+En una máquina con [ahora-cenit](https://github.com/AHORAFLX/ahora-cenit) ya están Portainer y el registry Docker
+privado. El servidor va en un stack propio y aislado: su imagen del registry, su PostgreSQL y su túnel de Cloudflare.
 
 **1. La imagen.** El workflow `Server image` construye `server/Dockerfile` y la sube a
 `registry.tudominio.com/thre3ways/server` con las etiquetas `latest` (main), `sha-…` y la versión de cada tag
@@ -330,40 +330,34 @@ registry Docker privado. El servidor va como un stack más: su imagen en el regi
 Sin esos secretos el workflow solo compila la imagen. El registro DNS del registry tiene que ir en **Solo DNS** (nube
 gris): por el proxy de Cloudflare las subidas de más de 100 MB fallan.
 
-**2. El stack.** En Portainer: *Registries* (si el registry aún no está), luego *Stacks › Add stack*, pega
-`deploy/portainer-stack.yml` y rellena sus variables:
+**2. El stack.** Todo va en un stack propio de Portainer, `deploy/portainer-stack.yml`, en redes privadas suyas:
+
+| Contenedor | Qué es | Quién llega a él |
+|---|---|---|
+| `cloudflared` | El túnel de Cloudflare: la única entrada, con el HTTPS | Nadie: solo sale hacia Cloudflare |
+| `server` | La API | Solo `cloudflared` |
+| `database` | PostgreSQL | Solo `server`; no tiene salida |
+
+No usa Traefik ni la red `proxy` compartida de cenit: ningún otro stack de la máquina lo ve. En Portainer:
+*Registries* (si el registry aún no está), luego *Stacks › Add stack*, pega el fichero y rellena sus variables:
 
 | Variable | Ejemplo |
 |---|---|
 | `THRE3WAYS_IMAGE` | `registry.tudominio.com/thre3ways/server:latest` |
-| `BASE_DOMAIN` / `APP_SUBDOMAIN` | `tudominio.com` / `thre3ways` → `https://thre3ways.tudominio.com` |
+| `TUNNEL_TOKEN` | El token del túnel (Zero Trust › *Networks › Tunnels* › el túnel › instalar conector: lo que va tras `--token`) |
 | `BOOTSTRAP_BOX_NAME`, `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_NAME` | El primer box y quien lo gestiona |
 | `BOOTSTRAP_PLATFORM_ADMIN_EMAIL`, `BOOTSTRAP_PLATFORM_ADMIN_NAME` | El admin de plataforma (puede ser el mismo correo) |
 | `EMAIL_*` | Opcional, para los códigos de contraseña olvidada |
 
-No hay que inventar ni pegar ninguna contraseña ni clave: la primera vez el stack genera la contraseña de la base de
-datos (volumen `secrets`) y el servidor su clave de firma de tokens (volumen `keys`), y las reutilizan siempre.
+No hay que inventar ni pegar ninguna otra contraseña ni clave: la primera vez el stack genera la contraseña de la base
+de datos (volumen `secrets`) y el servidor su clave de firma de tokens (volumen `keys`), y las reutilizan siempre.
 Al arrancar aplica las migraciones y crea el box y los admins. **Las contraseñas temporales salen una sola vez en el
 log del contenedor `server`** (Portainer › el contenedor › *Logs*); hay que cambiarlas al entrar. Volver a arrancar no
-crea nada más. También sirve como plantilla de producto del portal de cenit: ya usa `APP_SUBDOMAIN` y `BASE_DOMAIN`.
+crea nada más.
 
-La base de datos va en una red sin salida y el servidor no publica ningún puerto: solo se llega por Traefik.
-
-**3. HTTPS con Cloudflare.** Tres formas:
-
-- **Túnel de Cloudflare (cloudflared).** El conector va en su propio stack de Portainer,
-  `deploy/cloudflared-stack.yml`, con la variable `TUNNEL_TOKEN` (el token del túnel). En Cloudflare Zero Trust ›
-  *Networks › Tunnels* › el túnel › *Public Hostname* › *Add*: `thre3ways.tudominio.com` con servicio
-  `http://thre3ways-server:8080`, sin opciones de TLS. Cloudflare pone el HTTPS, el túnel entra directo al servidor por
-  la red `proxy` y el servidor ve la IP real de cada cliente. No hace falta abrir puertos ni redirecciones.
-
-- **Solo DNS (nube gris), recomendada.** El comodín `*.tudominio.com` de cenit ya apunta al servidor y Traefik saca el
-  certificado de Let's Encrypt. El servidor ve la IP real de cada cliente sin tocar nada.
-- **Proxy de Cloudflare (nube naranja).** SSL en *Full (strict)*. Para que el servidor no vea a todos los clientes con la
-  IP de Cloudflare (los límites por IP los juntarían), Traefik tiene que fiarse de Cloudflare
-  (`--entrypoints.websecure.forwardedHeaders.trustedIPs=<rangos>` en cenit) y en el stack
-  `PROXY_FORWARD_LIMIT=2` y `PROXY_EXTRA_NETWORKS` con [los rangos de Cloudflare](https://www.cloudflare.com/ips/)
-  separados por comas.
+**3. El nombre en Cloudflare.** En Zero Trust › *Networks › Tunnels* › el túnel › *Public Hostname* › *Add*:
+`thre3ways.tudominio.com` con servicio `http://server:8080`, sin opciones de TLS. Cloudflare pone el HTTPS; no hace
+falta abrir puertos ni redirecciones, y el servidor ve la IP real de cada cliente (cloudflared se la pasa).
 
 **4. La app.** En *Ajustes › Cuenta*, servidor `thre3ways.tudominio.com`.
 
