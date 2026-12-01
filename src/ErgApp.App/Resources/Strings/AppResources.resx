@@ -370,4 +370,16 @@
   <data name="AccountProblemOther" xml:space="preserve"><value>The server did not accept it. Try again later.</value></data>
   <data name="AccountEndedByServer" xml:space="preserve"><value>Your session was closed on the server. Sign in again; your workouts are still on the phone.</value></data>
   <data name="AccountEndedBlocked" xml:space="preserve"><value>Your account is blocked. Talk to your box. Your workouts are still on the phone.</value></data>
+  <data name="UploadDone" xml:space="preserve"><value>☁ Sent to your account</value></data>
+  <data name="UploadWaiting" xml:space="preserve"><value>Waiting to be sent</value></data>
+  <data name="UploadRefused" xml:space="preserve"><value>Not accepted: {0}</value></data>
+  <data name="UploadReasonImpossible" xml:space="preserve"><value>impossible figures for the machine</value></data>
+  <data name="UploadReasonWodClosed" xml:space="preserve"><value>the WOD was already closed</value></data>
+  <data name="UploadReasonWodPlan" xml:space="preserve"><value>it does not follow the WOD's plan</value></data>
+  <data name="UploadReasonTooLong" xml:space="preserve"><value>too long</value></data>
+  <data name="UploadReasonInvalid" xml:space="preserve"><value>the server found it inconsistent</value></data>
+  <data name="AccountResults" xml:space="preserve"><value>RESULTS</value></data>
+  <data name="AccountUploads" xml:space="preserve"><value>{0} sent · {1} waiting · {2} not accepted</value></data>
+  <data name="AccountSendNow" xml:space="preserve"><value>Send now</value></data>
+  <data name="AccountResultsHint" xml:space="preserve"><value>They go up by themselves after each workout and when the network comes back. Those done since you signed in are shared with your box.</value></data>
 </root>

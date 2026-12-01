@@ -79,6 +79,27 @@ public sealed partial class CloudConnection(
 
     public Task<CloudSession?> CurrentAsync(CancellationToken cancellationToken) => store.LoadAsync(cancellationToken);
 
+    /// <summary>
+    /// The session ready to send results: signed in with its own password. A session kept by an older version has no
+    /// link date; it gets today's, so nothing done before is shared with the box.
+    /// </summary>
+    public async Task<CloudSession?> ReadySessionAsync(CancellationToken cancellationToken)
+    {
+        CloudSession? session = await store.LoadAsync(cancellationToken);
+        if (session is null || session.MustChangePassword || session.Account is null)
+        {
+            return null;
+        }
+
+        if (session.LinkedAt == DateTimeOffset.MaxValue)
+        {
+            session = session with { LinkedAt = timeProvider.GetUtcNow() };
+            await store.SaveAsync(session, cancellationToken);
+        }
+
+        return session;
+    }
+
     public async Task<CloudOutcome> SignInAsync(string serverText, string email, string password, CancellationToken cancellationToken)
     {
         if (!CloudServerAddress.TryParse(serverText, out Uri server))
@@ -90,7 +111,7 @@ public sealed partial class CloudConnection(
         {
             CloudTokens tokens = await api.SignInAsync(server, email.Trim(), password, options.DeviceName, cancellationToken);
             CloudAccount? account = tokens.MustChangePassword ? null : await api.MeAsync(server, tokens.AccessToken, cancellationToken);
-            await store.SaveAsync(new CloudSession(server, tokens, account), cancellationToken);
+            await store.SaveAsync(new CloudSession(server, tokens, account) { LinkedAt = timeProvider.GetUtcNow() }, cancellationToken);
             LastEndReason = CloudProblem.None;
             SessionChanged?.Invoke(this, EventArgs.Empty);
             return CloudOutcome.Done;
@@ -112,7 +133,8 @@ public sealed partial class CloudConnection(
                 {
                     CloudTokens tokens = await api.ChangePasswordAsync(server, accessToken, currentPassword, newPassword, token);
                     CloudAccount account = await api.MeAsync(server, tokens.AccessToken, token);
-                    await store.SaveAsync(new CloudSession(server, tokens, account), token);
+                    CloudSession? before = await store.LoadAsync(token);
+                    await store.SaveAsync(new CloudSession(server, tokens, account) { LinkedAt = before?.LinkedAt ?? timeProvider.GetUtcNow() }, token);
                     SessionChanged?.Invoke(this, EventArgs.Empty);
                     return CloudOutcome.Done;
                 },

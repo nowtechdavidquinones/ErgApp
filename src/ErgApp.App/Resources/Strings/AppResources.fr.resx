@@ -370,4 +370,16 @@
   <data name="AccountProblemOther" xml:space="preserve"><value>Le serveur ne l'a pas accepté. Réessaie plus tard.</value></data>
   <data name="AccountEndedByServer" xml:space="preserve"><value>Ta session a été fermée sur le serveur. Reconnecte-toi ; tes séances sont toujours sur le téléphone.</value></data>
   <data name="AccountEndedBlocked" xml:space="preserve"><value>Ton compte est bloqué. Parle à ta box. Tes séances sont toujours sur le téléphone.</value></data>
+  <data name="UploadDone" xml:space="preserve"><value>☁ Envoyé sur ton compte</value></data>
+  <data name="UploadWaiting" xml:space="preserve"><value>En attente d'envoi</value></data>
+  <data name="UploadRefused" xml:space="preserve"><value>Non accepté : {0}</value></data>
+  <data name="UploadReasonImpossible" xml:space="preserve"><value>valeurs impossibles pour la machine</value></data>
+  <data name="UploadReasonWodClosed" xml:space="preserve"><value>le WOD était déjà fermé</value></data>
+  <data name="UploadReasonWodPlan" xml:space="preserve"><value>il ne suit pas le plan du WOD</value></data>
+  <data name="UploadReasonTooLong" xml:space="preserve"><value>trop long</value></data>
+  <data name="UploadReasonInvalid" xml:space="preserve"><value>le serveur le trouve incohérent</value></data>
+  <data name="AccountResults" xml:space="preserve"><value>RÉSULTATS</value></data>
+  <data name="AccountUploads" xml:space="preserve"><value>{0} envoyés · {1} en attente · {2} non acceptés</value></data>
+  <data name="AccountSendNow" xml:space="preserve"><value>Envoyer maintenant</value></data>
+  <data name="AccountResultsHint" xml:space="preserve"><value>Ils partent seuls après chaque séance et quand le réseau revient. Ceux faits depuis ta connexion sont partagés avec ta box.</value></data>
 </root>

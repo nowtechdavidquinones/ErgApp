@@ -69,7 +69,8 @@ internal sealed record CloudSessionDocument(
     string RefreshToken,
     Guid SessionId,
     bool MustChangePassword,
-    CloudAccountDocument? Account)
+    CloudAccountDocument? Account,
+    DateTimeOffset? LinkedAt = null)
 {
     public static CloudSessionDocument From(CloudSession session) => new(
         session.Server.ToString(),
@@ -80,14 +81,19 @@ internal sealed record CloudSessionDocument(
         session.Tokens.MustChangePassword,
         session.Account is { } account
             ? new CloudAccountDocument(account.UserId, account.Email, account.DisplayName, [.. account.Boxes.Select(box => new CloudBoxDocument(box.BoxId, box.Name, box.CanManage, box.IsCoach, box.IsSuspended))])
-            : null);
+            : null,
+        session.LinkedAt);
 
     public CloudSession ToSession() => new(
         new Uri(Server, UriKind.Absolute),
         new CloudTokens(AccessToken, AccessTokenExpiresAt, RefreshToken, SessionId, MustChangePassword),
         Account is { } account
             ? new CloudAccount(account.UserId, account.Email, account.DisplayName, [.. (account.Boxes ?? []).Select(box => new CloudBox(box.BoxId, box.Name, box.CanManage, box.IsCoach, box.IsSuspended))])
-            : null);
+            : null)
+    {
+        // A session saved before this field existed: nothing it already holds is shared with the box by surprise.
+        LinkedAt = LinkedAt ?? DateTimeOffset.MaxValue,
+    };
 }
 
 internal sealed record CloudAccountDocument(Guid UserId, string Email, string DisplayName, IReadOnlyList<CloudBoxDocument>? Boxes);

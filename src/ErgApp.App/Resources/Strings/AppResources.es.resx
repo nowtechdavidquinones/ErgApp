@@ -370,4 +370,16 @@
   <data name="AccountProblemOther" xml:space="preserve"><value>El servidor no lo ha aceptado. Vuelve a probar más tarde.</value></data>
   <data name="AccountEndedByServer" xml:space="preserve"><value>Tu sesión se cerró en el servidor. Vuelve a entrar; tus entrenos siguen en el teléfono.</value></data>
   <data name="AccountEndedBlocked" xml:space="preserve"><value>Tu cuenta está bloqueada. Habla con tu box. Tus entrenos siguen en el teléfono.</value></data>
+  <data name="UploadDone" xml:space="preserve"><value>☁ Subido a tu cuenta</value></data>
+  <data name="UploadWaiting" xml:space="preserve"><value>Pendiente de subir</value></data>
+  <data name="UploadRefused" xml:space="preserve"><value>No aceptado: {0}</value></data>
+  <data name="UploadReasonImpossible" xml:space="preserve"><value>valores imposibles para la máquina</value></data>
+  <data name="UploadReasonWodClosed" xml:space="preserve"><value>el WOD ya estaba cerrado</value></data>
+  <data name="UploadReasonWodPlan" xml:space="preserve"><value>no sigue el plan del WOD</value></data>
+  <data name="UploadReasonTooLong" xml:space="preserve"><value>demasiado largo</value></data>
+  <data name="UploadReasonInvalid" xml:space="preserve"><value>el servidor lo ve incoherente</value></data>
+  <data name="AccountResults" xml:space="preserve"><value>RESULTADOS</value></data>
+  <data name="AccountUploads" xml:space="preserve"><value>{0} subidos · {1} pendientes · {2} no aceptados</value></data>
+  <data name="AccountSendNow" xml:space="preserve"><value>Subir ahora</value></data>
+  <data name="AccountResultsHint" xml:space="preserve"><value>Suben solos tras cada entreno y al volver la conexión. Los hechos desde que entraste se comparten con tu box.</value></data>
 </root>

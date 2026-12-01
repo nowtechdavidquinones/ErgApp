@@ -12,8 +12,9 @@ namespace ErgApp.App.History;
 
 public sealed partial class HistoryItemViewModel : ObservableObject
 {
-    public HistoryItemViewModel(CompletedWorkout workout, IFileSystem fileSystem)
+    public HistoryItemViewModel(CompletedWorkout workout, IFileSystem fileSystem, string uploadText = "")
     {
+        UploadText = uploadText;
         ArgumentNullException.ThrowIfNull(workout);
         PhotoPath = workout.PhotoFileName is string photo ? ManualResultViewModel.PhotoPathOf(fileSystem, photo) : null;
         Workout = workout;
@@ -23,6 +24,11 @@ public sealed partial class HistoryItemViewModel : ObservableObject
     }
 
     public CompletedWorkout Workout { get; }
+
+    /// <summary>Where it stands with the server (sent, waiting, refused and why); empty without an account.</summary>
+    public string UploadText { get; }
+
+    public bool HasUploadText => UploadText.Length > 0;
 
     public WorkoutSummaryViewModel Summary { get; } = new();
 

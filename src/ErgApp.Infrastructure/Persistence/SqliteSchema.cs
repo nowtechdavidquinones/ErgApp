@@ -23,6 +23,17 @@ internal static class SqliteSchema
             document TEXT NOT NULL
         );
         """,
+        """
+        CREATE TABLE result_uploads (
+            workout_id TEXT NOT NULL PRIMARY KEY,
+            state INTEGER NOT NULL,
+            attempts INTEGER NOT NULL,
+            next_attempt_unix_ms INTEGER NULL,
+            problem TEXT NULL,
+            uploaded_at_unix_ms INTEGER NULL,
+            photo_pending INTEGER NOT NULL
+        );
+        """,
     ];
 
     public static int CurrentVersion => s_migrations.Length;

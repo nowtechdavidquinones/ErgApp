@@ -14,5 +14,8 @@ public sealed record CloudAccount(Guid UserId, string Email, string DisplayName,
 /// </summary>
 public sealed record CloudSession(Uri Server, CloudTokens Tokens, CloudAccount? Account)
 {
+    /// <summary>When this phone signed in to this account: results done from then on are shared with the box.</summary>
+    public DateTimeOffset LinkedAt { get; init; }
+
     public bool MustChangePassword => Tokens.MustChangePassword;
 }

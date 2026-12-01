@@ -107,11 +107,11 @@ public sealed partial class MyWorkoutsViewModel : ObservableObject
         return _navigator.GoToAsync(Routes.Train);
     }
 
-    /// <summary>Straight to choosing the machines; going back leaves it open in the editor.</summary>
+    /// <summary>Straight to choosing the machines; going back returns to the list, as nothing was being edited.</summary>
     internal Task StartAsync(SavedWorkoutItemViewModel item)
     {
         _session.Edit(item.Plan);
-        return _navigator.GoToAsync($"{Routes.Train}/{Routes.Machines}");
+        return _navigator.GoToAsync(Routes.Machines);
     }
 
     internal async Task ToggleFavoriteAsync(SavedWorkoutItemViewModel item)
