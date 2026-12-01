@@ -32,6 +32,8 @@ public static class CloudServiceCollectionExtensions
         services.AddSingleton<IContestCache, SqliteContestCache>();
         services.AddTransient<FriendContests>();
         services.AddSingleton<ICloudBoxAdmin>(provider => provider.GetRequiredService<HttpCloudApi>());
+        services.AddSingleton<ICloudPlatform>(provider => provider.GetRequiredService<HttpCloudApi>());
+        services.AddTransient<PlatformAdmin>();
         services.AddTransient<BoxAdmin>();
         services.AddSingleton<CloudConnection>();
         services.AddSingleton<IResultUploadLog, SqliteResultUploadLog>();

@@ -62,6 +62,7 @@
                         </BindableLayout.ItemTemplate>
                     </VerticalStackLayout>
                     <Button Text="{x:Static strings:AppResources.AdminOpen}" Style="{StaticResource ActionButton}" Command="{Binding RunBoxCommand}" IsVisible="{Binding CanRunBox}" Margin="0,8,0,0" />
+                    <Button Text="{x:Static strings:AppResources.PlatformTitle}" Style="{StaticResource SecondaryButton}" Command="{Binding RunPlatformCommand}" IsVisible="{Binding CanRunPlatform}" />
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,12,0,0">
                         <Button Grid.Column="0" Text="{x:Static strings:AppResources.AccountRefresh}" Style="{StaticResource SecondaryButton}" Command="{Binding RefreshCommand}" />
                         <Button Grid.Column="1" Text="{x:Static strings:AppResources.AccountSignOut}" Style="{StaticResource SecondaryButton}" Command="{Binding SignOutCommand}" />

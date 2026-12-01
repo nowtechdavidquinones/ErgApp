@@ -625,4 +625,38 @@
   <data name="ShareResult" xml:space="preserve"><value>Compartir resultat</value></data>
   <data name="ShareKicker" xml:space="preserve"><value>Entreno</value></data>
   <data name="ShareManual" xml:space="preserve"><value>Apuntat del monitor</value></data>
+  <data name="PlatformTitle" xml:space="preserve"><value>Plataforma</value></data>
+  <data name="PlatformKicker" xml:space="preserve"><value>ADMIN DE PLATAFORMA</value></data>
+  <data name="PlatformHint" xml:space="preserve"><value>Només seguretat i rescat: mai veus el que passa dins d'un box. Cada acció demana el motiu, que queda a l'auditoria.</value></data>
+  <data name="PlatformNotAdmin" xml:space="preserve"><value>Aquest compte no és admin de plataforma.</value></data>
+  <data name="PlatformBoxes" xml:space="preserve"><value>BOXES</value></data>
+  <data name="PlatformBoxDetail" xml:space="preserve"><value>{0} membres · el gestionen: {1}</value></data>
+  <data name="PlatformNoManager" xml:space="preserve"><value>ningú</value></data>
+  <data name="PlatformAssignManager" xml:space="preserve"><value>Nomenar gestor</value></data>
+  <data name="PlatformManagerEmailQuestion" xml:space="preserve"><value>Correu de qui gestionarà aquest box. Si no té compte, se li crea amb contrasenya temporal.</value></data>
+  <data name="PlatformSuspendQuestion" xml:space="preserve"><value>Suspendre aquest box? Ningú de dins el veurà fins a reactivar-lo; no s'esborra res.</value></data>
+  <data name="PlatformNewBox" xml:space="preserve"><value>NOU BOX</value></data>
+  <data name="PlatformManagerEmail" xml:space="preserve"><value>Correu del gestor</value></data>
+  <data name="PlatformCreateBox" xml:space="preserve"><value>Crear box</value></data>
+  <data name="PlatformExistingManager" xml:space="preserve"><value>{0} ja tenia compte: manté la seva contrasenya.</value></data>
+  <data name="PlatformAccount" xml:space="preserve"><value>COMPTE</value></data>
+  <data name="PlatformFind" xml:space="preserve"><value>Cercar</value></data>
+  <data name="PlatformBlock" xml:space="preserve"><value>Bloquejar compte</value></data>
+  <data name="PlatformUnblock" xml:space="preserve"><value>Desbloquejar compte</value></data>
+  <data name="PlatformCloseSessions" xml:space="preserve"><value>Tancar totes les seves sessions</value></data>
+  <data name="PlatformSessionsClosed" xml:space="preserve"><value>Les seves sessions estan tancades a tots els dispositius.</value></data>
+  <data name="PlatformBlocked" xml:space="preserve"><value>bloquejat</value></data>
+  <data name="PlatformActive" xml:space="preserve"><value>actiu</value></data>
+  <data name="PlatformIsAdmin" xml:space="preserve"><value>admin de plataforma</value></data>
+  <data name="PlatformLockedUntil" xml:space="preserve"><value>bloquejat fins a les {0} (intents fallits)</value></data>
+  <data name="PlatformAdmins" xml:space="preserve"><value>ADMINS DE PLATAFORMA</value></data>
+  <data name="PlatformGrantAdmin" xml:space="preserve"><value>Fer admin</value></data>
+  <data name="PlatformRevokeAdmin" xml:space="preserve"><value>Treure</value></data>
+  <data name="PlatformRevokeAdminQuestion" xml:space="preserve"><value>Treure aquest admin de plataforma? Conserva el seu compte i els seus boxes.</value></data>
+  <data name="PlatformReasonTitle" xml:space="preserve"><value>Motiu</value></data>
+  <data name="PlatformReasonMessage" xml:space="preserve"><value>Per què? Queda a l'auditoria amb l'acció.</value></data>
+  <data name="PlatformReasonGo" xml:space="preserve"><value>Endavant</value></data>
+  <data name="PlatformReasonRequired" xml:space="preserve"><value>Tota acció de plataforma necessita un motiu.</value></data>
+  <data name="PlatformLastAdmin" xml:space="preserve"><value>La plataforma es quedaria sense admin: nomena'n un altre primer.</value></data>
+  <data name="PlatformNotFound" xml:space="preserve"><value>No hi ha cap compte amb aquest correu.</value></data>
 </root>

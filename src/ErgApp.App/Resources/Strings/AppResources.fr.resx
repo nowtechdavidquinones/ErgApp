@@ -625,4 +625,38 @@
   <data name="ShareResult" xml:space="preserve"><value>Partager le résultat</value></data>
   <data name="ShareKicker" xml:space="preserve"><value>Entraînement</value></data>
   <data name="ShareManual" xml:space="preserve"><value>Saisi depuis le moniteur</value></data>
+  <data name="PlatformTitle" xml:space="preserve"><value>Plateforme</value></data>
+  <data name="PlatformKicker" xml:space="preserve"><value>ADMIN DE PLATEFORME</value></data>
+  <data name="PlatformHint" xml:space="preserve"><value>Sécurité et secours uniquement : tu ne vois jamais l'intérieur d'une box. Chaque action demande un motif, gardé dans l'audit.</value></data>
+  <data name="PlatformNotAdmin" xml:space="preserve"><value>Ce compte n'est pas admin de plateforme.</value></data>
+  <data name="PlatformBoxes" xml:space="preserve"><value>BOX</value></data>
+  <data name="PlatformBoxDetail" xml:space="preserve"><value>{0} membres · gérée par : {1}</value></data>
+  <data name="PlatformNoManager" xml:space="preserve"><value>personne</value></data>
+  <data name="PlatformAssignManager" xml:space="preserve"><value>Nommer un gérant</value></data>
+  <data name="PlatformManagerEmailQuestion" xml:space="preserve"><value>E-mail de la personne qui gérera cette box. Sans compte, il est créé avec un mot de passe temporaire.</value></data>
+  <data name="PlatformSuspendQuestion" xml:space="preserve"><value>Suspendre cette box ? Personne ne la voit jusqu'à sa réactivation ; rien n'est supprimé.</value></data>
+  <data name="PlatformNewBox" xml:space="preserve"><value>NOUVELLE BOX</value></data>
+  <data name="PlatformManagerEmail" xml:space="preserve"><value>E-mail du gérant</value></data>
+  <data name="PlatformCreateBox" xml:space="preserve"><value>Créer la box</value></data>
+  <data name="PlatformExistingManager" xml:space="preserve"><value>{0} avait déjà un compte : il garde son mot de passe.</value></data>
+  <data name="PlatformAccount" xml:space="preserve"><value>COMPTE</value></data>
+  <data name="PlatformFind" xml:space="preserve"><value>Chercher</value></data>
+  <data name="PlatformBlock" xml:space="preserve"><value>Bloquer le compte</value></data>
+  <data name="PlatformUnblock" xml:space="preserve"><value>Débloquer le compte</value></data>
+  <data name="PlatformCloseSessions" xml:space="preserve"><value>Fermer toutes ses sessions</value></data>
+  <data name="PlatformSessionsClosed" xml:space="preserve"><value>Ses sessions sont fermées sur tous les appareils.</value></data>
+  <data name="PlatformBlocked" xml:space="preserve"><value>bloqué</value></data>
+  <data name="PlatformActive" xml:space="preserve"><value>actif</value></data>
+  <data name="PlatformIsAdmin" xml:space="preserve"><value>admin de plateforme</value></data>
+  <data name="PlatformLockedUntil" xml:space="preserve"><value>verrouillé jusqu'à {0} (échecs de connexion)</value></data>
+  <data name="PlatformAdmins" xml:space="preserve"><value>ADMINS DE PLATEFORME</value></data>
+  <data name="PlatformGrantAdmin" xml:space="preserve"><value>Nommer admin</value></data>
+  <data name="PlatformRevokeAdmin" xml:space="preserve"><value>Retirer</value></data>
+  <data name="PlatformRevokeAdminQuestion" xml:space="preserve"><value>Retirer cet admin de plateforme ? Il garde son compte et ses box.</value></data>
+  <data name="PlatformReasonTitle" xml:space="preserve"><value>Motif</value></data>
+  <data name="PlatformReasonMessage" xml:space="preserve"><value>Pourquoi ? C'est gardé dans l'audit avec l'action.</value></data>
+  <data name="PlatformReasonGo" xml:space="preserve"><value>Continuer</value></data>
+  <data name="PlatformReasonRequired" xml:space="preserve"><value>Chaque action de plateforme demande un motif.</value></data>
+  <data name="PlatformLastAdmin" xml:space="preserve"><value>La plateforme resterait sans admin : nommes-en un autre d'abord.</value></data>
+  <data name="PlatformNotFound" xml:space="preserve"><value>Aucun compte avec cet e-mail.</value></data>
 </root>

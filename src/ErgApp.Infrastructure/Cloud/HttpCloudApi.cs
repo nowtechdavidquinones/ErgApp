@@ -279,5 +279,8 @@ public sealed partial class HttpCloudApi(HttpClient http) : ICloudApi, ICloudRes
         account.Id,
         account.Email,
         account.DisplayName,
-        [.. account.Boxes.Select(box => new CloudBox(box.BoxId, box.Name, box.CanManage, box.IsCoach, box.IsSuspended || box.BoxIsSuspended))]);
+        [.. account.Boxes.Select(box => new CloudBox(box.BoxId, box.Name, box.CanManage, box.IsCoach, box.IsSuspended || box.BoxIsSuspended))])
+    {
+        IsPlatformAdmin = account.IsPlatformAdmin,
+    };
 }

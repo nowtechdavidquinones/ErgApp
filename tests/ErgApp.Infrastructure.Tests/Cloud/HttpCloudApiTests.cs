@@ -50,6 +50,22 @@ public sealed class HttpCloudApiTests
     }
 
     [Fact]
+    public async Task APlatformAdmin_FindsAnAccountByEmail_AndEveryActionCarriesItsReason()
+    {
+        using ScriptedHandler found = new(HttpStatusCode.OK, """{"id":"6a1f5f55-8a8e-4a50-9d0c-6c2a7f0f0b11","email":"ana+box@box.com","displayName":"Ana","isBlocked":true,"isPlatformAdmin":false,"lockedUntil":null,"createdAt":"2026-12-01T10:00:00Z"}""");
+        using HttpClient http = new(found);
+        CloudPlatformAccount account = await new HttpCloudApi(http).FindAccountAsync(s_server, "a", "ana+box@box.com", CancellationToken.None);
+        using ScriptedHandler blocked = new(HttpStatusCode.NoContent, string.Empty);
+        using HttpClient other = new(blocked);
+        await new HttpCloudApi(other).BlockAsync(s_server, "a", account.Id, block: false, "Lo pide por correo", CancellationToken.None);
+
+        Assert.Equal("?email=ana%2Bbox%40box.com", found.Request!.RequestUri!.Query);
+        Assert.True(account.IsBlocked);
+        Assert.Equal($"/api/v1/platform/accounts/{account.Id}/unblock", blocked.Request!.RequestUri!.AbsolutePath);
+        Assert.Contains("\"reason\":\"Lo pide por correo\"", blocked.Body, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task SuspendingAndReactivating_GoToTheirOwnPaths()
     {
         Guid box = Guid.NewGuid();
