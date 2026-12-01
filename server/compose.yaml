@@ -1,4 +1,6 @@
-# The server and its PostgreSQL on one machine. Copy .env.example to .env and set the passwords first:
+# The server and its PostgreSQL on one machine. Copy .env.example to .env and set the password, and create the
+# token signing key next to this file (it is never committed):
+#   openssl ecparam -name prime256v1 -genkey -noout -out server/token-key.pem
 #   docker compose --env-file server/.env -f server/compose.yaml up -d
 services:
   database:
@@ -26,9 +28,17 @@ services:
     environment:
       Database__Provider: PostgreSql
       Database__ConnectionString: Host=database;Database=ergapp;Username=ergapp;Password=${DATABASE_PASSWORD}
+      Tokens__SigningKeys__0__KeyId: ${TOKEN_KEY_ID:-key-1}
+      Tokens__SigningKeys__0__PrivateKeyPemFile: /run/secrets/token-key
+    secrets:
+      - token-key
     ports:
       # Only reachable from the machine itself: the reverse proxy in front ends HTTPS.
       - "127.0.0.1:8080:8080"
+
+secrets:
+  token-key:
+    file: ./token-key.pem
 
 volumes:
   database:

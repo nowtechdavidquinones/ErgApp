@@ -47,11 +47,16 @@ jobs:
 
       - name: Start it and check it answers
         run: |
+          openssl ecparam -name prime256v1 -genkey -noout -out token-key.pem
           docker run -d --name server -p 8080:8080 \
             -e Database__Provider=Sqlite -e "Database__ConnectionString=Data Source=/tmp/check.db" \
+            -e Tokens__SigningKeys__0__KeyId=ci -e "Tokens__SigningKeys__0__PrivateKeyPem=$(cat token-key.pem)" \
             ergapp-server:${{ github.sha }}
           for attempt in $(seq 1 30); do
-            if curl -fsS http://localhost:8080/health/live; then exit 0; fi
+            if curl -fsS http://localhost:8080/health/ready; then
+              test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/v1/me)" = "401"
+              exit 0
+            fi
             sleep 1
           done
           docker logs server
