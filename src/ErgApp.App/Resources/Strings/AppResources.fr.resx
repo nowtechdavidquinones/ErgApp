@@ -304,6 +304,9 @@
   <data name="MyWorkoutsNoMatch" xml:space="preserve"><value>Aucune séance ne correspond.</value></data>
   <data name="MyWorkoutsLoadFailed" xml:space="preserve"><value>Impossible de lire tes séances.</value></data>
   <data name="MyWorkoutsSwipeHint" xml:space="preserve"><value>Glisse une séance vers la gauche pour la supprimer.</value></data>
+  <data name="MyWorkoutsSortRecent" xml:space="preserve"><value>Récentes</value></data>
+  <data name="MyWorkoutsSortName" xml:space="preserve"><value>A–Z</value></data>
+  <data name="MyWorkoutsCount" xml:space="preserve"><value>{0} sur {1} · favoris en premier</value></data>
   <data name="LiveCards" xml:space="preserve"><value>Cartes</value></data>
   <data name="LiveTable" xml:space="preserve"><value>Tableau</value></data>
   <data name="LivePaceColumn" xml:space="preserve"><value>Allure</value></data>

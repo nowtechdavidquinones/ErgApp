@@ -31,6 +31,7 @@ public sealed partial class MyWorkoutsViewModel : ObservableObject
         _logger = logger;
         SearchText = string.Empty;
         Status = string.Empty;
+        Count = string.Empty;
         Filters =
         [
             new(() => AppResources.MyWorkoutsAll, (int)MyWorkoutsFilter.All, ChooseFilter),
@@ -41,6 +42,12 @@ public sealed partial class MyWorkoutsViewModel : ObservableObject
             new(() => AppResources.MyWorkoutsSeveral, (int)MyWorkoutsFilter.Several, ChooseFilter),
         ];
         Filters[0].IsSelected = true;
+        Sorts =
+        [
+            new(() => AppResources.MyWorkoutsSortRecent, (int)MyWorkoutsSort.Recent, ChooseSort),
+            new(() => AppResources.MyWorkoutsSortName, (int)MyWorkoutsSort.Name, ChooseSort),
+        ];
+        Sorts[0].IsSelected = true;
         Templates = [.. WorkoutTemplates.All.Select(template => new TemplateViewModel(template, UseTemplateAsync))];
     }
 
@@ -51,6 +58,13 @@ public sealed partial class MyWorkoutsViewModel : ObservableObject
     public IReadOnlyList<TemplateViewModel> Templates { get; }
 
     public MyWorkoutsFilter Filter { get; private set; }
+
+    public IReadOnlyList<OptionViewModel> Sorts { get; }
+
+    public MyWorkoutsSort Sort { get; private set; }
+
+    [ObservableProperty]
+    public partial string Count { get; private set; }
 
     [ObservableProperty]
     public partial string SearchText { get; set; }
@@ -148,16 +162,34 @@ public sealed partial class MyWorkoutsViewModel : ObservableObject
         Show();
     }
 
+    private void ChooseSort(OptionViewModel option)
+    {
+        foreach (OptionViewModel sort in Sorts)
+        {
+            sort.IsSelected = ReferenceEquals(sort, option);
+        }
+
+        Sort = (MyWorkoutsSort)option.Value;
+        Show();
+    }
+
+    /// <summary>Favourites first, then in the chosen order. The page's list only draws the rows on screen, however many.</summary>
     private void Show()
     {
         string search = SearchText.Trim();
+        IEnumerable<SavedWorkoutItemViewModel> matching = _all.Where(item => item.Matches(search, Filter));
+        IOrderedEnumerable<SavedWorkoutItemViewModel> favouritesFirst = matching.OrderByDescending(item => item.IsFavorite);
+        List<SavedWorkoutItemViewModel> shown = Sort == MyWorkoutsSort.Name
+            ? [.. favouritesFirst.ThenBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase)]
+            : [.. favouritesFirst.ThenByDescending(item => item.LastTouchedAt)];
         Items.Clear();
-        foreach (SavedWorkoutItemViewModel item in _all.Where(item => item.Matches(search, Filter)))
+        foreach (SavedWorkoutItemViewModel item in shown)
         {
             Items.Add(item);
         }
 
         HasItems = Items.Count > 0;
+        Count = _all.Count == 0 ? string.Empty : Localized.Format(AppResources.MyWorkoutsCount, Items.Count, _all.Count);
         Status = _all.Count == 0 ? AppResources.MyWorkoutsEmpty : Items.Count == 0 ? AppResources.MyWorkoutsNoMatch : string.Empty;
     }
 

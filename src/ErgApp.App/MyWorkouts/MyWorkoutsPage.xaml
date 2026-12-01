@@ -10,8 +10,8 @@
              Shell.NavBarIsVisible="False"
              Title="{x:Static strings:AppResources.TabWorkouts}">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="16,20,16,32" Spacing="14">
+    <Grid RowDefinitions="Auto,*" Padding="16,20,16,0">
+        <VerticalStackLayout Grid.Row="0" Padding="0,0,0,10" Spacing="12">
             <Grid ColumnDefinitions="*,Auto">
                 <Label Grid.Column="0" Text="{x:Static strings:AppResources.MyWorkoutsTitle}" Style="{StaticResource ScreenTitle}" VerticalOptions="Center" />
                 <Button Grid.Column="1" Text="+" FontSize="28" Padding="0" WidthRequest="48" HeightRequest="48" CornerRadius="24"
@@ -39,95 +39,122 @@
                 </HorizontalStackLayout>
             </ScrollView>
 
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Label Grid.Column="0" Text="{Binding Count}" Style="{StaticResource Hint}" FontSize="13" VerticalOptions="Center" />
+                <HorizontalStackLayout Grid.Column="1" Spacing="6" BindableLayout.ItemsSource="{Binding Sorts}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="editor:OptionViewModel">
+                            <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+                                        <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                        <Setter Property="TextColor" Value="{StaticResource White}" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </HorizontalStackLayout>
+            </Grid>
+
             <Label Text="{Binding Status}" Style="{StaticResource Hint}" />
 
-            <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Items}">
-                <BindableLayout.ItemTemplate>
-                    <DataTemplate x:DataType="mine:SavedWorkoutItemViewModel">
-                        <SwipeView>
-                            <SwipeView.RightItems>
-                                <SwipeItems Mode="Reveal">
-                                    <SwipeItem Text="{x:Static strings:AppResources.Delete}" BackgroundColor="{StaticResource Thre3Red}" Command="{Binding DeleteCommand}" />
-                                </SwipeItems>
-                            </SwipeView.RightItems>
-                            <Border Style="{StaticResource Card}" Padding="14,12,8,12">
-                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
-                                    <VerticalStackLayout Grid.Column="0" Spacing="6">
-                                        <VerticalStackLayout.GestureRecognizers>
-                                            <TapGestureRecognizer Command="{Binding EditCommand}" />
-                                        </VerticalStackLayout.GestureRecognizers>
-                                        <Label Text="{Binding Name}" FontFamily="BarlowSemiBold" FontSize="17" LineBreakMode="TailTruncation" />
-                                        <HorizontalStackLayout Spacing="6">
-                                            <HorizontalStackLayout Spacing="4" BindableLayout.ItemsSource="{Binding Machines}">
-                                                <BindableLayout.ItemTemplate>
-                                                    <DataTemplate x:DataType="mine:MachineBadgeViewModel">
-                                                        <Border WidthRequest="20" HeightRequest="20" StrokeThickness="0" StrokeShape="RoundRectangle 6" BackgroundColor="{StaticResource Thre3Red}" VerticalOptions="Center">
-                                                            <Border.Triggers>
-                                                                <DataTrigger TargetType="Border" Binding="{Binding MachineKey}" Value="ski">
-                                                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Thre3Black}, Dark={StaticResource White}}" />
+        </VerticalStackLayout>
+        <!-- Search and filters stay on top; the CollectionView only draws the rows on screen, so hundreds scroll like ten. -->
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Items}" SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="mine:SavedWorkoutItemViewModel">
+                    <SwipeView>
+                        <SwipeView.RightItems>
+                            <SwipeItems Mode="Reveal">
+                                <SwipeItem Text="{x:Static strings:AppResources.Delete}" BackgroundColor="{StaticResource Thre3Red}" Command="{Binding DeleteCommand}" />
+                            </SwipeItems>
+                        </SwipeView.RightItems>
+                        <Border Style="{StaticResource Card}" Padding="14,12,8,12">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
+                                <VerticalStackLayout Grid.Column="0" Spacing="6">
+                                    <VerticalStackLayout.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding EditCommand}" />
+                                    </VerticalStackLayout.GestureRecognizers>
+                                    <Label Text="{Binding Name}" FontFamily="BarlowSemiBold" FontSize="17" LineBreakMode="TailTruncation" />
+                                    <HorizontalStackLayout Spacing="6">
+                                        <HorizontalStackLayout Spacing="4" BindableLayout.ItemsSource="{Binding Machines}">
+                                            <BindableLayout.ItemTemplate>
+                                                <DataTemplate x:DataType="mine:MachineBadgeViewModel">
+                                                    <Border WidthRequest="20" HeightRequest="20" StrokeThickness="0" StrokeShape="RoundRectangle 6" BackgroundColor="{StaticResource Thre3Red}" VerticalOptions="Center">
+                                                        <Border.Triggers>
+                                                            <DataTrigger TargetType="Border" Binding="{Binding MachineKey}" Value="ski">
+                                                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Thre3Black}, Dark={StaticResource White}}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger TargetType="Border" Binding="{Binding MachineKey}" Value="bike">
+                                                                <Setter Property="BackgroundColor" Value="{StaticResource WaitAmber}" />
+                                                            </DataTrigger>
+                                                        </Border.Triggers>
+                                                        <Label Text="{Binding Badge}" FontFamily="BarlowSemiBold" FontSize="11" HorizontalOptions="Center" VerticalOptions="Center" TextColor="{StaticResource White}">
+                                                            <Label.Triggers>
+                                                                <DataTrigger TargetType="Label" Binding="{Binding MachineKey}" Value="ski">
+                                                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Thre3Black}}" />
                                                                 </DataTrigger>
-                                                                <DataTrigger TargetType="Border" Binding="{Binding MachineKey}" Value="bike">
-                                                                    <Setter Property="BackgroundColor" Value="{StaticResource WaitAmber}" />
+                                                                <DataTrigger TargetType="Label" Binding="{Binding MachineKey}" Value="bike">
+                                                                    <Setter Property="TextColor" Value="{StaticResource Thre3Black}" />
                                                                 </DataTrigger>
-                                                            </Border.Triggers>
-                                                            <Label Text="{Binding Badge}" FontFamily="BarlowSemiBold" FontSize="11" HorizontalOptions="Center" VerticalOptions="Center" TextColor="{StaticResource White}">
-                                                                <Label.Triggers>
-                                                                    <DataTrigger TargetType="Label" Binding="{Binding MachineKey}" Value="ski">
-                                                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Thre3Black}}" />
-                                                                    </DataTrigger>
-                                                                    <DataTrigger TargetType="Label" Binding="{Binding MachineKey}" Value="bike">
-                                                                        <Setter Property="TextColor" Value="{StaticResource Thre3Black}" />
-                                                                    </DataTrigger>
-                                                                </Label.Triggers>
-                                                            </Label>
-                                                        </Border>
-                                                    </DataTemplate>
-                                                </BindableLayout.ItemTemplate>
-                                            </HorizontalStackLayout>
-                                            <Label Text="{Binding Summary}" Style="{StaticResource Hint}" FontSize="13" VerticalOptions="Center" LineBreakMode="TailTruncation" />
+                                                            </Label.Triggers>
+                                                        </Label>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </BindableLayout.ItemTemplate>
                                         </HorizontalStackLayout>
-                                        <Label Text="{Binding LastDone}" Style="{StaticResource Hint}" FontSize="12" />
-                                    </VerticalStackLayout>
-                                    <Button Grid.Column="1" Text="☆" FontSize="22" Padding="0" WidthRequest="44" HeightRequest="44" BackgroundColor="Transparent" BorderWidth="0"
-                                            TextColor="{AppThemeBinding Light={StaticResource LightSecondaryText}, Dark={StaticResource DarkSecondaryText}}"
-                                            Command="{Binding ToggleFavoriteCommand}" SemanticProperties.Description="{x:Static strings:AppResources.MyWorkoutsFavorites}">
-                                        <Button.Triggers>
-                                            <DataTrigger TargetType="Button" Binding="{Binding IsFavorite}" Value="True">
-                                                <Setter Property="Text" Value="★" />
-                                                <Setter Property="TextColor" Value="{StaticResource WaitAmber}" />
-                                            </DataTrigger>
-                                        </Button.Triggers>
-                                    </Button>
-                                    <Button Grid.Column="2" Text="▶" FontSize="16" Padding="0" WidthRequest="44" HeightRequest="44" CornerRadius="22"
-                                            Style="{StaticResource SecondaryButton}" Command="{Binding StartCommand}"
-                                            SemanticProperties.Description="{x:Static strings:AppResources.Start}" />
-                                </Grid>
-                            </Border>
-                        </SwipeView>
-                    </DataTemplate>
-                </BindableLayout.ItemTemplate>
-            </VerticalStackLayout>
-            <Label Text="{x:Static strings:AppResources.MyWorkoutsSwipeHint}" Style="{StaticResource Hint}" FontSize="12" IsVisible="{Binding HasItems}" />
-
-            <Label Text="{x:Static strings:AppResources.HomeTemplates}" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
-            <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Templates}">
-                <BindableLayout.ItemTemplate>
-                    <DataTemplate x:DataType="home:TemplateViewModel">
-                        <Border Style="{StaticResource Card}" Padding="16,12">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding UseCommand}" />
-                            </Border.GestureRecognizers>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                    <Label Text="{Binding Name}" FontFamily="BarlowCondensedExtraBold" FontSize="20" TextTransform="Uppercase" />
-                                    <Label Text="{Binding Description}" Style="{StaticResource Hint}" />
+                                        <Label Text="{Binding Summary}" Style="{StaticResource Hint}" FontSize="13" VerticalOptions="Center" LineBreakMode="TailTruncation" />
+                                    </HorizontalStackLayout>
+                                    <Label Text="{Binding LastDone}" Style="{StaticResource Hint}" FontSize="12" />
                                 </VerticalStackLayout>
-                                <Label Grid.Column="1" Text="›" FontSize="30" TextColor="{StaticResource Thre3Red}" VerticalOptions="Center" />
+                                <Button Grid.Column="1" Text="☆" FontSize="22" Padding="0" WidthRequest="44" HeightRequest="44" BackgroundColor="Transparent" BorderWidth="0"
+                                        TextColor="{AppThemeBinding Light={StaticResource LightSecondaryText}, Dark={StaticResource DarkSecondaryText}}"
+                                        Command="{Binding ToggleFavoriteCommand}" SemanticProperties.Description="{x:Static strings:AppResources.MyWorkoutsFavorites}">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsFavorite}" Value="True">
+                                            <Setter Property="Text" Value="★" />
+                                            <Setter Property="TextColor" Value="{StaticResource WaitAmber}" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                                <Button Grid.Column="2" Text="▶" FontSize="16" Padding="0" WidthRequest="44" HeightRequest="44" CornerRadius="22"
+                                        Style="{StaticResource SecondaryButton}" Command="{Binding StartCommand}"
+                                        SemanticProperties.Description="{x:Static strings:AppResources.Start}" />
                             </Grid>
                         </Border>
-                    </DataTemplate>
-                </BindableLayout.ItemTemplate>
-            </VerticalStackLayout>
-        </VerticalStackLayout>
-    </ScrollView>
+                    </SwipeView>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.Footer>
+                <VerticalStackLayout Padding="0,10,0,32" Spacing="10">
+                    <Label Text="{x:Static strings:AppResources.MyWorkoutsSwipeHint}" Style="{StaticResource Hint}" FontSize="12" IsVisible="{Binding HasItems}" />
+
+                    <Label Text="{x:Static strings:AppResources.HomeTemplates}" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
+                    <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Templates}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="home:TemplateViewModel">
+                                <Border Style="{StaticResource Card}" Padding="16,12">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding UseCommand}" />
+                                    </Border.GestureRecognizers>
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                            <Label Text="{Binding Name}" FontFamily="BarlowCondensedExtraBold" FontSize="20" TextTransform="Uppercase" />
+                                            <Label Text="{Binding Description}" Style="{StaticResource Hint}" />
+                                        </VerticalStackLayout>
+                                        <Label Grid.Column="1" Text="›" FontSize="30" TextColor="{StaticResource Thre3Red}" VerticalOptions="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </CollectionView.Footer>
+        </CollectionView>
+    </Grid>
 </ContentPage>
