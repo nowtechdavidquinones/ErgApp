@@ -1,0 +1,137 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
+
+using ErgApp.Application.Cloud;
+using ErgApp.Contracts.V1;
+using ErgApp.Contracts.V1.Accounts;
+
+namespace ErgApp.Infrastructure.Cloud;
+
+/// <summary>
+/// The Thre3ways server over HTTPS with the shared contracts. Anything that is not an answer (no network, timeout, a
+/// server error) is <see cref="CloudFailure.Unreachable"/>: the caller keeps its data and tries again later.
+/// </summary>
+public sealed class HttpCloudApi(HttpClient http) : ICloudApi
+{
+    public Task<CloudTokens> SignInAsync(Uri server, string email, string password, string device, CancellationToken cancellationToken)
+        => SendAsync(server, HttpMethod.Post, "v1/auth/sign-in", null, new SignInRequest(email, password, device), ContractsJsonContext.Default.SignInRequest, ContractsJsonContext.Default.TokensResponse, ToTokens, cancellationToken);
+
+    public Task<CloudTokens> RefreshAsync(Uri server, string refreshToken, CancellationToken cancellationToken)
+        => SendAsync(server, HttpMethod.Post, "v1/auth/refresh", null, new RefreshRequest(refreshToken), ContractsJsonContext.Default.RefreshRequest, ContractsJsonContext.Default.TokensResponse, ToTokens, cancellationToken);
+
+    public Task<CloudAccount> MeAsync(Uri server, string accessToken, CancellationToken cancellationToken)
+        => SendAsync<object, AccountResponse, CloudAccount>(server, HttpMethod.Get, "v1/me", accessToken, null, null, ContractsJsonContext.Default.AccountResponse, ToAccount, cancellationToken);
+
+    public Task<CloudTokens> ChangePasswordAsync(Uri server, string accessToken, string currentPassword, string newPassword, CancellationToken cancellationToken)
+        => SendAsync(server, HttpMethod.Put, "v1/me/password", accessToken, new ChangePasswordRequest(currentPassword, newPassword), ContractsJsonContext.Default.ChangePasswordRequest, ContractsJsonContext.Default.TokensResponse, ToTokens, cancellationToken);
+
+    public async Task SignOutAsync(Uri server, string accessToken, CancellationToken cancellationToken)
+    {
+        using HttpRequestMessage request = Request(server, HttpMethod.Post, "v1/auth/sign-out", accessToken);
+        using HttpResponseMessage response = await SendAsync(request, cancellationToken);
+        await EnsureSuccessAsync(response, cancellationToken);
+    }
+
+    /// <summary>The problem's stable <c>code</c>, when the server sent one.</summary>
+    internal static async Task<string?> CodeOfAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        try
+        {
+            using JsonDocument problem = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(cancellationToken), cancellationToken: cancellationToken);
+            return problem.RootElement.ValueKind == JsonValueKind.Object && problem.RootElement.TryGetProperty("code", out JsonElement code) && code.ValueKind == JsonValueKind.String
+                ? code.GetString()
+                : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    internal static async Task EnsureSuccessAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        if (response.IsSuccessStatusCode)
+        {
+            return;
+        }
+
+        int status = (int)response.StatusCode;
+        if (status >= 500 || response.StatusCode is HttpStatusCode.RequestTimeout or HttpStatusCode.TooManyRequests)
+        {
+            throw new CloudApiException(CloudFailure.Unreachable, null, $"The server answered {status}.");
+        }
+
+        string? code = await CodeOfAsync(response, cancellationToken);
+        CloudFailure failure = response.StatusCode == HttpStatusCode.Unauthorized ? CloudFailure.Unauthorized : CloudFailure.Rejected;
+        throw new CloudApiException(failure, code, $"The server refused the call with {status} {code}.");
+    }
+
+    internal static HttpRequestMessage Request(Uri server, HttpMethod method, string path, string? accessToken)
+    {
+        HttpRequestMessage request = new(method, new Uri(server, path));
+        if (accessToken is not null)
+        {
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+        }
+
+        return request;
+    }
+
+    internal async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await http.SendAsync(request, cancellationToken);
+        }
+        catch (HttpRequestException exception)
+        {
+            throw new CloudApiException(CloudFailure.Unreachable, null, "The server could not be reached.", exception);
+        }
+        catch (TaskCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new CloudApiException(CloudFailure.Unreachable, null, "The server took too long.", exception);
+        }
+    }
+
+    private async Task<TResult> SendAsync<TBody, TResponse, TResult>(
+        Uri server,
+        HttpMethod method,
+        string path,
+        string? accessToken,
+        TBody? body,
+        JsonTypeInfo<TBody>? bodyType,
+        JsonTypeInfo<TResponse> responseType,
+        Func<TResponse, TResult> map,
+        CancellationToken cancellationToken)
+    {
+        using HttpRequestMessage request = Request(server, method, path, accessToken);
+        if (body is not null && bodyType is not null)
+        {
+            request.Content = JsonContent.Create(body, bodyType);
+        }
+
+        using HttpResponseMessage response = await SendAsync(request, cancellationToken);
+        await EnsureSuccessAsync(response, cancellationToken);
+        try
+        {
+            TResponse? read = await response.Content.ReadFromJsonAsync(responseType, cancellationToken);
+            return read is null ? throw new CloudApiException(CloudFailure.Unreachable, null, "The server sent an empty answer.") : map(read);
+        }
+        catch (JsonException exception)
+        {
+            throw new CloudApiException(CloudFailure.Unreachable, null, "The server sent an answer the app does not understand.", exception);
+        }
+    }
+
+    private static CloudTokens ToTokens(TokensResponse tokens)
+        => new(tokens.AccessToken, tokens.AccessTokenExpiresAt, tokens.RefreshToken, tokens.SessionId, tokens.MustChangePassword);
+
+    private static CloudAccount ToAccount(AccountResponse account) => new(
+        account.Id,
+        account.Email,
+        account.DisplayName,
+        [.. account.Boxes.Select(box => new CloudBox(box.BoxId, box.Name, box.CanManage, box.IsCoach, box.IsSuspended || box.BoxIsSuspended))]);
+}

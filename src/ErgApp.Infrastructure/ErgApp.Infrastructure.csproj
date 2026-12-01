@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\ErgApp.Application\ErgApp.Application.csproj" />
     <ProjectReference Include="..\ErgApp.Concept2\ErgApp.Concept2.csproj" />
+    <ProjectReference Include="..\ErgApp.Contracts\ErgApp.Contracts.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
