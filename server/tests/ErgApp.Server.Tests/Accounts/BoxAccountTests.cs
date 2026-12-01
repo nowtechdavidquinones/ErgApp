@@ -1,5 +1,6 @@
 using ErgApp.Server.Application.Accounts;
 using ErgApp.Server.Application.Boxes;
+using ErgApp.Server.Application.Rescue;
 using ErgApp.Server.Domain.Accounts;
 
 namespace ErgApp.Server.Tests.Accounts;
@@ -55,7 +56,7 @@ public sealed class BoxAccountTests
     public async Task AManagerWithATemporaryPassword_MustChangeItFirst()
     {
         await using AccountsHarness harness = new();
-        Outcome<CreatedBox> box = await harness.RunAsync<CreateBoxWithManager, Outcome<CreatedBox>>(create => create.ExecuteAsync("Box", "nuevo@box.com", "Nuevo", null, "test", CancellationToken.None));
+        Outcome<CreatedBox> box = await harness.RunAsync<ConsoleRescue, Outcome<CreatedBox>>(rescue => rescue.CreateBoxAsync("Box", "nuevo@box.com", "Nuevo", CancellationToken.None));
         Caller admin = await harness.SignedInCallerAsync("nuevo@box.com", box.Value!.TemporaryPassword!);
 
         Outcome<CreatedAccount> outcome = await Create(harness, admin, box.Value.BoxId, "ana@box.com", BoxPermissions.None);

@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using ErgApp.Contracts.V1;
 using ErgApp.Contracts.V1.Accounts;
 using ErgApp.Server.Application.Boxes;
+using ErgApp.Server.Application.Rescue;
 
 using Microsoft.Extensions.DependencyInjection;
 
@@ -34,8 +35,8 @@ internal static class ApiClient
     /// <summary>A box and its admin, past the temporary password; returns the admin's tokens.</summary>
     public static async Task<(Guid BoxId, TokensResponse Admin)> BoxWithAdminAsync(this ServerFactory server, string boxName, string email)
     {
-        CreatedBox box = (await server.WithScopeAsync(services => services.GetRequiredService<CreateBoxWithManager>()
-            .ExecuteAsync(boxName, email, "Admin", null, "test", CancellationToken.None))).Value!;
+        CreatedBox box = (await server.WithScopeAsync(services => services.GetRequiredService<ConsoleRescue>()
+            .CreateBoxAsync(boxName, email, "Admin", CancellationToken.None))).Value!;
         TokensResponse admin = await server.FirstSignInAsync(email, box.TemporaryPassword!);
         return (box.BoxId, admin);
     }
