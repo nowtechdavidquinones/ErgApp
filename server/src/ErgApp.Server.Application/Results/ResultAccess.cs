@@ -7,10 +7,10 @@ using ErgApp.Server.Domain.Results;
 namespace ErgApp.Server.Application.Results;
 
 /// <summary>
-/// Who may see a result: its owner, and the active members of the box it is shared with. To anyone else it does not
-/// exist. Only its owner may change it.
+/// Who may see a result: its owner, the active members of the box it is shared with, and those in the contest between
+/// friends it was done for. To anyone else it does not exist. Only its owner may change it.
 /// </summary>
-public sealed class ResultAccess(IAccountStore accounts, IResultStore results, BoxAccess boxes)
+public sealed class ResultAccess(IAccountStore accounts, IResultStore results, BoxAccess boxes, IContestStore contests)
 {
     /// <summary>The caller exists and has replaced their temporary password.</summary>
     public async Task<AccountError?> CallerProblemAsync(Caller caller, CancellationToken cancellationToken)
@@ -34,6 +34,11 @@ public sealed class ResultAccess(IAccountStore accounts, IResultStore results, B
         }
 
         if (result.UserId == caller.UserId)
+        {
+            return Outcome.Success(result);
+        }
+
+        if (result.ContestId is Guid contestId && (await contests.FindAsync(contestId, cancellationToken))?.HasMember(caller.UserId) == true)
         {
             return Outcome.Success(result);
         }

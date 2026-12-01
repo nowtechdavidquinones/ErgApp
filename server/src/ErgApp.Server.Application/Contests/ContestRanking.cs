@@ -12,7 +12,7 @@ namespace ErgApp.Server.Application.Contests;
 /// the contest allows one attempt), best first. Only results read from the monitor count: nobody approves a typed-in
 /// one between friends.
 /// </summary>
-public sealed class ContestRanking(IContestStore contests, FriendContests friendContests)
+public sealed class ContestRanking(IContestStore contests, IResultStore resultStore, FriendContests friendContests)
 {
     public async Task<Outcome<ContestStanding>> ExecuteAsync(Caller caller, Guid contestId, CancellationToken cancellationToken)
     {
@@ -38,7 +38,8 @@ public sealed class ContestRanking(IContestStore contests, FriendContests friend
             .Where(person => rows.All(row => row.UserId != person.UserId))
             .Select(person => names.GetValueOrDefault(person.UserId, string.Empty))
             .Order(StringComparer.CurrentCultureIgnoreCase)];
-        return Outcome.Success(new ContestStanding(contest, rows, rows.FirstOrDefault(row => row.UserId == caller.UserId), waiting));
+        IReadOnlyDictionary<Guid, LikeSummary> likes = await resultStore.LikesOfAsync([.. rows.Select(row => row.Result.Id)], caller.UserId, cancellationToken);
+        return Outcome.Success(new ContestStanding(contest, rows, rows.FirstOrDefault(row => row.UserId == caller.UserId), waiting, likes));
     }
 
     private static WorkoutResult Counting(Contest contest, IEnumerable<WorkoutResult> results) => contest.Attempts == WodAttempts.First
@@ -49,4 +50,7 @@ public sealed class ContestRanking(IContestStore contests, FriendContests friend
 public sealed record ContestRankingRow(int Position, Guid UserId, string DisplayName, WorkoutResult Result);
 
 /// <summary>The ranking, the caller's own row when they are in it, and who has not done it yet.</summary>
-public sealed record ContestStanding(Contest Contest, IReadOnlyList<ContestRankingRow> Rows, ContestRankingRow? Mine, IReadOnlyList<string> Waiting);
+public sealed record ContestStanding(Contest Contest, IReadOnlyList<ContestRankingRow> Rows, ContestRankingRow? Mine, IReadOnlyList<string> Waiting, IReadOnlyDictionary<Guid, LikeSummary> Likes)
+{
+    public LikeSummary LikesOf(Guid resultId) => Likes.GetValueOrDefault(resultId) ?? LikeSummary.None;
+}

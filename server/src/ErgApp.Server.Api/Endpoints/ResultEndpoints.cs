@@ -47,6 +47,12 @@ internal static class ResultEndpoints
         results.MapDelete("/{resultId:guid}", async (Guid resultId, HttpContext context, UseCases.MyResults mine, CancellationToken cancellationToken) =>
             AccountEndpoints.Done(await mine.DeleteAsync(context.Caller(), resultId, cancellationToken)));
 
+        results.MapPut("/{resultId:guid}/like", async (Guid resultId, HttpContext context, UseCases.ResultLikes likes, CancellationToken cancellationToken) =>
+            AccountEndpoints.Done(await likes.LikeAsync(context.Caller(), resultId, like: true, cancellationToken)));
+
+        results.MapDelete("/{resultId:guid}/like", async (Guid resultId, HttpContext context, UseCases.ResultLikes likes, CancellationToken cancellationToken) =>
+            AccountEndpoints.Done(await likes.LikeAsync(context.Caller(), resultId, like: false, cancellationToken)));
+
         results.MapPut("/{resultId:guid}/photo", async (Guid resultId, HttpContext context, UseCases.ResultPhotos photos, CancellationToken cancellationToken) =>
         {
             byte[]? photo = await ReadPhotoAsync(context, cancellationToken);

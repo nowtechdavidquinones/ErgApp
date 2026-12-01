@@ -82,4 +82,22 @@ internal sealed class EfResultStore(ErgAppDbContext database) : IResultStore
     public void Add(ResultPhoto photo) => database.Add(photo);
 
     public Task SaveChangesAsync(CancellationToken cancellationToken) => database.SaveChangesAsync(cancellationToken);
+
+    public Task<ResultLike?> FindLikeAsync(Guid resultId, Guid userId, CancellationToken cancellationToken)
+        => database.Set<ResultLike>().FirstOrDefaultAsync(like => like.ResultId == resultId && like.UserId == userId, cancellationToken);
+
+    public void Add(ResultLike resultLike) => database.Add(resultLike);
+
+    public void Remove(ResultLike resultLike) => database.Remove(resultLike);
+
+    public async Task<IReadOnlyDictionary<Guid, LikeSummary>> LikesOfAsync(IReadOnlyCollection<Guid> resultIds, Guid userId, CancellationToken cancellationToken)
+    {
+        if (resultIds.Count == 0)
+        {
+            return new Dictionary<Guid, LikeSummary>();
+        }
+
+        List<ResultLike> likes = await database.Set<ResultLike>().AsNoTracking().Where(like => resultIds.Contains(like.ResultId)).ToListAsync(cancellationToken);
+        return likes.GroupBy(like => like.ResultId).ToDictionary(group => group.Key, group => new LikeSummary(group.Count(), group.Any(like => like.UserId == userId)));
+    }
 }

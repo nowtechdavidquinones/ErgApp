@@ -124,14 +124,17 @@ public sealed class PrivilegeEscalationTests
                 Assert.True(response.StatusCode == HttpStatusCode.NotFound, $"{endpoint.Name} answered {response.StatusCode} to someone outside the box.");
             }
 
-            if (endpoint.IsChange)
+            if (endpoint.IsChange && !endpoint.Path.EndsWith("/like", StringComparison.Ordinal))
             {
                 HttpResponseMessage byMember = await client.SendAsync(endpoint.Request(ids, world.Manager));
                 Assert.True(byMember.StatusCode == HttpStatusCode.Forbidden, $"{endpoint.Name} answered {byMember.StatusCode} to a member who does not own the result.");
             }
         }
 
+        // Liking is the one change a member makes on someone else's result; it changes nothing of the result itself.
+        HttpResponseMessage liked = await client.SendAsync(new HttpRequestMessage(HttpMethod.Put, $"/v1/results/{resultId}/like") { Headers = { Authorization = new("Bearer", world.Manager) } });
         ResultResponse? still = await Get(client, $"/v1/results/{resultId}", world.Athlete, ContractsJsonContext.Default.ResultResponse);
+        Assert.Equal(HttpStatusCode.NoContent, liked.StatusCode);
         Assert.Equal((world.BoxId, ResultReviews.Pending, false), (still!.Summary.BoxId, still.Summary.Review, still.Summary.HasPhoto));
     }
 

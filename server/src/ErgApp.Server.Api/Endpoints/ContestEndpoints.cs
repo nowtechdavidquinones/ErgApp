@@ -4,6 +4,7 @@ using ErgApp.Server.Api.Security;
 using ErgApp.Server.Application.Accounts;
 using ErgApp.Server.Application.Contests;
 using ErgApp.Server.Domain.Contests;
+using ErgApp.Server.Domain.Results;
 using ErgApp.Server.Domain.Wods;
 
 using Http = Microsoft.AspNetCore.Http.Results;
@@ -65,8 +66,8 @@ internal static class ContestEndpoints
             ContestStanding standing = outcome.Value!;
             return Http.Ok(new ContestRankingResponse(
                 ToResponse(standing.Contest, caller.UserId),
-                [.. standing.Rows.Select(ToRow)],
-                standing.Mine is null ? null : ToRow(standing.Mine),
+                [.. standing.Rows.Select(row => ToRow(row, standing.LikesOf(row.Result.Id)))],
+                standing.Mine is null ? null : ToRow(standing.Mine, standing.LikesOf(standing.Mine.Result.Id)),
                 standing.Waiting));
         });
 
@@ -109,7 +110,7 @@ internal static class ContestEndpoints
         contest.IsOwnedBy(caller),
         contest.Members.Count);
 
-    private static ContestRankingRowResponse ToRow(ContestRankingRow row) => new(
+    private static ContestRankingRowResponse ToRow(ContestRankingRow row, LikeSummary likes) => new(
         row.Position,
         row.UserId,
         row.DisplayName,
@@ -119,5 +120,7 @@ internal static class ContestEndpoints
         row.Result.CompletedSegments,
         row.Result.PartialWork,
         row.Result.TotalMeters,
-        row.Result.TotalCalories);
+        row.Result.TotalCalories,
+        likes.Count,
+        likes.Mine);
 }

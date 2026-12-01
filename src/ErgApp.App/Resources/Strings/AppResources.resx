@@ -621,4 +621,5 @@
   <data name="ContestFrozenHint" xml:space="preserve"><value>Once someone has done it, only the title, notes and a later close can change.</value></data>
   <data name="ContestSaveAndShare" xml:space="preserve"><value>Create and get the code</value></data>
   <data name="HistoryForContest" xml:space="preserve"><value>BETWEEN FRIENDS · {0}</value></data>
+  <data name="LikeButton" xml:space="preserve"><value>Like</value></data>
 </root>

@@ -46,7 +46,9 @@ public sealed record ContestRankingRowResponse(
     int CompletedSegments,
     int PartialWork,
     int TotalMeters,
-    int TotalCalories);
+    int TotalCalories,
+    int Likes = 0,
+    bool LikedByMe = false);
 
 /// <summary>The ranking, the caller's row when they have done it, and the names of those who have not yet.</summary>
 public sealed record ContestRankingResponse(

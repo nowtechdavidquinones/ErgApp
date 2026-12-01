@@ -239,6 +239,8 @@ public sealed class ResultSyncTests : IDisposable
 
         public Task UploadPhotoAsync(Uri server, string accessToken, CompletedWorkoutId workoutId, Stream photo, string contentType, CancellationToken cancellationToken)
             => Task.CompletedTask;
+
+        public Task LikeAsync(Uri server, string accessToken, Guid resultId, bool liked, CancellationToken cancellationToken) => Task.CompletedTask;
     }
 
     private sealed class MemoryLog : IResultUploadLog

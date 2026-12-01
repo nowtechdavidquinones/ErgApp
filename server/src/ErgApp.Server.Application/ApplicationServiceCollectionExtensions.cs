@@ -51,6 +51,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<MyResults>();
         services.AddScoped<BoxResults>();
         services.AddScoped<ResultPhotos>();
+        services.AddScoped<ResultLikes>();
         services.AddScoped<BoxAthletes>();
         services.AddScoped<BoxWods>();
         services.AddScoped<WodRanking>();

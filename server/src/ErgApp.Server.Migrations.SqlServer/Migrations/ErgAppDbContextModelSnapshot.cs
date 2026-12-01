@@ -486,6 +486,24 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.ToTable("Notifications", (string)null);
                 });
 
+            modelBuilder.Entity("ErgApp.Server.Domain.Results.ResultLike", b =>
+                {
+                    b.Property<Guid>("ResultId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("LikedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("ResultId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ResultLikes", (string)null);
+                });
+
             modelBuilder.Entity("ErgApp.Server.Domain.Results.ResultPhoto", b =>
                 {
                     b.Property<Guid>("ResultId")
@@ -841,6 +859,21 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                         .WithMany("Segments")
                         .HasForeignKey("ContestId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ErgApp.Server.Domain.Results.ResultLike", b =>
+                {
+                    b.HasOne("ErgApp.Server.Domain.Results.WorkoutResult", null)
+                        .WithMany()
+                        .HasForeignKey("ResultId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ErgApp.Server.Domain.Accounts.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });
 

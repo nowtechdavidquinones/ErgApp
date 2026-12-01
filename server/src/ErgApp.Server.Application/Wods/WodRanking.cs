@@ -13,7 +13,7 @@ namespace ErgApp.Server.Application.Wods;
 /// from the monitor, or typed in by hand and approved by a coach) — their best, or their first when the WOD allows only
 /// one attempt — best first, with the filters of the Concept2 rankings.
 /// </summary>
-public sealed class WodRanking(IWodStore wods, BoxAccess access, BoxAthletes athletes)
+public sealed class WodRanking(IWodStore wods, IResultStore resultStore, BoxAccess access, BoxAthletes athletes)
 {
     public async Task<Outcome<WodStanding>> ExecuteAsync(Caller caller, Guid boxId, Guid wodId, RankingFilter filter, CancellationToken cancellationToken)
     {
@@ -46,7 +46,8 @@ public sealed class WodRanking(IWodStore wods, BoxAccess access, BoxAthletes ath
             .ThenBy(row => row.Item1.DisplayName, StringComparer.CurrentCultureIgnoreCase)];
         IReadOnlyList<int> positions = Positions.Of(best, (left, right) => ResultScore.Ties(left.Best, right.Best));
         List<WodRankingRow> rows = [.. best.Select((row, index) => new WodRankingRow(positions[index], row.Athlete, row.Best))];
-        return Outcome.Success(new WodStanding(wod, rows, rows.FirstOrDefault(row => row.Athlete.UserId == caller.UserId)));
+        IReadOnlyDictionary<Guid, LikeSummary> likes = await resultStore.LikesOfAsync([.. rows.Select(row => row.Result.Id)], caller.UserId, cancellationToken);
+        return Outcome.Success(new WodStanding(wod, rows, rows.FirstOrDefault(row => row.Athlete.UserId == caller.UserId), likes));
     }
 
     /// <summary>The athlete's result that the WOD's rule for attempts counts.</summary>
@@ -57,5 +58,8 @@ public sealed class WodRanking(IWodStore wods, BoxAccess access, BoxAthletes ath
 
 public sealed record WodRankingRow(int Position, Athlete Athlete, WorkoutResult Result);
 
-/// <summary>The ranking, and the caller's own row when they are in it.</summary>
-public sealed record WodStanding(Wod Wod, IReadOnlyList<WodRankingRow> Rows, WodRankingRow? Mine);
+/// <summary>The ranking, the caller's own row when they are in it, and the likes of the results in it.</summary>
+public sealed record WodStanding(Wod Wod, IReadOnlyList<WodRankingRow> Rows, WodRankingRow? Mine, IReadOnlyDictionary<Guid, LikeSummary> Likes)
+{
+    public LikeSummary LikesOf(Guid resultId) => Likes.GetValueOrDefault(resultId) ?? LikeSummary.None;
+}

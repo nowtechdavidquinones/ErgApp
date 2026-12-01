@@ -25,6 +25,15 @@ public interface IResultStore
 
     void Add(ResultPhoto photo);
 
+    Task<ResultLike?> FindLikeAsync(Guid resultId, Guid userId, CancellationToken cancellationToken);
+
+    void Add(ResultLike resultLike);
+
+    void Remove(ResultLike resultLike);
+
+    /// <summary>For each of those results that anyone likes: how many, and whether that person does.</summary>
+    Task<IReadOnlyDictionary<Guid, LikeSummary>> LikesOfAsync(IReadOnlyCollection<Guid> resultIds, Guid userId, CancellationToken cancellationToken);
+
     Task SaveChangesAsync(CancellationToken cancellationToken);
 }
 

@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 
 using ErgApp.App.Navigation;
 using ErgApp.App.Resources.Strings;
+using ErgApp.App.Wods;
 using ErgApp.App.Workout;
 using ErgApp.Application.Cloud;
 using ErgApp.Application.SavedWorkouts;
@@ -28,6 +29,7 @@ public sealed partial class ContestViewModel : ObservableObject
     private readonly IShare _share;
     private readonly IClipboard _clipboard;
     private readonly TimeProvider _timeProvider;
+    private readonly ResultLiking _liking;
     private CloudContest? _contest;
 
     public ContestViewModel(
@@ -39,8 +41,10 @@ public sealed partial class ContestViewModel : ObservableObject
         IDialogs dialogs,
         IShare share,
         IClipboard clipboard,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider,
+        ResultLiking liking)
     {
+        _liking = liking;
         _selection = selection;
         _contests = contests;
         _session = session;
@@ -240,7 +244,7 @@ public sealed partial class ContestViewModel : ObservableObject
         Ranking.Clear();
         foreach (CloudRankingRow row in now.Standing?.Rows ?? [])
         {
-            Ranking.Add(new ContestRowViewModel(row, now.Standing!.Mine?.UserId == row.UserId));
+            Ranking.Add(new ContestRowViewModel(row, now.Standing!.Mine?.UserId == row.UserId, _liking));
         }
 
         WaitingText = now.Standing is { Waiting.Count: > 0 } waiting ? Localized.Format(AppResources.ContestWaiting, string.Join(", ", waiting.Waiting)) : string.Empty;
@@ -266,8 +270,10 @@ public sealed partial class ContestViewModel : ObservableObject
 }
 
 /// <summary>One line of a contest's ranking.</summary>
-public sealed class ContestRowViewModel(CloudRankingRow row, bool isMine)
+public sealed class ContestRowViewModel(CloudRankingRow row, bool isMine, ResultLiking? liking = null)
 {
+    public LikeViewModel Like { get; } = new(row, isMine, liking);
+
     public string Position { get; } = row.Position.ToString(CultureInfo.CurrentCulture);
 
     public string Name { get; } = row.DisplayName;
