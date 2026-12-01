@@ -236,8 +236,17 @@ public sealed class Wod
 
         if (segment.Machine is not ErgMachine machine)
         {
+            // An activity off the machines (run 400 m, burpees for a minute): a distance or a time to say how much, or
+            // nothing; the athlete ends it by starting the next machine.
+            bool sensibleTarget = segment.TargetKind switch
+            {
+                SegmentTargetKind.None => true,
+                SegmentTargetKind.Meters => segment.TargetValue is >= 1 and <= 50_000,
+                SegmentTargetKind.Time => segment.TargetValue is >= 1_000 and <= 35_999_000,
+                _ => false,
+            };
             if (string.IsNullOrWhiteSpace(segment.Activity) || segment.Activity.Trim().Length > ResultSegment.MaximumActivityLength
-                || segment.TargetKind is not (SegmentTargetKind.None or SegmentTargetKind.Time) || segment.TargetStrokeRate is not null)
+                || !sensibleTarget || segment.TargetStrokeRate is not null)
             {
                 yield return "activity";
             }
