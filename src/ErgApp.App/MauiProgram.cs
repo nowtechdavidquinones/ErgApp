@@ -12,6 +12,7 @@ using ErgApp.App.ManualEntry;
 using ErgApp.App.MyWorkouts;
 using ErgApp.App.Navigation;
 using ErgApp.App.Settings;
+using ErgApp.App.Sharing;
 using ErgApp.App.Wods;
 using ErgApp.App.Workout;
 using ErgApp.Infrastructure.Diagnostics;
@@ -59,6 +60,8 @@ public static class MauiProgram
         builder.Services.AddTransient<ChallengeViewModel>();
         builder.Services.AddTransient<ChallengePage>();
         builder.Services.AddSingleton(Clipboard.Default);
+        builder.Services.AddSingleton<IResultCardRenderer, ResultCardRenderer>();
+        builder.Services.AddTransient<ResultSharing>();
         builder.Services.AddSingleton<ContestSelection>();
         builder.Services.AddTransient<ContestViewModel>();
         builder.Services.AddTransient<ContestPage>();

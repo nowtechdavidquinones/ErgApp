@@ -9,6 +9,7 @@ using ErgApp.App.Resources.Strings;
 using ErgApp.App.Bluetooth;
 using ErgApp.App.Navigation;
 using ErgApp.App.Settings;
+using ErgApp.App.Sharing;
 using ErgApp.Application.Cloud;
 using ErgApp.Application.Ergs;
 using ErgApp.Application.SavedWorkouts;
@@ -40,6 +41,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
     private WorkoutStart? _start;
     private readonly Dictionary<MachineType, DiscoveredErg> _chosenErgs = [];
     private readonly SortedSet<string> _reconnectingErgs = [];
+    private readonly ResultSharing _sharing;
 
     public WorkoutViewModel(
         IErgScanner scanner,
@@ -52,8 +54,10 @@ public sealed partial class WorkoutViewModel : ObservableObject
         IWorkoutKeepAlive keepAlive,
         WorkoutLibrary library,
         ILiveViewSettings liveViewSettings,
+        ResultSharing sharing,
         ILogger<WorkoutViewModel> logger)
     {
+        _sharing = sharing;
         _liveViewSettings = liveViewSettings;
         _library = library;
         _keepAlive = keepAlive;
@@ -75,6 +79,11 @@ public sealed partial class WorkoutViewModel : ObservableObject
     }
 
     public WorkoutEditorViewModel Editor { get; }
+
+    /// <summary>The result just finished, as an image to WhatsApp, Instagram…</summary>
+    [RelayCommand]
+    private Task ShareResultAsync(CancellationToken cancellationToken)
+        => Summary.Workout is { } workout ? _sharing.ShareAsync(workout, cancellationToken) : Task.CompletedTask;
 
     public LiveWorkoutViewModel Live { get; } = new();
 

@@ -67,6 +67,9 @@ public sealed partial class HistoryItemViewModel : ObservableObject
 
     [RelayCommand]
     private Task SaveAsMineAsync() => _actions?.SaveAsMineAsync(Workout) ?? Task.CompletedTask;
+
+    [RelayCommand]
+    private Task ShareAsync() => _actions?.ShareAsync(Workout) ?? Task.CompletedTask;
 }
 
 /// <summary>What can be done again with a finished workout.</summary>
@@ -80,4 +83,7 @@ public interface IHistoryActions
 
     /// <summary>A copy of its plan in My workouts, the athlete's to change.</summary>
     Task SaveAsMineAsync(CompletedWorkout workout);
+
+    /// <summary>The result as an image card to share outside the app.</summary>
+    Task ShareAsync(CompletedWorkout workout);
 }
