@@ -95,19 +95,7 @@ internal static class ServerHosting
     {
         ReverseProxyOptions proxy = new();
         builder.Configuration.GetSection(ReverseProxyOptions.Section).Bind(proxy);
-        builder.Services.Configure<ForwardedHeadersOptions>(forwarded =>
-        {
-            forwarded.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-            forwarded.ForwardLimit = 1;
-            forwarded.KnownProxies.Clear();
-            forwarded.KnownIPNetworks.Clear();
-            forwarded.KnownProxies.Add(IPAddress.Loopback);
-            forwarded.KnownProxies.Add(IPAddress.IPv6Loopback);
-            foreach (string address in proxy.KnownProxies)
-            {
-                forwarded.KnownProxies.Add(IPAddress.Parse(address));
-            }
-        });
+        builder.Services.Configure<ForwardedHeadersOptions>(proxy.ApplyTo);
     }
 
     /// <summary>Signed-in callers are counted per user, everybody else per address.</summary>

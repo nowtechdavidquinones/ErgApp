@@ -1,0 +1,88 @@
+# Thre3ways server for Portainer (a stack) or as an ahora-cenit product template.
+#
+# Two containers: the server and its own PostgreSQL. The database is only on a private network with no way out;
+# the server is reached only through Traefik (network "proxy"), never through a published port.
+#
+# Stack variables (Portainer: Stacks > Add stack > Environment variables). Nothing secret is in this file.
+#   THRE3WAYS_IMAGE      registry.tudominio.com/thre3ways/server:latest   (the image CI pushes)
+#   BASE_DOMAIN          tudominio.com
+#   APP_SUBDOMAIN        thre3ways   ->  https://thre3ways.tudominio.com  (what the app uses as server)
+#   DATABASE_PASSWORD    a long random password (openssl rand -base64 32)
+#   TOKEN_SIGNING_KEY    the token key on one line:
+#                          openssl ecparam -name prime256v1 -genkey -noout | tr -d '\n'
+#   First start only (empty = create nothing; the temporary passwords appear once in the server's log):
+#   BOOTSTRAP_BOX_NAME, BOOTSTRAP_ADMIN_EMAIL, BOOTSTRAP_ADMIN_NAME,
+#   BOOTSTRAP_PLATFORM_ADMIN_EMAIL, BOOTSTRAP_PLATFORM_ADMIN_NAME
+#   Email (optional): EMAIL_ENABLED=true, EMAIL_HOST, EMAIL_PORT, EMAIL_SECURITY, EMAIL_USERNAME, EMAIL_PASSWORD, EMAIL_FROM
+#   Behind Cloudflare's proxy (orange cloud), see server/README.md: PROXY_FORWARD_LIMIT=2 and PROXY_EXTRA_NETWORKS.
+
+services:
+  database:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: thre3ways
+      POSTGRES_USER: thre3ways
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks:
+      - database
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U thre3ways -d thre3ways"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  server:
+    image: ${THRE3WAYS_IMAGE:?Set THRE3WAYS_IMAGE}
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Database__Provider: PostgreSql
+      Database__ConnectionString: Host=database;Database=thre3ways;Username=thre3ways;Password=${DATABASE_PASSWORD}
+      Tokens__SigningKeys__0__KeyId: ${TOKEN_KEY_ID:-key-1}
+      Tokens__SigningKeys__0__PrivateKeyPem: ${TOKEN_SIGNING_KEY:?Set TOKEN_SIGNING_KEY}
+      # Only Traefik (on Docker's private ranges) may say who the client is. No port is published, so nothing
+      # else on those ranges can reach the server.
+      ReverseProxy__KnownNetworks__0: 172.16.0.0/12
+      ReverseProxy__KnownNetworks__1: 10.0.0.0/8
+      ReverseProxy__KnownNetworks__2: 192.168.0.0/16
+      # Behind Cloudflare's proxy (orange cloud): its ranges, separated by commas (see server/README.md).
+      ReverseProxy__KnownNetworks__3: ${PROXY_EXTRA_NETWORKS:-127.0.0.0/8}
+      ReverseProxy__ForwardLimit: ${PROXY_FORWARD_LIMIT:-1}
+      Bootstrap__Box__Name: ${BOOTSTRAP_BOX_NAME:-}
+      Bootstrap__Box__Admin__Email: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      Bootstrap__Box__Admin__Name: ${BOOTSTRAP_ADMIN_NAME:-}
+      Bootstrap__PlatformAdmin__Email: ${BOOTSTRAP_PLATFORM_ADMIN_EMAIL:-}
+      Bootstrap__PlatformAdmin__Name: ${BOOTSTRAP_PLATFORM_ADMIN_NAME:-}
+      Email__Enabled: ${EMAIL_ENABLED:-false}
+      Email__Host: ${EMAIL_HOST:-}
+      Email__Port: ${EMAIL_PORT:-587}
+      Email__Security: ${EMAIL_SECURITY:-StartTls}
+      Email__Username: ${EMAIL_USERNAME:-}
+      Email__Password: ${EMAIL_PASSWORD:-}
+      Email__FromAddress: ${EMAIL_FROM:-}
+    networks:
+      - database
+      - proxy
+    labels:
+      # ahora-cenit's Traefik: HTTPS comes from its websecure entrypoint, so no entrypoints or certresolver here.
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.routers.${APP_SUBDOMAIN:-thre3ways}.rule=Host(`${APP_SUBDOMAIN:-thre3ways}.${BASE_DOMAIN:?Set BASE_DOMAIN}`)
+      - traefik.http.services.${APP_SUBDOMAIN:-thre3ways}.loadbalancer.server.port=8080
+      - traefik.http.services.${APP_SUBDOMAIN:-thre3ways}.loadbalancer.healthcheck.path=/health/live
+      - traefik.http.services.${APP_SUBDOMAIN:-thre3ways}.loadbalancer.healthcheck.interval=30s
+networks:
+  proxy:
+    external: true
+  # Private: the database cannot reach anything, and only the server reaches it.
+  database:
+    internal: true
+
+volumes:
+  database:
