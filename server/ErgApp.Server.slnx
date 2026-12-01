@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/ErgApp.Server.Api/ErgApp.Server.Api.csproj" />
+    <Project Path="src/ErgApp.Server.Application/ErgApp.Server.Application.csproj" />
     <Project Path="src/ErgApp.Server.Domain/ErgApp.Server.Domain.csproj" />
     <Project Path="src/ErgApp.Server.Infrastructure/ErgApp.Server.Infrastructure.csproj" />
   </Folder>
