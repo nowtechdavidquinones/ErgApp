@@ -17,7 +17,8 @@ public enum CloudWodAttempts
 
 /// <summary>
 /// A box's WOD as the app shows and runs it. Its plan is the coach's, read-only: the athlete can start it or save a
-/// copy of their own, never change it. Empty when this version of the app cannot run it.
+/// copy of their own, never change it. Empty when this version of the app cannot run it. With
+/// <see cref="HidesRanking"/> athletes see only their own result until it closes.
 /// </summary>
 public sealed record CloudWod(
     Guid Id,
@@ -29,13 +30,14 @@ public sealed record CloudWod(
     CloudWodAttempts Attempts,
     DateTimeOffset OpensAt,
     DateTimeOffset ClosesAt,
-    WorkoutPlan? Plan)
+    WorkoutPlan? Plan,
+    bool HidesRanking = false)
 {
     public bool IsOpenAt(DateTimeOffset moment) => moment >= OpensAt && moment < ClosesAt;
 }
 
-/// <summary>The ranking's filters, in the server's words; empty means everybody.</summary>
-public sealed record CloudRankingFilter(string? Sex = null, string? AgeGroup = null, string? WeightClass = null, string? Origin = null);
+/// <summary>The ranking's filters, in the server's words; empty means everybody. <see cref="Division"/> is <c>rx</c> or <c>scaled</c>.</summary>
+public sealed record CloudRankingFilter(string? Sex = null, string? AgeGroup = null, string? WeightClass = null, string? Origin = null, string? Division = null);
 
 public sealed record CloudRankingRow(
     int Position,
@@ -55,10 +57,16 @@ public sealed record CloudRankingRow(
     public int Likes { get; init; }
 
     public bool LikedByMe { get; init; }
+
+    /// <summary>Done scaled, not as prescribed.</summary>
+    public bool IsScaled { get; init; }
 }
 
-/// <summary>The ranking, best first, and the caller's own row when they are in it.</summary>
-public sealed record CloudWodStanding(IReadOnlyList<CloudRankingRow> Rows, CloudRankingRow? Mine);
+/// <summary>
+/// The ranking, Rx first and best first, and the caller's own row when they are in it. While <see cref="Hidden"/>
+/// the rows are only the caller's own, with position 0.
+/// </summary>
+public sealed record CloudWodStanding(IReadOnlyList<CloudRankingRow> Rows, CloudRankingRow? Mine, bool Hidden = false);
 
 /// <summary>The box's WODs on the server.</summary>
 public interface ICloudWods

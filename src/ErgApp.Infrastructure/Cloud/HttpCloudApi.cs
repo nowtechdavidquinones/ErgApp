@@ -54,10 +54,11 @@ public sealed partial class HttpCloudApi(HttpClient http) : ICloudApi, ICloudRes
         AddQuery(query, "age", filter.AgeGroup);
         AddQuery(query, "weight", filter.WeightClass);
         AddQuery(query, "origin", filter.Origin);
+        AddQuery(query, "division", filter.Division);
         string path = $"v1/boxes/{boxId}/wods/{wodId}/ranking" + (query.Count == 0 ? string.Empty : "?" + string.Join('&', query));
         return SendAsync<object, WodRankingResponse, CloudWodStanding>(
             server, HttpMethod.Get, path, accessToken, null, null, ContractsJsonContext.Default.WodRankingResponse,
-            ranking => new CloudWodStanding([.. ranking.Rows.Select(ToRow)], ranking.Mine is null ? null : ToRow(ranking.Mine)), cancellationToken);
+            ranking => new CloudWodStanding([.. ranking.Rows.Select(ToRow)], ranking.Mine is null ? null : ToRow(ranking.Mine), ranking.Hidden), cancellationToken);
     }
 
     public async Task<IReadOnlyList<CloudChallenge>> ListAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken)
@@ -82,7 +83,8 @@ public sealed partial class HttpCloudApi(HttpClient http) : ICloudApi, ICloudRes
                 ranking.Mine.Total,
                 ranking.Mine.ByMachine.Where(item => MachineOf(item.Machine) is not null).ToDictionary(item => MachineOf(item.Machine)!.Value, item => item.Total),
                 ranking.Mine.Workouts,
-                ranking.DaysLeft),
+                ranking.DaysLeft,
+                ranking.Hidden),
             cancellationToken);
     }
 
@@ -106,6 +108,14 @@ public sealed partial class HttpCloudApi(HttpClient http) : ICloudApi, ICloudRes
         return SendAsync<object, ResultsDetailPageResponse, CloudHistoryPage>(
             server, HttpMethod.Get, path, accessToken, null, null, ContractsJsonContext.Default.ResultsDetailPageResponse,
             page => new CloudHistoryPage([.. page.Items.Select(ResultDownloadMapping.ToWorkout).OfType<CompletedWorkout>()], page.Next), cancellationToken);
+    }
+
+    public async Task HideAsync(Uri server, string accessToken, CompletedWorkoutId workoutId, bool hidden, CancellationToken cancellationToken)
+    {
+        using HttpRequestMessage request = Request(server, HttpMethod.Put, $"v1/results/{workoutId.Value}/hidden", accessToken);
+        request.Content = JsonContent.Create(new HideResultRequest(hidden), ContractsJsonContext.Default.HideResultRequest);
+        using HttpResponseMessage response = await SendAsync(request, cancellationToken);
+        await EnsureSuccessAsync(response, cancellationToken);
     }
 
     public async Task LikeAsync(Uri server, string accessToken, Guid resultId, bool liked, CancellationToken cancellationToken)
@@ -253,7 +263,8 @@ public sealed partial class HttpCloudApi(HttpClient http) : ICloudApi, ICloudRes
             _ => CloudChallengeMetric.Meters,
         },
         [.. challenge.Machines.Select(MachineOf).OfType<MachineType>()],
-        challenge.Goal);
+        challenge.Goal,
+        challenge.HideRanking);
 
     private static void AddQuery(List<string> query, string name, string? value)
     {
@@ -278,6 +289,7 @@ public sealed partial class HttpCloudApi(HttpClient http) : ICloudApi, ICloudRes
         ResultId = row.ResultId,
         Likes = row.Likes,
         LikedByMe = row.LikedByMe,
+        IsScaled = row.Scaled,
     };
 
     private static CloudTokens ToTokens(TokensResponse tokens)

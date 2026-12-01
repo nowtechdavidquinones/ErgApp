@@ -27,7 +27,7 @@ public sealed class CloudHistory(CloudConnection cloud, ICloudResults api, IComp
                     foreach (CompletedWorkout workout in history.Workouts.Where(workout => !have.Contains(workout.Id)))
                     {
                         await workouts.SaveAsync(workout, call);
-                        await log.SaveAsync(new ResultUpload(workout.Id, UploadState.Uploaded, UploadedAt: now), call);
+                        await log.SaveAsync(new ResultUpload(workout.Id, UploadState.Uploaded, UploadedAt: now, HiddenOnServer: workout.IsHidden), call);
                         have.Add(workout.Id);
                         brought++;
                     }

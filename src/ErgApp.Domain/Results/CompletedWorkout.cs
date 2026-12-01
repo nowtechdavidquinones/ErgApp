@@ -59,16 +59,32 @@ public sealed class CompletedWorkout
     /// <summary>The contest between friends it was done for, if any.</summary>
     public ContestLink? Contest { get; init; }
 
+    /// <summary>Done scaled, not as prescribed (Rx): the WOD's ranking puts Rx first.</summary>
+    public bool IsScaled { get; init; }
+
+    /// <summary>Kept out of every ranking by its owner; it stays in the history.</summary>
+    public bool IsHidden { get; init; }
+
     /// <summary>What it was done for, if anything: a WOD or a contest.</summary>
     public SharedPlanLink? DoneForLink => (SharedPlanLink?)Wod ?? Contest;
 
     /// <summary>The same workout, done for that WOD or contest.</summary>
-    public CompletedWorkout DoneFor(SharedPlanLink link) => new(Id, Plan, Results, StartedAt, IsInterrupted)
+    public CompletedWorkout DoneFor(SharedPlanLink link) => Copy(link as WodLink, link as ContestLink, IsScaled, IsHidden);
+
+    /// <summary>The same workout, done scaled or as prescribed.</summary>
+    public CompletedWorkout Scaled(bool scaled) => Copy(Wod, Contest, scaled, IsHidden);
+
+    /// <summary>The same workout, kept out of the rankings or shown in them.</summary>
+    public CompletedWorkout Hidden(bool hidden) => Copy(Wod, Contest, IsScaled, hidden);
+
+    private CompletedWorkout Copy(WodLink? wod, ContestLink? contest, bool scaled, bool hidden) => new(Id, Plan, Results, StartedAt, IsInterrupted)
     {
         IsManualEntry = IsManualEntry,
         PhotoFileName = PhotoFileName,
-        Wod = link as WodLink,
-        Contest = link as ContestLink,
+        Wod = wod,
+        Contest = contest,
+        IsScaled = scaled,
+        IsHidden = hidden,
     };
 
     public DateTimeOffset FinishedAt => Results[^1].FinishedAt;

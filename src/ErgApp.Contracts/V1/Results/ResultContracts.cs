@@ -5,7 +5,8 @@ namespace ErgApp.Contracts.V1.Results;
 /// after losing the connection) never creates a second copy. Times are in milliseconds; the server works out the
 /// totals and the score itself. A result for the box's WOD (<see cref="WodId"/>) must be shared with that box, follow
 /// its plan and be done on its day or the six days after. <see cref="Scaled"/> says it was done scaled, not as
-/// prescribed (Rx): rankings put Rx first and can show one division only.
+/// prescribed (Rx): rankings put Rx first and can show one division only. <see cref="Hidden"/> keeps it out of every
+/// ranking from the start.
 /// </summary>
 public sealed record UploadResultRequest(
     Guid Id,
@@ -20,7 +21,8 @@ public sealed record UploadResultRequest(
     IReadOnlyList<ResultSegmentDto> Segments,
     Guid? WodId = null,
     Guid? ContestId = null,
-    bool Scaled = false);
+    bool Scaled = false,
+    bool Hidden = false);
 
 /// <summary>A segment as it was done. <see cref="Machine"/> is empty for an activity without a machine, named in <see cref="Activity"/>.</summary>
 public sealed record ResultSegmentDto(

@@ -41,6 +41,9 @@ internal static class SqliteSchema
             document TEXT NOT NULL
         );
         """,
+        """
+        ALTER TABLE result_uploads ADD COLUMN hidden_on_server INTEGER NOT NULL DEFAULT 0;
+        """,
     ];
 
     public static int CurrentVersion => s_migrations.Length;

@@ -20,7 +20,8 @@ internal static class ResultMapping
             request.IsInterrupted,
             request.StartedAt,
             [.. (request.Segments ?? []).Select(ToSegment)],
-            request.Scaled);
+            request.Scaled,
+            request.Hidden);
     }
 
     public static ResultResponse ToResponse(WorkoutResult result, string? displayName)

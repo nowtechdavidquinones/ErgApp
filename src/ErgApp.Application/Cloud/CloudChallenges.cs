@@ -19,7 +19,8 @@ public sealed record CloudChallenge(
     DateOnly LastDay,
     CloudChallengeMetric Metric,
     IReadOnlyList<MachineType> Machines,
-    long? Goal);
+    long? Goal,
+    bool HidesRanking = false);
 
 /// <summary>Meters, calories or milliseconds, as the challenge counts.</summary>
 public sealed record CloudChallengeRow(int Position, Guid UserId, string DisplayName, long Total, int Workouts);
@@ -31,7 +32,8 @@ public sealed record CloudChallengeStanding(
     long MyTotal,
     IReadOnlyDictionary<MachineType, long> MyByMachine,
     int MyWorkouts,
-    int DaysLeft);
+    int DaysLeft,
+    bool Hidden = false);
 
 /// <summary>What the rankings filter by: sex, birth year (for the age group) and weight class, as Concept2 does.</summary>
 public sealed record CloudProfile(string? Sex, int? BirthYear, string? WeightClass);

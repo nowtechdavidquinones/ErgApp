@@ -22,5 +22,17 @@ public sealed class SqliteResultUploadLogTests : IDisposable
         Assert.Equal(new ResultUpload(id, UploadState.Rejected, 2, null, "invalid_result:impossible_pace"), kept);
     }
 
+    [Fact]
+    public async Task WhetherTheServerHidesIt_IsKept()
+    {
+        SqliteResultUploadLog log = new(new SqliteDatabase(_file.Options));
+        CompletedWorkoutId id = CompletedWorkoutId.New();
+        ResultUpload hidden = new(id, UploadState.Uploaded, UploadedAt: new DateTimeOffset(2026, 12, 1, 19, 0, 0, TimeSpan.Zero), HiddenOnServer: true);
+
+        await log.SaveAsync(hidden, CancellationToken.None);
+
+        Assert.Equal(hidden, (await log.ListAsync(CancellationToken.None))[id]);
+    }
+
     public void Dispose() => _file.Dispose();
 }

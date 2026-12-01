@@ -291,8 +291,10 @@ public sealed class WodApiTests
         WodResponse once = await CreateAsync(server, box, Ladder(s_today) with { Kind = WodKinds.Extra, Attempts = WodAttemptRules.First });
         DateTimeOffset at = DateTimeOffset.UtcNow.AddMinutes(-60);
         UploadResultRequest fast = Result(box.Id, best.Id, at, 400);
+        UploadResultRequest hiddenFromTheStart = Result(box.Id, best.Id, at.AddMinutes(5), 390) with { Hidden = true };
         UploadResultRequest first = Result(box.Id, once.Id, at, 430);
         await Upload(server, box.Athlete, fast);
+        await Upload(server, box.Athlete, hiddenFromTheStart);
         await Upload(server, box.Athlete, Result(box.Id, best.Id, at.AddMinutes(10), 420));
         await Upload(server, box.Athlete, first);
         await Upload(server, box.Athlete, Result(box.Id, once.Id, at.AddMinutes(10), 410));

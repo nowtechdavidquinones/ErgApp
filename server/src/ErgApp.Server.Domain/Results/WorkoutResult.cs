@@ -166,6 +166,7 @@ public sealed class WorkoutResult
             WodId = boxId is null ? null : wodId,
             ContestId = contestId,
             IsScaled = input.IsScaled,
+            IsHidden = input.IsHidden,
             Name = input.Name!.Trim(),
             Origin = input.Origin,
             Scoring = input.Scoring,
@@ -322,4 +323,5 @@ public sealed record ResultInput(
     bool IsInterrupted,
     DateTimeOffset StartedAt,
     IReadOnlyList<SegmentInput> Segments,
-    bool IsScaled = false);
+    bool IsScaled = false,
+    bool IsHidden = false);
