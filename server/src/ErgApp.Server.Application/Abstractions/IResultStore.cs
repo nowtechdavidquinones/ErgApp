@@ -13,6 +13,9 @@ public interface IResultStore
     /// <summary>The results shared with a box, newest first, with the name of who did each.</summary>
     Task<IReadOnlyList<BoxResult>> OfBoxAsync(Guid boxId, bool pendingOnly, DateTimeOffset? before, int take, CancellationToken cancellationToken);
 
+    /// <summary>The results shared with a box that started in that span (the first moment included, the last excluded), with their segments.</summary>
+    Task<IReadOnlyList<WorkoutResult>> OfBoxBetweenAsync(Guid boxId, DateTimeOffset since, DateTimeOffset until, CancellationToken cancellationToken);
+
     /// <summary>Saves a new result; false when one with that id already exists (sent twice at the same time).</summary>
     Task<bool> TryAddAsync(WorkoutResult result, CancellationToken cancellationToken);
 

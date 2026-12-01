@@ -263,6 +263,54 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.ToTable("AuditEntries", (string)null);
                 });
 
+            modelBuilder.Entity("ErgApp.Server.Domain.Challenges.Challenge", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BoxId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateOnly>("FirstDay")
+                        .HasColumnType("date");
+
+                    b.Property<long?>("Goal")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateOnly>("LastDay")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Machines")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Metric")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BoxId", "FirstDay");
+
+                    b.ToTable("Challenges", (string)null);
+                });
+
             modelBuilder.Entity("ErgApp.Server.Domain.Notifications.Notification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -623,6 +671,15 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.HasOne("ErgApp.Server.Domain.Accounts.UserAccount", null)
                         .WithOne()
                         .HasForeignKey("ErgApp.Server.Domain.Athletes.AthleteProfile", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ErgApp.Server.Domain.Challenges.Challenge", b =>
+                {
+                    b.HasOne("ErgApp.Server.Domain.Accounts.Box", null)
+                        .WithMany()
+                        .HasForeignKey("BoxId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

@@ -45,6 +45,15 @@ internal sealed class EfResultStore(ErgAppDbContext database) : IResultStore
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<WorkoutResult>> OfBoxBetweenAsync(Guid boxId, DateTimeOffset since, DateTimeOffset until, CancellationToken cancellationToken)
+    {
+        DateTimeOffset first = since.ToUniversalTime();
+        DateTimeOffset last = until.ToUniversalTime();
+        return await database.Set<WorkoutResult>().AsNoTracking().Include(result => result.Segments)
+            .Where(result => result.BoxId == boxId && result.StartedAt >= first && result.StartedAt < last)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<bool> TryAddAsync(WorkoutResult result, CancellationToken cancellationToken)
     {
         database.Add(result);

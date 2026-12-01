@@ -62,6 +62,9 @@ public enum AccountError
     /// <summary>Somebody already did the WOD, so its plan cannot change.</summary>
     WodHasResults,
 
+    /// <summary>The challenge cannot be set up like that; the details say why.</summary>
+    InvalidChallenge,
+
     /// <summary>A ranking filter with a value that does not exist.</summary>
     InvalidFilter,
 
