@@ -513,9 +513,11 @@ public sealed partial class Pm5ErgConnection : IErgConnection
     {
         LogReconnectionAbandoned(_logger, SerialNumber);
         ErgConnectionLostException connectionLost = new(Machine, SerialNumber);
+
+        // Disconnected first: whoever reads the samples' end must already see the connection as lost.
+        EndConnection(connectionLost);
         _samples.Writer.TryComplete(connectionLost);
         _measurements.Writer.TryComplete(connectionLost);
-        EndConnection(connectionLost);
     }
 
     private void EndConnection(Exception reason)
