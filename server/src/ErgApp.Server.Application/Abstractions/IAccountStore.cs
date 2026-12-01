@@ -14,6 +14,10 @@ public interface IAccountStore
 
     Task<bool> AnyBoxAsync(CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<Box>> BoxesAsync(CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<UserAccount>> PlatformAdminsAsync(CancellationToken cancellationToken);
+
     /// <summary>Everyone in a box with their account, for the box's own members list.</summary>
     Task<IReadOnlyList<BoxMember>> MembersOfAsync(Guid boxId, CancellationToken cancellationToken);
 

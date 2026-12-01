@@ -26,4 +26,11 @@ namespace ErgApp.Contracts.V1;
 [JsonSerializable(typeof(TemporaryPasswordResponse))]
 [JsonSerializable(typeof(PlatformAccountResponse))]
 [JsonSerializable(typeof(PlatformActionRequest))]
+[JsonSerializable(typeof(IReadOnlyList<PlatformBoxResponse>))]
+[JsonSerializable(typeof(CreatePlatformBoxRequest))]
+[JsonSerializable(typeof(CreatedPlatformBoxResponse))]
+[JsonSerializable(typeof(AssignManagerRequest))]
+[JsonSerializable(typeof(AssignedManagerResponse))]
+[JsonSerializable(typeof(IReadOnlyList<PlatformAdminResponse>))]
+[JsonSerializable(typeof(GrantPlatformAdminRequest))]
 public sealed partial class ContractsJsonContext : JsonSerializerContext;

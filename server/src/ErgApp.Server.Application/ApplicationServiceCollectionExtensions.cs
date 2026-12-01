@@ -32,7 +32,10 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<InitialSetup>();
         services.AddScoped<BoxAccess>();
         services.AddScoped<ManageBox>();
+        services.AddScoped<PlatformAccess>();
         services.AddScoped<PlatformSecurity>();
+        services.AddScoped<PlatformBoxes>();
+        services.AddScoped<PlatformAdmins>();
         services.AddScoped<ConsoleRescue>();
         return services;
     }

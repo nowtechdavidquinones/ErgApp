@@ -5,6 +5,10 @@ using ErgApp.Contracts.V1;
 using ErgApp.Contracts.V1.Accounts;
 using ErgApp.Contracts.V1.Boxes;
 using ErgApp.Contracts.V1.Platform;
+using ErgApp.Server.Application.Boxes;
+using ErgApp.Server.Application.Rescue;
+
+using Microsoft.Extensions.DependencyInjection;
 
 namespace ErgApp.Server.Tests.Api;
 
@@ -111,5 +115,76 @@ public sealed class BoxAndPlatformApiTests
 
         Assert.Equal(HttpStatusCode.NotFound, find.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, block.StatusCode);
+    }
+
+    [Fact]
+    public async Task ThePlatformAdmin_CreatesBoxesAndSeesWhoManagesThem_ButNotTheirMembers()
+    {
+        using ServerFactory server = new();
+        TokensResponse platform = await PlatformAdminAsync(server);
+        using HttpClient client = server.CreateClient().WithToken(platform.AccessToken);
+
+        HttpResponseMessage noReason = await client.PostAsJsonAsync("/v1/platform/boxes", new CreatePlatformBoxRequest("Box nuevo", "jefa@nuevo.com", "Jefa", " "), ContractsJsonContext.Default.CreatePlatformBoxRequest);
+        HttpResponseMessage created = await client.PostAsJsonAsync("/v1/platform/boxes", new CreatePlatformBoxRequest("Box nuevo", "jefa@nuevo.com", "Jefa", "Alta del box"), ContractsJsonContext.Default.CreatePlatformBoxRequest);
+        CreatedPlatformBoxResponse box = (await created.Content.ReadFromJsonAsync(ContractsJsonContext.Default.CreatedPlatformBoxResponse))!;
+        TokensResponse manager = await server.FirstSignInAsync("jefa@nuevo.com", box.TemporaryPassword!);
+        await server.AddMemberAsync(box.BoxId, manager.AccessToken, "ana@nuevo.com");
+        IReadOnlyList<PlatformBoxResponse>? boxes = await client.GetFromJsonAsync("/v1/platform/boxes", ContractsJsonContext.Default.IReadOnlyListPlatformBoxResponse);
+
+        Assert.Equal(ErrorCodes.ReasonRequired, await ApiClient.CodeOfAsync(noReason));
+        PlatformBoxResponse seen = Assert.Single(boxes!);
+        Assert.Equal(("Box nuevo", 2, false), (seen.Name, seen.MemberCount, seen.IsSuspended));
+        Assert.Equal(["jefa@nuevo.com"], seen.ManagerEmails);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(new Uri($"/v1/boxes/{box.BoxId}/members", UriKind.Relative))).StatusCode);
+    }
+
+    [Fact]
+    public async Task ThePlatformAdmin_GivesABoxANewManager_ButNeverThemselves()
+    {
+        using ServerFactory server = new();
+        (Guid boxId, _) = await server.BoxWithAdminAsync("Box", "admin@box.com");
+        TokensResponse platform = await PlatformAdminAsync(server);
+        using HttpClient client = server.CreateClient().WithToken(platform.AccessToken);
+
+        HttpResponseMessage self = await client.PostAsJsonAsync($"/v1/platform/boxes/{boxId}/managers", new AssignManagerRequest("plataforma@thre3ways.com", null, "Entrar"), ContractsJsonContext.Default.AssignManagerRequest);
+        HttpResponseMessage assigned = await client.PostAsJsonAsync($"/v1/platform/boxes/{boxId}/managers", new AssignManagerRequest("nueva@box.com", "Nueva", "El manager se fue"), ContractsJsonContext.Default.AssignManagerRequest);
+        AssignedManagerResponse nueva = (await assigned.Content.ReadFromJsonAsync(ContractsJsonContext.Default.AssignedManagerResponse))!;
+        TokensResponse tokens = await server.FirstSignInAsync("nueva@box.com", nueva.TemporaryPassword!);
+        AccountResponse? me = await server.CreateClient().WithToken(tokens.AccessToken).GetFromJsonAsync("/v1/me", ContractsJsonContext.Default.AccountResponse);
+
+        Assert.Equal(HttpStatusCode.Forbidden, self.StatusCode);
+        Assert.True(Assert.Single(me!.Boxes).CanManage);
+    }
+
+    [Fact]
+    public async Task ThePlatformAdmin_ResetsPasswordsAndManagesPlatformAdmins_ButNotThemselves()
+    {
+        using ServerFactory server = new();
+        (_, TokensResponse admin) = await server.BoxWithAdminAsync("Box", "admin@box.com");
+        TokensResponse platform = await PlatformAdminAsync(server);
+        using HttpClient client = server.CreateClient().WithToken(platform.AccessToken);
+        PlatformAccountResponse account = (await client.GetFromJsonAsync("/v1/platform/accounts?email=admin@box.com", ContractsJsonContext.Default.PlatformAccountResponse))!;
+        PlatformAccountResponse mine = (await client.GetFromJsonAsync("/v1/platform/accounts?email=plataforma@thre3ways.com", ContractsJsonContext.Default.PlatformAccountResponse))!;
+
+        HttpResponseMessage reset = await client.PostAsJsonAsync($"/v1/platform/accounts/{account.Id}/reset-password", new PlatformActionRequest("Perdió la contraseña"), ContractsJsonContext.Default.PlatformActionRequest);
+        TemporaryPasswordResponse temporary = (await reset.Content.ReadFromJsonAsync(ContractsJsonContext.Default.TemporaryPasswordResponse))!;
+        HttpResponseMessage resetSelf = await client.PostAsJsonAsync($"/v1/platform/accounts/{mine.Id}/reset-password", new PlatformActionRequest("Probar"), ContractsJsonContext.Default.PlatformActionRequest);
+        HttpResponseMessage revokeSelf = await client.PostAsJsonAsync($"/v1/platform/admins/{mine.Id}/revoke", new PlatformActionRequest("Probar"), ContractsJsonContext.Default.PlatformActionRequest);
+        HttpResponseMessage grant = await client.PostAsJsonAsync("/v1/platform/admins", new GrantPlatformAdminRequest("admin@box.com", "Segundo admin"), ContractsJsonContext.Default.GrantPlatformAdminRequest);
+        IReadOnlyList<PlatformAdminResponse>? admins = await client.GetFromJsonAsync("/v1/platform/admins", ContractsJsonContext.Default.IReadOnlyListPlatformAdminResponse);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await server.CreateClient().WithToken(admin.AccessToken).GetAsync(new Uri("/v1/me", UriKind.Relative))).StatusCode);
+        Assert.True((await server.CreateClient().SignInAsync("admin@box.com", temporary.TemporaryPassword, server)).MustChangePassword);
+        Assert.Equal(HttpStatusCode.Forbidden, resetSelf.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, revokeSelf.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, grant.StatusCode);
+        Assert.Equal(["admin@box.com", "plataforma@thre3ways.com"], admins!.Select(user => user.Email));
+    }
+
+    private static async Task<TokensResponse> PlatformAdminAsync(ServerFactory server)
+    {
+        NewOrExisting platform = (await server.WithScopeAsync(services => services.GetRequiredService<ConsoleRescue>()
+            .MakePlatformAdminAsync("plataforma@thre3ways.com", "Plataforma", CancellationToken.None))).Value!;
+        return await server.FirstSignInAsync("plataforma@thre3ways.com", platform.TemporaryPassword!);
     }
 }

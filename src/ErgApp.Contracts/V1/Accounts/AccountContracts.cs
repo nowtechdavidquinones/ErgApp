@@ -52,5 +52,6 @@ public static class ErrorCodes
     public const string BoxSuspended = "box_suspended";
     public const string SuspendedInBox = "suspended_in_box";
     public const string InOtherBoxes = "in_other_boxes";
+    public const string LastPlatformAdmin = "last_platform_admin";
     public const string ReasonRequired = "reason_required";
 }

@@ -27,6 +27,7 @@ internal static class Problems
             AccountError.BoxSuspended => (StatusCodes.Status403Forbidden, ErrorCodes.BoxSuspended),
             AccountError.SuspendedInBox => (StatusCodes.Status403Forbidden, ErrorCodes.SuspendedInBox),
             AccountError.InOtherBoxes => (StatusCodes.Status403Forbidden, ErrorCodes.InOtherBoxes),
+            AccountError.LastPlatformAdmin => (StatusCodes.Status409Conflict, ErrorCodes.LastPlatformAdmin),
             AccountError.ReasonRequired => (StatusCodes.Status400BadRequest, ErrorCodes.ReasonRequired),
             _ => (StatusCodes.Status400BadRequest, "error"),
         };
