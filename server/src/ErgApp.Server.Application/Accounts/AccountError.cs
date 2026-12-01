@@ -65,6 +65,9 @@ public enum AccountError
     /// <summary>The challenge cannot be set up like that; the details say why.</summary>
     InvalidChallenge,
 
+    /// <summary>The challenge has started, so what counts in it cannot change; only its text, and it can end later.</summary>
+    ChallengeStarted,
+
     /// <summary>A ranking filter with a value that does not exist.</summary>
     InvalidFilter,
 

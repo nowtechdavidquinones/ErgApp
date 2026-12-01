@@ -45,24 +45,33 @@ public sealed class ChallengeApiTests
     }
 
     [Fact]
-    public async Task OnlyACoach_SetsUpAChallenge_AndItCanChangeAtAnyTime()
+    public async Task OnlyACoach_SetsUpAChallenge_ItCanChangeUntilItStarts_ThenOnlyItsTextAndALaterEnd()
     {
         using ServerFactory server = new();
         Box box = await Box.CreateAsync(server);
+        HttpClient coach = Client(server, box.Coach);
+        ChallengeRequest nextMonth = ThisWeek(ResultMachines.Row) with { FirstDay = s_today.AddDays(1), LastDay = s_today.AddDays(30) };
 
         HttpResponseMessage byAthlete = await Client(server, box.Athlete).PostAsJsonAsync($"/v1/boxes/{box.Id}/challenges", ThisWeek(ResultMachines.Row), ContractsJsonContext.Default.ChallengeRequest);
-        HttpResponseMessage noMachine = await Client(server, box.Coach).PostAsJsonAsync($"/v1/boxes/{box.Id}/challenges", ThisWeek(), ContractsJsonContext.Default.ChallengeRequest);
-        ChallengeResponse challenge = await CreateAsync(server, box, ThisWeek(ResultMachines.Row));
-        HttpResponseMessage changed = await Client(server, box.Coach).PutAsJsonAsync($"/v1/boxes/{box.Id}/challenges/{challenge.Id}", ThisWeek(ResultMachines.Row, ResultMachines.Bike) with { Metric = ChallengeMetrics.Calories, Goal = null }, ContractsJsonContext.Default.ChallengeRequest);
+        HttpResponseMessage noMachine = await coach.PostAsJsonAsync($"/v1/boxes/{box.Id}/challenges", ThisWeek(), ContractsJsonContext.Default.ChallengeRequest);
+        ChallengeResponse future = await CreateAsync(server, box, nextMonth);
+        HttpResponseMessage beforeStart = await coach.PutAsJsonAsync($"/v1/boxes/{box.Id}/challenges/{future.Id}", nextMonth with { Metric = ChallengeMetrics.Calories, Goal = null, Machines = [ResultMachines.Row, ResultMachines.Bike] }, ContractsJsonContext.Default.ChallengeRequest);
+        ChallengeResponse started = await CreateAsync(server, box, ThisWeek(ResultMachines.Row));
+        HttpResponseMessage otherMetric = await coach.PutAsJsonAsync($"/v1/boxes/{box.Id}/challenges/{started.Id}", ThisWeek(ResultMachines.Row) with { Metric = ChallengeMetrics.Calories }, ContractsJsonContext.Default.ChallengeRequest);
+        HttpResponseMessage endsSooner = await coach.PutAsJsonAsync($"/v1/boxes/{box.Id}/challenges/{started.Id}", ThisWeek(ResultMachines.Row) with { LastDay = s_today }, ContractsJsonContext.Default.ChallengeRequest);
+        HttpResponseMessage renamedAndLonger = await coach.PutAsJsonAsync($"/v1/boxes/{box.Id}/challenges/{started.Id}", ThisWeek(ResultMachines.Row) with { Name = "100 km de diciembre", LastDay = s_today.AddDays(10) }, ContractsJsonContext.Default.ChallengeRequest);
         IReadOnlyList<ChallengeResponse>? list = await Client(server, box.Athlete).GetFromJsonAsync($"/v1/boxes/{box.Id}/challenges", ContractsJsonContext.Default.IReadOnlyListChallengeResponse);
-        HttpResponseMessage removed = await Client(server, box.Coach).DeleteAsync(new Uri($"/v1/boxes/{box.Id}/challenges/{challenge.Id}", UriKind.Relative));
+        HttpResponseMessage removed = await coach.DeleteAsync(new Uri($"/v1/boxes/{box.Id}/challenges/{future.Id}", UriKind.Relative));
 
         Assert.Equal(HttpStatusCode.Forbidden, byAthlete.StatusCode);
         Assert.Equal(ErrorCodes.InvalidChallenge, await ApiClient.CodeOfAsync(noMachine));
-        Assert.Equal(HttpStatusCode.OK, changed.StatusCode);
-        ChallengeResponse seen = Assert.Single(list!);
-        Assert.Equal((ChallengeMetrics.Calories, (long?)null), (seen.Metric, seen.Goal));
-        Assert.Equal([ResultMachines.Row, ResultMachines.Bike], seen.Machines);
+        Assert.Equal(HttpStatusCode.OK, beforeStart.StatusCode);
+        Assert.Equal(ErrorCodes.ChallengeStarted, await ApiClient.CodeOfAsync(otherMetric));
+        Assert.Equal(ErrorCodes.ChallengeStarted, await ApiClient.CodeOfAsync(endsSooner));
+        Assert.Equal(HttpStatusCode.OK, renamedAndLonger.StatusCode);
+        ChallengeResponse seenFuture = list!.Single(challenge => challenge.Id == future.Id);
+        Assert.Equal((ChallengeMetrics.Calories, (long?)null), (seenFuture.Metric, seenFuture.Goal));
+        Assert.Equal("100 km de diciembre", list!.Single(challenge => challenge.Id == started.Id).Name);
         Assert.Equal(HttpStatusCode.NoContent, removed.StatusCode);
     }
 
