@@ -35,6 +35,37 @@ public sealed class HttpCloudApiTests
         Assert.True(Assert.Single(account.Boxes).IsSuspended);
     }
 
+    [Fact]
+    public async Task AddingAMember_ReadsTheTemporaryPasswordShownOnce()
+    {
+        Guid box = Guid.NewGuid();
+        using ScriptedHandler handler = new(HttpStatusCode.Created, """{"userId":"6a1f5f55-8a8e-4a50-9d0c-6c2a7f0f0b11","email":"marta@box.com","temporaryPassword":"tmp-123"}""");
+        using HttpClient http = new(handler);
+
+        CloudNewMember member = await new HttpCloudApi(http).AddMemberAsync(s_server, "a", box, "marta@box.com", "Marta", false, true, CancellationToken.None);
+
+        Assert.Equal((HttpMethod.Post, new Uri($"https://box.thre3ways.com/api/v1/boxes/{box}/members")), (handler.Request!.Method, handler.Request.RequestUri));
+        Assert.Contains("\"isCoach\":true", handler.Body, StringComparison.Ordinal);
+        Assert.Equal("tmp-123", member.TemporaryPassword);
+    }
+
+    [Fact]
+    public async Task SuspendingAndReactivating_GoToTheirOwnPaths()
+    {
+        Guid box = Guid.NewGuid();
+        Guid user = Guid.NewGuid();
+        using ScriptedHandler handler = new(HttpStatusCode.NoContent, string.Empty);
+        using HttpClient http = new(handler);
+        HttpCloudApi api = new(http);
+
+        await api.SuspendAsync(s_server, "a", box, user, suspend: true, CancellationToken.None);
+        string suspended = handler.Request!.RequestUri!.AbsolutePath;
+        await api.SuspendAsync(s_server, "a", box, user, suspend: false, CancellationToken.None);
+
+        Assert.Equal($"/api/v1/boxes/{box}/members/{user}/suspend", suspended);
+        Assert.Equal($"/api/v1/boxes/{box}/members/{user}/reactivate", handler.Request!.RequestUri!.AbsolutePath);
+    }
+
     [Theory]
     [InlineData(HttpStatusCode.Unauthorized, """{"code":"invalid_credentials"}""", CloudFailure.Unauthorized, "invalid_credentials")]
     [InlineData(HttpStatusCode.Unauthorized, "", CloudFailure.Unauthorized, null)]
