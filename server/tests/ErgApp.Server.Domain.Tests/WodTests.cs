@@ -1,0 +1,105 @@
+using ErgApp.Server.Domain.Results;
+using ErgApp.Server.Domain.Wods;
+
+namespace ErgApp.Server.Domain.Tests;
+
+public sealed class WodTests
+{
+    private static readonly DateTimeOffset s_now = new(2026, 12, 1, 18, 0, 0, TimeSpan.Zero);
+
+    private static WodInput ThreeMachines(ResultScoring scoring = ResultScoring.ForTime, TimeSpan? cap = null) => new(
+        "Escalera", "Ritmo de 2k", scoring, true, cap,
+        [
+            new WodSegmentInput(ErgMachine.Ski, null, SegmentTargetKind.Meters, 500, Note: "Brazos largos"),
+            new WodSegmentInput(ErgMachine.Row, null, SegmentTargetKind.Meters, 500, TargetStrokeRate: 26),
+            new WodSegmentInput(null, "Burpees", SegmentTargetKind.None, 0),
+        ]);
+
+    private static ResultInput Done(Wod wod, int segments, Func<int, SegmentInput>? change = null)
+    {
+        List<SegmentInput> done = [];
+        DateTimeOffset at = s_now;
+        for (int index = 0; index < segments; index++)
+        {
+            WodSegment planned = wod.Segments[index % wod.Segments.Count];
+            SegmentInput segment = planned.Machine is null
+                ? new SegmentInput(null, planned.Activity, planned.TargetKind, planned.TargetValue, at, TimeSpan.FromSeconds(60), 0, 0, 0, 0)
+                : new SegmentInput(planned.Machine, null, planned.TargetKind, planned.TargetValue, at, TimeSpan.FromSeconds(120), planned.TargetValue, 30, 28, 200);
+            done.Add(change?.Invoke(index) ?? segment);
+            at += TimeSpan.FromSeconds(130);
+        }
+
+        return new ResultInput("Escalera", ResultOrigin.Monitor, wod.Scoring, wod.TransitionsIncluded, wod.Segments.Count, false, s_now, done);
+    }
+
+    [Fact]
+    public void AResult_FollowsTheWod_OnlyWithTheSameMachinesAndTargetsInOrder()
+    {
+        Wod wod = Wod.Plan(Guid.NewGuid(), new DateOnly(2026, 12, 1), ThreeMachines(), Guid.NewGuid(), s_now);
+        ResultInput followed = Done(wod, 3);
+        ResultInput otherTarget = Done(wod, 3, index => index == 1 ? followed.Segments[1] with { TargetValue = 400 } : followed.Segments[index]);
+        ResultInput otherMachine = Done(wod, 3, index => index == 0 ? followed.Segments[0] with { Machine = ErgMachine.Bike } : followed.Segments[index]);
+
+        Assert.True(wod.IsFollowedBy(followed));
+        Assert.True(wod.IsFollowedBy(followed with { Segments = [.. followed.Segments.Take(2)], IsInterrupted = true }));
+        Assert.False(wod.IsFollowedBy(otherTarget));
+        Assert.False(wod.IsFollowedBy(otherMachine));
+        Assert.False(wod.IsFollowedBy(followed with { Scoring = ResultScoring.Intervals }));
+    }
+
+    [Fact]
+    public void AnAmrap_RepeatsItsRound_AndAlwaysCountsTheChanges()
+    {
+        Wod amrap = Wod.Plan(Guid.NewGuid(), new DateOnly(2026, 12, 1), ThreeMachines(ResultScoring.Amrap, TimeSpan.FromMinutes(20)) with { TransitionsIncluded = false }, Guid.NewGuid(), s_now);
+
+        Assert.True(amrap.TransitionsIncluded);
+        Assert.True(amrap.IsFollowedBy(Done(amrap, 7)));
+    }
+
+    [Fact]
+    public void AWod_CountsOnItsDay_AndTheSixDaysAfter()
+    {
+        Wod wod = Wod.Plan(Guid.NewGuid(), new DateOnly(2026, 12, 1), ThreeMachines(), Guid.NewGuid(), s_now);
+
+        Assert.False(wod.CountsOn(new DateOnly(2026, 11, 30)));
+        Assert.True(wod.CountsOn(new DateOnly(2026, 12, 1)));
+        Assert.True(wod.CountsOn(new DateOnly(2026, 12, 7)));
+        Assert.False(wod.CountsOn(new DateOnly(2026, 12, 8)));
+    }
+
+    [Fact]
+    public void APlanTheMonitorWouldRefuse_IsRefused()
+    {
+        WodInput good = ThreeMachines();
+        Assert.Empty(Wod.Problems(good));
+        Assert.Contains("target", Wod.Problems(good with { Segments = [new WodSegmentInput(ErgMachine.Row, null, SegmentTargetKind.Meters, 50)] }));
+        Assert.Contains("time_cap", Wod.Problems(good with { Scoring = ResultScoring.Amrap }));
+        Assert.Contains("scoring", Wod.Problems(good with { Scoring = ResultScoring.Free }));
+        Assert.Contains("needs_machine", Wod.Problems(good with { Segments = [new WodSegmentInput(null, "Burpees", SegmentTargetKind.None, 0)] }));
+        Assert.Contains("stroke_rate", Wod.Problems(good with { Segments = [new WodSegmentInput(ErgMachine.Row, null, SegmentTargetKind.Meters, 500, TargetStrokeRate: 90)] }));
+    }
+
+    [Fact]
+    public void ChangingTheTitleOrNotes_KeepsThePlan()
+    {
+        Wod wod = Wod.Plan(Guid.NewGuid(), new DateOnly(2026, 12, 1), ThreeMachines(), Guid.NewGuid(), s_now);
+
+        Assert.True(wod.HasSamePlan(ThreeMachines() with { Title = "Otro nombre", Description = null }));
+        Assert.False(wod.HasSamePlan(ThreeMachines() with { TransitionsIncluded = false }));
+    }
+
+    [Fact]
+    public void Finished_BeatsUnfinished_AndThenTheFastestOrTheMostWork()
+    {
+        WorkoutResult fast = Result(TimeSpan.FromSeconds(400));
+        WorkoutResult slow = Result(TimeSpan.FromSeconds(420));
+        WorkoutResult stopped = Result(TimeSpan.FromSeconds(300), stopped: true);
+
+        Assert.Equal([fast, slow, stopped], new[] { stopped, slow, fast }.OrderBy(result => result, ResultScore.BestFirst));
+        Assert.True(ResultScore.Ties(Result(TimeSpan.FromSeconds(400)), fast));
+    }
+
+    private static WorkoutResult Result(TimeSpan time, bool stopped = false)
+        => WorkoutResult.Record(Guid.NewGuid(), Guid.NewGuid(), null, new ResultInput("Remo", ResultOrigin.Monitor, ResultScoring.ForTime, true, 1, stopped, s_now,
+            [new SegmentInput(ErgMachine.Row, null, SegmentTargetKind.Meters, 2000, s_now, time, stopped ? 1000 : 2000, 100, 28, 250, IsPartial: stopped)]), s_now.AddHours(1));
+}

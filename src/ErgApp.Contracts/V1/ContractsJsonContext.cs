@@ -6,6 +6,7 @@ using ErgApp.Contracts.V1.Athletes;
 using ErgApp.Contracts.V1.Boxes;
 using ErgApp.Contracts.V1.Platform;
 using ErgApp.Contracts.V1.Results;
+using ErgApp.Contracts.V1.Wods;
 
 namespace ErgApp.Contracts.V1;
 
@@ -29,6 +30,10 @@ namespace ErgApp.Contracts.V1;
 [JsonSerializable(typeof(TemporaryPasswordResponse))]
 [JsonSerializable(typeof(ForgotPasswordRequest))]
 [JsonSerializable(typeof(AthleteProfileDto))]
+[JsonSerializable(typeof(WodRequest))]
+[JsonSerializable(typeof(WodResponse))]
+[JsonSerializable(typeof(IReadOnlyList<WodResponse>))]
+[JsonSerializable(typeof(WodRankingResponse))]
 [JsonSerializable(typeof(UploadResultRequest))]
 [JsonSerializable(typeof(ResultResponse))]
 [JsonSerializable(typeof(ResultsPageResponse))]

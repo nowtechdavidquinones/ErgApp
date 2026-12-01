@@ -13,15 +13,8 @@ internal static class ResultMapping
         ArgumentNullException.ThrowIfNull(request);
         return new ResultInput(
             request.Name,
-            request.Origin switch { ResultOrigins.Monitor => ResultOrigin.Monitor, ResultOrigins.Manual => ResultOrigin.Manual, _ => (ResultOrigin)Unknown },
-            request.Scoring switch
-            {
-                ResultScorings.ForTime => ResultScoring.ForTime,
-                ResultScorings.Intervals => ResultScoring.Intervals,
-                ResultScorings.Amrap => ResultScoring.Amrap,
-                ResultScorings.Free => ResultScoring.Free,
-                _ => (ResultScoring)Unknown,
-            },
+            ToOrigin(request.Origin) ?? (ResultOrigin)Unknown,
+            ToScoring(request.Scoring),
             request.TransitionsIncluded,
             request.PlannedSegments,
             request.IsInterrupted,
@@ -81,26 +74,76 @@ internal static class ResultMapping
             ResultReview.Rejected => ResultReviews.Rejected,
             _ => ResultReviews.NotNeeded,
         },
-        result.HasPhoto);
+        result.HasPhoto,
+        result.WodId);
+
+    public static ErgMachine? ToMachine(string? machine) => machine switch
+    {
+        null => null,
+        ResultMachines.Row => ErgMachine.Row,
+        ResultMachines.Ski => ErgMachine.Ski,
+        ResultMachines.Bike => ErgMachine.Bike,
+        _ => (ErgMachine)Unknown,
+    };
+
+    public static SegmentTargetKind ToTarget(string? target) => target switch
+    {
+        ResultTargets.None => SegmentTargetKind.None,
+        ResultTargets.Meters => SegmentTargetKind.Meters,
+        ResultTargets.Time => SegmentTargetKind.Time,
+        ResultTargets.Calories => SegmentTargetKind.Calories,
+        _ => (SegmentTargetKind)Unknown,
+    };
+
+    public static ResultScoring ToScoring(string? scoring) => scoring switch
+    {
+        ResultScorings.ForTime => ResultScoring.ForTime,
+        ResultScorings.Intervals => ResultScoring.Intervals,
+        ResultScorings.Amrap => ResultScoring.Amrap,
+        ResultScorings.Free => ResultScoring.Free,
+        _ => (ResultScoring)Unknown,
+    };
+
+    public static ResultOrigin? ToOrigin(string? origin) => origin switch
+    {
+        null or "" => null,
+        ResultOrigins.Monitor => ResultOrigin.Monitor,
+        ResultOrigins.Manual => ResultOrigin.Manual,
+        _ => (ResultOrigin)Unknown,
+    };
+
+    public static string? From(ErgMachine? machine) => machine switch
+    {
+        ErgMachine.Row => ResultMachines.Row,
+        ErgMachine.Ski => ResultMachines.Ski,
+        ErgMachine.Bike => ResultMachines.Bike,
+        _ => null,
+    };
+
+    public static string From(SegmentTargetKind target) => target switch
+    {
+        SegmentTargetKind.Meters => ResultTargets.Meters,
+        SegmentTargetKind.Time => ResultTargets.Time,
+        SegmentTargetKind.Calories => ResultTargets.Calories,
+        _ => ResultTargets.None,
+    };
+
+    public static string From(ResultScoring scoring) => scoring switch
+    {
+        ResultScoring.Intervals => ResultScorings.Intervals,
+        ResultScoring.Amrap => ResultScorings.Amrap,
+        ResultScoring.Free => ResultScorings.Free,
+        _ => ResultScorings.ForTime,
+    };
+
+    public static string From(ResultOrigin origin) => origin == ResultOrigin.Manual ? ResultOrigins.Manual : ResultOrigins.Monitor;
+
+    public static int Milliseconds(TimeSpan time) => (int)Math.Round(time.TotalMilliseconds);
 
     private static SegmentInput ToSegment(ResultSegmentDto segment) => new(
-        segment.Machine switch
-        {
-            null => null,
-            ResultMachines.Row => ErgMachine.Row,
-            ResultMachines.Ski => ErgMachine.Ski,
-            ResultMachines.Bike => ErgMachine.Bike,
-            _ => (ErgMachine)Unknown,
-        },
+        ToMachine(segment.Machine),
         segment.Activity,
-        segment.Target switch
-        {
-            ResultTargets.None => SegmentTargetKind.None,
-            ResultTargets.Meters => SegmentTargetKind.Meters,
-            ResultTargets.Time => SegmentTargetKind.Time,
-            ResultTargets.Calories => SegmentTargetKind.Calories,
-            _ => (SegmentTargetKind)Unknown,
-        },
+        ToTarget(segment.Target),
         segment.TargetValue,
         segment.StartedAt,
         TimeSpan.FromMilliseconds(segment.ElapsedMs),
@@ -145,5 +188,4 @@ internal static class ResultMapping
         segment.MaximumHeartRate,
         segment.IsPartial);
 
-    private static int Milliseconds(TimeSpan time) => (int)Math.Round(time.TotalMilliseconds);
 }

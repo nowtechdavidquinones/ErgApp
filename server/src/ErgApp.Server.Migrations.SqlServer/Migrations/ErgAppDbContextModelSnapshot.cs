@@ -490,13 +490,99 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("WodId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("WodId");
 
                     b.HasIndex("BoxId", "StartedAt");
 
                     b.HasIndex("UserId", "StartedAt");
 
                     b.ToTable("Results", (string)null);
+                });
+
+            modelBuilder.Entity("ErgApp.Server.Domain.Wods.Wod", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BoxId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("Scoring")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("TimeCap")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<bool>("TransitionsIncluded")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BoxId", "Day");
+
+                    b.ToTable("Wods", (string)null);
+                });
+
+            modelBuilder.Entity("ErgApp.Server.Domain.Wods.WodSegment", b =>
+                {
+                    b.Property<Guid>("WodId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Activity")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<int?>("Machine")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<long?>("RestAfter")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("TargetKind")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TargetStrokeRate")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TargetValue")
+                        .HasColumnType("int");
+
+                    b.HasKey("WodId", "Position");
+
+                    b.ToTable("WodSegments", (string)null);
                 });
 
             modelBuilder.Entity("ErgApp.Server.Domain.Accounts.Membership", b =>
@@ -571,9 +657,37 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("ErgApp.Server.Domain.Wods.Wod", null)
+                        .WithMany()
+                        .HasForeignKey("WodId")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("ErgApp.Server.Domain.Wods.Wod", b =>
+                {
+                    b.HasOne("ErgApp.Server.Domain.Accounts.Box", null)
+                        .WithMany()
+                        .HasForeignKey("BoxId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ErgApp.Server.Domain.Wods.WodSegment", b =>
+                {
+                    b.HasOne("ErgApp.Server.Domain.Wods.Wod", null)
+                        .WithMany("Segments")
+                        .HasForeignKey("WodId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("ErgApp.Server.Domain.Results.WorkoutResult", b =>
+                {
+                    b.Navigation("Segments");
+                });
+
+            modelBuilder.Entity("ErgApp.Server.Domain.Wods.Wod", b =>
                 {
                     b.Navigation("Segments");
                 });

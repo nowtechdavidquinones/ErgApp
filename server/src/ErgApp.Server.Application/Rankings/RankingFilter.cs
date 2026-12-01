@@ -1,0 +1,25 @@
+using ErgApp.Server.Domain.Athletes;
+using ErgApp.Server.Domain.Results;
+
+namespace ErgApp.Server.Application.Rankings;
+
+/// <summary>Who to compare with, as the Concept2 rankings do: sex, age group, weight class, and where the numbers come from.</summary>
+public sealed record RankingFilter(Sex? Sex = null, AgeGroup? AgeGroup = null, WeightClass? WeightClass = null, ResultOrigin? Origin = null)
+{
+    public static RankingFilter Everyone { get; } = new();
+
+    public bool IsValid
+        => (Sex is null || Enum.IsDefined(Sex.Value)) && (AgeGroup is null || Enum.IsDefined(AgeGroup.Value))
+            && (WeightClass is null || Enum.IsDefined(WeightClass.Value)) && (Origin is null || Enum.IsDefined(Origin.Value));
+
+    /// <summary>Someone fits when they declared what the filter asks for; whoever did not say is left out of that filter.</summary>
+    public bool Fits(Athlete athlete, ResultOrigin? origin)
+    {
+        ArgumentNullException.ThrowIfNull(athlete);
+        return (Sex is null || athlete.Sex == Sex) && (AgeGroup is null || athlete.AgeGroup == AgeGroup)
+            && (WeightClass is null || athlete.WeightClass == WeightClass) && (Origin is null || origin == Origin);
+    }
+}
+
+/// <summary>A member of the box as a ranking shows them: name and group, never their year of birth.</summary>
+public sealed record Athlete(Guid UserId, string DisplayName, Sex? Sex, AgeGroup? AgeGroup, WeightClass? WeightClass);

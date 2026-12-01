@@ -22,6 +22,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddServerPersistence(configuration);
         services.AddScoped<IAccountStore, EfAccountStore>();
         services.AddScoped<IResultStore, EfResultStore>();
+        services.AddScoped<IWodStore, EfWodStore>();
 
         services.AddOptions<PasswordHashingOptions>().Bind(configuration.GetSection(PasswordHashingOptions.Section));
         services.AddSingleton<IPasswordHasher, Argon2idPasswordHasher>();

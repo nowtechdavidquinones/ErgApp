@@ -30,6 +30,9 @@ public sealed class WorkoutResult
     /// <summary>The box it counts for, if it is shared with one.</summary>
     public Guid? BoxId { get; private set; }
 
+    /// <summary>The box's WOD it was done for, if any; it follows that WOD's plan.</summary>
+    public Guid? WodId { get; private set; }
+
     public string Name { get; private set; }
 
     public ResultOrigin Origin { get; private set; }
@@ -138,7 +141,7 @@ public sealed class WorkoutResult
         return [.. problems.Distinct()];
     }
 
-    public static WorkoutResult Record(Guid id, Guid userId, Guid? boxId, ResultInput input, DateTimeOffset now)
+    public static WorkoutResult Record(Guid id, Guid userId, Guid? boxId, ResultInput input, DateTimeOffset now, Guid? wodId = null)
     {
         IReadOnlyList<string> problems = Problems(input, now);
         if (id == Guid.Empty || problems.Count > 0)
@@ -151,6 +154,7 @@ public sealed class WorkoutResult
             Id = id,
             UserId = userId,
             BoxId = boxId,
+            WodId = boxId is null ? null : wodId,
             Name = input.Name!.Trim(),
             Origin = input.Origin,
             Scoring = input.Scoring,
@@ -170,9 +174,17 @@ public sealed class WorkoutResult
         return result;
     }
 
-    /// <summary>Shares it with a box, or stops sharing it; a result typed in by hand goes back to waiting for a coach.</summary>
+    /// <summary>
+    /// Shares it with a box, or stops sharing it; a result typed in by hand goes back to waiting for a coach, and it no
+    /// longer counts for the WOD of the box it leaves.
+    /// </summary>
     public void ShareWith(Guid? boxId)
     {
+        if (boxId != BoxId)
+        {
+            WodId = null;
+        }
+
         BoxId = boxId;
         Review = ReviewFor(boxId);
         ReviewedBy = null;
@@ -202,6 +214,9 @@ public sealed class WorkoutResult
     }
 
     public void PhotoAdded() => HasPhoto = true;
+
+    /// <summary>The WOD it was done for has been removed: it stays in the box, just not for a WOD.</summary>
+    public void LeaveWod() => WodId = null;
 
     private ResultReview ReviewFor(Guid? boxId)
         => boxId is not null && Origin == ResultOrigin.Manual ? ResultReview.Pending : ResultReview.NotNeeded;

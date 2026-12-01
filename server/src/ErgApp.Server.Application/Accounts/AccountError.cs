@@ -56,6 +56,15 @@ public enum AccountError
     /// <summary>Not a time zone the server knows (an IANA name such as Europe/Madrid).</summary>
     InvalidTimeZone,
 
+    /// <summary>The WOD cannot be planned like that; the details say why.</summary>
+    InvalidWod,
+
+    /// <summary>Somebody already did the WOD, so its plan cannot change.</summary>
+    WodHasResults,
+
+    /// <summary>A ranking filter with a value that does not exist.</summary>
+    InvalidFilter,
+
     /// <summary>The platform would be left without a platform admin.</summary>
     LastPlatformAdmin,
 

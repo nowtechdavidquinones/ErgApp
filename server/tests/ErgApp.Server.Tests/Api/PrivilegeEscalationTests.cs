@@ -26,7 +26,13 @@ public sealed class PrivilegeEscalationTests
     private const string ResultRoutes = "/v1/results/{resultId";
 
     /// <summary>Changes a coach may make in their box; every other change needs the manage permission.</summary>
-    private static readonly HashSet<string> CoachRoutes = ["POST /v1/boxes/{boxId:guid}/results/{resultId:guid}/review"];
+    private static readonly HashSet<string> CoachRoutes =
+    [
+        "POST /v1/boxes/{boxId:guid}/results/{resultId:guid}/review",
+        "POST /v1/boxes/{boxId:guid}/wods",
+        "PUT /v1/boxes/{boxId:guid}/wods/{wodId:guid}",
+        "DELETE /v1/boxes/{boxId:guid}/wods/{wodId:guid}",
+    ];
 
     [Fact]
     public async Task EveryBoxEndpoint_DoesNotExist_ForAnotherBoxsManagerOrThePlatformAdmin()
@@ -80,8 +86,8 @@ public sealed class PrivilegeEscalationTests
                 HttpResponseMessage response = await client.SendAsync(endpoint.Request(world.Ids(world.ManagerId), token));
                 if (isCoach && CoachRoutes.Contains(endpoint.Name))
                 {
-                    // Coaching is the coach's job: past the permission, a result that is not in the box does not exist.
-                    Assert.True(response.StatusCode == HttpStatusCode.NotFound, $"{endpoint.Name} answered {response.StatusCode} to a coach.");
+                    // Coaching is the coach's job: past the permission, what is not in the box does not exist and an empty plan is refused.
+                    Assert.True(response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.BadRequest, $"{endpoint.Name} answered {response.StatusCode} to a coach.");
                     continue;
                 }
 
