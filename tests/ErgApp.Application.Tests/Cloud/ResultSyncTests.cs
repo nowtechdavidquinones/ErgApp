@@ -1,5 +1,6 @@
 using ErgApp.Application.Cloud;
 using ErgApp.Application.Tests.Fakes;
+using ErgApp.Application.Workouts;
 using ErgApp.Domain.Machines;
 using ErgApp.Domain.Measures;
 using ErgApp.Domain.Results;
@@ -19,13 +20,14 @@ public sealed class ResultSyncTests : IDisposable
     private readonly MemoryLog _log = new();
     private readonly FakeResults _results = new();
     private readonly SessionStore _store = new();
+    private readonly RunningWorkouts _running = new();
     private readonly CloudConnection _cloud;
     private readonly ResultSync _sync;
 
     public ResultSyncTests()
     {
         _cloud = new CloudConnection(new NoRefresh(), _store, new CloudOptions("Pixel"), _clock, NullLogger<CloudConnection>.Instance);
-        _sync = new ResultSync(_cloud, _workouts, _log, _results, new Photos(), _clock, NullLogger<ResultSync>.Instance);
+        _sync = new ResultSync(_cloud, _workouts, _running, _log, _results, new Photos(), _clock, NullLogger<ResultSync>.Instance);
     }
 
     [Fact]
@@ -54,6 +56,25 @@ public sealed class ResultSyncTests : IDisposable
         Assert.Equal([(before.Id, (Guid?)null), (after.Id, s_box)], _results.Sent);
         Assert.Equal(new SyncReport(2, 0, 0, CloudProblem.None), first);
         Assert.Equal(first, second);
+    }
+
+    [Fact]
+    public async Task WhileAWorkoutIsOn_NothingGoesUp_NotEvenWhatItKeepsAlongTheWay()
+    {
+        SignedIn();
+        CompletedWorkout soFar = Row(_clock.GetUtcNow().AddMinutes(5));
+        await _workouts.SaveAsync(soFar, CancellationToken.None);
+        SyncReport during;
+        using (_running.Start())
+        {
+            during = await _sync.SyncAsync(CancellationToken.None);
+        }
+
+        SyncReport after = await _sync.SyncAsync(CancellationToken.None);
+
+        Assert.Equal(new SyncReport(0, 1, 0, CloudProblem.None), during);
+        Assert.Equal(new SyncReport(1, 0, 0, CloudProblem.None), after);
+        Assert.Equal([(soFar.Id, s_box)], _results.Sent);
     }
 
     [Fact]

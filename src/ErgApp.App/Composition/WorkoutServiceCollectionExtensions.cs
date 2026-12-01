@@ -20,6 +20,7 @@ public static class WorkoutServiceCollectionExtensions
         services.AddTransient<ErgConnectionRetry>();
         services.AddTransient<WorkoutPreparer>();
         services.AddTransient<WorkoutRunner>();
+        services.AddSingleton<RunningWorkouts>();
         services.AddTransient<RunWorkout>();
         services.AddTransient<AddManualResult>();
         services.AddTransient<FreeWorkout>();

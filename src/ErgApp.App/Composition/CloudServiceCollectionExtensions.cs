@@ -1,6 +1,7 @@
 using ErgApp.App.Account;
 using ErgApp.Application.Cloud;
 using ErgApp.Application.CompletedWorkouts;
+using ErgApp.Application.Workouts;
 using ErgApp.Infrastructure.Cloud;
 using ErgApp.Infrastructure.Persistence;
 
@@ -30,6 +31,7 @@ public static class CloudServiceCollectionExtensions
         services.AddSingleton(provider => new ResultSync(
             provider.GetRequiredService<CloudConnection>(),
             provider.GetRequiredService<SqliteCompletedWorkoutRepository>(),
+            provider.GetRequiredService<RunningWorkouts>(),
             provider.GetRequiredService<IResultUploadLog>(),
             provider.GetRequiredService<ICloudResults>(),
             provider.GetRequiredService<IResultPhotoFiles>(),
