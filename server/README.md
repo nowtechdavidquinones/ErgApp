@@ -351,10 +351,11 @@ La base de datos va en una red sin salida y el servidor no publica ningún puert
 
 **3. HTTPS con Cloudflare.** Tres formas:
 
-- **Túnel de Cloudflare (cloudflared).** En Cloudflare Zero Trust › *Networks › Tunnels* › el túnel del servidor ›
-  *Public Hostname* › *Add*: `thre3ways.tudominio.com` con el mismo *Service* que los demás nombres de cenit (Traefik).
-  Cloudflare pone el HTTPS y Traefik reparte por el nombre, así que `BASE_DOMAIN` + `APP_SUBDOMAIN` deben dar justo ese
-  nombre. No hace falta abrir puertos ni redirecciones.
+- **Túnel de Cloudflare (cloudflared).** El conector va en su propio stack de Portainer,
+  `deploy/cloudflared-stack.yml`, con la variable `TUNNEL_TOKEN` (el token del túnel). En Cloudflare Zero Trust ›
+  *Networks › Tunnels* › el túnel › *Public Hostname* › *Add*: `thre3ways.tudominio.com` con servicio
+  `http://thre3ways-server:8080`, sin opciones de TLS. Cloudflare pone el HTTPS, el túnel entra directo al servidor por
+  la red `proxy` y el servidor ve la IP real de cada cliente. No hace falta abrir puertos ni redirecciones.
 
 - **Solo DNS (nube gris), recomendada.** El comodín `*.tudominio.com` de cenit ya apunta al servidor y Traefik saca el
   certificado de Let's Encrypt. El servidor ve la IP real de cada cliente sin tocar nada.

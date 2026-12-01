@@ -96,8 +96,10 @@ services:
       - secrets:/run/thre3ways:ro
       - keys:/var/lib/thre3ways/keys
     networks:
-      - database
-      - proxy
+      database:
+      proxy:
+        # A fixed name on the shared network, so a Cloudflare tunnel can go straight to http://thre3ways-server:8080.
+        aliases: [thre3ways-server]
     labels:
       # ahora-cenit's Traefik: HTTPS comes from its websecure entrypoint, so no entrypoints or certresolver here.
       - traefik.enable=true
