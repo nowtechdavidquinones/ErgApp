@@ -41,6 +41,7 @@ internal static class ServerHosting
         builder.Services.AddServerApplication(builder.Configuration);
         builder.Services.AddServerInfrastructure(builder.Configuration, builder.Environment.IsDevelopment());
         builder.Services.AddServerAuthentication();
+        builder.Services.AddSingleton<Microsoft.Extensions.Options.IPostConfigureOptions<ErgApp.Server.Application.Setup.BootstrapOptions>, SecretFiles>();
         AddReverseProxy(builder);
         AddRequestLimits(builder);
         builder.Services.AddHsts(hsts =>

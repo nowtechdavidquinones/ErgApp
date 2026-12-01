@@ -21,11 +21,12 @@ public sealed class MyAccount(IAccountStore store)
             user.Email.Value,
             user.DisplayName,
             user.MustChangePassword,
+            user.IsPlatformAdmin,
             [.. memberships.OrderBy(membership => membership.Box.Name, StringComparer.CurrentCulture)
                 .Select(membership => new BoxMembershipView(membership.Box.Id, membership.Box.Name, membership.Membership.Role))]));
     }
 }
 
-public sealed record AccountView(Guid Id, string Email, string DisplayName, bool MustChangePassword, IReadOnlyList<BoxMembershipView> Boxes);
+public sealed record AccountView(Guid Id, string Email, string DisplayName, bool MustChangePassword, bool IsPlatformAdmin, IReadOnlyList<BoxMembershipView> Boxes);
 
 public sealed record BoxMembershipView(Guid BoxId, string Name, BoxRole Role);

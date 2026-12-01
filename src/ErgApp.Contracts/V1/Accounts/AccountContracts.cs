@@ -15,7 +15,7 @@ public sealed record ChangePasswordRequest(string CurrentPassword, string NewPas
 
 public sealed record SessionResponse(Guid Id, string Device, DateTimeOffset CreatedAt, DateTimeOffset LastUsedAt, bool IsCurrent);
 
-public sealed record AccountResponse(Guid Id, string Email, string DisplayName, bool MustChangePassword, IReadOnlyList<BoxMembershipResponse> Boxes);
+public sealed record AccountResponse(Guid Id, string Email, string DisplayName, bool MustChangePassword, bool IsPlatformAdmin, IReadOnlyList<BoxMembershipResponse> Boxes);
 
 /// <summary>A box the user belongs to; <see cref="Role"/> is <see cref="BoxRoles"/>.</summary>
 public sealed record BoxMembershipResponse(Guid BoxId, string Name, string Role);

@@ -62,6 +62,7 @@ internal static class AccountEndpoints
                 view.Email,
                 view.DisplayName,
                 view.MustChangePassword,
+                view.IsPlatformAdmin,
                 [.. view.Boxes.Select(box => new BoxMembershipResponse(box.BoxId, box.Name, RoleNames.Of(box.Role)))]));
         });
 

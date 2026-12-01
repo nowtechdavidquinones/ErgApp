@@ -1,4 +1,5 @@
 using ErgApp.Server.Application.Accounts;
+using ErgApp.Server.Application.Setup;
 
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,6 +25,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<Register>();
         services.AddScoped<MyAccount>();
         services.AddScoped<CreateBoxWithAdmin>();
+        services.AddOptions<BootstrapOptions>().Bind(configuration.GetSection(BootstrapOptions.Section));
+        services.AddScoped<InitialSetup>();
         return services;
     }
 }

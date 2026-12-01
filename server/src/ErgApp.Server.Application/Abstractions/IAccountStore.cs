@@ -12,6 +12,8 @@ public interface IAccountStore
 
     Task<Box?> FindBoxAsync(Guid boxId, CancellationToken cancellationToken);
 
+    Task<bool> AnyBoxAsync(CancellationToken cancellationToken);
+
     Task<Membership?> FindMembershipAsync(Guid boxId, Guid userId, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<BoxMembership>> MembershipsOfAsync(Guid userId, CancellationToken cancellationToken);
