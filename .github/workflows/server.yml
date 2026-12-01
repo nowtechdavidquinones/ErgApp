@@ -162,7 +162,14 @@ jobs:
           token=$(curl -fsS -X POST http://localhost:8080/v1/auth/sign-in -H 'Content-Type: application/json' \
             -d '{"email":"admin@box.test","password":"contrasena-nueva-de-ci","device":"ci"}' | jq -r '.accessToken')
           box=$(curl -fsS http://localhost:8080/v1/me -H "Authorization: Bearer $token" | jq -r '.boxes[0].boxId')
-          today=$(TZ=Europe/Madrid date +%Y-%m-%d)
+          # A box clock in the middle of its day, so a WOD done half an hour ago is never on the box's previous day.
+          for zone in Europe/Madrid America/New_York America/Los_Angeles Pacific/Honolulu Asia/Tokyo Asia/Kolkata Pacific/Kiritimati; do
+            hour=$(TZ=$zone date +%-H)
+            if [ "$hour" -ge 4 ] && [ "$hour" -lt 20 ]; then break; fi
+          done
+          curl -fsS -o /dev/null -X PUT "http://localhost:8080/v1/boxes/$box/time-zone" -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
+            -d "{\"timeZone\":\"$zone\"}"
+          today=$(TZ=$zone date +%Y-%m-%d)
           wod=$(curl -fsS -X POST "http://localhost:8080/v1/boxes/$box/wods" -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
             -d "{\"day\":\"$today\",\"title\":\"2k\",\"scoring\":\"for_time\",\"transitionsIncluded\":true,
                  \"segments\":[{\"machine\":\"row\",\"target\":\"meters\",\"targetValue\":2000}]}" | jq -r '.id')
