@@ -97,10 +97,13 @@
                         <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Ranking}">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="wods:RankingRowViewModel">
-                                    <Grid ColumnDefinitions="32,*,Auto" ColumnSpacing="8">
+                                    <Grid ColumnDefinitions="32,*,Auto,Auto" ColumnSpacing="8">
                                         <Label Grid.Column="0" Text="{Binding Position}" Style="{StaticResource Hint}" />
                                         <Label Grid.Column="1" Text="{Binding Name}" LineBreakMode="TailTruncation" />
                                         <Label Grid.Column="2" Text="{Binding Score}" FontFamily="BarlowSemiBold" />
+                                        <Button Grid.Column="3" Text="{Binding Like.Text}" Command="{Binding Like.ToggleCommand}" IsVisible="{Binding Like.IsShown}" IsEnabled="{Binding Like.CanLike}"
+                                                BackgroundColor="Transparent" Padding="8,0" MinimumWidthRequest="44" MinimumHeightRequest="36" FontSize="15"
+                                                TextColor="{StaticResource Thre3Red}" SemanticProperties.Description="{x:Static strings:AppResources.LikeButton}" />
                                         <Grid.Triggers>
                                             <DataTrigger TargetType="Grid" Binding="{Binding IsMine}" Value="True">
                                                 <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LightCardBorder}, Dark={StaticResource DarkCardBorder}}" />

@@ -3,6 +3,7 @@ using ErgApp.Server.Api.Security;
 using ErgApp.Server.Application.Accounts;
 using ErgApp.Server.Application.Rankings;
 using ErgApp.Server.Application.Wods;
+using ErgApp.Server.Domain.Results;
 using ErgApp.Server.Domain.Wods;
 
 using Http = Microsoft.AspNetCore.Http.Results;
@@ -61,8 +62,8 @@ internal static class WodEndpoints
             WodStanding standing = outcome.Value!;
             return Http.Ok(new WodRankingResponse(
                 ToResponse(standing.Wod),
-                [.. standing.Rows.Select(ToRow)],
-                standing.Mine is null ? null : ToRow(standing.Mine)));
+                [.. standing.Rows.Select(row => ToRow(row, standing.LikesOf(row.Result.Id)))],
+                standing.Mine is null ? null : ToRow(standing.Mine, standing.LikesOf(standing.Mine.Result.Id))));
         });
 
         return endpoints;
@@ -120,7 +121,7 @@ internal static class WodEndpoints
         wod.Kind == WodKind.Extra ? WodKinds.Extra : WodKinds.Daily,
         wod.Attempts == WodAttempts.First ? WodAttemptRules.First : WodAttemptRules.Best);
 
-    private static WodRankingRowResponse ToRow(WodRankingRow row) => new(
+    private static WodRankingRowResponse ToRow(WodRankingRow row, LikeSummary likes) => new(
         row.Position,
         row.Athlete.UserId,
         row.Athlete.DisplayName,
@@ -134,5 +135,7 @@ internal static class WodEndpoints
         row.Result.CompletedSegments,
         row.Result.PartialWork,
         row.Result.TotalMeters,
-        row.Result.TotalCalories);
+        row.Result.TotalCalories,
+        likes.Count,
+        likes.Mine);
 }

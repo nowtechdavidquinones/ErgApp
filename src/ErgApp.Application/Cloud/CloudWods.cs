@@ -47,7 +47,15 @@ public sealed record CloudRankingRow(
     int CompletedSegments,
     int PartialWork,
     int TotalMeters,
-    int TotalCalories);
+    int TotalCalories)
+{
+    /// <summary>The result itself, to like it.</summary>
+    public Guid ResultId { get; init; }
+
+    public int Likes { get; init; }
+
+    public bool LikedByMe { get; init; }
+}
 
 /// <summary>The ranking, best first, and the caller's own row when they are in it.</summary>
 public sealed record CloudWodStanding(IReadOnlyList<CloudRankingRow> Rows, CloudRankingRow? Mine);

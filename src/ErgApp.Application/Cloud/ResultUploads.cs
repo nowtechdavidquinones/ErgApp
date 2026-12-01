@@ -38,6 +38,9 @@ public interface ICloudResults
     Task UploadAsync(Uri server, string accessToken, CompletedWorkout workout, Guid? boxId, Guid? wodId, Guid? contestId, CancellationToken cancellationToken);
 
     Task UploadPhotoAsync(Uri server, string accessToken, CompletedWorkoutId workoutId, Stream photo, string contentType, CancellationToken cancellationToken);
+
+    /// <summary>Likes someone else's result, or takes the like back.</summary>
+    Task LikeAsync(Uri server, string accessToken, Guid resultId, bool liked, CancellationToken cancellationToken);
 }
 
 /// <summary>The photos of results typed in by hand, stored on the phone by file name.</summary>

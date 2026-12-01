@@ -232,6 +232,33 @@ public sealed class WodApiTests
         Assert.Equal(430_000, Assert.Single(ranking.Rows).TotalTimeMs);
     }
 
+    [Fact]
+    public async Task BoxMates_LikeAResultOnce_NeverTheirOwn_AndTheRankingCountsThem()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        WodResponse wod = await CreateAsync(server, box);
+        UploadResultRequest anas = Result(box.Id, wod.Id, DateTimeOffset.UtcNow.AddMinutes(-30), 420);
+        await Upload(server, box.Athlete, anas);
+        HttpClient coach = Client(server, box.Coach);
+
+        HttpResponseMessage first = await coach.PutAsync(new Uri($"/v1/results/{anas.Id}/like", UriKind.Relative), null);
+        HttpResponseMessage again = await coach.PutAsync(new Uri($"/v1/results/{anas.Id}/like", UriKind.Relative), null);
+        await Client(server, box.Manager).PutAsync(new Uri($"/v1/results/{anas.Id}/like", UriKind.Relative), null);
+        HttpResponseMessage own = await Client(server, box.Athlete).PutAsync(new Uri($"/v1/results/{anas.Id}/like", UriKind.Relative), null);
+        HttpResponseMessage stranger = await Client(server, (await server.BoxWithAdminAsync("Otro box", "otro@box.com")).Admin.AccessToken)
+            .PutAsync(new Uri($"/v1/results/{anas.Id}/like", UriKind.Relative), null);
+        WodRankingResponse seenByCoach = (await coach.GetFromJsonAsync($"/v1/boxes/{box.Id}/wods/{wod.Id}/ranking", ContractsJsonContext.Default.WodRankingResponse))!;
+        await coach.DeleteAsync(new Uri($"/v1/results/{anas.Id}/like", UriKind.Relative));
+        WodRankingResponse seenByAna = await RankingAsync(server, box, wod.Id, "");
+
+        Assert.Equal((HttpStatusCode.NoContent, HttpStatusCode.NoContent), (first.StatusCode, again.StatusCode));
+        Assert.Equal(HttpStatusCode.Forbidden, own.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, stranger.StatusCode);
+        Assert.Equal((2, true), (seenByCoach.Rows[0].Likes, seenByCoach.Rows[0].LikedByMe));
+        Assert.Equal((1, false), (seenByAna.Mine!.Likes, seenByAna.Mine.LikedByMe));
+    }
+
     private static UploadResultRequest Result(Guid boxId, Guid wodId, DateTimeOffset at, int seconds)
     {
         int third = seconds * 1000 / 3;

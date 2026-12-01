@@ -100,6 +100,13 @@ public sealed partial class HttpCloudApi(HttpClient http) : ICloudApi, ICloudRes
         await EnsureSuccessAsync(response, cancellationToken);
     }
 
+    public async Task LikeAsync(Uri server, string accessToken, Guid resultId, bool liked, CancellationToken cancellationToken)
+    {
+        using HttpRequestMessage request = Request(server, liked ? HttpMethod.Put : HttpMethod.Delete, $"v1/results/{resultId}/like", accessToken);
+        using HttpResponseMessage response = await SendAsync(request, cancellationToken);
+        await EnsureSuccessAsync(response, cancellationToken);
+    }
+
     public async Task UploadAsync(Uri server, string accessToken, CompletedWorkout workout, Guid? boxId, Guid? wodId, Guid? contestId, CancellationToken cancellationToken)
     {
         using HttpRequestMessage request = Request(server, HttpMethod.Post, "v1/results", accessToken);
@@ -258,7 +265,12 @@ public sealed partial class HttpCloudApi(HttpClient http) : ICloudApi, ICloudRes
         row.CompletedSegments,
         row.PartialWork,
         row.TotalMeters,
-        row.TotalCalories);
+        row.TotalCalories)
+    {
+        ResultId = row.ResultId,
+        Likes = row.Likes,
+        LikedByMe = row.LikedByMe,
+    };
 
     private static CloudTokens ToTokens(TokensResponse tokens)
         => new(tokens.AccessToken, tokens.AccessTokenExpiresAt, tokens.RefreshToken, tokens.SessionId, tokens.MustChangePassword);

@@ -83,6 +83,12 @@ public sealed class ContestApiTests
         Assert.Equal([("Bea", 440_000), ("Ana", 450_000)], ranking!.Rows.Select(row => (row.DisplayName, row.TotalTimeMs)));
         Assert.Equal(2, ranking.Mine!.Position);
         Assert.Empty(ranking.Waiting);
+        HttpResponseMessage liked = await Client(server, friends.Ana).PutAsync(new Uri($"/v1/results/{ranking.Rows[0].ResultId}/like", UriKind.Relative), null);
+        HttpResponseMessage strangerLikes = await Client(server, friends.Carla).PutAsync(new Uri($"/v1/results/{ranking.Rows[0].ResultId}/like", UriKind.Relative), null);
+        ContestRankingResponse? afterLike = await Client(server, friends.Bea).GetFromJsonAsync($"/v1/contests/{duel.Id}/ranking", ContractsJsonContext.Default.ContestRankingResponse);
+        Assert.Equal(HttpStatusCode.NoContent, liked.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, strangerLikes.StatusCode);
+        Assert.Equal(1, afterLike!.Mine!.Likes);
     }
 
     [Fact]

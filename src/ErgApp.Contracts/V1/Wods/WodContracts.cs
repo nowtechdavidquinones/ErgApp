@@ -80,4 +80,6 @@ public sealed record WodRankingRowResponse(
     int CompletedSegments,
     int PartialWork,
     int TotalMeters,
-    int TotalCalories);
+    int TotalCalories,
+    int Likes = 0,
+    bool LikedByMe = false);

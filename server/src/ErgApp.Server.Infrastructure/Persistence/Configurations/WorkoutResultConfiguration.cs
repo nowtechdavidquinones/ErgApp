@@ -61,3 +61,16 @@ internal sealed class ResultPhotoConfiguration : IEntityTypeConfiguration<Result
         builder.HasOne<WorkoutResult>().WithOne().HasForeignKey<ResultPhoto>(photo => photo.ResultId).OnDelete(DeleteBehavior.Cascade);
     }
 }
+
+/// <summary>Removing a result takes its likes; removing an account takes the likes it gave (one cascade path on SQL Server).</summary>
+internal sealed class ResultLikeConfiguration : IEntityTypeConfiguration<ResultLike>
+{
+    public void Configure(EntityTypeBuilder<ResultLike> builder)
+    {
+        builder.ToTable("ResultLikes");
+        builder.HasKey(like => new { like.ResultId, like.UserId });
+        builder.HasOne<WorkoutResult>().WithMany().HasForeignKey(like => like.ResultId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<UserAccount>().WithMany().HasForeignKey(like => like.UserId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasIndex(like => like.UserId);
+    }
+}

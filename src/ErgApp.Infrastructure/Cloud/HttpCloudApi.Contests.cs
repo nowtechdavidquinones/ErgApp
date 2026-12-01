@@ -50,5 +50,10 @@ public sealed partial class HttpCloudApi : ICloudContests
         row.CompletedSegments,
         row.PartialWork,
         row.TotalMeters,
-        row.TotalCalories);
+        row.TotalCalories)
+    {
+        ResultId = row.ResultId,
+        Likes = row.Likes,
+        LikedByMe = row.LikedByMe,
+    };
 }

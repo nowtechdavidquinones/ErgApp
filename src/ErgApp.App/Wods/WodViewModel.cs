@@ -26,10 +26,12 @@ public sealed partial class WodViewModel : ObservableObject
     private readonly WorkoutLibrary _library;
     private readonly INavigator _navigator;
     private readonly TimeProvider _timeProvider;
+    private readonly ResultLiking _liking;
     private CloudWod? _wod;
 
-    public WodViewModel(WodSelection selection, BoxToday box, WorkoutViewModel session, WorkoutLibrary library, INavigator navigator, TimeProvider timeProvider)
+    public WodViewModel(WodSelection selection, BoxToday box, WorkoutViewModel session, WorkoutLibrary library, INavigator navigator, TimeProvider timeProvider, ResultLiking liking)
     {
+        _liking = liking;
         _selection = selection;
         _box = box;
         _session = session;
@@ -175,7 +177,7 @@ public sealed partial class WodViewModel : ObservableObject
         Ranking.Clear();
         foreach (CloudRankingRow row in standing.Ranking?.Rows ?? [])
         {
-            Ranking.Add(new RankingRowViewModel(row, standing.Ranking!.Mine?.UserId == row.UserId, _wod));
+            Ranking.Add(new RankingRowViewModel(row, standing.Ranking!.Mine?.UserId == row.UserId, _wod, _liking));
         }
 
         RankingStatus = standing.Ranking is null
@@ -202,8 +204,10 @@ public sealed partial class WodViewModel : ObservableObject
 }
 
 /// <summary>One line of a ranking: place, name and the score as the WOD counts it.</summary>
-public sealed class RankingRowViewModel(CloudRankingRow row, bool isMine, CloudWod wod)
+public sealed class RankingRowViewModel(CloudRankingRow row, bool isMine, CloudWod wod, ResultLiking? liking = null)
 {
+    public LikeViewModel Like { get; } = new(row, isMine, liking);
+
     public string Position { get; } = row.Position.ToString(CultureInfo.CurrentCulture);
 
     public string Name { get; } = row.IsManual ? $"{row.DisplayName} ✎" : row.DisplayName;
