@@ -47,7 +47,6 @@
             </Border>
 
             <Label Text="{Binding Status}" Style="{StaticResource Hint}" />
-            <Label Text="{x:Static strings:AppResources.AdminOnlineHint}" Style="{StaticResource Hint}" FontSize="13" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

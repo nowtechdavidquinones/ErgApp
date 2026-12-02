@@ -19,7 +19,6 @@
             <Label Text="{x:Static strings:AppResources.AdminWodWorkout}" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
             <Label Text="{Binding CurrentPlanText}" FontFamily="BarlowSemiBold" />
             <Picker ItemsSource="{Binding PlanNames}" SelectedIndex="{Binding PlanIndex}" Title="{x:Static strings:AppResources.AdminPickPlan}" />
-            <Label Text="{x:Static strings:AppResources.AdminWodPlanHint}" Style="{StaticResource Hint}" FontSize="13" />
 
             <Label Text="{x:Static strings:AppResources.AdminWodDay}" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
             <DatePicker Date="{Binding Day}" />

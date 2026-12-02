@@ -54,7 +54,6 @@
                     </DataTemplate>
                 </BindableLayout.ItemTemplate>
             </VerticalStackLayout>
-            <Label Text="{x:Static strings:AppResources.AdminPlannerHint}" Style="{StaticResource Hint}" FontSize="13" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

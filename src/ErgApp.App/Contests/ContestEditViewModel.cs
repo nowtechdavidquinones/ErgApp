@@ -93,7 +93,7 @@ public sealed partial class ContestEditViewModel : ObservableObject
 
     /// <summary>A global WOD of the platform, not a contest between friends: no code to share.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SavesWithCode), nameof(SavesPlain), nameof(Kicker), nameof(Hint))]
+    [NotifyPropertyChangedFor(nameof(SavesWithCode), nameof(SavesPlain), nameof(Kicker))]
     public partial bool IsGlobal { get; private set; }
 
     /// <summary>A new contest between friends is saved and its code shown; anything else is just saved.</summary>
@@ -102,8 +102,6 @@ public sealed partial class ContestEditViewModel : ObservableObject
     public bool SavesPlain => !SavesWithCode;
 
     public string Kicker => IsGlobal ? AppResources.GlobalEventsKicker : AppResources.ContestsTitle;
-
-    public string Hint => IsGlobal ? AppResources.GlobalWodEditHint : AppResources.ContestEditHint;
 
     [ObservableProperty]
     public partial string Status { get; private set; }
