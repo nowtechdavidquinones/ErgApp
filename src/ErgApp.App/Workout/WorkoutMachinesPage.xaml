@@ -18,21 +18,21 @@
                 <Border Style="{StaticResource Card}" IsVisible="{Binding IsWithoutMachines}">
                     <Label Text="{x:Static strings:AppResources.NoMachinesHint}" FontFamily="BarlowSemiBold" />
                 </Border>
-                <Border Style="{StaticResource Card}" IsVisible="{Binding HasGhostOffer}">
+                <Border Style="{StaticResource Card}" IsVisible="{Binding Extras.HasGhostOffer}">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <VerticalStackLayout Grid.Column="0" Spacing="2">
                             <Label Text="{x:Static strings:AppResources.GhostTitle}" FontFamily="BarlowSemiBold" FontSize="17" />
-                            <Label Text="{Binding GhostOfferText}" Style="{StaticResource Hint}" />
+                            <Label Text="{Binding Extras.GhostOfferText}" Style="{StaticResource Hint}" />
                         </VerticalStackLayout>
-                        <Switch Grid.Column="1" IsToggled="{Binding UsesGhost}" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" IsToggled="{Binding Extras.UsesGhost}" VerticalOptions="Center" />
                     </Grid>
                 </Border>
-                <Label Text="{Binding HeartRateStatus}" Style="{StaticResource Hint}" />
+                <Label Text="{Binding Extras.HeartRateStatus}" Style="{StaticResource Hint}" />
                 <Border Style="{StaticResource Card}" IsVisible="{Binding NeedsMachines}">
                     <VerticalStackLayout Spacing="10">
                         <Label Text="{x:Static strings:AppResources.MachinesStepTwo}" Style="{StaticResource Kicker}" />
                         <Button Text="{x:Static strings:AppResources.SearchPm5}" Command="{Binding ScanCommand}" />
-                        <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Assignments}">
+                        <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Machines.Assignments}">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="workout:MachineAssignmentViewModel">
                                     <Grid ColumnDefinitions="90,*" ColumnSpacing="8">

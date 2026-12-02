@@ -31,15 +31,6 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
             new(() => AppResources.TargetCalories, (int)TargetKind.Calories, ChooseTarget),
             new(() => AppResources.TargetRepetitions, (int)TargetKind.Repetitions, ChooseTarget),
         ];
-        PaceModes =
-        [
-            new(() => AppResources.PaceNone, (int)PaceMode.None, ChoosePaceMode),
-            new(() => AppResources.PaceFixed, (int)PaceMode.Fixed, ChoosePaceMode),
-            new(() => AppResources.PaceFromBest2K, (int)PaceMode.FromBest2K, ChoosePaceMode),
-        ];
-        PaceText = string.Empty;
-        PaceMarginText = ((int)PaceTarget.DefaultMargin.TotalSeconds).ToString(CultureInfo.CurrentCulture);
-        ChoosePaceMode(PaceModes[0]);
         MovementChoices = MovementNames.Choices();
         SelectedMovement = MovementChoices[0];
         OtherName = string.Empty;
@@ -58,35 +49,14 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
 
     public IReadOnlyList<OptionViewModel> Targets { get; }
 
-    /// <summary>No target pace, one written down, or the athlete's own 2000 m pace plus or minus some seconds.</summary>
-    public IReadOnlyList<OptionViewModel> PaceModes { get; }
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsPaceValue), nameof(PacePlaceholder), nameof(PaceUnit))]
-    public partial PaceMode Pace { get; private set; }
-
-    /// <summary>The pace as m:ss or m:ss.t, or the seconds to add to the 2000 m pace (+5, -3).</summary>
-    [ObservableProperty]
-    public partial string PaceText { get; set; }
-
-    /// <summary>How many seconds either side still count as on pace.</summary>
-    [ObservableProperty]
-    public partial string PaceMarginText { get; set; }
-
-    public bool ShowsPaceValue => IsMachineActivity && Pace != PaceMode.None;
-
-    public string PacePlaceholder => Pace == PaceMode.FromBest2K ? AppResources.PaceOffsetPlaceholder : AppResources.PaceFixedPlaceholder;
-
-    /// <summary>Per 500 m, or per 1000 m on the bike, as the monitor shows it.</summary>
-    public string PaceUnit => Pace == PaceMode.FromBest2K
-        ? AppResources.PaceOffsetUnit
-        : Localized.Format(AppResources.PacePerDistance, (Activity == ActivityKind.Bike ? MachineType.BikeErg : MachineType.RowErg).PaceReferenceDistance().Meters);
+    /// <summary>The target pace, for a machine segment.</summary>
+    public PaceFormViewModel PaceForm { get; } = new();
 
     /// <summary>The catalogue (snatch, toes-to-bar, wall ball…), so a box's WOD reads the same in any language.</summary>
     public IReadOnlyList<MovementChoice> MovementChoices { get; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsOtherActivity), nameof(IsMachineActivity), nameof(ShowsLoad), nameof(ShowsPaceValue), nameof(PaceUnit))]
+    [NotifyPropertyChangedFor(nameof(IsOtherActivity), nameof(IsMachineActivity), nameof(ShowsLoad))]
     public partial ActivityKind Activity { get; private set; }
 
     [ObservableProperty]
@@ -201,15 +171,7 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
         RateCapText = segment.StrokeRateCap?.ToString(CultureInfo.CurrentCulture) ?? string.Empty;
         SplitText = segment.Split is SegmentTarget split ? Amount(split) : string.Empty;
         NotesText = segment.Notes ?? string.Empty;
-        PaceTarget? pace = segment.PaceTarget;
-        ChoosePaceMode(PaceModes[pace is null ? (int)PaceMode.None : pace.Kind == PaceTargetKind.Fixed ? (int)PaceMode.Fixed : (int)PaceMode.FromBest2K]);
-        PaceText = pace switch
-        {
-            { Kind: PaceTargetKind.Fixed } => WorkoutFormat.PaceText(pace.Value),
-            { Kind: PaceTargetKind.FromBest2K } => WorkoutFormat.Seconds(pace.Value),
-            _ => string.Empty,
-        };
-        PaceMarginText = ((int)(pace?.Margin ?? PaceTarget.DefaultMargin).TotalSeconds).ToString(CultureInfo.CurrentCulture);
+        PaceForm.Load(segment.PaceTarget);
     }
 
     public bool TryBuild([NotNullWhen(true)] out WorkoutSegment? segment, [NotNullWhen(false)] out string? problem)
@@ -232,7 +194,7 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
             || !TryReadRateCap(activity, targetRate, out int? rateCap, out problem)
             || !TryReadSplit(activity, target, out SegmentTarget? split, out problem)
             || !TryReadLoad(out double? load, out problem)
-            || !TryReadPace(activity, out PaceTarget? pace, out problem))
+            || !PaceForm.TryRead(activity, out PaceTarget? pace, out problem))
         {
             return false;
         }
@@ -301,56 +263,6 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
 
         rateCap = cap;
         return true;
-    }
-
-    private bool TryReadPace(SegmentActivity activity, out PaceTarget? pace, [NotNullWhen(false)] out string? problem)
-    {
-        pace = null;
-        problem = null;
-        if (activity is not ErgActivity || Pace == PaceMode.None)
-        {
-            return true;
-        }
-
-        if (!int.TryParse(PaceMarginText.Trim(), NumberStyles.Integer, CultureInfo.CurrentCulture, out int marginSeconds)
-            || marginSeconds < PaceTarget.SmallestMargin.TotalSeconds || marginSeconds > PaceTarget.LargestMargin.TotalSeconds)
-        {
-            problem = Localized.Format(AppResources.ProblemPaceMargin, (int)PaceTarget.SmallestMargin.TotalSeconds, (int)PaceTarget.LargestMargin.TotalSeconds);
-            return false;
-        }
-
-        TimeSpan margin = TimeSpan.FromSeconds(marginSeconds);
-        string text = PaceText.Trim();
-        if (Pace == PaceMode.Fixed)
-        {
-            if (!WorkoutFormat.TryReadPace(text, out TimeSpan written) || written < PaceTarget.FastestPace || written > PaceTarget.SlowestPace)
-            {
-                problem = AppResources.ProblemPaceFixed;
-                return false;
-            }
-
-            pace = PaceTarget.Fixed(written, margin);
-            return true;
-        }
-
-        if (!int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int offset) || Math.Abs(offset) > PaceTarget.LargestOffset.TotalSeconds)
-        {
-            problem = Localized.Format(AppResources.ProblemPaceOffset, (int)PaceTarget.LargestOffset.TotalSeconds);
-            return false;
-        }
-
-        pace = PaceTarget.FromBest2K(TimeSpan.FromSeconds(offset), margin);
-        return true;
-    }
-
-    private void ChoosePaceMode(OptionViewModel option)
-    {
-        foreach (OptionViewModel candidate in PaceModes)
-        {
-            candidate.IsSelected = ReferenceEquals(candidate, option);
-        }
-
-        Pace = (PaceMode)option.Value;
     }
 
     private bool TryReadLoad(out double? load, [NotNullWhen(false)] out string? problem)
@@ -431,6 +343,7 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
     {
         Select(Activities, option);
         Activity = (ActivityKind)option.Value;
+        PaceForm.Activity = Activity;
         bool isMachine = Activity is ActivityKind.Row or ActivityKind.Ski or ActivityKind.Bike;
         Targets[(int)TargetKind.Calories].IsAvailable = isMachine;
         Targets[(int)TargetKind.Repetitions].IsAvailable = !isMachine;

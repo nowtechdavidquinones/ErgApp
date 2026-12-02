@@ -64,34 +64,34 @@
                     <Border IsVisible="{Binding Live.IsOverRateCap}" BackgroundColor="{StaticResource WaitAmber}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,12">
                         <Label Text="{Binding Live.RateCapText}" TextColor="{StaticResource Thre3Black}" FontFamily="BarlowBold" FontSize="22" HorizontalTextAlignment="Center" />
                     </Border>
-                    <Border IsVisible="{Binding Live.HasPaceTarget}" BackgroundColor="{StaticResource ReadyGreen}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,10">
+                    <Border IsVisible="{Binding Live.Guides.HasPaceTarget}" BackgroundColor="{StaticResource ReadyGreen}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,10">
                         <Border.Triggers>
-                            <DataTrigger TargetType="Border" Binding="{Binding Live.IsSlow}" Value="True">
+                            <DataTrigger TargetType="Border" Binding="{Binding Live.Guides.IsSlow}" Value="True">
                                 <Setter Property="BackgroundColor" Value="{StaticResource WaitAmber}" />
                             </DataTrigger>
-                            <DataTrigger TargetType="Border" Binding="{Binding Live.IsFast}" Value="True">
+                            <DataTrigger TargetType="Border" Binding="{Binding Live.Guides.IsFast}" Value="True">
                                 <Setter Property="BackgroundColor" Value="{StaticResource RestBlue}" />
                             </DataTrigger>
                         </Border.Triggers>
-                        <Label Text="{Binding Live.PaceTargetText}" TextColor="{StaticResource White}" FontFamily="BarlowBold" FontSize="22" HorizontalTextAlignment="Center">
+                        <Label Text="{Binding Live.Guides.PaceTargetText}" TextColor="{StaticResource White}" FontFamily="BarlowBold" FontSize="22" HorizontalTextAlignment="Center">
                             <Label.Triggers>
-                                <DataTrigger TargetType="Label" Binding="{Binding Live.IsSlow}" Value="True">
+                                <DataTrigger TargetType="Label" Binding="{Binding Live.Guides.IsSlow}" Value="True">
                                     <Setter Property="TextColor" Value="{StaticResource Thre3Black}" />
                                 </DataTrigger>
                             </Label.Triggers>
                         </Label>
                     </Border>
-                    <Label Text="{Binding Live.PaceHint}" Style="{StaticResource Hint}" IsVisible="{Binding Live.HasPaceHint}" />
-                    <Border IsVisible="{Binding Live.HasGhost}" BackgroundColor="{StaticResource RestBlue}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,10">
+                    <Label Text="{Binding Live.Guides.PaceHint}" Style="{StaticResource Hint}" IsVisible="{Binding Live.Guides.HasPaceHint}" />
+                    <Border IsVisible="{Binding Live.Guides.HasGhost}" BackgroundColor="{StaticResource RestBlue}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,10">
                         <Border.Triggers>
-                            <DataTrigger TargetType="Border" Binding="{Binding Live.IsAheadOfGhost}" Value="True">
+                            <DataTrigger TargetType="Border" Binding="{Binding Live.Guides.IsAheadOfGhost}" Value="True">
                                 <Setter Property="BackgroundColor" Value="{StaticResource ReadyGreen}" />
                             </DataTrigger>
-                            <DataTrigger TargetType="Border" Binding="{Binding Live.IsBehindGhost}" Value="True">
+                            <DataTrigger TargetType="Border" Binding="{Binding Live.Guides.IsBehindGhost}" Value="True">
                                 <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
                             </DataTrigger>
                         </Border.Triggers>
-                        <Label Text="{Binding Live.GhostText}" TextColor="{StaticResource White}" FontFamily="BarlowBold" FontSize="22" HorizontalTextAlignment="Center" />
+                        <Label Text="{Binding Live.Guides.GhostText}" TextColor="{StaticResource White}" FontFamily="BarlowBold" FontSize="22" HorizontalTextAlignment="Center" />
                     </Border>
                     <Border IsVisible="{Binding Live.IsResting}" BackgroundColor="{StaticResource RestBlue}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,18">
                         <Label Text="{Binding Live.RestText}" TextColor="{StaticResource White}" FontFamily="BarlowBold" FontSize="34" HorizontalTextAlignment="Center" />
@@ -150,7 +150,7 @@
                             </Border>
                             <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource Card}" Padding="14,12">
                                 <Border.Triggers>
-                                    <DataTrigger TargetType="Border" Binding="{Binding Live.IsRateOff}" Value="True">
+                                    <DataTrigger TargetType="Border" Binding="{Binding Live.Guides.IsRateOff}" Value="True">
                                         <Setter Property="BackgroundColor" Value="{StaticResource WaitAmber}" />
                                     </DataTrigger>
                                 </Border.Triggers>
@@ -163,7 +163,7 @@
                                 <VerticalStackLayout Spacing="2">
                                     <Label Text="{x:Static strings:AppResources.HeartRateBpm}" Style="{StaticResource SectionTitle}" FontSize="12" />
                                     <Label Text="{Binding Live.HeartRate}" Style="{StaticResource Figure}" FontSize="30" />
-                                    <Label Text="{Binding Live.HeartRateZoneText}" Style="{StaticResource Hint}" FontFamily="BarlowSemiBold" />
+                                    <Label Text="{Binding Live.Guides.HeartRateZoneText}" Style="{StaticResource Hint}" FontFamily="BarlowSemiBold" />
                                 </VerticalStackLayout>
                             </Border>
                             <Border Grid.Row="3" Grid.Column="1" Style="{StaticResource Card}" Padding="14,12">
@@ -208,7 +208,7 @@
                                     <Label Grid.Column="3" Text="{x:Static strings:AppResources.Time}" Style="{StaticResource Hint}" FontSize="12" HorizontalTextAlignment="End" />
                                     <Label Grid.Column="4" Text="{x:Static strings:AppResources.LivePaceColumn}" Style="{StaticResource Hint}" FontSize="12" HorizontalTextAlignment="End" />
                                 </Grid>
-                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Live.Rows}">
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Live.Table.Rows}">
                                     <BindableLayout.ItemTemplate>
                                         <DataTemplate x:DataType="workout:LiveRowViewModel">
                                             <Grid ColumnDefinitions="30,*,Auto,72,64" ColumnSpacing="6" Padding="12,12" MinimumHeightRequest="48">
