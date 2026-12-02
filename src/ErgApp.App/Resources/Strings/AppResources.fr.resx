@@ -855,4 +855,9 @@
   <data name="CsvFlags" xml:space="preserve"><value>Notes</value></data>
   <data name="CsvPartial" xml:space="preserve"><value>Coupé par le temps</value></data>
   <data name="CsvAthlete" xml:space="preserve"><value>Athlète</value></data>
+  <data name="RankingAllAges" xml:space="preserve"><value>Tous âges</value></data>
+  <data name="AdminAgeGroups" xml:space="preserve"><value>Tranches d'âge (âges où chacune commence)</value></data>
+  <data name="AdminAgeGroupsHint" xml:space="preserve"><value>Celles de Concept2 : 19, 30, 40, 50, 60, 70. Jusqu'à 10 âges, de 10 à 99, dans l'ordre.</value></data>
+  <data name="AdminInvalidAgeGroups" xml:space="preserve"><value>Les tranches d'âge doivent être jusqu'à 10 âges, de 10 à 99, chacun plus grand que le précédent.</value></data>
+  <data name="SuspicionTrace" xml:space="preserve"><value>Ce que le moniteur a dit seconde par seconde ne correspond pas aux totaux</value></data>
 </root>

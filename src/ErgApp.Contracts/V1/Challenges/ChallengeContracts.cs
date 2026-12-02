@@ -15,7 +15,8 @@ public sealed record ChallengeResponse(Guid Id, Guid BoxId, string Name, string?
 /// no position until the caller has added something. <see cref="DaysLeft"/> counts today. While <see cref="Hidden"/>
 /// the athlete sees only their own row, with position 0, and no position in <see cref="Mine"/>.
 /// </summary>
-public sealed record ChallengeRankingResponse(ChallengeResponse Challenge, IReadOnlyList<ChallengeRankingRowResponse> Rows, ChallengeMineResponse Mine, int DaysLeft, bool Hidden = false);
+/// <param name="AgeGroups">The box's age groups' codes, youngest first, for the filter.</param>
+public sealed record ChallengeRankingResponse(ChallengeResponse Challenge, IReadOnlyList<ChallengeRankingRowResponse> Rows, ChallengeMineResponse Mine, int DaysLeft, bool Hidden = false, IReadOnlyList<string>? AgeGroups = null);
 
 public sealed record ChallengeRankingRowResponse(int Position, Guid UserId, string DisplayName, string? Sex, string? AgeGroup, string? WeightClass, long Total, int Workouts);
 

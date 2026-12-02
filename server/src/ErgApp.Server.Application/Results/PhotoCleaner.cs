@@ -4,8 +4,10 @@ namespace ErgApp.Server.Application.Results;
 
 /// <summary>
 /// Accepts only JPEG and PNG, recognised by their bytes and not by what the client says, and removes what the camera
-/// adds besides the picture (EXIF with the place and the phone, XMP, comments, text chunks). The app sends the photo
-/// already the right way up, since the orientation goes with the EXIF.
+/// adds besides the picture (EXIF with the place and the phone, XMP, comments, text chunks). Nothing after the end of
+/// the picture is kept (a file hidden behind an image goes), and a picture of absurd size is refused, so no viewer is
+/// asked to open a «decompression bomb». The app sends the photo already the right way up, since the orientation goes
+/// with the EXIF. Photos are never run or interpreted: they are stored and served as images to whom may see them.
 /// </summary>
 public static class PhotoCleaner
 {
@@ -13,6 +15,9 @@ public static class PhotoCleaner
     public const string Png = "image/png";
 
     private static readonly byte[] s_pngSignature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+
+    /// <summary>The widest or tallest picture accepted, in pixels: far more than a photo of a monitor needs.</summary>
+    public const int LargestSide = 8000;
 
     private static readonly HashSet<string> s_pngKeep = ["IHDR", "PLTE", "IDAT", "IEND", "tRNS", "gAMA", "cHRM", "sRGB", "sBIT", "pHYs"];
 
@@ -39,6 +44,7 @@ public static class PhotoCleaner
         using MemoryStream output = new(photo.Length);
         output.Write(photo[..2]);
         int position = 2;
+        bool sawFrame = false;
         while (position + 4 <= photo.Length)
         {
             if (photo[position] != 0xFF)
@@ -59,12 +65,27 @@ public static class PhotoCleaner
                 return null;
             }
 
-            // Start of scan: from here on it is the picture itself, copied as it is.
+            // Start of frame: the picture's size, which must be a sensible one.
+            if (marker is >= 0xC0 and <= 0xCF and not 0xC4 and not 0xC8 and not 0xCC
+                && (length < 8 || !Sensible(BinaryPrimitives.ReadUInt16BigEndian(photo.Slice(position + 7, 2)), BinaryPrimitives.ReadUInt16BigEndian(photo.Slice(position + 5, 2)))))
+            {
+                return null;
+            }
+
+            // Start of scan: from here on it is the picture itself, copied as it is up to its end marker and no further.
             if (marker == 0xDA)
             {
-                output.Write(photo[position..]);
+                int end = EndOfImage(photo, position + 2 + length);
+                if (end < 0 || !sawFrame)
+                {
+                    return null;
+                }
+
+                output.Write(photo[position..end]);
                 return output.ToArray();
             }
+
+            sawFrame |= marker is >= 0xC0 and <= 0xCF and not 0xC4 and not 0xC8 and not 0xCC;
 
             bool metadata = marker is >= 0xE1 and <= 0xEF and not 0xEE || marker == 0xFE;
             if (!metadata)
@@ -98,6 +119,11 @@ public static class PhotoCleaner
                 return null;
             }
 
+            if (first && (length < 8 || !Sensible(BinaryPrimitives.ReadInt32BigEndian(photo.Slice(position + 8, 4)), BinaryPrimitives.ReadInt32BigEndian(photo.Slice(position + 12, 4)))))
+            {
+                return null;
+            }
+
             first = false;
             if (s_pngKeep.Contains(type))
             {
@@ -112,5 +138,24 @@ public static class PhotoCleaner
         }
 
         return null;
+    }
+
+    private static bool Sensible(int width, int height) => width is > 0 and <= LargestSide && height is > 0 and <= LargestSide;
+
+    /// <summary>
+    /// Where the picture ends: just past the first end-of-image marker in the compressed data (a 0xFF there is always
+    /// followed by 0x00 or a marker, so the first FF D9 is the end); -1 when it never ends.
+    /// </summary>
+    private static int EndOfImage(ReadOnlySpan<byte> photo, int from)
+    {
+        for (int index = from; index + 1 < photo.Length; index++)
+        {
+            if (photo[index] == 0xFF && photo[index + 1] == 0xD9)
+            {
+                return index + 2;
+            }
+        }
+
+        return -1;
     }
 }

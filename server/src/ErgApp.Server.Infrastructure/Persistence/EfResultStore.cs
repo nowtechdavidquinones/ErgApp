@@ -95,6 +95,8 @@ internal sealed class EfResultStore(ErgAppDbContext database) : IResultStore
 
     public void Add(ResultPhoto photo) => database.Add(photo);
 
+    public void Remove(ResultPhoto photo) => database.Remove(photo);
+
     public Task SaveChangesAsync(CancellationToken cancellationToken) => database.SaveChangesAsync(cancellationToken);
 
     public Task<ResultLike?> FindLikeAsync(Guid resultId, Guid userId, CancellationToken cancellationToken)

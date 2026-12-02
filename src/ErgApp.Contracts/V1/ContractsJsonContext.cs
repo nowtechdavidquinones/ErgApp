@@ -31,6 +31,7 @@ namespace ErgApp.Contracts.V1;
 [JsonSerializable(typeof(ChangePermissionsRequest))]
 [JsonSerializable(typeof(ChangeTimeZoneRequest))]
 [JsonSerializable(typeof(RankingDefaultRequest))]
+[JsonSerializable(typeof(AgeGroupsRequest))]
 [JsonSerializable(typeof(TemporaryPasswordResponse))]
 [JsonSerializable(typeof(ForgotPasswordRequest))]
 [JsonSerializable(typeof(DeleteAccountRequest))]

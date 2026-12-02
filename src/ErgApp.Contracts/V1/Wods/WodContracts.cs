@@ -81,7 +81,8 @@ public static class WodAttemptRules
 /// first. Equal scores share a position. <see cref="Mine"/> is the caller's row when they are in it. While
 /// <see cref="Hidden"/> the caller sees only their own row, with position 0.
 /// </summary>
-public sealed record WodRankingResponse(WodResponse Wod, IReadOnlyList<WodRankingRowResponse> Rows, WodRankingRowResponse? Mine, bool Hidden = false);
+/// <param name="AgeGroups">The box's age groups' codes, youngest first, for the filter.</param>
+public sealed record WodRankingResponse(WodResponse Wod, IReadOnlyList<WodRankingRowResponse> Rows, WodRankingRowResponse? Mine, bool Hidden = false, IReadOnlyList<string>? AgeGroups = null);
 
 public sealed record WodRankingRowResponse(
     int Position,

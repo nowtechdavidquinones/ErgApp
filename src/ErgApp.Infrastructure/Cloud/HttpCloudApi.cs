@@ -58,7 +58,7 @@ public sealed partial class HttpCloudApi(HttpClient http, DeviceSigner? signer =
         string path = $"v1/boxes/{boxId}/wods/{wodId}/ranking" + (query.Count == 0 ? string.Empty : "?" + string.Join('&', query));
         return SendAsync<object, WodRankingResponse, CloudWodStanding>(
             server, HttpMethod.Get, path, accessToken, null, null, ContractsJsonContext.Default.WodRankingResponse,
-            ranking => new CloudWodStanding([.. ranking.Rows.Select(ToRow)], ranking.Mine is null ? null : ToRow(ranking.Mine), ranking.Hidden), cancellationToken);
+            ranking => new CloudWodStanding([.. ranking.Rows.Select(ToRow)], ranking.Mine is null ? null : ToRow(ranking.Mine), ranking.Hidden, ranking.AgeGroups), cancellationToken);
     }
 
     public async Task<IReadOnlyList<CloudChallenge>> ListAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken)
@@ -84,7 +84,8 @@ public sealed partial class HttpCloudApi(HttpClient http, DeviceSigner? signer =
                 ranking.Mine.ByMachine.Where(item => MachineOf(item.Machine) is not null).ToDictionary(item => MachineOf(item.Machine)!.Value, item => item.Total),
                 ranking.Mine.Workouts,
                 ranking.DaysLeft,
-                ranking.Hidden),
+                ranking.Hidden,
+                ranking.AgeGroups),
             cancellationToken);
     }
 

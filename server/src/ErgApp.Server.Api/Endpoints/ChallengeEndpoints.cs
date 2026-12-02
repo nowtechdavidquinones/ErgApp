@@ -45,7 +45,7 @@ internal static class ChallengeEndpoints
 
         challenges.MapGet("/{challengeId:guid}/ranking", async (Guid boxId, Guid challengeId, string? sex, string? age, string? weight, HttpContext context, ChallengeRanking ranking, CancellationToken cancellationToken) =>
         {
-            RankingFilter filter = new(AthleteMapping.ToSex(sex), AthleteMapping.ToAgeGroup(age), AthleteMapping.ToWeightClass(weight));
+            RankingFilter filter = new(AthleteMapping.ToSex(sex), AthleteMapping.ToAgeBand(age), AthleteMapping.ToWeightClass(weight));
             Outcome<ChallengeStanding> outcome = await ranking.ExecuteAsync(context.Caller(), boxId, challengeId, filter, cancellationToken);
             if (!outcome.Succeeded)
             {
@@ -60,7 +60,7 @@ internal static class ChallengeEndpoints
                     row.Athlete.UserId,
                     row.Athlete.DisplayName,
                     AthleteMapping.From(row.Athlete.Sex),
-                    AthleteMapping.From(row.Athlete.AgeGroup),
+                    row.Athlete.AgeBand,
                     AthleteMapping.From(row.Athlete.WeightClass),
                     row.Progress.Total,
                     row.Progress.Workouts))],
@@ -70,7 +70,8 @@ internal static class ChallengeEndpoints
                     [.. standing.Mine.Progress.ByMachine.OrderBy(entry => entry.Key).Select(entry => new MachineTotalResponse(ResultMapping.From(entry.Key)!, entry.Value))],
                     standing.Mine.Progress.Workouts),
                 standing.DaysLeft,
-                standing.Hidden));
+                standing.Hidden,
+                standing.AgeBands.Codes));
         });
 
         return endpoints;

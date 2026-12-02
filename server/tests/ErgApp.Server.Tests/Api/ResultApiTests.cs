@@ -122,6 +122,26 @@ public sealed class ResultApiTests
     }
 
     [Fact]
+    public async Task OnceTheCoachDecides_ThePhotoLeavesTheServer_AndNoNewOneIsTaken()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        UploadResultRequest result = ThreeMachines(Guid.NewGuid(), box.Id) with { Origin = ResultOrigins.Manual };
+        await Upload(server, box.Athlete, result);
+        (await Photo(server, box.Athlete, result.Id, JpegWithExif(), "image/jpeg")).EnsureSuccessStatusCode();
+
+        HttpResponseMessage approved = await Review(server, box.Coach, box.Id, result.Id);
+        HttpResponseMessage photoAfter = await Client(server, box.Coach).GetAsync(new Uri($"/v1/results/{result.Id}/photo", UriKind.Relative));
+        HttpResponseMessage another = await Photo(server, box.Athlete, result.Id, JpegWithExif(), "image/jpeg");
+        ResultResponse detail = (await Client(server, box.Athlete).GetFromJsonAsync($"/v1/results/{result.Id}", ContractsJsonContext.Default.ResultResponse))!;
+
+        Assert.Equal(HttpStatusCode.NoContent, approved.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, photoAfter.StatusCode);
+        Assert.Equal(ErrorCodes.NotPending, await ApiClient.CodeOfAsync(another));
+        Assert.False(detail.Summary.HasPhoto);
+    }
+
+    [Fact]
     public async Task ThePhoto_LosesItsMetadata_AndOnlyItsOwnerAndTheCoachesSeeIt()
     {
         using ServerFactory server = new();
@@ -169,6 +189,7 @@ public sealed class ResultApiTests
         List<byte> jpeg = [0xFF, 0xD8];
         jpeg.AddRange([0xFF, 0xE0, 0x00, 0x10, .. "JFIF"u8.ToArray(), 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00]);
         jpeg.AddRange([0xFF, 0xE1, 0x00, 0x10, .. "Exif"u8.ToArray(), 0x00, 0x00, .. "GPS-DATA"u8.ToArray()]);
+        jpeg.AddRange([0xFF, 0xC0, 0x00, 0x0B, 0x08, 0x02, 0xD0, 0x05, 0x00, 0x01, 0x01, 0x11, 0x00]);
         jpeg.AddRange([0xFF, 0xDA, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3F, 0x00, 0x12, 0x34, 0x56, 0xFF, 0xD9]);
         return [.. jpeg];
     }

@@ -177,6 +177,13 @@ public sealed class BoxResults(IResultStore results, IAccountStore accounts, Box
 
         accounts.Add(AuditEntry.Record(now, approve ? "result_approved" : "result_rejected", caller.UserId, boxId, caller.Client.IpAddress, caller.Client.Device, $"result {resultId}"));
         notices.Reviewed(result, caller.UserId, approve);
+
+        // The photo was only there for this decision: once made, it leaves the server (the athlete keeps theirs).
+        if (await results.FindPhotoAsync(resultId, cancellationToken) is ResultPhoto photo)
+        {
+            results.Remove(photo);
+            result.PhotoRemoved();
+        }
         if (approve)
         {
             await notices.CountedForWodAsync(result, cancellationToken);

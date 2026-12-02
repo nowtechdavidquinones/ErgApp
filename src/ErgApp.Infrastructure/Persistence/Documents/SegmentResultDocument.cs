@@ -14,7 +14,8 @@ internal sealed record SegmentResultDocument(
     int? MaximumHeartRate = null,
     int? DragFactor = null,
     IReadOnlyList<SplitDocument>? Splits = null,
-    int? Repetitions = null);
+    int? Repetitions = null,
+    string? Trace = null);
 
 /// <summary>A split as stored; older workouts have none.</summary>
 internal sealed record SplitDocument(

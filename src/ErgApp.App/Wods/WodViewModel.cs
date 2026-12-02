@@ -60,7 +60,11 @@ public sealed partial class WodViewModel : ObservableObject
             new(() => AppResources.RankingScaled, 2, ChooseDivision),
         ];
         Divisions[0].IsSelected = true;
+        Ages = new AgeFilter(() => _ = LoadStandingAsync(CancellationToken.None));
     }
+
+    /// <summary>All ages or one of the box's age groups.</summary>
+    public AgeFilter Ages { get; }
 
     [ObservableProperty]
     public partial string Title { get; private set; }
@@ -188,10 +192,12 @@ public sealed partial class WodViewModel : ObservableObject
         int division = Divisions.First(option => option.IsSelected).Value;
         CloudRankingFilter filter = new(
             sex switch { 1 => "female", 2 => "male", _ => null },
+            AgeGroup: Ages.Selected,
             Origin: origin switch { 1 => "monitor", 2 => "manual", _ => null },
             Division: division switch { 1 => "rx", 2 => "scaled", _ => null });
         RankingStatus = AppResources.RankingLoading;
         WodStanding standing = await _box.StandingAsync(_wod, filter, cancellationToken);
+        Ages.Use(standing.Ranking?.AgeGroups);
         Ranking.Clear();
         foreach (CloudRankingRow row in standing.Ranking?.Rows ?? [])
         {

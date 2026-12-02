@@ -7,6 +7,8 @@ namespace ErgApp.Server.Domain.Results;
 /// </summary>
 public static class ResultIntegrity
 {
+    /// <summary>Too short to judge: under a minute or a few moments, the trace is only kept.</summary>
+    private const int FewestSamplesToJudge = 20;
     public const string WattsPace = "watts_pace";
     public const string RecordPace = "record_pace";
     public const string Strokes = "strokes";
@@ -15,6 +17,9 @@ public static class ResultIntegrity
     public const string HeartRate = "heart_rate";
     public const string NotSigned = "unsigned";
     public const string BadSignature = "bad_signature";
+
+    /// <summary>What the monitor said second by second does not add up to the segment's totals, or cannot be read.</summary>
+    public const string Trace = "trace";
 
     /// <summary>The suspicions as they are kept: short codes, comma-separated, in order.</summary>
     public const int MaximumLength = 200;
@@ -87,5 +92,43 @@ public static class ResultIntegrity
         {
             yield return HeartRate;
         }
+
+        if (segment.Trace is SegmentTrace trace && !TraceAddsUp(segment, trace))
+        {
+            yield return Trace;
+        }
+    }
+
+    /// <summary>
+    /// The trace, added up again, tells the same as the segment: no moment after it ended, the meters it reached when
+    /// it starts from zero (the monitor counts a whole program on and on otherwise), and the same average power within
+    /// a wide margin (pauses leave zeros, so they are left out). Generous on purpose: only a made-up segment is far off.
+    /// </summary>
+    private static bool TraceAddsUp(SegmentInput segment, SegmentTrace trace)
+    {
+        if (trace.Samples is not { } samples)
+        {
+            return false;
+        }
+
+        if (samples.Count < FewestSamplesToJudge || segment.Elapsed < TimeSpan.FromMinutes(1))
+        {
+            return true;
+        }
+
+        if (samples[^1].Tenths > (segment.Elapsed.TotalSeconds + 5) * 10)
+        {
+            return false;
+        }
+
+        bool fromZero = samples[0].Meters <= 50 && samples.Zip(samples.Skip(1)).All(pair => pair.Second.Meters >= pair.First.Meters);
+        if (fromZero && segment.Meters > 0 && Math.Abs(samples[^1].Meters - segment.Meters) > Math.Max(30, segment.Meters * 0.05))
+        {
+            return false;
+        }
+
+        List<int> working = [.. samples.Where(sample => sample.Watts > 0).Select(sample => sample.Watts)];
+        return segment.AverageWatts <= 0 || working.Count < FewestSamplesToJudge
+            || Math.Abs(working.Average() - segment.AverageWatts) <= segment.AverageWatts * 0.3;
     }
 }

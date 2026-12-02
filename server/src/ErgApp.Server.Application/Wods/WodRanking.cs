@@ -3,6 +3,7 @@ using ErgApp.Server.Application.Accounts;
 using ErgApp.Server.Application.Boxes;
 using ErgApp.Server.Application.Rankings;
 using ErgApp.Server.Domain.Accounts;
+using ErgApp.Server.Domain.Athletes;
 using ErgApp.Server.Domain.Results;
 using ErgApp.Server.Domain.Wods;
 
@@ -39,7 +40,8 @@ public sealed class WodRanking(IWodStore wods, IResultStore resultStore, BoxAcce
             return Outcome.Fail<WodStanding>(AccountError.NotFound);
         }
 
-        IReadOnlyDictionary<Guid, Athlete> people = await athletes.OfBoxAsync(boxId, wod.Day.Year, cancellationToken);
+        Box box = member.Value!.Box;
+        IReadOnlyDictionary<Guid, Athlete> people = await athletes.OfBoxAsync(box, wod.Day.Year, cancellationToken);
         List<(Athlete Athlete, WorkoutResult Best)> best = [.. (await wods.ResultsOfAsync(wodId, cancellationToken))
             .Where(result => result.BoxId == boxId && result.CountsInBox && people.ContainsKey(result.UserId))
             .GroupBy(result => result.UserId)
@@ -60,7 +62,7 @@ public sealed class WodRanking(IWodStore wods, IResultStore resultStore, BoxAcce
         }
 
         IReadOnlyDictionary<Guid, LikeSummary> likes = await resultStore.LikesOfAsync([.. rows.Select(row => row.Result.Id)], caller.UserId, cancellationToken);
-        return Outcome.Success(new WodStanding(wod, rows, mine, likes, hidden));
+        return Outcome.Success(new WodStanding(wod, rows, mine, likes, hidden, box.AgeBands));
     }
 
     /// <summary>The athlete's result that counts in the whole ranking, if any (it may be hidden).</summary>
@@ -92,7 +94,8 @@ public sealed record WodRankingRow(int Position, Athlete Athlete, WorkoutResult 
 /// The ranking, the caller's own row when they are in it, and the likes of the results in it. While
 /// <see cref="Hidden"/> the rows are only the caller's own.
 /// </summary>
-public sealed record WodStanding(Wod Wod, IReadOnlyList<WodRankingRow> Rows, WodRankingRow? Mine, IReadOnlyDictionary<Guid, LikeSummary> Likes, bool Hidden = false)
+/// <param name="AgeBands">The box's age groups, for the ranking's filter.</param>
+public sealed record WodStanding(Wod Wod, IReadOnlyList<WodRankingRow> Rows, WodRankingRow? Mine, IReadOnlyDictionary<Guid, LikeSummary> Likes, bool Hidden, AgeBands AgeBands)
 {
     public LikeSummary LikesOf(Guid resultId) => Likes.GetValueOrDefault(resultId) ?? LikeSummary.None;
 }

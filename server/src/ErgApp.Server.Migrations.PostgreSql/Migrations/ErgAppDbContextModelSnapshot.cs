@@ -27,6 +27,10 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("AgeLimits")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -659,6 +663,24 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                     b.ToTable("ResultSegments", (string)null);
                 });
 
+            modelBuilder.Entity("ErgApp.Server.Domain.Results.ResultTrace", b =>
+                {
+                    b.Property<Guid>("ResultId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Data")
+                        .IsRequired()
+                        .HasMaxLength(120000)
+                        .HasColumnType("character varying(120000)");
+
+                    b.HasKey("ResultId", "Position");
+
+                    b.ToTable("ResultTraces", (string)null);
+                });
+
             modelBuilder.Entity("ErgApp.Server.Domain.Results.WorkoutResult", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1018,6 +1040,15 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ErgApp.Server.Domain.Results.ResultTrace", b =>
+                {
+                    b.HasOne("ErgApp.Server.Domain.Results.WorkoutResult", null)
+                        .WithMany("Traces")
+                        .HasForeignKey("ResultId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ErgApp.Server.Domain.Results.WorkoutResult", b =>
                 {
                     b.HasOne("ErgApp.Server.Domain.Accounts.Box", null)
@@ -1070,6 +1101,8 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
             modelBuilder.Entity("ErgApp.Server.Domain.Results.WorkoutResult", b =>
                 {
                     b.Navigation("Segments");
+
+                    b.Navigation("Traces");
                 });
 
             modelBuilder.Entity("ErgApp.Server.Domain.Wods.Wod", b =>

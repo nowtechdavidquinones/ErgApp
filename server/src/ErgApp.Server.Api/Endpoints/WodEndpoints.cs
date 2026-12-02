@@ -57,7 +57,7 @@ internal static class WodEndpoints
                 return Problems.For(AccountError.InvalidFilter);
             }
 
-            RankingFilter filter = new(AthleteMapping.ToSex(sex), AthleteMapping.ToAgeGroup(age), AthleteMapping.ToWeightClass(weight), ResultMapping.ToOrigin(origin), scaled);
+            RankingFilter filter = new(AthleteMapping.ToSex(sex), AthleteMapping.ToAgeBand(age), AthleteMapping.ToWeightClass(weight), ResultMapping.ToOrigin(origin), scaled);
             Outcome<WodStanding> outcome = await ranking.ExecuteAsync(context.Caller(), boxId, wodId, filter, cancellationToken);
             if (!outcome.Succeeded)
             {
@@ -69,7 +69,8 @@ internal static class WodEndpoints
                 ToResponse(standing.Wod),
                 [.. standing.Rows.Select(row => ToRow(row, standing.LikesOf(row.Result.Id)))],
                 standing.Mine is null ? null : ToRow(standing.Mine, standing.LikesOf(standing.Mine.Result.Id)),
-                standing.Hidden));
+                standing.Hidden,
+                standing.AgeBands.Codes));
         });
 
         return endpoints;
@@ -152,7 +153,7 @@ internal static class WodEndpoints
         row.Athlete.UserId,
         row.Athlete.DisplayName,
         AthleteMapping.From(row.Athlete.Sex),
-        AthleteMapping.From(row.Athlete.AgeGroup),
+        row.Athlete.AgeBand,
         AthleteMapping.From(row.Athlete.WeightClass),
         row.Result.Id,
         ResultMapping.From(row.Result.Origin),

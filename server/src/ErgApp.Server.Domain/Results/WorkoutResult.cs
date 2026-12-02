@@ -17,6 +17,7 @@ public sealed class WorkoutResult
     private static readonly TimeSpan s_oldest = TimeSpan.FromDays(400);
 
     private readonly List<ResultSegment> _segments = [];
+    private readonly List<ResultTrace> _traces = [];
 
     private WorkoutResult()
     {
@@ -93,6 +94,9 @@ public sealed class WorkoutResult
 
     /// <summary>Signed by the key of the phone that signed in, so it came from that app and nobody changed it on the way.</summary>
     public bool IsSigned { get; private set; }
+
+    /// <summary>What the phone recorded inside each segment on a machine; loaded only when asked for.</summary>
+    public IReadOnlyList<ResultTrace> Traces => _traces;
 
     /// <summary>Flagged and not looked at yet by one of its box's coaches.</summary>
     public bool NeedsCoachLook => Suspicions is not null && ReviewedAt is null && Review != ResultReview.Disqualified && ArchivedAt is null;
@@ -210,7 +214,12 @@ public sealed class WorkoutResult
         };
         for (int index = 0; index < input.Segments.Count; index++)
         {
-            result._segments.Add(ResultSegment.From(id, index + 1, input.Segments[index]));
+            SegmentInput segment = input.Segments[index];
+            result._segments.Add(ResultSegment.From(id, index + 1, segment));
+            if (segment is { Machine: not null, Trace: { Samples: not null } trace } && trace.Encoded.Length <= ResultTrace.MaximumLength)
+            {
+                result._traces.Add(ResultTrace.Of(id, index + 1, trace.Encoded));
+            }
         }
 
         result.Score();
@@ -328,6 +337,12 @@ public sealed class WorkoutResult
     }
 
     public void PhotoAdded() => HasPhoto = true;
+
+    /// <summary>Its photo was deleted once a coach decided on it: it was only there for that decision.</summary>
+    public void PhotoRemoved() => HasPhoto = false;
+
+    /// <summary>A coach has already approved or rejected it: its photo is no longer asked for.</summary>
+    public bool IsDecided => Review is ResultReview.Approved or ResultReview.Rejected && ReviewedAt is not null;
 
     /// <summary>Its athlete hides it from the rankings, or shows it again.</summary>
     public void Hide(bool hidden) => IsHidden = hidden;

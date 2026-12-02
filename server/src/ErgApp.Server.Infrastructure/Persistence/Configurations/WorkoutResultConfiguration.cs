@@ -25,6 +25,8 @@ internal sealed class WorkoutResultConfiguration : IEntityTypeConfiguration<Work
         builder.Ignore(result => result.CountsInBox);
         builder.HasMany(result => result.Segments).WithOne().HasForeignKey(segment => segment.ResultId).OnDelete(DeleteBehavior.Cascade);
         builder.Navigation(result => result.Segments).HasField("_segments").UsePropertyAccessMode(PropertyAccessMode.Field);
+        builder.HasMany(result => result.Traces).WithOne().HasForeignKey(trace => trace.ResultId).OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(result => result.Traces).HasField("_traces").UsePropertyAccessMode(PropertyAccessMode.Field);
         builder.HasOne<UserAccount>().WithMany().HasForeignKey(result => result.UserId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<Box>().WithMany().HasForeignKey(result => result.BoxId).OnDelete(DeleteBehavior.SetNull);
 
@@ -53,6 +55,16 @@ internal sealed class ResultSegmentConfiguration : IEntityTypeConfiguration<Resu
     }
 }
 
+internal sealed class ResultTraceConfiguration : IEntityTypeConfiguration<ResultTrace>
+{
+    public void Configure(EntityTypeBuilder<ResultTrace> builder)
+    {
+        builder.ToTable("ResultTraces");
+        builder.HasKey(trace => new { trace.ResultId, trace.Position });
+        builder.Property(trace => trace.Data).HasMaxLength(ResultTrace.MaximumLength).IsRequired();
+    }
+}
+
 internal sealed class ResultPhotoConfiguration : IEntityTypeConfiguration<ResultPhoto>
 {
     public void Configure(EntityTypeBuilder<ResultPhoto> builder)
@@ -60,7 +72,7 @@ internal sealed class ResultPhotoConfiguration : IEntityTypeConfiguration<Result
         builder.ToTable("ResultPhotos");
         builder.HasKey(photo => photo.ResultId);
         builder.Property(photo => photo.ContentType).HasMaxLength(32).IsRequired();
-        builder.Property(photo => photo.Content).HasMaxLength(ResultPhoto.MaximumBytes).IsRequired();
+        builder.Property(photo => photo.Content).HasMaxLength(ResultPhoto.LargestStoredBytes).IsRequired();
         builder.HasOne<WorkoutResult>().WithOne().HasForeignKey<ResultPhoto>(photo => photo.ResultId).OnDelete(DeleteBehavior.Cascade);
     }
 }

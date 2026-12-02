@@ -27,6 +27,10 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("AgeLimits")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
 
@@ -659,6 +663,24 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.ToTable("ResultSegments", (string)null);
                 });
 
+            modelBuilder.Entity("ErgApp.Server.Domain.Results.ResultTrace", b =>
+                {
+                    b.Property<Guid>("ResultId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Data")
+                        .IsRequired()
+                        .HasMaxLength(120000)
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("ResultId", "Position");
+
+                    b.ToTable("ResultTraces", (string)null);
+                });
+
             modelBuilder.Entity("ErgApp.Server.Domain.Results.WorkoutResult", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1018,6 +1040,15 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ErgApp.Server.Domain.Results.ResultTrace", b =>
+                {
+                    b.HasOne("ErgApp.Server.Domain.Results.WorkoutResult", null)
+                        .WithMany("Traces")
+                        .HasForeignKey("ResultId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ErgApp.Server.Domain.Results.WorkoutResult", b =>
                 {
                     b.HasOne("ErgApp.Server.Domain.Accounts.Box", null)
@@ -1070,6 +1101,8 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
             modelBuilder.Entity("ErgApp.Server.Domain.Results.WorkoutResult", b =>
                 {
                     b.Navigation("Segments");
+
+                    b.Navigation("Traces");
                 });
 
             modelBuilder.Entity("ErgApp.Server.Domain.Wods.Wod", b =>

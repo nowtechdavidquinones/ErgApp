@@ -8,7 +8,7 @@ using ErgApp.Domain.Workouts;
 
 namespace ErgApp.Application.Workouts;
 
-public sealed class RunWorkout(WorkoutPreparer preparer, WorkoutRunner runner, ICompletedWorkoutRepository repository, RunningWorkouts running)
+public sealed class RunWorkout(WorkoutPreparer preparer, WorkoutRunner runner, ICompletedWorkoutRepository repository, RunningWorkouts running, TimeProvider timeProvider)
 {
     public async Task<CompletedWorkout> ExecuteAsync(
         WorkoutPlan plan,
@@ -22,11 +22,12 @@ public sealed class RunWorkout(WorkoutPreparer preparer, WorkoutRunner runner, I
         ArgumentNullException.ThrowIfNull(observers);
         CompletedWorkout? workout = null;
         WorkoutInterruptedException? interrupted = null;
+        StrokeTraceRecorder trace = new(timeProvider);
         using (running.Start())
         {
             await using ConnectedErgs ergs = await preparer.ConnectAsync(plan, selectedErgs, cancellationToken);
             using IDisposable connectionReporting = ErgConnectionReporter.Start(ergs.Connections, observers.ConnectionChanges, observers.Readiness);
-            await using IAsyncDisposable sampleReporting = ErgSampleReporter.Start(ergs.Connections, observers.LiveSamples);
+            await using IAsyncDisposable sampleReporting = ErgSampleReporter.Start(ergs.Connections, observers.LiveSamples is { } live ? new BothProgress<ErgLiveSample>(live, trace) : trace);
             CompletedWorkoutId? kept = null;
             try
             {
@@ -51,13 +52,23 @@ public sealed class RunWorkout(WorkoutPreparer preparer, WorkoutRunner runner, I
         // Saved once the workout is over, so the final version is the one that goes to the server.
         if (interrupted is not null)
         {
-            await repository.SaveAsync(For(interrupted.IncompleteWorkout!, doneFor, scaled), cancellationToken);
+            await repository.SaveAsync(For(trace.Attach(interrupted.IncompleteWorkout!), doneFor, scaled), cancellationToken);
             ExceptionDispatchInfo.Capture(interrupted).Throw();
         }
 
-        CompletedWorkout done = For(workout!, doneFor, scaled);
+        CompletedWorkout done = For(trace.Attach(workout!), doneFor, scaled);
         await repository.SaveAsync(done, cancellationToken);
         return done;
+    }
+
+    /// <summary>A sample goes to the live screen and to the trace alike.</summary>
+    private sealed class BothProgress<T>(IProgress<T> first, IProgress<T> second) : IProgress<T>
+    {
+        public void Report(T value)
+        {
+            second.Report(value);
+            first.Report(value);
+        }
     }
 
     /// <summary>The workout as it is kept: for the WOD or contest it was done for, and scaled if the athlete said so.</summary>

@@ -1,20 +1,26 @@
 using ErgApp.Server.Application.Abstractions;
+using ErgApp.Server.Domain.Accounts;
 using ErgApp.Server.Domain.Athletes;
 
 namespace ErgApp.Server.Application.Rankings;
 
-/// <summary>The box's current members with their ranking group in a given year. Who has left the box is not ranked.</summary>
+/// <summary>
+/// The box's current members with their group in its rankings in a given year (by the box's own age groups). Who has
+/// left the box is not ranked.
+/// </summary>
 public sealed class BoxAthletes(IAccountStore store)
 {
-    public async Task<IReadOnlyDictionary<Guid, Athlete>> OfBoxAsync(Guid boxId, int year, CancellationToken cancellationToken)
+    public async Task<IReadOnlyDictionary<Guid, Athlete>> OfBoxAsync(Box box, int year, CancellationToken cancellationToken)
     {
-        IReadOnlyList<BoxMember> members = await store.MembersOfAsync(boxId, cancellationToken);
+        ArgumentNullException.ThrowIfNull(box);
+        AgeBands bands = box.AgeBands;
+        IReadOnlyList<BoxMember> members = await store.MembersOfAsync(box.Id, cancellationToken);
         IReadOnlyList<AthleteProfile> profiles = await store.ProfilesOfAsync([.. members.Select(member => member.User.Id)], cancellationToken);
         Dictionary<Guid, AthleteProfile> byUser = profiles.ToDictionary(profile => profile.UserId);
         return members.ToDictionary(
             member => member.User.Id,
             member => byUser.TryGetValue(member.User.Id, out AthleteProfile? profile)
-                ? new Athlete(member.User.Id, member.User.DisplayName, profile.Sex, profile.AgeGroupIn(year), profile.WeightClass)
+                ? new Athlete(member.User.Id, member.User.DisplayName, profile.Sex, profile.AgeIn(year) is int age ? bands.CodeOf(age) : null, profile.WeightClass)
                 : new Athlete(member.User.Id, member.User.DisplayName, null, null, null));
     }
 }

@@ -13,6 +13,7 @@ internal sealed class BoxConfiguration : IEntityTypeConfiguration<Box>
         builder.HasKey(box => box.Id);
         builder.Property(box => box.Id).ValueGeneratedNever();
         builder.Property(box => box.TimeZone).HasMaxLength(Box.MaximumTimeZoneLength).IsRequired().HasDefaultValue(Box.DefaultTimeZone);
+        builder.Property(box => box.AgeLimits).HasMaxLength(Box.MaximumAgeLimitsLength);
         builder.Property(box => box.Name).HasMaxLength(Box.MaximumNameLength).IsRequired();
     }
 }

@@ -50,7 +50,8 @@ public sealed record ResultSegmentDto(
     bool IsPartial = false,
     string? Movement = null,
     double? LoadKg = null,
-    int? Repetitions = null);
+    int? Repetitions = null,
+    string? Trace = null);
 
 /// <summary>A result in a list: who, what and the score.</summary>
 public sealed record ResultSummaryResponse(
@@ -171,4 +172,5 @@ public static class ResultSuspicions
     public const string HeartRate = "heart_rate";
     public const string NotSigned = "unsigned";
     public const string BadSignature = "bad_signature";
+    public const string Trace = "trace";
 }

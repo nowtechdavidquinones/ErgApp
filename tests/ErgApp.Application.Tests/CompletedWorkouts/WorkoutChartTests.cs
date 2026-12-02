@@ -49,6 +49,26 @@ public sealed class WorkoutChartTests
     }
 
     [Fact]
+    public void WithTheTraceSecondBySecond_TheChartHasLinesInWorkoutTime()
+    {
+        WorkoutSegment row = new(MachineType.RowErg, new DistanceTarget(Distance.FromMeters(500)));
+        WorkoutPlan plan = new(WorkoutPlanId.New(), "2 x 500", [new WorkoutBlock([row], rounds: 2)], new ForTimeScoring(TransitionTiming.Included));
+        StrokeTrace trace = new(Enumerable.Range(0, 100).Select(second => new TracePoint(TimeSpan.FromSeconds(second), second * 5, 250 + (second % 10), 30, 160)));
+        CompletedWorkout done = new(CompletedWorkoutId.New(), plan,
+        [
+            new SegmentResult(row, s_start, new SegmentMeasurement(Distance.FromMeters(500), TimeSpan.FromSeconds(100), 30, 30, 255, 160)) { Trace = trace },
+            new SegmentResult(row, s_start.AddSeconds(160), new SegmentMeasurement(Distance.FromMeters(500), TimeSpan.FromSeconds(100), 30, 30, 255, 165)) { Trace = trace },
+        ], s_start);
+
+        WorkoutChart chart = WorkoutChart.Of(done);
+
+        Assert.True(chart.HasLines);
+        Assert.Equal(200, chart.Samples.Count);
+        Assert.Equal(TimeSpan.FromSeconds(160), chart.Samples[100].At);
+        Assert.Equal(259, chart.MaximumWatts);
+    }
+
+    [Fact]
     public void AResultTypedInByHand_WithoutWattsOrPulse_HasNothingToDraw()
     {
         WorkoutSegment run = new(new ManualActivity("Correr", Movements.Run), new DistanceTarget(Distance.FromMeters(400)));

@@ -33,7 +33,8 @@ public sealed record CloudChallengeStanding(
     IReadOnlyDictionary<MachineType, long> MyByMachine,
     int MyWorkouts,
     int DaysLeft,
-    bool Hidden = false);
+    bool Hidden = false,
+    IReadOnlyList<string>? AgeGroups = null);
 
 /// <summary>What the rankings filter by: sex, birth year (for the age group) and weight class, as Concept2 does.</summary>
 public sealed record CloudProfile(string? Sex, int? BirthYear, string? WeightClass);

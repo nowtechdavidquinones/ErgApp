@@ -3,7 +3,7 @@ using ErgApp.Domain.Workouts;
 
 namespace ErgApp.Application.Cloud;
 
-public sealed record CloudBoxInfo(Guid Id, string Name, bool CanManage, bool IsCoach, int MemberCount, string TimeZone, bool HidesRankingsByDefault = false);
+public sealed record CloudBoxInfo(Guid Id, string Name, bool CanManage, bool IsCoach, int MemberCount, string TimeZone, bool HidesRankingsByDefault = false, IReadOnlyList<int>? AgeLimits = null);
 
 public sealed record CloudMember(Guid UserId, string DisplayName, string? Email, bool CanManage, bool IsCoach, bool IsSuspended, DateTimeOffset JoinedAt);
 
@@ -68,6 +68,9 @@ public interface ICloudBoxAdmin
 
     /// <summary>Whether new WODs and challenges start with their ranking hidden from athletes until they close.</summary>
     Task ChangeRankingDefaultAsync(Uri server, string accessToken, Guid boxId, bool hidden, CancellationToken cancellationToken);
+
+    /// <summary>The ages where each of the box's age groups starts, youngest first.</summary>
+    Task ChangeAgeGroupsAsync(Uri server, string accessToken, Guid boxId, IReadOnlyList<int> limits, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<CloudMember>> MembersAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken);
 

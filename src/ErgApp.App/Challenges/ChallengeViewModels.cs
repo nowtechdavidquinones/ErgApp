@@ -121,7 +121,11 @@ public sealed partial class ChallengeViewModel : ObservableObject
             new(() => AppResources.RankingMen, 2, Choose),
         ];
         Sexes[0].IsSelected = true;
+        Ages = new Wods.AgeFilter(() => _ = LoadStandingAsync(CancellationToken.None));
     }
+
+    /// <summary>All ages or one of the box's age groups.</summary>
+    public Wods.AgeFilter Ages { get; }
 
     [ObservableProperty]
     public partial string Name { get; private set; }
@@ -195,7 +199,8 @@ public sealed partial class ChallengeViewModel : ObservableObject
         Status = AppResources.RankingLoading;
         int sex = Sexes.First(option => option.IsSelected).Value;
         (CloudChallengeStanding? standing, CloudProblem problem) = await _challenges.StandingAsync(
-            _challenge, new CloudRankingFilter(sex switch { 1 => "female", 2 => "male", _ => null }), cancellationToken);
+            _challenge, new CloudRankingFilter(sex switch { 1 => "female", 2 => "male", _ => null }, Ages.Selected), cancellationToken);
+        Ages.Use(standing?.AgeGroups);
         Rows.Clear();
         ByMachine.Clear();
         if (standing is null)

@@ -24,6 +24,9 @@ public sealed record SegmentResult
 
     public bool IsPartial { get; }
 
+    /// <summary>What the monitor said about once a second during the segment, when the phone recorded it.</summary>
+    public StrokeTrace? Trace { get; init; }
+
     public MachineType? Machine => Segment.Machine;
 
     public DateTimeOffset FinishedAt => StartedAt + Measurement.ElapsedTime;

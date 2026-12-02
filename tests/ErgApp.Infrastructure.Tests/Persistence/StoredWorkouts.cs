@@ -46,7 +46,8 @@ internal static class StoredWorkouts
             Details = new SegmentDetails(strokeCount: 10300, maximumWatts: 480, maximumHeartRate: 171, dragFactor: 95),
             Splits = [.. Enumerable.Range(1, 12).Select(number => new SplitMeasurement(number, Distance.FromMeters(5000), TimeSpan.FromMinutes(10), 86, 210 + number, 125, number == 3 ? null : 140))],
         };
-        return new CompletedWorkout(CompletedWorkoutId.New(), plan, [new SegmentResult(bike, clockStartedAt, measurement)], clockStartedAt);
+        StrokeTrace trace = new(Enumerable.Range(0, 7200).Select(second => new TracePoint(TimeSpan.FromSeconds(second), second * 8, 200 + (second % 20), 86, second % 60 == 0 ? null : 140)));
+        return new CompletedWorkout(CompletedWorkoutId.New(), plan, [new SegmentResult(bike, clockStartedAt, measurement) { Trace = trace }], clockStartedAt);
     }
 
     public static CompletedWorkout InterruptedAfterTwoSegments(DateTimeOffset clockStartedAt)

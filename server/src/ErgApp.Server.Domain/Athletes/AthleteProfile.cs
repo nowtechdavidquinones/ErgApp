@@ -55,8 +55,8 @@ public sealed class AthleteProfile
         WeightClass = weightClass;
     }
 
-    /// <summary>The age group on a given year, as the Concept2 rankings group ages; null when the year of birth is unknown.</summary>
-    public AgeGroup? AgeGroupIn(int year) => BirthYear is int born ? AgeGroups.For(year - born) : null;
+    /// <summary>The age reached in a given year, as the Concept2 rankings count it; null when the year of birth is unknown.</summary>
+    public int? AgeIn(int year) => BirthYear is int born ? year - born : null;
 }
 
 public enum Sex
@@ -72,27 +72,4 @@ public enum WeightClass
     Heavy = 1,
 }
 
-public enum AgeGroup
-{
-    Under19 = 0,
-    From19To29 = 1,
-    From30To39 = 2,
-    From40To49 = 3,
-    From50To59 = 4,
-    From60To69 = 5,
-    From70 = 6,
-}
 
-public static class AgeGroups
-{
-    public static AgeGroup For(int age) => age switch
-    {
-        < 19 => AgeGroup.Under19,
-        < 30 => AgeGroup.From19To29,
-        < 40 => AgeGroup.From30To39,
-        < 50 => AgeGroup.From40To49,
-        < 60 => AgeGroup.From50To59,
-        < 70 => AgeGroup.From60To69,
-        _ => AgeGroup.From70,
-    };
-}

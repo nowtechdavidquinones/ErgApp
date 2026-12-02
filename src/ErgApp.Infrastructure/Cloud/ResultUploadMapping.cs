@@ -11,6 +11,9 @@ internal static class ResultUploadMapping
     private const int MaximumNameLength = 80;
     private const int MaximumActivityLength = 60;
 
+    /// <summary>The traces travel with the result only while they stay small: the server takes a request of up to 1 MB.</summary>
+    private const int MostTraceCharacters = 600_000;
+
     public static UploadResultRequest ToRequest(CompletedWorkout workout, Guid? boxId, Guid? wodId = null, Guid? contestId = null)
     {
         ArgumentNullException.ThrowIfNull(workout);
@@ -29,12 +32,15 @@ internal static class ResultUploadMapping
             workout.Plan.OneRound.Count,
             workout.IsInterrupted,
             workout.StartedAt,
-            [.. workout.Results.Select(ToSegment)],
+            WithinSize([.. workout.Results.Select(ToSegment)]),
             wodId,
             contestId,
             workout.IsScaled,
             workout.IsHidden);
     }
+
+    private static IReadOnlyList<ResultSegmentDto> WithinSize(IReadOnlyList<ResultSegmentDto> segments)
+        => segments.Sum(segment => segment.Trace?.Length ?? 0) <= MostTraceCharacters ? segments : [.. segments.Select(segment => segment with { Trace = null })];
 
     private static ResultSegmentDto ToSegment(SegmentResult result)
     {
@@ -78,7 +84,8 @@ internal static class ResultUploadMapping
             result.IsPartial,
             (segment.Activity as ManualActivity)?.Movement,
             segment.LoadKilograms,
-            segment.Target is RepsTarget ? measurement.Repetitions : null);
+            segment.Target is RepsTarget ? measurement.Repetitions : null,
+            segment.Machine is null ? null : Persistence.Documents.StrokeTraceText.Of(result.Trace));
     }
 
     private static string Cut(string text, int length) => text.Length <= length ? text : text[..length].TrimEnd();

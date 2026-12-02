@@ -17,7 +17,7 @@ public static class ResultSignatures
         text.Append(CultureInfo.InvariantCulture, $"{result.Id:D}|{result.StartedAt.ToUniversalTime().ToUnixTimeMilliseconds()}|{result.Origin}|{result.Scoring}|{result.TransitionsIncluded}|{result.PlannedSegments}|{result.IsInterrupted}\n");
         foreach (ResultSegmentDto segment in result.Segments ?? [])
         {
-            text.Append(CultureInfo.InvariantCulture, $"{segment.Machine}|{segment.Activity}|{segment.Target}|{segment.TargetValue}|{segment.ElapsedMs}|{segment.Meters}|{segment.Calories}|{segment.AverageStrokeRate}|{segment.AverageWatts}|{segment.AverageHeartRate}|{segment.StrokeCount}|{segment.DragFactor}|{segment.MaximumWatts}|{segment.MaximumHeartRate}|{segment.IsPartial}\n");
+            text.Append(CultureInfo.InvariantCulture, $"{segment.Machine}|{segment.Activity}|{segment.Target}|{segment.TargetValue}|{segment.ElapsedMs}|{segment.Meters}|{segment.Calories}|{segment.AverageStrokeRate}|{segment.AverageWatts}|{segment.AverageHeartRate}|{segment.StrokeCount}|{segment.DragFactor}|{segment.MaximumWatts}|{segment.MaximumHeartRate}|{segment.IsPartial}{(segment.Trace is null ? string.Empty : "|" + segment.Trace)}\n");
         }
 
         return Encoding.UTF8.GetBytes(text.ToString());
