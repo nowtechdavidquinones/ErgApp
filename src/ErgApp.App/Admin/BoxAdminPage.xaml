@@ -33,6 +33,7 @@
                 <VerticalStackLayout Spacing="10">
                     <Label Text="{x:Static strings:AppResources.AdminManageSection}" Style="{StaticResource SectionTitle}" />
                     <Button Text="{x:Static strings:AppResources.AdminMembers}" Style="{StaticResource ActionButton}" Command="{Binding MembersCommand}" />
+                    <Label Text="{Binding RequestsText}" Style="{StaticResource Alert}" IsVisible="{Binding HasRequests}" />
                     <Label Text="{x:Static strings:AppResources.AdminBoxName}" Style="{StaticResource Hint}" />
                     <Entry Text="{Binding NameText}" />
                     <Label Text="{x:Static strings:AppResources.AdminTimeZone}" Style="{StaticResource Hint}" />

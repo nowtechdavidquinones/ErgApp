@@ -21,13 +21,15 @@ public sealed partial class AccountViewModel : ObservableObject
     private readonly BoxChallenges _profiles;
     private readonly INavigator _navigator;
     private readonly AccountData _data;
+    private readonly IDialogs _dialogs;
     private string? _temporaryPassword;
 
     /// <summary>The profile's birth year is kept on the phone to estimate the maximum heart rate for the zones.</summary>
     private readonly Settings.IHeartRateSettings _heartRateSettings;
 
-    public AccountViewModel(CloudConnection connection, ResultUploadTrigger uploads, BoxChallenges profiles, INavigator navigator, AccountData data, Settings.IHeartRateSettings heartRateSettings)
+    public AccountViewModel(CloudConnection connection, ResultUploadTrigger uploads, BoxChallenges profiles, INavigator navigator, AccountData data, Settings.IHeartRateSettings heartRateSettings, IDialogs dialogs)
     {
+        _dialogs = dialogs;
         _heartRateSettings = heartRateSettings;
         _data = data;
         ResetCode = string.Empty;
@@ -76,7 +78,7 @@ public sealed partial class AccountViewModel : ObservableObject
     public bool IsSignedIn => !IsSignedOut && !IsChangingPassword;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(SignInCommand), nameof(ChangePasswordCommand), nameof(SignOutCommand), nameof(RefreshCommand), nameof(SendResultsCommand), nameof(SaveProfileCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SignInCommand), nameof(ChangePasswordCommand), nameof(SignOutCommand), nameof(RefreshCommand), nameof(SendResultsCommand), nameof(SaveProfileCommand), nameof(SignUpCommand), nameof(JoinBoxCommand))]
     public partial bool IsBusy { get; private set; }
 
     [ObservableProperty]
@@ -178,6 +180,101 @@ public sealed partial class AccountViewModel : ObservableObject
             }
 
             await ShowAsync(cancellationToken);
+        }
+    }
+
+    /// <summary>Signed out, with the code a box shared: a new account that asks to join that box.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsNotSigningUp))]
+    public partial bool IsSigningUp { get; private set; }
+
+    public bool IsNotSigningUp => !IsSigningUp;
+
+    [ObservableProperty]
+    public partial string JoinCodeText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string SignUpName { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string SignUpPassword { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string SignUpRepeat { get; set; } = string.Empty;
+
+    [RelayCommand]
+    private void ShowSignUp()
+    {
+        IsResettingPassword = false;
+        IsSigningUp = true;
+        Problem = string.Empty;
+    }
+
+    [RelayCommand]
+    private void CancelSignUp()
+    {
+        IsSigningUp = false;
+        JoinCodeText = SignUpName = SignUpPassword = SignUpRepeat = string.Empty;
+        Problem = string.Empty;
+    }
+
+    /// <summary>The account is made with the box's code; it is signed in at once and waits for the box's managers.</summary>
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private async Task SignUpAsync(CancellationToken cancellationToken)
+    {
+        if (JoinCodeText.Trim().Length == 0 || SignUpName.Trim().Length == 0 || Email.Trim().Length == 0 || SignUpPassword.Length == 0)
+        {
+            Problem = AppResources.AccountProblemMissing;
+            return;
+        }
+
+        if (SignUpPassword != SignUpRepeat)
+        {
+            Problem = AppResources.AccountProblemRepeat;
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            CloudOutcome outcome = await _connection.SignUpWithCodeAsync(ServerText, JoinCodeText, Email, SignUpName, SignUpPassword, cancellationToken);
+            Problem = AccountProblems.Describe(outcome.Problem);
+            if (outcome.Succeeded)
+            {
+                CancelSignUp();
+                Notice = AppResources.AccountJoinSent;
+                await ShowAsync(cancellationToken);
+            }
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    /// <summary>Signed in: asks to join another box with the code it shared.</summary>
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private async Task JoinBoxAsync(CancellationToken cancellationToken)
+    {
+        string? code = await _dialogs.PromptAsync(AppResources.AccountJoinTitle, AppResources.AccountJoinMessage, AppResources.AccountJoinAction, AppResources.Cancel, 12);
+        if (string.IsNullOrWhiteSpace(code))
+        {
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            CloudReply<CloudJoinedBox> joined = await _data.JoinBoxAsync(code, cancellationToken);
+            Notice = joined.Value is { } box
+                ? Localized.Format(box.IsPending ? AppResources.AccountJoinPending : AppResources.AccountJoinAlready, box.Name)
+                : joined.Code == "not_found" ? AppResources.AccountProblemJoinCode
+                : Admin.AdminText.Of(joined);
+            await ShowAsync(cancellationToken);
+        }
+        finally
+        {
+            IsBusy = false;
         }
     }
 
@@ -394,7 +491,7 @@ public sealed partial class AccountViewModel : ObservableObject
         BoxChoices.Clear();
         _choosableBoxes.Clear();
         CloudBox? active = session.ActiveBox;
-        foreach (CloudBox box in (session.Account?.Boxes ?? []).Where(box => !box.IsSuspended))
+        foreach (CloudBox box in (session.Account?.Boxes ?? []).Where(box => box.IsActive))
         {
             int index = _choosableBoxes.Count;
             _choosableBoxes.Add(box.BoxId);
@@ -406,7 +503,9 @@ public sealed partial class AccountViewModel : ObservableObject
         foreach (CloudBox box in session.Account?.Boxes ?? [])
         {
             string role = box.CanManage ? AppResources.AccountRoleManager : box.IsCoach ? AppResources.AccountRoleCoach : AppResources.AccountRoleAthlete;
-            Boxes.Add(box.IsSuspended ? Localized.Format(AppResources.AccountBoxSuspended, box.Name, role) : $"{box.Name} · {role}");
+            Boxes.Add(box.IsSuspended ? Localized.Format(AppResources.AccountBoxSuspended, box.Name, role)
+                : box.IsPending ? Localized.Format(AppResources.AccountBoxPending, box.Name)
+                : $"{box.Name} · {role}");
         }
 
         if (Boxes.Count == 0)

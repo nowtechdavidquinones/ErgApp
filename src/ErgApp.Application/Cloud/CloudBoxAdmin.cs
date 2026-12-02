@@ -5,7 +5,8 @@ namespace ErgApp.Application.Cloud;
 
 public sealed record CloudBoxInfo(Guid Id, string Name, bool CanManage, bool IsCoach, int MemberCount, string TimeZone, bool HidesRankingsByDefault = false, IReadOnlyList<int>? AgeLimits = null);
 
-public sealed record CloudMember(Guid UserId, string DisplayName, string? Email, bool CanManage, bool IsCoach, bool IsSuspended, DateTimeOffset JoinedAt);
+/// <summary>A member of the box. <see cref="IsPending"/>: asked with the box's code, waiting for a manager.</summary>
+public sealed record CloudMember(Guid UserId, string DisplayName, string? Email, bool CanManage, bool IsCoach, bool IsSuspended, DateTimeOffset JoinedAt, bool IsPending = false);
 
 /// <summary>A member just added: their temporary password, shown once to whoever added them.</summary>
 public sealed record CloudNewMember(Guid UserId, string Email, string? TemporaryPassword);
@@ -84,6 +85,17 @@ public interface ICloudBoxAdmin
 
     Task RemoveMemberAsync(Uri server, string accessToken, Guid boxId, Guid userId, CancellationToken cancellationToken);
 
+    /// <summary>The code athletes use to ask to join; null while closed.</summary>
+    Task<string?> JoinCodeAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken);
+
+    /// <summary>A new code: joining opens, or the old one stops working.</summary>
+    Task<string> NewJoinCodeAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken);
+
+    Task CloseJoinCodeAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken);
+
+    /// <summary>Lets in someone who asked with the code.</summary>
+    Task AcceptMemberAsync(Uri server, string accessToken, Guid boxId, Guid userId, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<CloudWod>> WodsAsync(Uri server, string accessToken, Guid boxId, DateOnly firstDay, DateOnly lastDay, CancellationToken cancellationToken);
 
     Task<CloudWod> SaveWodAsync(Uri server, string accessToken, Guid boxId, Guid? wodId, WodDraft draft, CancellationToken cancellationToken);
@@ -138,6 +150,10 @@ public sealed class BoxAdmin(CloudConnection cloud, ICloudBoxAdmin api)
         => StaffAccess.Of(await cloud.ReadySessionAsync(cancellationToken));
 
     /// <summary>The signed-in account: a coach never reviews their own result, and the lists mark it.</summary>
+    /// <summary>The server's address as the athletes type it, for sharing the box's join code.</summary>
+    public async Task<string?> ServerHostAsync(CancellationToken cancellationToken)
+        => (await cloud.ReadySessionAsync(cancellationToken))?.Server.Host;
+
     public async Task<Guid?> MeAsync(CancellationToken cancellationToken)
         => (await cloud.ReadySessionAsync(cancellationToken))?.Account?.UserId;
 

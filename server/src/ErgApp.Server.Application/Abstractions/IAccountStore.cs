@@ -14,6 +14,9 @@ public interface IAccountStore
 
     Task<Box?> FindBoxAsync(Guid boxId, CancellationToken cancellationToken);
 
+    /// <summary>The box whose join code this is, exactly as kept.</summary>
+    Task<Box?> FindBoxByJoinCodeAsync(string code, CancellationToken cancellationToken);
+
     Task<bool> AnyBoxAsync(CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Box>> BoxesAsync(CancellationToken cancellationToken);

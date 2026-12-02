@@ -21,6 +21,9 @@ public interface ICloudAccountApi
     Task<string> ExportAsync(Uri server, string accessToken, CancellationToken cancellationToken);
 
     Task DeleteAccountAsync(Uri server, string accessToken, string password, CancellationToken cancellationToken);
+
+    /// <summary>Asks to join another box with its code; asking again changes nothing.</summary>
+    Task<CloudJoinedBox> JoinBoxAsync(Uri server, string accessToken, string code, CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -64,6 +67,18 @@ public sealed class AccountData(CloudConnection cloud, ICloudAccountApi api)
         {
             return new CloudOutcome(CloudConnection.ProblemOf(exception));
         }
+    }
+
+    /// <summary>Joins another box with the code it shared; the account is refreshed so the box shows, waiting or not.</summary>
+    public async Task<CloudReply<CloudJoinedBox>> JoinBoxAsync(string code, CancellationToken cancellationToken)
+    {
+        CloudReply<CloudJoinedBox> joined = await CloudReplies.RunAsync(cloud, (server, token, call) => api.JoinBoxAsync(server, token, code.Trim(), call), cancellationToken);
+        if (joined.Succeeded)
+        {
+            await cloud.RefreshAccountAsync(cancellationToken);
+        }
+
+        return joined;
     }
 
     public Task<CloudReply<IReadOnlyList<CloudSessionInfo>>> SessionsAsync(CancellationToken cancellationToken)

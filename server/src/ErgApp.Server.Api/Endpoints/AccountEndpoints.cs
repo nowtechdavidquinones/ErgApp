@@ -3,6 +3,7 @@ using ErgApp.Contracts.V1.Athletes;
 using ErgApp.Server.Api.Security;
 using ErgApp.Server.Application.Accounts;
 using ErgApp.Server.Application.Athletes;
+using ErgApp.Server.Application.Boxes;
 using ErgApp.Server.Application.Push;
 using ErgApp.Server.Domain.Accounts;
 using ErgApp.Server.Domain.Athletes;
@@ -31,6 +32,11 @@ internal static class AccountEndpoints
 
         auth.MapPost("/register", async (RegisterRequest request, HttpContext context, Register register, CancellationToken cancellationToken) =>
                 Tokens(await register.ExecuteAsync(request.Email, request.DisplayName, request.Password, context.Client(request.Device), cancellationToken)))
+            .AllowAnonymous()
+            .RequireRateLimiting(CredentialsLimit);
+
+        auth.MapPost("/join", async (JoinSignUpRequest request, HttpContext context, BoxJoining joining, CancellationToken cancellationToken) =>
+                Tokens(await joining.SignUpAsync(request.Code, request.Email, request.DisplayName, request.Password, context.Client(request.Device), cancellationToken)))
             .AllowAnonymous()
             .RequireRateLimiting(CredentialsLimit);
 
@@ -87,8 +93,17 @@ internal static class AccountEndpoints
                     box.Permissions.HasFlag(BoxPermissions.Manage),
                     box.Permissions.HasFlag(BoxPermissions.Coach),
                     box.IsSuspended,
-                    box.BoxIsSuspended))]));
+                    box.BoxIsSuspended,
+                    box.IsPending))]));
         });
+
+        me.MapPost("/boxes/join", async (JoinBoxRequest request, HttpContext context, BoxJoining joining, CancellationToken cancellationToken) =>
+        {
+            Outcome<JoinedBox> outcome = await joining.JoinAsync(context.Caller(), request.Code, cancellationToken);
+            return outcome.Succeeded
+                ? Results.Ok(new JoinedBoxResponse(outcome.Value!.BoxId, outcome.Value.Name, outcome.Value.IsPending))
+                : Problems.For(outcome.Error!.Value);
+        }).RequireRateLimiting(CredentialsLimit);
 
         me.MapGet("/export", async (HttpContext context, MyData data, CancellationToken cancellationToken) =>
         {

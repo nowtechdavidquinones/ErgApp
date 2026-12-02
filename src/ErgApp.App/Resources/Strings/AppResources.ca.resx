@@ -690,6 +690,46 @@
   <data name="HistoryImported" xml:space="preserve"><value>{0} entrenaments descarregats.</value></data>
   <data name="HistoryImportedNone" xml:space="preserve"><value>Ja tens tots els teus entrenaments.</value></data>
   <data name="HomeSwitchBox" xml:space="preserve"><value>Canviar de box</value></data>
+  <data name="AccountHaveCode" xml:space="preserve"><value>El teu box t'ha donat un codi?</value></data>
+  <data name="AccountSignUpWithCode" xml:space="preserve"><value>Crear compte amb el codi</value></data>
+  <data name="AccountSignUpHint" xml:space="preserve"><value>Amb el servidor, el teu correu i el codi del box. Entraràs quan el box t'accepti.</value></data>
+  <data name="AccountJoinCode" xml:space="preserve"><value>Codi del box</value></data>
+  <data name="AccountSignUp" xml:space="preserve"><value>Crear compte</value></data>
+  <data name="AccountJoinSent" xml:space="preserve"><value>Compte creat. El box t'ha d'acceptar; mentrestant, pots entrenar com sempre.</value></data>
+  <data name="AccountJoinTitle" xml:space="preserve"><value>Unir-me a un altre box amb un codi</value></data>
+  <data name="AccountJoinMessage" xml:space="preserve"><value>El codi que ha compartit el box.</value></data>
+  <data name="AccountJoinAction" xml:space="preserve"><value>Unir-me</value></data>
+  <data name="AccountJoinPending" xml:space="preserve"><value>Sol·licitud enviada a {0}: un gestor t'ha d'acceptar.</value></data>
+  <data name="AccountJoinAlready" xml:space="preserve"><value>Ja ets a {0}.</value></data>
+  <data name="AccountBoxPending" xml:space="preserve"><value>{0} · pendent d'acceptar</value></data>
+  <data name="AccountProblemJoinCode" xml:space="preserve"><value>Aquest codi no és vàlid o el box l'ha tancat.</value></data>
+  <data name="AccountProblemEmailTaken" xml:space="preserve"><value>Ja hi ha un compte amb aquest correu: entra i uneix-te des de Compte amb el codi.</value></data>
+  <data name="AccountProblemEmail" xml:space="preserve"><value>Revisa el correu.</value></data>
+  <data name="AccountProblemName" xml:space="preserve"><value>Escriu el teu nom (fins a 80 caràcters).</value></data>
+  <data name="HomeWodsPending" xml:space="preserve"><value>Esperant que {0} t'accepti.</value></data>
+  <data name="MembersJoinTitle" xml:space="preserve"><value>CODI PER UNIR-SE</value></data>
+  <data name="MembersJoinHint" xml:space="preserve"><value>Comparteix-lo amb els teus atletes: es creen el compte a l'app i t'apareixen aquí per acceptar-los.</value></data>
+  <data name="MembersJoinClosed" xml:space="preserve"><value>Tancat: ningú no es pot unir amb codi.</value></data>
+  <data name="MembersJoinOpen" xml:space="preserve"><value>Crear codi</value></data>
+  <data name="MembersJoinNew" xml:space="preserve"><value>Codi nou</value></data>
+  <data name="MembersJoinClose" xml:space="preserve"><value>Tancar</value></data>
+  <data name="MembersJoinNewQuestion" xml:space="preserve"><value>El codi actual deixarà de funcionar. Crear-ne un de nou?</value></data>
+  <data name="MembersJoinCloseQuestion" xml:space="preserve"><value>Ningú no s'hi podrà unir amb codi fins que en creïs un altre. Tancar-lo?</value></data>
+  <data name="MembersJoinShareText" xml:space="preserve"><value>Uneix-te a {0} a Splitbox: a l'app, Ajustos › Compte › «Crear compte amb el codi». Servidor: {1} · Codi: {2}</value></data>
+  <data name="MembersCodeCopied" xml:space="preserve"><value>Codi copiat.</value></data>
+  <data name="MembersRequests" xml:space="preserve"><value>SOL·LICITUDS ({0})</value></data>
+  <data name="MembersAccept" xml:space="preserve"><value>Acceptar</value></data>
+  <data name="MembersReject" xml:space="preserve"><value>Rebutjar</value></data>
+  <data name="MembersRejectQuestion" xml:space="preserve"><value>Rebutjar la seva sol·licitud per entrar al box?</value></data>
+  <data name="MembersAddToggle" xml:space="preserve"><value>Afegir algú a mà</value></data>
+  <data name="MembersSearch" xml:space="preserve"><value>Cercar per nom o correu</value></data>
+  <data name="MembersAll" xml:space="preserve"><value>Tots</value></data>
+  <data name="MembersCoaches" xml:space="preserve"><value>Coaches</value></data>
+  <data name="MembersManagers" xml:space="preserve"><value>Gestors</value></data>
+  <data name="MembersSuspended" xml:space="preserve"><value>Suspesos</value></data>
+  <data name="MembersCount" xml:space="preserve"><value>{0} membres</value></data>
+  <data name="MembersCountFiltered" xml:space="preserve"><value>{0} de {1} membres</value></data>
+  <data name="AdminJoinRequests" xml:space="preserve"><value>{0} esperant que els acceptis</value></data>
   <data name="AccountActiveBox" xml:space="preserve"><value>Box actiu</value></data>
   <data name="AccountActiveBoxHint" xml:space="preserve"><value>Els teus resultats es comparteixen amb aquest box.</value></data>
   <data name="HistoryAllTime" xml:space="preserve"><value>Tot</value></data>

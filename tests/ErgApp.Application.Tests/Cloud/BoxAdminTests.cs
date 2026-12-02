@@ -112,6 +112,14 @@ public sealed class BoxAdminTests : IDisposable
 
         public Task RemoveMemberAsync(Uri server, string accessToken, Guid boxId, Guid userId, CancellationToken cancellationToken) => throw new NotSupportedException();
 
+        public Task<string?> JoinCodeAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<string> NewJoinCodeAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task CloseJoinCodeAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task AcceptMemberAsync(Uri server, string accessToken, Guid boxId, Guid userId, CancellationToken cancellationToken) => throw new NotSupportedException();
+
         public Task<IReadOnlyList<CloudWod>> WodsAsync(Uri server, string accessToken, Guid boxId, DateOnly firstDay, DateOnly lastDay, CancellationToken cancellationToken) => throw new NotSupportedException();
 
         public Task<CloudWod> SaveWodAsync(Uri server, string accessToken, Guid boxId, Guid? wodId, WodDraft draft, CancellationToken cancellationToken) => throw new NotSupportedException();

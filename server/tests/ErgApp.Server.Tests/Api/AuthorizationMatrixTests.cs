@@ -18,6 +18,8 @@ public sealed class AuthorizationMatrixTests
         "GET /internal/backup",
         "POST /internal/backup/report",
         "POST /v1/auth/forgot-password",
+        // A new account with a box's code: useless without a valid open code, and the account waits for a manager.
+        "POST /v1/auth/join",
         "POST /v1/auth/reset-password",
         "POST /v1/auth/sign-in",
         "POST /v1/auth/refresh",

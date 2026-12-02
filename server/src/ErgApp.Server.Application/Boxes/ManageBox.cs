@@ -29,7 +29,7 @@ public sealed class ManageBox(
 
         Box box = mine.Value!.Box;
         IReadOnlyList<BoxMember> members = await store.MembersOfAsync(boxId, cancellationToken);
-        return Outcome.Success(new BoxView(box.Id, box.Name, mine.Value.Membership.Permissions, members.Count, box.CreatedAt, box.TimeZone, box.HidesRankingsByDefault, box.AgeBands.Limits));
+        return Outcome.Success(new BoxView(box.Id, box.Name, mine.Value.Membership.Permissions, members.Count(member => !member.Membership.IsPending), box.CreatedAt, box.TimeZone, box.HidesRankingsByDefault, box.AgeBands.Limits));
     }
 
     public async Task<Outcome<IReadOnlyList<MemberView>>> MembersAsync(Caller caller, Guid boxId, CancellationToken cancellationToken)
@@ -40,18 +40,22 @@ public sealed class ManageBox(
             return Outcome.Fail<IReadOnlyList<MemberView>>(mine.Error!.Value);
         }
 
-        bool showEmails = mine.Value!.Membership.Has(BoxPermissions.Manage);
+        // Those waiting to be accepted are only the managers' business: the rest of the box does not see them.
+        bool manages = mine.Value!.Membership.Has(BoxPermissions.Manage);
         IReadOnlyList<BoxMember> members = await store.MembersOfAsync(boxId, cancellationToken);
         return Outcome.Success<IReadOnlyList<MemberView>>([.. members
-            .OrderByDescending(member => member.Membership.Permissions)
+            .Where(member => manages || !member.Membership.IsPending)
+            .OrderByDescending(member => member.Membership.IsPending)
+            .ThenByDescending(member => member.Membership.Permissions)
             .ThenBy(member => member.User.DisplayName, StringComparer.CurrentCultureIgnoreCase)
             .Select(member => new MemberView(
                 member.User.Id,
                 member.User.DisplayName,
-                showEmails ? member.User.Email.Value : null,
+                manages ? member.User.Email.Value : null,
                 member.Membership.Permissions,
                 member.Membership.IsSuspended,
-                member.Membership.JoinedAt))]);
+                member.Membership.JoinedAt,
+                member.Membership.IsPending))]);
     }
 
     public async Task<Outcome<bool>> RenameAsync(Caller caller, Guid boxId, string? name, CancellationToken cancellationToken)

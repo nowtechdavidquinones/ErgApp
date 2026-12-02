@@ -16,6 +16,10 @@ public static class AccountProblems
         CloudProblem.Blocked => AppResources.AccountEndedBlocked,
         CloudProblem.WeakPassword => AppResources.AccountProblemWeak,
         CloudProblem.InvalidCode => AppResources.AccountProblemCode,
+        CloudProblem.InvalidJoinCode => AppResources.AccountProblemJoinCode,
+        CloudProblem.EmailTaken => AppResources.AccountProblemEmailTaken,
+        CloudProblem.InvalidEmail => AppResources.AccountProblemEmail,
+        CloudProblem.InvalidName => AppResources.AccountProblemName,
         CloudProblem.SessionEnded or CloudProblem.NotSignedIn => AppResources.AccountEndedByServer,
         _ => AppResources.AccountProblemOther,
     };

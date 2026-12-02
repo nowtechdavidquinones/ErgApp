@@ -690,6 +690,46 @@
   <data name="HistoryImported" xml:space="preserve"><value>{0} workouts downloaded.</value></data>
   <data name="HistoryImportedNone" xml:space="preserve"><value>You already have all your workouts.</value></data>
   <data name="HomeSwitchBox" xml:space="preserve"><value>Change box</value></data>
+  <data name="AccountHaveCode" xml:space="preserve"><value>Did your box give you a code?</value></data>
+  <data name="AccountSignUpWithCode" xml:space="preserve"><value>Create an account with the code</value></data>
+  <data name="AccountSignUpHint" xml:space="preserve"><value>With the server, your email and the box's code. You'll be in once the box accepts you.</value></data>
+  <data name="AccountJoinCode" xml:space="preserve"><value>Box code</value></data>
+  <data name="AccountSignUp" xml:space="preserve"><value>Create account</value></data>
+  <data name="AccountJoinSent" xml:space="preserve"><value>Account created. The box has to accept you; meanwhile you can train as usual.</value></data>
+  <data name="AccountJoinTitle" xml:space="preserve"><value>Join another box with a code</value></data>
+  <data name="AccountJoinMessage" xml:space="preserve"><value>The code the box shared.</value></data>
+  <data name="AccountJoinAction" xml:space="preserve"><value>Join</value></data>
+  <data name="AccountJoinPending" xml:space="preserve"><value>Request sent to {0}: a manager has to accept you.</value></data>
+  <data name="AccountJoinAlready" xml:space="preserve"><value>You're already in {0}.</value></data>
+  <data name="AccountBoxPending" xml:space="preserve"><value>{0} · waiting to be accepted</value></data>
+  <data name="AccountProblemJoinCode" xml:space="preserve"><value>That code isn't valid, or the box has closed it.</value></data>
+  <data name="AccountProblemEmailTaken" xml:space="preserve"><value>There's already an account with that email: sign in and join from Account with the code.</value></data>
+  <data name="AccountProblemEmail" xml:space="preserve"><value>Check the email.</value></data>
+  <data name="AccountProblemName" xml:space="preserve"><value>Write your name (up to 80 characters).</value></data>
+  <data name="HomeWodsPending" xml:space="preserve"><value>Waiting for {0} to accept you.</value></data>
+  <data name="MembersJoinTitle" xml:space="preserve"><value>JOIN CODE</value></data>
+  <data name="MembersJoinHint" xml:space="preserve"><value>Share it with your athletes: they create their account in the app and show up here for you to accept.</value></data>
+  <data name="MembersJoinClosed" xml:space="preserve"><value>Closed: nobody can join with a code.</value></data>
+  <data name="MembersJoinOpen" xml:space="preserve"><value>Create code</value></data>
+  <data name="MembersJoinNew" xml:space="preserve"><value>New code</value></data>
+  <data name="MembersJoinClose" xml:space="preserve"><value>Close</value></data>
+  <data name="MembersJoinNewQuestion" xml:space="preserve"><value>The current code will stop working. Create a new one?</value></data>
+  <data name="MembersJoinCloseQuestion" xml:space="preserve"><value>Nobody will be able to join with a code until you create another. Close it?</value></data>
+  <data name="MembersJoinShareText" xml:space="preserve"><value>Join {0} on Splitbox: in the app, Settings › Account › «Create an account with the code». Server: {1} · Code: {2}</value></data>
+  <data name="MembersCodeCopied" xml:space="preserve"><value>Code copied.</value></data>
+  <data name="MembersRequests" xml:space="preserve"><value>REQUESTS ({0})</value></data>
+  <data name="MembersAccept" xml:space="preserve"><value>Accept</value></data>
+  <data name="MembersReject" xml:space="preserve"><value>Reject</value></data>
+  <data name="MembersRejectQuestion" xml:space="preserve"><value>Reject their request to join the box?</value></data>
+  <data name="MembersAddToggle" xml:space="preserve"><value>Add someone by hand</value></data>
+  <data name="MembersSearch" xml:space="preserve"><value>Search by name or email</value></data>
+  <data name="MembersAll" xml:space="preserve"><value>All</value></data>
+  <data name="MembersCoaches" xml:space="preserve"><value>Coaches</value></data>
+  <data name="MembersManagers" xml:space="preserve"><value>Managers</value></data>
+  <data name="MembersSuspended" xml:space="preserve"><value>Suspended</value></data>
+  <data name="MembersCount" xml:space="preserve"><value>{0} members</value></data>
+  <data name="MembersCountFiltered" xml:space="preserve"><value>{0} of {1} members</value></data>
+  <data name="AdminJoinRequests" xml:space="preserve"><value>{0} waiting to be accepted</value></data>
   <data name="AccountActiveBox" xml:space="preserve"><value>Active box</value></data>
   <data name="AccountActiveBoxHint" xml:space="preserve"><value>Your results are shared with this box.</value></data>
   <data name="HistoryAllTime" xml:space="preserve"><value>All</value></data>

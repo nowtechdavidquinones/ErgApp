@@ -57,6 +57,13 @@ public sealed partial class BoxAdminViewModel : ObservableObject
     [ObservableProperty]
     public partial string PendingText { get; private set; }
 
+    /// <summary>People who asked to join with the code and wait for a manager; empty when nobody does.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasRequests))]
+    public partial string RequestsText { get; private set; } = string.Empty;
+
+    public bool HasRequests => RequestsText.Length > 0;
+
     /// <summary>The ages where each of the box's age groups starts, as typed: «19, 30, 40, 50, 60, 70».</summary>
     [ObservableProperty]
     public partial string AgeLimitsText { get; set; } = string.Empty;
@@ -99,6 +106,13 @@ public sealed partial class BoxAdminViewModel : ObservableObject
         {
             CloudReply<IReadOnlyList<CloudPendingResult>> pending = await _admin.RunAsync((api, server, token, call) => api.PendingAsync(server, token, _boxId, call), cancellationToken);
             PendingText = pending.Value is { } list ? Localized.Format(AppResources.AdminPendingCount, list.Count) : string.Empty;
+        }
+
+        if (box.CanManage)
+        {
+            CloudReply<IReadOnlyList<CloudMember>> members = await _admin.RunAsync((api, server, token, call) => api.MembersAsync(server, token, _boxId, call), cancellationToken);
+            int waiting = members.Value?.Count(member => member.IsPending) ?? 0;
+            RequestsText = waiting == 0 ? string.Empty : Localized.Format(AppResources.AdminJoinRequests, waiting);
         }
 
         Status = AdminText.Of(info);

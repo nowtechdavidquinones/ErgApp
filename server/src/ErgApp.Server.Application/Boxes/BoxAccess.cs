@@ -37,6 +37,11 @@ public sealed class BoxAccess(IAccountStore store)
             return Outcome.Fail<BoxCaller>(AccountError.SuspendedInBox);
         }
 
+        if (membership.IsPending)
+        {
+            return Outcome.Fail<BoxCaller>(AccountError.PendingInBox);
+        }
+
         return membership.Has(needed) ? Outcome.Success(new BoxCaller(box, membership)) : Outcome.Fail<BoxCaller>(AccountError.Forbidden);
     }
 }

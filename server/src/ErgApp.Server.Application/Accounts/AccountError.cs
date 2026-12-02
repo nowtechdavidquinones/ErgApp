@@ -32,6 +32,9 @@ public enum AccountError
     /// <summary>The caller is suspended in this box.</summary>
     SuspendedInBox,
 
+    /// <summary>The caller asked to join this box with its code and no manager has accepted them yet.</summary>
+    PendingInBox,
+
     /// <summary>The person also belongs to other boxes: only the platform admin may reset their password.</summary>
     InOtherBoxes,
 
