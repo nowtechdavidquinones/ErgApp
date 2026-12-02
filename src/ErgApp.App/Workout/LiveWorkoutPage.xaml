@@ -22,19 +22,19 @@
                         <Border Grid.Column="1" Style="{StaticResource Card}" Padding="3">
                             <HorizontalStackLayout Spacing="2">
                                 <Button Text="{x:Static strings:AppResources.LiveCards}" FontSize="13" Padding="12,0" HeightRequest="36" MinimumHeightRequest="36" CornerRadius="8" BorderWidth="0" BackgroundColor="Transparent"
-                                        TextColor="{AppThemeBinding Light={StaticResource Thre3Black}, Dark={StaticResource White}}" Command="{Binding ShowCardsCommand}">
+                                        TextColor="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}" Command="{Binding ShowCardsCommand}">
                                     <Button.Triggers>
                                         <DataTrigger TargetType="Button" Binding="{Binding Live.IsCardView}" Value="True">
-                                            <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+                                            <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
                                             <Setter Property="TextColor" Value="{StaticResource White}" />
                                         </DataTrigger>
                                     </Button.Triggers>
                                 </Button>
                                 <Button Text="{x:Static strings:AppResources.LiveTable}" FontSize="13" Padding="12,0" HeightRequest="36" MinimumHeightRequest="36" CornerRadius="8" BorderWidth="0" BackgroundColor="Transparent"
-                                        TextColor="{AppThemeBinding Light={StaticResource Thre3Black}, Dark={StaticResource White}}" Command="{Binding ShowTableCommand}">
+                                        TextColor="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}" Command="{Binding ShowTableCommand}">
                                     <Button.Triggers>
                                         <DataTrigger TargetType="Button" Binding="{Binding Live.IsTableView}" Value="True">
-                                            <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+                                            <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
                                             <Setter Property="TextColor" Value="{StaticResource White}" />
                                         </DataTrigger>
                                     </Button.Triggers>
@@ -42,7 +42,7 @@
                             </HorizontalStackLayout>
                         </Border>
                     </Grid>
-                    <ProgressBar Progress="{Binding Live.WorkoutProgress}" ProgressColor="{StaticResource Thre3Red}" HeightRequest="8" />
+                    <ProgressBar Progress="{Binding Live.WorkoutProgress}" ProgressColor="{StaticResource BrandRed}" HeightRequest="8" />
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <Label Grid.Column="0" Text="{Binding Live.CurrentActivity}" Style="{StaticResource ScreenTitle}" VerticalOptions="End" />
                         <Label Grid.Column="1" Text="{Binding Live.CurrentTarget}" Style="{StaticResource Figure}" FontSize="34" VerticalOptions="End" />
@@ -51,18 +51,18 @@
                     <Border IsVisible="{Binding Live.HasNote}" Style="{StaticResource Card}" Padding="14,10">
                         <Label Text="{Binding Live.NoteText}" FontFamily="BarlowSemiBold" FontSize="20" />
                     </Border>
-                    <Border IsVisible="{Binding Live.IsFinished}" BackgroundColor="{StaticResource Thre3Red}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,22">
+                    <Border IsVisible="{Binding Live.IsFinished}" BackgroundColor="{StaticResource BrandRed}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,22">
                         <Label Text="{x:Static strings:AppResources.WorkoutOver}" TextColor="{StaticResource White}" FontFamily="BarlowBold" FontSize="40" HorizontalTextAlignment="Center" />
                     </Border>
                     <Button Text="{x:Static strings:AppResources.StartButton}" Style="{StaticResource ActionButton}" FontSize="30" HeightRequest="76" Command="{Binding BeginCountdownCommand}" IsVisible="{Binding Live.ShowsStartButton}" IsEnabled="{Binding Live.CanPressStart}" />
                     <Label Text="{x:Static strings:AppResources.StartPressHint}" Style="{StaticResource Hint}" IsVisible="{Binding Live.ShowsStartButton}" />
-                    <Border IsVisible="{Binding Live.IsCountingDown}" BackgroundColor="{StaticResource Thre3Red}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,10">
+                    <Border IsVisible="{Binding Live.IsCountingDown}" BackgroundColor="{StaticResource BrandRed}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,10">
                         <Label Text="{Binding Live.CountdownText}" TextColor="{StaticResource White}" FontFamily="BarlowCondensedBlackItalic" FontSize="96" HorizontalTextAlignment="Center" />
                     </Border>
                     <Label Text="{x:Static strings:AppResources.StartOnFirstStroke}" Style="{StaticResource Hint}" IsVisible="{Binding Live.HasStartHint}" />
                     <Button Text="{x:Static strings:AppResources.StationDone}" Style="{StaticResource ActionButton}" FontSize="40" HeightRequest="120" CornerRadius="20" Command="{Binding DoneCommand}" IsVisible="{Binding Live.ShowsDone}" />
                     <Border IsVisible="{Binding Live.IsOverRateCap}" BackgroundColor="{StaticResource WaitAmber}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,12">
-                        <Label Text="{Binding Live.RateCapText}" TextColor="{StaticResource Thre3Black}" FontFamily="BarlowBold" FontSize="22" HorizontalTextAlignment="Center" />
+                        <Label Text="{Binding Live.RateCapText}" TextColor="{StaticResource BrandBlack}" FontFamily="BarlowBold" FontSize="22" HorizontalTextAlignment="Center" />
                     </Border>
                     <Border IsVisible="{Binding Live.Guides.HasPaceTarget}" BackgroundColor="{StaticResource ReadyGreen}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,10">
                         <Border.Triggers>
@@ -76,7 +76,7 @@
                         <Label Text="{Binding Live.Guides.PaceTargetText}" TextColor="{StaticResource White}" FontFamily="BarlowBold" FontSize="22" HorizontalTextAlignment="Center">
                             <Label.Triggers>
                                 <DataTrigger TargetType="Label" Binding="{Binding Live.Guides.IsSlow}" Value="True">
-                                    <Setter Property="TextColor" Value="{StaticResource Thre3Black}" />
+                                    <Setter Property="TextColor" Value="{StaticResource BrandBlack}" />
                                 </DataTrigger>
                             </Label.Triggers>
                         </Label>
@@ -88,7 +88,7 @@
                                 <Setter Property="BackgroundColor" Value="{StaticResource ReadyGreen}" />
                             </DataTrigger>
                             <DataTrigger TargetType="Border" Binding="{Binding Live.Guides.IsBehindGhost}" Value="True">
-                                <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+                                <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
                             </DataTrigger>
                         </Border.Triggers>
                         <Label Text="{Binding Live.Guides.GhostText}" TextColor="{StaticResource White}" FontFamily="BarlowBold" FontSize="22" HorizontalTextAlignment="Center" />
@@ -97,12 +97,12 @@
                         <Label Text="{Binding Live.RestText}" TextColor="{StaticResource White}" FontFamily="BarlowBold" FontSize="34" HorizontalTextAlignment="Center" />
                     </Border>
                     <Border IsVisible="{Binding Live.IsWaitingForMachine}" BackgroundColor="{StaticResource WaitAmber}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,14">
-                        <Label Text="{Binding Live.ReadinessText}" TextColor="{StaticResource Thre3Black}" FontFamily="BarlowBold" FontSize="22" />
+                        <Label Text="{Binding Live.ReadinessText}" TextColor="{StaticResource BrandBlack}" FontFamily="BarlowBold" FontSize="22" />
                     </Border>
                     <Border IsVisible="{Binding Live.IsMachineReady}" BackgroundColor="{StaticResource ReadyGreen}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,14">
                         <Label Text="{Binding Live.ReadinessText}" TextColor="{StaticResource White}" FontFamily="BarlowBold" FontSize="26" />
                     </Border>
-                    <Border IsVisible="{Binding Live.MustStopMachine}" BackgroundColor="{StaticResource Thre3Red}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,14">
+                    <Border IsVisible="{Binding Live.MustStopMachine}" BackgroundColor="{StaticResource BrandRed}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,14">
                         <Label Text="{Binding Live.ReadinessText}" TextColor="{StaticResource White}" FontFamily="BarlowBold" FontSize="22" />
                     </Border>
                     <VerticalStackLayout Spacing="16" IsVisible="{Binding Live.IsCardView}">
@@ -214,7 +214,7 @@
                                             <Grid ColumnDefinitions="30,*,Auto,72,64" ColumnSpacing="6" Padding="12,12" MinimumHeightRequest="48">
                                                 <Grid.Triggers>
                                                     <DataTrigger TargetType="Grid" Binding="{Binding IsCurrent}" Value="True">
-                                                        <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+                                                        <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
                                                     </DataTrigger>
                                                     <DataTrigger TargetType="Grid" Binding="{Binding IsUpcoming}" Value="True">
                                                         <Setter Property="Opacity" Value="0.55" />

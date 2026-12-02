@@ -3,8 +3,8 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
-    <Color x:Key="Thre3Red">#E10600</Color>
-    <Color x:Key="Thre3Black">#0B0B0C</Color>
+    <Color x:Key="BrandRed">#E10600</Color>
+    <Color x:Key="BrandBlack">#0B0B0C</Color>
     <Color x:Key="White">#FFFFFF</Color>
     <Color x:Key="ReadyGreen">#14A44D</Color>
     <Color x:Key="WaitAmber">#F2A900</Color>

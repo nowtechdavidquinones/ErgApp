@@ -1,6 +1,6 @@
-# Thre3ways server for Portainer: one stack with everything it needs, on its own private networks.
+# Splitbox server for Portainer: one stack with everything it needs, on its own private networks.
 #
-#   cloudflared  the Cloudflare tunnel: the only way in, and HTTPS (thre3ways.tudominio.com -> http://server:8080)
+#   cloudflared  the Cloudflare tunnel: the only way in, and HTTPS (splitbox.tudominio.com -> http://server:8080)
 #   server       the API; reachable by cloudflared (8080) and by the copies on its internal port (8081, with a token),
 #                never by other stacks or through a published port
 #   database     PostgreSQL; reachable only by the server and the copies, with no way out at all
@@ -13,7 +13,7 @@
 # Stack variables (Portainer: Stacks > Add stack > Environment variables):
 #   THRE3WAYS_IMAGE   registry.tudominio.com/thre3ways/server:latest   (the image CI pushes)
 #   TUNNEL_TOKEN      the tunnel's token (Cloudflare Zero Trust > Networks > Tunnels > the tunnel > install connector:
-#                     the long value after "--token"). In Cloudflare the tunnel publishes thre3ways.tudominio.com with
+#                     the long value after "--token"). In Cloudflare the tunnel publishes splitbox.tudominio.com with
 #                     service http://server:8080 and no TLS options.
 #   First start only (empty = create nothing; the temporary passwords appear once in the server's log):
 #   BOOTSTRAP_BOX_NAME, BOOTSTRAP_ADMIN_EMAIL, BOOTSTRAP_ADMIN_NAME,

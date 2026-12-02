@@ -16,5 +16,5 @@ public sealed class NotificationOptions
     public TimeSpan ClaimFor { get; set; } = TimeSpan.FromMinutes(2);
 
     /// <summary>The product name in the messages.</summary>
-    public string ProductName { get; set; } = "Thre3ways";
+    public string ProductName { get; set; } = "Splitbox";
 }

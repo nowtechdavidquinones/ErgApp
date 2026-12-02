@@ -21,8 +21,8 @@
                         Padding="12,0" MinimumHeightRequest="40" FontSize="15" SemanticProperties.Description="{x:Static strings:AppResources.NoticesTitle}">
                     <Button.Triggers>
                         <DataTrigger TargetType="Button" Binding="{Binding HasUnread}" Value="True">
-                            <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
-                            <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                            <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
+                            <Setter Property="BorderColor" Value="{StaticResource BrandRed}" />
                             <Setter Property="TextColor" Value="{StaticResource White}" />
                         </DataTrigger>
                     </Button.Triggers>
@@ -41,7 +41,7 @@
                                 </Border.GestureRecognizers>
                                 <Border.Triggers>
                                     <DataTrigger TargetType="Border" Binding="{Binding IsDaily}" Value="True">
-                                        <Setter Property="Stroke" Value="{StaticResource Thre3Red}" />
+                                        <Setter Property="Stroke" Value="{StaticResource BrandRed}" />
                                         <Setter Property="StrokeThickness" Value="2" />
                                     </DataTrigger>
                                 </Border.Triggers>
@@ -129,7 +129,7 @@
                         <TapGestureRecognizer Command="{Binding CreateWorkoutCommand}" />
                     </Border.GestureRecognizers>
                     <VerticalStackLayout Spacing="4" SemanticProperties.Description="{x:Static strings:AppResources.HomeCreateWorkout}">
-                        <Label Text="+" FontFamily="BarlowSemiBold" FontSize="22" TextColor="{StaticResource Thre3Red}" />
+                        <Label Text="+" FontFamily="BarlowSemiBold" FontSize="22" TextColor="{StaticResource BrandRed}" />
                         <Label Text="{x:Static strings:AppResources.HomeCreateWorkout}" FontFamily="BarlowSemiBold" FontSize="16" />
                         <Label Text="{x:Static strings:AppResources.HomeCreateWorkoutHint}" Style="{StaticResource Hint}" FontSize="12" />
                     </VerticalStackLayout>
@@ -139,7 +139,7 @@
                         <TapGestureRecognizer Command="{Binding MyWorkoutsCommand}" />
                     </Border.GestureRecognizers>
                     <VerticalStackLayout Spacing="4" SemanticProperties.Description="{x:Static strings:AppResources.MyWorkoutsTitle}">
-                        <Label Text="≡" FontFamily="BarlowSemiBold" FontSize="22" TextColor="{AppThemeBinding Light={StaticResource Thre3Black}, Dark={StaticResource White}}" />
+                        <Label Text="≡" FontFamily="BarlowSemiBold" FontSize="22" TextColor="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}" />
                         <Label Text="{x:Static strings:AppResources.MyWorkoutsTitle}" FontFamily="BarlowSemiBold" FontSize="16" />
                         <Label Text="{x:Static strings:AppResources.HomeMyWorkoutsHint}" Style="{StaticResource Hint}" FontSize="12" />
                     </VerticalStackLayout>
@@ -149,7 +149,7 @@
                         <TapGestureRecognizer Command="{Binding ManualResultCommand}" />
                     </Border.GestureRecognizers>
                     <VerticalStackLayout Spacing="4" SemanticProperties.Description="{x:Static strings:AppResources.ManualResultTitle}">
-                        <Label Text="✎" FontFamily="BarlowSemiBold" FontSize="22" TextColor="{AppThemeBinding Light={StaticResource Thre3Black}, Dark={StaticResource White}}" />
+                        <Label Text="✎" FontFamily="BarlowSemiBold" FontSize="22" TextColor="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}" />
                         <Label Text="{x:Static strings:AppResources.ManualResultTitle}" FontFamily="BarlowSemiBold" FontSize="16" />
                         <Label Text="{x:Static strings:AppResources.HomeManualResultHint}" Style="{StaticResource Hint}" FontSize="12" />
                     </VerticalStackLayout>

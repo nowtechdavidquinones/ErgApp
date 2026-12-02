@@ -1,4 +1,4 @@
-# Daily, encrypted copies of the Thre3ways database to a cloud of your choice (any rclone remote: Google Drive,
+# Daily, encrypted copies of the Splitbox database to a cloud of your choice (any rclone remote: Google Drive,
 # OneDrive, Dropbox, S3, Backblaze B2, a WebDAV...). PostgreSQL's own client, so the dump matches the server.
 FROM postgres:17-alpine
 

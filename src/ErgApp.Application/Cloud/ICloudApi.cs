@@ -1,6 +1,6 @@
 namespace ErgApp.Application.Cloud;
 
-/// <summary>The calls the app makes to a Thre3ways server. Every failure is a <see cref="CloudApiException"/>.</summary>
+/// <summary>The calls the app makes to a Splitbox server. Every failure is a <see cref="CloudApiException"/>.</summary>
 public interface ICloudApi
 {
     Task<CloudTokens> SignInAsync(Uri server, string email, string password, string device, CancellationToken cancellationToken);

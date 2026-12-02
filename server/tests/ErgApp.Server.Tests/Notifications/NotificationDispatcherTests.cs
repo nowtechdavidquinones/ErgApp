@@ -78,7 +78,7 @@ public sealed class NotificationDispatcherTests
         {
             foreach (string language in new[] { "es", "ca", "en", "fr" })
             {
-                NotificationMessage message = NotificationTexts.Write(kind, language, values, "Thre3ways");
+                NotificationMessage message = NotificationTexts.Write(kind, language, values, "Splitbox");
                 Assert.DoesNotContain("{", message.Subject + message.Body, StringComparison.Ordinal);
                 Assert.Contains("Ana", message.Body, StringComparison.Ordinal);
             }

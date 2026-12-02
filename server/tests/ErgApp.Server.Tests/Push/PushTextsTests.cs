@@ -14,9 +14,9 @@ public sealed class PushTextsTests
     [InlineData(false, "de", "Tu resultado de «Fran» no se ha aprobado")]
     public void AReviewedResult_SaysWhetherItWasApproved_InThePhonesLanguage(bool approved, string language, string expected)
     {
-        PushMessage message = PushTexts.Write(new NoticePush(Guid.NewGuid(), NoticeKind.ResultReviewed, s_result, "Fran", approved), language, "Thre3ways");
+        PushMessage message = PushTexts.Write(new NoticePush(Guid.NewGuid(), NoticeKind.ResultReviewed, s_result, "Fran", approved), language, "Splitbox");
 
-        Assert.Equal(("Thre3ways", expected), (message.Title, message.Body));
+        Assert.Equal(("Splitbox", expected), (message.Title, message.Body));
     }
 
     [Fact]
@@ -26,7 +26,7 @@ public sealed class PushTextsTests
         {
             foreach (string language in new[] { "es", "ca", "en", "fr" })
             {
-                PushMessage message = PushTexts.Write(new NoticePush(Guid.NewGuid(), kind, s_result, null, null), language, "Thre3ways");
+                PushMessage message = PushTexts.Write(new NoticePush(Guid.NewGuid(), kind, s_result, null, null), language, "Splitbox");
 
                 Assert.False(string.IsNullOrWhiteSpace(message.Body));
                 Assert.DoesNotContain("{0}", message.Body, StringComparison.Ordinal);

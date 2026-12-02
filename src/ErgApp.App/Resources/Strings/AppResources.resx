@@ -180,7 +180,7 @@
   <data name="DiagnosticsRefresh" xml:space="preserve"><value>Refresh</value></data>
   <data name="DiagnosticsClear" xml:space="preserve"><value>Clear</value></data>
   <data name="DiagnosticsEmpty" xml:space="preserve"><value>Nothing recorded yet.</value></data>
-  <data name="DiagnosticsShareTitle" xml:space="preserve"><value>Thre3ways diagnostic log</value></data>
+  <data name="DiagnosticsShareTitle" xml:space="preserve"><value>Splitbox diagnostic log</value></data>
   <data name="ProblemMachineMeters" xml:space="preserve"><value>On a Concept2 machine, between {0} and {1} m.</value></data>
   <data name="ProblemMachineTime" xml:space="preserve"><value>On a Concept2 machine, between 0:20 and 9:59:59.</value></data>
   <data name="ProblemMachineCalories" xml:space="preserve"><value>On a Concept2 machine, up to {0} calories.</value></data>
@@ -324,6 +324,7 @@
   <data name="HomeMyWorkoutsHint" xml:space="preserve"><value>Saved and templates</value></data>
   <data name="HomeManualResultHint" xml:space="preserve"><value>With a photo of the PM5</value></data>
   <data name="SavedCheck" xml:space="preserve"><value>Saved ✓</value></data>
+  <data name="AccountServerPlaceholder" xml:space="preserve"><value>server.yourdomain.com</value></data>
   <data name="AccountTitle" xml:space="preserve"><value>Account</value></data>
   <data name="AccountIntro" xml:space="preserve"><value>Sign in to see your box's WODs and send your results.</value></data>
   <data name="AccountSettingsHint" xml:space="preserve"><value>Your box's WODs, rankings and results.</value></data>
@@ -582,7 +583,7 @@
   <data name="ContestCodeTitle" xml:space="preserve"><value>CODE</value></data>
   <data name="ContestShare" xml:space="preserve"><value>Share</value></data>
   <data name="ContestCodeHint" xml:space="preserve"><value>Anyone with the code can join until it closes.</value></data>
-  <data name="ContestShareText" xml:space="preserve"><value>Join my contest «{0}» in Thre3ways: code {1}. {2}.</value></data>
+  <data name="ContestShareText" xml:space="preserve"><value>Join my contest «{0}» in Splitbox: code {1}. {2}.</value></data>
   <data name="ContestCodeCopied" xml:space="preserve"><value>Code copied.</value></data>
   <data name="ContestNotes" xml:space="preserve"><value>NOTES</value></data>
   <data name="ContestNobodyYet" xml:space="preserve"><value>Nobody has done it yet.</value></data>

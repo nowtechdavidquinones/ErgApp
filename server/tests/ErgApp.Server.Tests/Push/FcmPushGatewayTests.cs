@@ -15,7 +15,7 @@ namespace ErgApp.Server.Tests.Push;
 
 public sealed class FcmPushGatewayTests
 {
-    private static readonly PushMessage s_message = new("Thre3ways", "Nuevo WOD: «Fran»", "1:abc", new Dictionary<string, string> { ["kind"] = "1" });
+    private static readonly PushMessage s_message = new("Splitbox", "Nuevo WOD: «Fran»", "1:abc", new Dictionary<string, string> { ["kind"] = "1" });
 
     [Fact]
     public void AServiceAccountKey_IsRead_AndItsRequestsAreSignedWithIt()

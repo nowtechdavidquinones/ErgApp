@@ -180,7 +180,7 @@
   <data name="DiagnosticsRefresh" xml:space="preserve"><value>Actualitzar</value></data>
   <data name="DiagnosticsClear" xml:space="preserve"><value>Esborrar</value></data>
   <data name="DiagnosticsEmpty" xml:space="preserve"><value>Encara no hi ha res registrat.</value></data>
-  <data name="DiagnosticsShareTitle" xml:space="preserve"><value>Registre de diagnòstic de Thre3ways</value></data>
+  <data name="DiagnosticsShareTitle" xml:space="preserve"><value>Registre de diagnòstic de Splitbox</value></data>
   <data name="ProblemMachineMeters" xml:space="preserve"><value>En una màquina Concept2, entre {0} i {1} m.</value></data>
   <data name="ProblemMachineTime" xml:space="preserve"><value>En una màquina Concept2, entre 0:20 i 9:59:59.</value></data>
   <data name="ProblemMachineCalories" xml:space="preserve"><value>En una màquina Concept2, fins a {0} calories.</value></data>
@@ -324,6 +324,7 @@
   <data name="HomeMyWorkoutsHint" xml:space="preserve"><value>Desats i plantilles</value></data>
   <data name="HomeManualResultHint" xml:space="preserve"><value>Amb foto del PM5</value></data>
   <data name="SavedCheck" xml:space="preserve"><value>Desat ✓</value></data>
+  <data name="AccountServerPlaceholder" xml:space="preserve"><value>servidor.eldeudomini.com</value></data>
   <data name="AccountTitle" xml:space="preserve"><value>Compte</value></data>
   <data name="AccountIntro" xml:space="preserve"><value>Entra per veure els WOD del teu box i enviar els teus resultats.</value></data>
   <data name="AccountSettingsHint" xml:space="preserve"><value>Els WOD, classificacions i resultats del teu box.</value></data>
@@ -582,7 +583,7 @@
   <data name="ContestCodeTitle" xml:space="preserve"><value>CODI</value></data>
   <data name="ContestShare" xml:space="preserve"><value>Compartir</value></data>
   <data name="ContestCodeHint" xml:space="preserve"><value>Qualsevol amb el codi s'hi pot unir fins al tancament.</value></data>
-  <data name="ContestShareText" xml:space="preserve"><value>Uneix-te a la meva competició «{0}» a Thre3ways: codi {1}. {2}.</value></data>
+  <data name="ContestShareText" xml:space="preserve"><value>Uneix-te a la meva competició «{0}» a Splitbox: codi {1}. {2}.</value></data>
   <data name="ContestCodeCopied" xml:space="preserve"><value>Codi copiat.</value></data>
   <data name="ContestNotes" xml:space="preserve"><value>NOTES</value></data>
   <data name="ContestNobodyYet" xml:space="preserve"><value>Encara no l'ha fet ningú.</value></data>

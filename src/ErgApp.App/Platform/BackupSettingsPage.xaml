@@ -26,8 +26,8 @@
                         <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}" Margin="0,0,6,6">
                             <Button.Triggers>
                                 <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
-                                    <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
-                                    <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                    <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
+                                    <Setter Property="BorderColor" Value="{StaticResource BrandRed}" />
                                     <Setter Property="TextColor" Value="{StaticResource White}" />
                                 </DataTrigger>
                             </Button.Triggers>

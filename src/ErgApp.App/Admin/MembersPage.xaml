@@ -67,7 +67,7 @@
                                     <Button Text="{Binding ManagerText}" Style="{StaticResource SecondaryButton}" Command="{Binding ToggleManagerCommand}" />
                                     <Button Text="{Binding SuspendText}" Style="{StaticResource SecondaryButton}" Command="{Binding SuspendCommand}" />
                                     <Button Text="{x:Static strings:AppResources.AdminResetPassword}" Style="{StaticResource SecondaryButton}" Command="{Binding ResetPasswordCommand}" IsVisible="{Binding CanReset}" />
-                                    <Button Text="{x:Static strings:AppResources.AdminRemove}" Style="{StaticResource SecondaryButton}" TextColor="{StaticResource Thre3Red}" Command="{Binding RemoveCommand}" />
+                                    <Button Text="{x:Static strings:AppResources.AdminRemove}" Style="{StaticResource SecondaryButton}" TextColor="{StaticResource BrandRed}" Command="{Binding RemoveCommand}" />
                                 </VerticalStackLayout>
                             </VerticalStackLayout>
                         </Border>

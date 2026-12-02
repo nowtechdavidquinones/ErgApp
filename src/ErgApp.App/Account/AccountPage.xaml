@@ -22,7 +22,7 @@
                 <VerticalStackLayout Spacing="8">
                     <Label Text="{x:Static strings:AppResources.AccountSignInTitle}" Style="{StaticResource Kicker}" />
                     <Label Text="{x:Static strings:AppResources.AccountServer}" Style="{StaticResource Hint}" />
-                    <Entry Text="{Binding ServerText}" Placeholder="box.thre3ways.com" Keyboard="Url" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
+                    <Entry Text="{Binding ServerText}" Placeholder="{x:Static strings:AppResources.AccountServerPlaceholder}" Keyboard="Url" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
                     <Label Text="{x:Static strings:AppResources.AccountEmail}" Style="{StaticResource Hint}" />
                     <Entry Text="{Binding Email}" Keyboard="Email" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
                     <Label Text="{x:Static strings:AppResources.AccountPassword}" Style="{StaticResource Hint}" />
@@ -84,8 +84,8 @@
                                     <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
                                         <Button.Triggers>
                                             <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
-                                                <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
-                                                <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                                <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
+                                                <Setter Property="BorderColor" Value="{StaticResource BrandRed}" />
                                                 <Setter Property="TextColor" Value="{StaticResource White}" />
                                             </DataTrigger>
                                         </Button.Triggers>
@@ -119,8 +119,8 @@
                                 <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
                                     <Button.Triggers>
                                         <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
-                                            <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
-                                            <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                            <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
+                                            <Setter Property="BorderColor" Value="{StaticResource BrandRed}" />
                                             <Setter Property="TextColor" Value="{StaticResource White}" />
                                         </DataTrigger>
                                     </Button.Triggers>
@@ -137,8 +137,8 @@
                                 <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
                                     <Button.Triggers>
                                         <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
-                                            <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
-                                            <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                            <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
+                                            <Setter Property="BorderColor" Value="{StaticResource BrandRed}" />
                                             <Setter Property="TextColor" Value="{StaticResource White}" />
                                         </DataTrigger>
                                     </Button.Triggers>

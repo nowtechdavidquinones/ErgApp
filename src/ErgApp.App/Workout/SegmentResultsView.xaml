@@ -47,7 +47,7 @@
                                                     <Label Grid.Column="5" Text="{Binding Watts}" FontSize="14" HorizontalTextAlignment="End" />
                                                     <Label Grid.Column="6" Text="{Binding HeartRate}" FontSize="14" HorizontalTextAlignment="End" IsVisible="{Binding HasHeartRate}" />
                                                 </Grid>
-                                                <ProgressBar Progress="{Binding Bar}" HeightRequest="4" ProgressColor="{StaticResource Thre3Red}" />
+                                                <ProgressBar Progress="{Binding Bar}" HeightRequest="4" ProgressColor="{StaticResource BrandRed}" />
                                             </VerticalStackLayout>
                                         </DataTemplate>
                                     </BindableLayout.ItemTemplate>

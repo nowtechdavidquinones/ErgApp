@@ -17,7 +17,7 @@ using ErgApp.Domain.Results;
 namespace ErgApp.Infrastructure.Cloud;
 
 /// <summary>
-/// The Thre3ways server over HTTPS with the shared contracts. Anything that is not an answer (no network, timeout, a
+/// The Splitbox server over HTTPS with the shared contracts. Anything that is not an answer (no network, timeout, a
 /// server error) is <see cref="CloudFailure.Unreachable"/>: the caller keeps its data and tries again later.
 /// </summary>
 public sealed partial class HttpCloudApi(HttpClient http, DeviceSigner? signer = null) : ICloudApi, ICloudResults, ICloudWods, ICloudChallenges, ICloudBoxAdmin, ICloudGlobalEvents

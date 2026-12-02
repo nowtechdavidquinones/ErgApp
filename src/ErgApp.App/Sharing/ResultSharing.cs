@@ -82,7 +82,7 @@ public sealed class ResultCardRenderer(IFileSystem fileSystem) : IResultCardRend
 #if ANDROID || IOS || MACCATALYST
         using Microsoft.Maui.Graphics.BitmapExportContext context = new Microsoft.Maui.Graphics.Platform.PlatformBitmapExportService().CreateContext(ResultCard.Width, ResultCard.Height, 1);
         new ResultCard(content).Draw(context.Canvas, new Microsoft.Maui.Graphics.RectF(0, 0, ResultCard.Width, ResultCard.Height));
-        string path = Path.Combine(fileSystem.CacheDirectory, "thre3ways-resultado.png");
+        string path = Path.Combine(fileSystem.CacheDirectory, "splitbox-resultado.png");
         using (FileStream file = File.Create(path))
         {
             context.WriteToStream(file);

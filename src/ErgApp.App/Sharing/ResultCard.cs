@@ -11,7 +11,7 @@ public sealed record ResultCardContent(string Kicker, string Title, string Headl
 
 /// <summary>
 /// The image a result is shared as: a portrait card (Instagram's 4:5) in the app's colours, near-black with the
-/// Thre3ways red, the score large. Drawn with Maui.Graphics so the same code serves every platform.
+/// Splitbox red, the score large. Drawn with Maui.Graphics so the same code serves every platform.
 /// </summary>
 public sealed class ResultCard(ResultCardContent content) : IDrawable
 {
@@ -70,6 +70,6 @@ public sealed class ResultCard(ResultCardContent content) : IDrawable
         canvas.FontSize = 34;
         canvas.DrawString(content.Footer, Margin, dirtyRect.Height - Margin - 50, inner, 50, HorizontalAlignment.Left, VerticalAlignment.Bottom);
         canvas.FontColor = s_red;
-        canvas.DrawString("THRE3WAYS", Margin, dirtyRect.Height - Margin - 50, inner, 50, HorizontalAlignment.Right, VerticalAlignment.Bottom);
+        canvas.DrawString("SPLITBOX", Margin, dirtyRect.Height - Margin - 50, inner, 50, HorizontalAlignment.Right, VerticalAlignment.Bottom);
     }
 }

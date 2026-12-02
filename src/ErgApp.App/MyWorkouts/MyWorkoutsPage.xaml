@@ -28,8 +28,8 @@
                             <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
                                 <Button.Triggers>
                                     <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
-                                        <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
-                                        <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                        <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
+                                        <Setter Property="BorderColor" Value="{StaticResource BrandRed}" />
                                         <Setter Property="TextColor" Value="{StaticResource White}" />
                                     </DataTrigger>
                                 </Button.Triggers>
@@ -47,8 +47,8 @@
                             <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
                                 <Button.Triggers>
                                     <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
-                                        <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
-                                        <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                        <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
+                                        <Setter Property="BorderColor" Value="{StaticResource BrandRed}" />
                                         <Setter Property="TextColor" Value="{StaticResource White}" />
                                     </DataTrigger>
                                 </Button.Triggers>
@@ -71,7 +71,7 @@
                     <SwipeView>
                         <SwipeView.RightItems>
                             <SwipeItems Mode="Reveal">
-                                <SwipeItem Text="{x:Static strings:AppResources.Delete}" BackgroundColor="{StaticResource Thre3Red}" Command="{Binding DeleteCommand}" />
+                                <SwipeItem Text="{x:Static strings:AppResources.Delete}" BackgroundColor="{StaticResource BrandRed}" Command="{Binding DeleteCommand}" />
                             </SwipeItems>
                         </SwipeView.RightItems>
                         <Border Style="{StaticResource Card}" Padding="14,12,8,12">
@@ -85,10 +85,10 @@
                                         <HorizontalStackLayout Spacing="4" BindableLayout.ItemsSource="{Binding Machines}">
                                             <BindableLayout.ItemTemplate>
                                                 <DataTemplate x:DataType="mine:MachineBadgeViewModel">
-                                                    <Border WidthRequest="20" HeightRequest="20" StrokeThickness="0" StrokeShape="RoundRectangle 6" BackgroundColor="{StaticResource Thre3Red}" VerticalOptions="Center">
+                                                    <Border WidthRequest="20" HeightRequest="20" StrokeThickness="0" StrokeShape="RoundRectangle 6" BackgroundColor="{StaticResource BrandRed}" VerticalOptions="Center">
                                                         <Border.Triggers>
                                                             <DataTrigger TargetType="Border" Binding="{Binding MachineKey}" Value="ski">
-                                                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Thre3Black}, Dark={StaticResource White}}" />
+                                                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}" />
                                                             </DataTrigger>
                                                             <DataTrigger TargetType="Border" Binding="{Binding MachineKey}" Value="bike">
                                                                 <Setter Property="BackgroundColor" Value="{StaticResource WaitAmber}" />
@@ -97,10 +97,10 @@
                                                         <Label Text="{Binding Badge}" FontFamily="BarlowSemiBold" FontSize="11" HorizontalOptions="Center" VerticalOptions="Center" TextColor="{StaticResource White}">
                                                             <Label.Triggers>
                                                                 <DataTrigger TargetType="Label" Binding="{Binding MachineKey}" Value="ski">
-                                                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Thre3Black}}" />
+                                                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource BrandBlack}}" />
                                                                 </DataTrigger>
                                                                 <DataTrigger TargetType="Label" Binding="{Binding MachineKey}" Value="bike">
-                                                                    <Setter Property="TextColor" Value="{StaticResource Thre3Black}" />
+                                                                    <Setter Property="TextColor" Value="{StaticResource BrandBlack}" />
                                                                 </DataTrigger>
                                                             </Label.Triggers>
                                                         </Label>
@@ -147,7 +147,7 @@
                                             <Label Text="{Binding Name}" FontFamily="BarlowCondensedExtraBold" FontSize="20" TextTransform="Uppercase" />
                                             <Label Text="{Binding Description}" Style="{StaticResource Hint}" />
                                         </VerticalStackLayout>
-                                        <Label Grid.Column="1" Text="›" FontSize="30" TextColor="{StaticResource Thre3Red}" VerticalOptions="Center" />
+                                        <Label Grid.Column="1" Text="›" FontSize="30" TextColor="{StaticResource BrandRed}" VerticalOptions="Center" />
                                     </Grid>
                                 </Border>
                             </DataTemplate>

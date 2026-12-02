@@ -13,7 +13,7 @@
     <Grid RowDefinitions="Auto,*,Auto">
         <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Padding="8,10,16,4">
             <Button Grid.Column="0" Text="‹" FontSize="30" Padding="0" WidthRequest="44" HeightRequest="44" BackgroundColor="Transparent" BorderWidth="0"
-                    TextColor="{AppThemeBinding Light={StaticResource Thre3Black}, Dark={StaticResource White}}"
+                    TextColor="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}"
                     Command="{Binding BackCommand}" SemanticProperties.Description="{x:Static strings:AppResources.Back}" />
             <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
                 <Label Text="{x:Static strings:AppResources.FreeKicker}" Style="{StaticResource Kicker}" TextColor="{StaticResource WaitAmber}" />
@@ -50,7 +50,7 @@
                             </DataTemplate>
                         </BindableLayout.ItemTemplate>
                     </VerticalStackLayout>
-                    <ActivityIndicator IsRunning="{Binding IsConnecting}" IsVisible="{Binding IsConnecting}" Color="{StaticResource Thre3Red}" />
+                    <ActivityIndicator IsRunning="{Binding IsConnecting}" IsVisible="{Binding IsConnecting}" Color="{StaticResource BrandRed}" />
                 </VerticalStackLayout>
 
                 <VerticalStackLayout Spacing="14" IsVisible="{Binding IsLive}">

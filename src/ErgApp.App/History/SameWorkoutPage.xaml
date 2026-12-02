@@ -33,7 +33,7 @@
                                     </Label>
                                     <Label Grid.Column="2" Text="{Binding Score}" Style="{StaticResource Figure}" FontSize="22" />
                                 </Grid>
-                                <ProgressBar Progress="{Binding Bar}" HeightRequest="5" ProgressColor="{StaticResource Thre3Red}">
+                                <ProgressBar Progress="{Binding Bar}" HeightRequest="5" ProgressColor="{StaticResource BrandRed}">
                                     <ProgressBar.Triggers>
                                         <DataTrigger TargetType="ProgressBar" Binding="{Binding IsBest}" Value="True">
                                             <Setter Property="ProgressColor" Value="{StaticResource ReadyGreen}" />

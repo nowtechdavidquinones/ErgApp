@@ -425,7 +425,7 @@ public sealed class WodApiTests
         Assert.Equal(ErrorCodes.InvalidPushToken, await ApiClient.CodeOfAsync(badToken));
         Assert.Equal(ErrorCodes.InvalidPushToken, await ApiClient.CodeOfAsync(badPlatform));
         Assert.Equal(HttpStatusCode.NoContent, registered.StatusCode);
-        Assert.Equal(("Thre3ways", $"Nou WOD: «{wod.Title}»"), (toAna[0].Title, toAna[0].Body));
+        Assert.Equal(("Splitbox", $"Nou WOD: «{wod.Title}»"), (toAna[0].Title, toAna[0].Body));
         Assert.DoesNotContain("Ana", toAna[0].Body, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.NoContent, takenOver.StatusCode);
         Assert.Equal("Nuevo WOD: «Segundo»", afterTakeover[1].Body);

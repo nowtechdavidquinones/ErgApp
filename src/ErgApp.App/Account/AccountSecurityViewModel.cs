@@ -91,7 +91,7 @@ public sealed partial class AccountSecurityViewModel : ObservableObject
             return;
         }
 
-        string path = Path.Combine(_fileSystem.CacheDirectory, $"thre3ways-mis-datos-{DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}.json");
+        string path = Path.Combine(_fileSystem.CacheDirectory, $"splitbox-mis-datos-{DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}.json");
         await File.WriteAllTextAsync(path, json, cancellationToken);
         Status = string.Empty;
         await _share.RequestAsync(new ShareFileRequest { Title = AppResources.SecurityExport, File = new ShareFile(path, "application/json") });

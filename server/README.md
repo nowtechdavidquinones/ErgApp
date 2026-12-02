@@ -1,4 +1,7 @@
-# Thre3ways · servidor
+# Splitbox · servidor
+
+> La app se llamaba Thre3ways. Los nombres internos que no se ven (base de datos y su usuario, imágenes del registro,
+> secretos `THRE3WAYS_*`, volúmenes y copias de seguridad) siguen así a propósito: cambiarlos rompería lo ya desplegado.
 
 API en ASP.NET Core (.NET 10) para cuentas, boxes, WOD, retos y resultados. Vive en el mismo repositorio que la app y
 no depende de nada del móvil; lo que comparten (los contratos de la API, v1) va en `src/ErgApp.Contracts`.
@@ -419,10 +422,12 @@ log del contenedor `server`** (Portainer › el contenedor › *Logs*); hay que 
 crea nada más.
 
 **3. El nombre en Cloudflare.** En Zero Trust › *Networks › Tunnels* › el túnel › *Public Hostname* › *Add*:
-`thre3ways.tudominio.com` con servicio `http://server:8080`, sin opciones de TLS. Cloudflare pone el HTTPS; no hace
-falta abrir puertos ni redirecciones, y el servidor ve la IP real de cada cliente (cloudflared se la pasa).
+`splitbox.tudominio.com` con servicio `http://server:8080`, sin opciones de TLS. Cloudflare pone el HTTPS; no hace
+falta abrir puertos ni redirecciones, y el servidor ve la IP real de cada cliente (cloudflared se la pasa). Se pueden
+publicar varios nombres hacia el mismo servicio (por ejemplo el antiguo y uno nuevo) mientras se cambia de dominio.
 
-**4. La app.** En *Ajustes › Cuenta*, servidor `thre3ways.tudominio.com`.
+**4. La app.** En *Ajustes › Cuenta*, servidor `splitbox.tudominio.com`: solo el dominio, la app añade `https://` y
+`/api/v1`.
 
 **Actualizar**: la imagen nueva llega al registry y Portainer la despliega con *Pull and redeploy* (o solo, con el
 webhook). Las migraciones se aplican al arrancar.

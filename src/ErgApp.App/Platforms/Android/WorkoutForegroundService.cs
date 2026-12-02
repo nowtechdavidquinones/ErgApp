@@ -32,7 +32,7 @@ public sealed class WorkoutForegroundService : Service
 
         if (_wakeLock is null && GetSystemService(PowerService) is PowerManager power)
         {
-            _wakeLock = power.NewWakeLock(WakeLockFlags.Partial, "Thre3ways:workout");
+            _wakeLock = power.NewWakeLock(WakeLockFlags.Partial, "Splitbox:workout");
             _wakeLock?.Acquire();
         }
 

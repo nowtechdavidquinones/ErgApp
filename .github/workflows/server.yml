@@ -91,7 +91,7 @@ jobs:
             -e "Bootstrap__Box__Name=Box de prueba" -e Bootstrap__Box__Admin__Email=admin@box.test -e Bootstrap__Box__Admin__Name=Admin \
             -e Bootstrap__Box__Admin__Password=contrasena-de-arranque -e Bootstrap__PlatformAdmin__Email=admin@box.test \
             -e Email__Enabled=true -e Email__Host=mail -e Email__Port=1025 -e Email__Security=None -e Email__AllowUnencrypted=true \
-            -e Email__FromAddress=no-reply@thre3ways.test \
+            -e Email__FromAddress=no-reply@splitbox.test \
             ergapp-server:${{ github.sha }}
           for attempt in $(seq 1 60); do
             curl -fsS http://localhost:8080/health/ready && break

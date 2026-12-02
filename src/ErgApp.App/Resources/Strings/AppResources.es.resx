@@ -180,7 +180,7 @@
   <data name="DiagnosticsRefresh" xml:space="preserve"><value>Actualizar</value></data>
   <data name="DiagnosticsClear" xml:space="preserve"><value>Borrar</value></data>
   <data name="DiagnosticsEmpty" xml:space="preserve"><value>Aún no hay nada registrado.</value></data>
-  <data name="DiagnosticsShareTitle" xml:space="preserve"><value>Registro de diagnóstico de Thre3ways</value></data>
+  <data name="DiagnosticsShareTitle" xml:space="preserve"><value>Registro de diagnóstico de Splitbox</value></data>
   <data name="ProblemMachineMeters" xml:space="preserve"><value>En una máquina Concept2, entre {0} y {1} m.</value></data>
   <data name="ProblemMachineTime" xml:space="preserve"><value>En una máquina Concept2, entre 0:20 y 9:59:59.</value></data>
   <data name="ProblemMachineCalories" xml:space="preserve"><value>En una máquina Concept2, hasta {0} calorías.</value></data>
@@ -324,6 +324,7 @@
   <data name="HomeMyWorkoutsHint" xml:space="preserve"><value>Guardados y plantillas</value></data>
   <data name="HomeManualResultHint" xml:space="preserve"><value>Con foto del PM5</value></data>
   <data name="SavedCheck" xml:space="preserve"><value>Guardado ✓</value></data>
+  <data name="AccountServerPlaceholder" xml:space="preserve"><value>servidor.tudominio.com</value></data>
   <data name="AccountTitle" xml:space="preserve"><value>Cuenta</value></data>
   <data name="AccountIntro" xml:space="preserve"><value>Entra para ver los WOD de tu box y enviar tus resultados.</value></data>
   <data name="AccountSettingsHint" xml:space="preserve"><value>Los WOD, clasificaciones y resultados de tu box.</value></data>
@@ -582,7 +583,7 @@
   <data name="ContestCodeTitle" xml:space="preserve"><value>CÓDIGO</value></data>
   <data name="ContestShare" xml:space="preserve"><value>Compartir</value></data>
   <data name="ContestCodeHint" xml:space="preserve"><value>Cualquiera con el código puede unirse hasta el cierre.</value></data>
-  <data name="ContestShareText" xml:space="preserve"><value>Únete a mi competición «{0}» en Thre3ways: código {1}. {2}.</value></data>
+  <data name="ContestShareText" xml:space="preserve"><value>Únete a mi competición «{0}» en Splitbox: código {1}. {2}.</value></data>
   <data name="ContestCodeCopied" xml:space="preserve"><value>Código copiado.</value></data>
   <data name="ContestNotes" xml:space="preserve"><value>NOTAS</value></data>
   <data name="ContestNobodyYet" xml:space="preserve"><value>Aún no lo ha hecho nadie.</value></data>
