@@ -87,7 +87,7 @@ public sealed class WodTests
         Assert.Contains("target", Wod.Problems(good with { Segments = [new WodSegmentInput(ErgMachine.Row, null, SegmentTargetKind.Meters, 50)] }));
         Assert.Contains("time_cap", Wod.Problems(good with { Scoring = ResultScoring.Amrap }));
         Assert.Contains("scoring", Wod.Problems(good with { Scoring = ResultScoring.Free }));
-        Assert.Contains("needs_machine", Wod.Problems(good with { Segments = [new WodSegmentInput(null, "Burpees", SegmentTargetKind.None, 0)] }));
+        Assert.Empty(Wod.Problems(good with { Segments = [new WodSegmentInput(null, "Burpees", SegmentTargetKind.Repetitions, 50, Movement: "burpee")] }));
         Assert.Contains("stroke_rate", Wod.Problems(good with { Segments = [new WodSegmentInput(ErgMachine.Row, null, SegmentTargetKind.Meters, 500, TargetStrokeRate: 90)] }));
     }
 

@@ -294,7 +294,12 @@ public sealed class WorkoutResult
         TotalMeters = _segments.Sum(segment => segment.Meters);
         TotalCalories = _segments.Sum(segment => segment.Calories);
         CompletedSegments = _segments.Count(segment => !segment.IsPartial);
-        PartialWork = !last.IsPartial ? 0 : last.TargetKind == SegmentTargetKind.Calories ? last.Calories : last.Meters;
+        PartialWork = !last.IsPartial ? 0 : last.TargetKind switch
+        {
+            SegmentTargetKind.Calories => last.Calories,
+            SegmentTargetKind.Repetitions => last.Repetitions ?? 0,
+            _ => last.Meters,
+        };
         IsFinished = Scoring switch
         {
             ResultScoring.Free => !IsInterrupted,
@@ -315,8 +320,9 @@ public sealed class WorkoutResult
             SegmentTargetKind.Meters => 100_000,
             SegmentTargetKind.Time => 36_000_000,
             SegmentTargetKind.Calories => 9_999,
+            SegmentTargetKind.Repetitions => 9_999,
             _ => 0,
-        }))
+        }) || (segment.TargetKind == SegmentTargetKind.Repetitions && segment.Machine is not null))
         {
             yield return "segment_target";
         }
@@ -325,7 +331,9 @@ public sealed class WorkoutResult
         {
             if (string.IsNullOrWhiteSpace(segment.Activity) || segment.Activity.Trim().Length > ResultSegment.MaximumActivityLength
                 || segment.Meters != 0 || segment.Calories != 0 || segment.AverageStrokeRate != 0 || segment.AverageWatts != 0
-                || segment.StrokeCount is not null || segment.DragFactor is not null || segment.MaximumWatts is not null)
+                || segment.StrokeCount is not null || segment.DragFactor is not null || segment.MaximumWatts is not null
+                || !Movements.IsCode(segment.Movement) || segment.LoadKilograms is <= 0 or > Movements.MaximumLoadKilograms
+                || segment.Repetitions is < 0 or > 9_999 || (segment.Repetitions is not null && segment.TargetKind != SegmentTargetKind.Repetitions))
             {
                 yield return "activity";
             }
@@ -342,7 +350,8 @@ public sealed class WorkoutResult
         int highestRate = machine switch { ErgMachine.Bike => 200, ErgMachine.Ski => 120, _ => 80 };
         if (segment.Meters is < 0 or > 100_000 || segment.Calories is < 0 or > 9_999 || segment.AverageStrokeRate < 0 || segment.AverageStrokeRate > highestRate
             || segment.AverageWatts is < 0 or > 3_000 || segment.MaximumWatts is < 0 or > 4_000 || segment.StrokeCount is < 0 or > 100_000
-            || segment.DragFactor is < 1 or > 400 || segment.AverageHeartRate is < 30 or > 250 || segment.MaximumHeartRate is < 30 or > 250)
+            || segment.DragFactor is < 1 or > 400 || segment.AverageHeartRate is < 30 or > 250 || segment.MaximumHeartRate is < 30 or > 250
+            || segment.Movement is not null || segment.LoadKilograms is not null || segment.Repetitions is not null)
         {
             yield return "segment_values";
         }

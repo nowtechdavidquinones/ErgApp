@@ -26,7 +26,11 @@ public sealed record UploadResultRequest(
     bool Hidden = false,
     string? Signature = null);
 
-/// <summary>A segment as it was done. <see cref="Machine"/> is empty for an activity without a machine, named in <see cref="Activity"/>.</summary>
+/// <summary>
+/// A segment as it was done. <see cref="Machine"/> is empty for an activity without a machine, named in
+/// <see cref="Activity"/>, with its catalogue code in <see cref="Movement"/> (burpee, snatch...), its load in kilograms
+/// and, when it is counted in repetitions, how many were done.
+/// </summary>
 public sealed record ResultSegmentDto(
     string? Machine,
     string? Activity,
@@ -43,7 +47,10 @@ public sealed record ResultSegmentDto(
     int? DragFactor = null,
     int? MaximumWatts = null,
     int? MaximumHeartRate = null,
-    bool IsPartial = false);
+    bool IsPartial = false,
+    string? Movement = null,
+    double? LoadKg = null,
+    int? Repetitions = null);
 
 /// <summary>A result in a list: who, what and the score.</summary>
 public sealed record ResultSummaryResponse(
@@ -128,6 +135,9 @@ public static class ResultTargets
     public const string Meters = "meters";
     public const string Time = "time";
     public const string Calories = "calories";
+
+    /// <summary>Repetitions of an activity off the machines (15 burpees).</summary>
+    public const string Repetitions = "reps";
 }
 
 public static class ResultReviews

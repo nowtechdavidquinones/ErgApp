@@ -31,6 +31,12 @@ public sealed class WodSegment : IPlannedSegment
     /// <summary>The coach's note, shown when the segment starts.</summary>
     public string? Note { get; private set; }
 
+    /// <summary>The catalogue's code of an activity off the machines, when it is one of them.</summary>
+    public string? Movement { get; private set; }
+
+    /// <summary>The load of an activity off the machines, in kilograms.</summary>
+    public double? LoadKilograms { get; private set; }
+
     internal static WodSegment From(Guid wodId, int position, WodSegmentInput input) => new()
     {
         WodId = wodId,
@@ -42,5 +48,7 @@ public sealed class WodSegment : IPlannedSegment
         RestAfter = input.RestAfter is TimeSpan rest && rest > TimeSpan.Zero ? rest : null,
         TargetStrokeRate = input.TargetStrokeRate,
         Note = string.IsNullOrWhiteSpace(input.Note) ? null : input.Note.Trim(),
+        Movement = input.Machine is null ? input.Movement : null,
+        LoadKilograms = input.Machine is null ? input.LoadKilograms : null,
     };
 }

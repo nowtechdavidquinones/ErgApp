@@ -488,6 +488,56 @@ public sealed class WodApiTests
         Assert.Equal(2, backIn.Rows.Count);
     }
 
+    [Fact]
+    public async Task AWodWithoutMachines_TakesRepetitionsMovementsAndLoads_AndTheRankingCountsTheRepetitionsOfTheLastStation()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        WodRequest amrap = new(s_today, "Snatch + T2B", null, ResultScorings.Amrap, true, 8 * 60_000,
+        [
+            new WodSegmentDto(null, "Snatch", ResultTargets.Repetitions, 5, Movement: "snatch", LoadKg: 40),
+            new WodSegmentDto(null, "Toes to bar", ResultTargets.Repetitions, 10, Movement: "toes_to_bar"),
+        ], Kind: WodKinds.Extra);
+        HttpResponseMessage repsOnAMachine = await Client(server, box.Coach).PostAsJsonAsync($"/v1/boxes/{box.Id}/wods",
+            amrap with { Segments = [new WodSegmentDto(ResultMachines.Row, null, ResultTargets.Repetitions, 10)] }, ContractsJsonContext.Default.WodRequest);
+        HttpResponseMessage oddMovement = await Client(server, box.Coach).PostAsJsonAsync($"/v1/boxes/{box.Id}/wods",
+            amrap with { Segments = [amrap.Segments[0] with { Movement = "Snatch!" }] }, ContractsJsonContext.Default.WodRequest);
+        WodResponse wod = await CreateAsync(server, box, amrap);
+        DateTimeOffset at = DateTimeOffset.UtcNow.AddMinutes(-30);
+        UploadResultRequest done = Hybrid(box.Id, wod.Id, at, rounds: 3, lastReps: 4);
+        UploadResultRequest lessDone = Hybrid(box.Id, wod.Id, at, rounds: 3, lastReps: 2);
+        HttpResponseMessage good = await Upload(server, box.Athlete, done);
+        await Upload(server, box.Coach, lessDone);
+        HttpResponseMessage tooMany = await Upload(server, box.Manager, Hybrid(box.Id, wod.Id, at, rounds: 1, lastReps: 3) is var bad
+            ? bad with { Segments = [bad.Segments[0] with { Repetitions = 10_000 }, .. bad.Segments.Skip(1)] }
+            : bad);
+
+        WodRankingResponse ranking = await RankingAsync(server, box, wod.Id, "");
+
+        Assert.Equal(ErrorCodes.InvalidWod, await ApiClient.CodeOfAsync(repsOnAMachine));
+        Assert.Equal(ErrorCodes.InvalidWod, await ApiClient.CodeOfAsync(oddMovement));
+        Assert.Equal(("snatch", 40.0, ResultTargets.Repetitions), (wod.Segments[0].Movement, wod.Segments[0].LoadKg!.Value, wod.Segments[0].Target));
+        Assert.Equal(HttpStatusCode.Created, good.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, tooMany.StatusCode);
+        Assert.Equal([(6, 4), (6, 2)], ranking.Rows.Select(row => (row.CompletedSegments, row.PartialWork)));
+    }
+
+    /// <summary>An AMRAP of 5 snatches and 10 toes-to-bar: so many rounds, then some snatches when the time ran out.</summary>
+    private static UploadResultRequest Hybrid(Guid boxId, Guid wodId, DateTimeOffset at, int rounds, int lastReps)
+    {
+        List<ResultSegmentDto> segments = [];
+        DateTimeOffset start = at;
+        for (int round = 0; round < rounds; round++)
+        {
+            segments.Add(new ResultSegmentDto(null, "Snatch", ResultTargets.Repetitions, 5, start, 60_000, 0, 0, 0, 0, Movement: "snatch", LoadKg: 40, Repetitions: 5));
+            segments.Add(new ResultSegmentDto(null, "Toes to bar", ResultTargets.Repetitions, 10, start.AddMinutes(1), 60_000, 0, 0, 0, 0, Movement: "toes_to_bar", Repetitions: 10));
+            start = start.AddMinutes(2);
+        }
+
+        segments.Add(new ResultSegmentDto(null, "Snatch", ResultTargets.Repetitions, 5, start, 8 * 60_000 - (rounds * 120_000), 0, 0, 0, 0, IsPartial: true, Movement: "snatch", LoadKg: 40, Repetitions: lastReps));
+        return new UploadResultRequest(Guid.NewGuid(), boxId, "Snatch + T2B", ResultOrigins.Monitor, ResultScorings.Amrap, true, 2, false, at, segments, wodId);
+    }
+
     private static UploadResultRequest Result(Guid boxId, Guid wodId, DateTimeOffset at, int seconds)
     {
         int third = seconds * 1000 / 3;

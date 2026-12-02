@@ -38,6 +38,9 @@ public enum SegmentTargetKind
     Meters = 1,
     Time = 2,
     Calories = 3,
+
+    /// <summary>Repetitions of a station off the machines (15 burpees); never on a machine.</summary>
+    Repetitions = 4,
 }
 
 /// <summary>Whether a coach must check the result before it counts in the box.</summary>

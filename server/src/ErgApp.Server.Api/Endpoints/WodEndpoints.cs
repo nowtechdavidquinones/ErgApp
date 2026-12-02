@@ -103,7 +103,9 @@ internal static class WodEndpoints
             segment.TargetValue,
             segment.RestAfterMs is int rest ? TimeSpan.FromMilliseconds(rest) : null,
             segment.TargetStrokeRate,
-            segment.Note))],
+            segment.Note,
+            segment.Movement,
+            segment.LoadKg))],
         request.Kind switch
         {
             null or "" or WodKinds.Daily => WodKind.Daily,
@@ -134,7 +136,9 @@ internal static class WodEndpoints
             segment.TargetValue,
             segment.RestAfter is TimeSpan rest ? ResultMapping.Milliseconds(rest) : null,
             segment.TargetStrokeRate,
-            segment.Note))],
+            segment.Note,
+            segment.Movement,
+            segment.LoadKilograms))],
         wod.OpensAt,
         wod.ClosesAt,
         wod.Kind == WodKind.Extra ? WodKinds.Extra : WodKinds.Daily,

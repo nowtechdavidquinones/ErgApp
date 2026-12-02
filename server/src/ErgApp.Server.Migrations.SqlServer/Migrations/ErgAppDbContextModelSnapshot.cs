@@ -404,8 +404,15 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                         .HasMaxLength(60)
                         .HasColumnType("nvarchar(60)");
 
+                    b.Property<double?>("LoadKilograms")
+                        .HasColumnType("float");
+
                     b.Property<int?>("Machine")
                         .HasColumnType("int");
+
+                    b.Property<string>("Movement")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
 
                     b.Property<string>("Note")
                         .HasMaxLength(120)
@@ -607,6 +614,9 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.Property<bool>("IsPartial")
                         .HasColumnType("bit");
 
+                    b.Property<double?>("LoadKilograms")
+                        .HasColumnType("float");
+
                     b.Property<int?>("Machine")
                         .HasColumnType("int");
 
@@ -617,6 +627,13 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                         .HasColumnType("int");
 
                     b.Property<int>("Meters")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Movement")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<int?>("Repetitions")
                         .HasColumnType("int");
 
                     b.Property<DateTimeOffset>("StartedAt")
@@ -817,8 +834,15 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                         .HasMaxLength(60)
                         .HasColumnType("nvarchar(60)");
 
+                    b.Property<double?>("LoadKilograms")
+                        .HasColumnType("float");
+
                     b.Property<int?>("Machine")
                         .HasColumnType("int");
+
+                    b.Property<string>("Movement")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
 
                     b.Property<string>("Note")
                         .HasMaxLength(120)
