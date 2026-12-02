@@ -4,7 +4,7 @@ namespace ErgApp.Server.Domain.Tests;
 
 public sealed class BackupSettingsTests
 {
-    private static readonly BackupSettingsInput s_s3 = new(true, BackupDestination.S3, "https://s3.eu-central-003.backblazeb2.com", "KEYID", "thre3ways-copias/servidor", "eu-central-003", 30);
+    private static readonly BackupSettingsInput s_s3 = new(true, BackupDestination.S3, "https://s3.eu-central-003.backblazeb2.com", "KEYID", "splitbox-copias/servidor", "eu-central-003", 30);
 
     [Fact]
     public void AnEnabledDestination_NeedsItsAddressUserAndSecret()

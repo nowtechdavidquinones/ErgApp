@@ -6,9 +6,9 @@ RUN apk add --no-cache rclone tzdata curl jq \
  && addgroup -S backup && adduser -S -G backup -h /home/backup backup \
  && mkdir -p /backups && chown backup:backup /backups
 
-COPY --chmod=0755 backup.sh /usr/local/bin/thre3ways-backup
-COPY --chmod=0755 restore.sh /usr/local/bin/thre3ways-restore
+COPY --chmod=0755 backup.sh /usr/local/bin/splitbox-backup
+COPY --chmod=0755 restore.sh /usr/local/bin/splitbox-restore
 
 USER backup
 VOLUME ["/backups"]
-ENTRYPOINT ["/usr/local/bin/thre3ways-backup"]
+ENTRYPOINT ["/usr/local/bin/splitbox-backup"]

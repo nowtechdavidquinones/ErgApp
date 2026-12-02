@@ -1,8 +1,5 @@
 # Splitbox · servidor
 
-> La app se llamaba Thre3ways. Los nombres internos que no se ven (base de datos y su usuario, imágenes del registro,
-> secretos `THRE3WAYS_*`, volúmenes y copias de seguridad) siguen así a propósito: cambiarlos rompería lo ya desplegado.
-
 API en ASP.NET Core (.NET 10) para cuentas, boxes, WOD, retos y resultados. Vive en el mismo repositorio que la app y
 no depende de nada del móvil; lo que comparten (los contratos de la API, v1) va en `src/ErgApp.Contracts`.
 
@@ -384,14 +381,14 @@ En una máquina con [ahora-cenit](https://github.com/AHORAFLX/ahora-cenit) ya es
 privado. El servidor va en un stack propio y aislado: su imagen del registry, su PostgreSQL y su túnel de Cloudflare.
 
 **1. La imagen.** El workflow `Server image` construye `server/Dockerfile` y la sube a
-`registry.tudominio.com/thre3ways/server` con las etiquetas `latest` (main), `sha-…` y la versión de cada tag
+`registry.tudominio.com/splitbox/server` con las etiquetas `latest` (main), `sha-…` y la versión de cada tag
 `server-v1.2.3`. Pon en GitHub (Settings › Secrets › Actions):
 
 | Secreto | Valor |
 |---|---|
-| `THRE3WAYS_REGISTRY` | `registry.tudominio.com` (sin `https://`) |
-| `THRE3WAYS_REGISTRY_USER` / `THRE3WAYS_REGISTRY_PASSWORD` | Un usuario del registry (el `admin` de cenit o uno para CI) |
-| `THRE3WAYS_PORTAINER_WEBHOOK` | Opcional: el webhook del stack, para que cada cambio en main se despliegue solo |
+| `SPLITBOX_REGISTRY` | `registry.tudominio.com` (sin `https://`) |
+| `SPLITBOX_REGISTRY_USER` / `SPLITBOX_REGISTRY_PASSWORD` | Un usuario del registry (el `admin` de cenit o uno para CI) |
+| `SPLITBOX_PORTAINER_WEBHOOK` | Opcional: el webhook del stack, para que cada cambio en main se despliegue solo |
 
 Sin esos secretos el workflow solo compila la imagen. El registro DNS del registry tiene que ir en **Solo DNS** (nube
 gris): por el proxy de Cloudflare las subidas de más de 100 MB fallan.
@@ -409,7 +406,7 @@ No usa Traefik ni la red `proxy` compartida de cenit: ningún otro stack de la m
 
 | Variable | Ejemplo |
 |---|---|
-| `THRE3WAYS_IMAGE` | `registry.tudominio.com/thre3ways/server:latest` |
+| `SPLITBOX_IMAGE` | `registry.tudominio.com/splitbox/server:latest` |
 | `TUNNEL_TOKEN` | El token del túnel (Zero Trust › *Networks › Tunnels* › el túnel › instalar conector: lo que va tras `--token`) |
 | `BOOTSTRAP_BOX_NAME`, `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_NAME` | El primer box y quien lo gestiona |
 | `BOOTSTRAP_PLATFORM_ADMIN_EMAIL`, `BOOTSTRAP_PLATFORM_ADMIN_NAME` | El admin de plataforma (puede ser el mismo correo) |
@@ -453,19 +450,19 @@ aunque alguien cambiara el destino, solo se llevaría archivos cifrados.
 
 1. En tu ordenador, instala rclone y ejecuta `rclone config`: *n* (nuevo remoto), nombre `nube`, el proveedor, y deja
    que abra el navegador para autorizarlo. En Google Drive elige el alcance `drive.file` (solo ve lo que crea rclone).
-2. Comprueba que va: `rclone mkdir nube:thre3ways-copias` y `rclone lsd nube:`.
+2. Comprueba que va: `rclone mkdir nube:splitbox-copias` y `rclone lsd nube:`.
 3. Saca la configuración en una línea: `rclone config show nube` para verla y
    `base64 -w0 ~/.config/rclone/rclone.conf` (en Windows: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:APPDATA\rclone\rclone.conf"))`).
-4. En Portainer, variables del stack: `RCLONE_CONFIG_BASE64` = esa línea, `BACKUP_REMOTE` = `nube:thre3ways-copias`,
+4. En Portainer, variables del stack: `RCLONE_CONFIG_BASE64` = esa línea, `BACKUP_REMOTE` = `nube:splitbox-copias`,
    `BACKUP_PASSPHRASE` = una frase larga tuya. *Update the stack*.
 5. En el log del contenedor `backup` sale «copy made» y «uploaded to the cloud».
 
 **Recuperar una copia**: descárgala de la nube (o del volumen `backups`) y, con la misma frase:
 
 ```bash
-docker exec -e BACKUP_PASSPHRASE='…' <stack>-backup-1 thre3ways-restore /backups/thre3ways-AAAAMMDD-HHMMSS.dump.enc /backups/restore.dump
+docker exec -e BACKUP_PASSPHRASE='…' <stack>-backup-1 splitbox-restore /backups/splitbox-AAAAMMDD-HHMMSS.dump.enc /backups/restore.dump
 docker cp <stack>-backup-1:/backups/restore.dump . && docker cp restore.dump <stack>-database-1:/tmp/
-docker exec <stack>-database-1 pg_restore --clean --if-exists --no-owner -U thre3ways -d thre3ways /tmp/restore.dump
+docker exec <stack>-database-1 pg_restore --clean --if-exists --no-owner -U splitbox -d splitbox /tmp/restore.dump
 ```
 
 Guarda también el volumen `secrets` (la contraseña generada de la base de datos) si vas a mover el stack de máquina; en
@@ -473,7 +470,7 @@ una restauración en el mismo stack no hace falta.
 
 **Con el SQL Server común de cenit** en vez de PostgreSQL: quita el servicio `database`, une el servidor a la red
 `cenit_sql` y usa `Database__Provider=SqlServer` con
-`Server=cenit-sqlserver;Database=Thre3ways;User Id=thre3ways;Password=…;TrustServerCertificate=True`, con un usuario
+`Server=cenit-sqlserver;Database=Splitbox;User Id=splitbox;Password=…;TrustServerCertificate=True`, con un usuario
 propio que solo sea dueño de esa base de datos, nunca `sa`.
 
 ## Pruebas

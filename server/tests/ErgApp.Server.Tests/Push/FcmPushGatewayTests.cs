@@ -21,14 +21,14 @@ public sealed class FcmPushGatewayTests
     public void AServiceAccountKey_IsRead_AndItsRequestsAreSignedWithIt()
     {
         using RSA key = RSA.Create(2048);
-        using FirebaseServiceAccount account = FirebaseServiceAccount.TryRead(Key("thre3ways-app", key), out string? problem)!;
+        using FirebaseServiceAccount account = FirebaseServiceAccount.TryRead(Key("splitbox-app", key), out string? problem)!;
 
         string assertion = account.Assertion(new DateTimeOffset(2026, 12, 2, 9, 0, 0, TimeSpan.Zero), "https://oauth2.googleapis.com/token", "https://www.googleapis.com/auth/firebase.messaging");
         string[] parts = assertion.Split('.');
         using JsonDocument claims = JsonDocument.Parse(FromBase64Url(parts[1]));
 
         Assert.Null(problem);
-        Assert.Equal("thre3ways-app", account.ProjectId);
+        Assert.Equal("splitbox-app", account.ProjectId);
         Assert.True(key.VerifyData(Encoding.ASCII.GetBytes($"{parts[0]}.{parts[1]}"), FromBase64Url(parts[2]), HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1));
         Assert.Equal("https://www.googleapis.com/auth/firebase.messaging", claims.RootElement.GetProperty("scope").GetString());
         Assert.Equal(3600, claims.RootElement.GetProperty("exp").GetInt64() - claims.RootElement.GetProperty("iat").GetInt64());
@@ -50,7 +50,7 @@ public sealed class FcmPushGatewayTests
     [Fact]
     public void SomethingThatIsNotAKey_IsRefused_WithoutSayingWhatItHeld()
     {
-        Assert.Null(FirebaseServiceAccount.TryRead("""{"type":"service_account","project_id":"thre3ways-app","client_email":"a@b.c","private_key":"secreto"}""", out string? notRsa));
+        Assert.Null(FirebaseServiceAccount.TryRead("""{"type":"service_account","project_id":"splitbox-app","client_email":"a@b.c","private_key":"secreto"}""", out string? notRsa));
         Assert.Null(FirebaseServiceAccount.TryRead("no es json", out string? notJson));
         Assert.DoesNotContain("secreto", notRsa, StringComparison.Ordinal);
         Assert.NotNull(notJson);
@@ -69,7 +69,7 @@ public sealed class FcmPushGatewayTests
     {
         using RSA key = RSA.Create(2048);
         Scripted firebase = new();
-        using FcmPushGateway gateway = Gateway(new PushOptions { ServiceAccountBase64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(Key("thre3ways-app", key))) }, firebase);
+        using FcmPushGateway gateway = Gateway(new PushOptions { ServiceAccountBase64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(Key("splitbox-app", key))) }, firebase);
 
         PushDelivery first = await gateway.SendAsync("telefono-1", PushPlatform.Android, s_message, CancellationToken.None);
         PushDelivery gone = await gateway.SendAsync("desconocido", PushPlatform.Android, s_message, CancellationToken.None);
@@ -77,7 +77,7 @@ public sealed class FcmPushGatewayTests
         Assert.True(gateway.IsEnabled);
         Assert.Equal((PushDelivery.Sent, PushDelivery.Gone), (first, gone));
         Assert.Equal(1, firebase.TokenRequests);
-        Assert.Equal("https://fcm.googleapis.com/v1/projects/thre3ways-app/messages:send", firebase.LastSend!.RequestUri!.ToString());
+        Assert.Equal("https://fcm.googleapis.com/v1/projects/splitbox-app/messages:send", firebase.LastSend!.RequestUri!.ToString());
         Assert.Equal("Bearer acceso-corto", firebase.LastAuthorization);
         JsonNode body = JsonNode.Parse(firebase.LastBody!)!;
         Assert.Equal("desconocido", (string?)body["message"]!["token"]);
@@ -94,7 +94,7 @@ public sealed class FcmPushGatewayTests
         ["project_id"] = project,
         ["private_key_id"] = "k1",
         ["private_key"] = key.ExportPkcs8PrivateKeyPem(),
-        ["client_email"] = "push@thre3ways-app.iam.gserviceaccount.com",
+        ["client_email"] = "push@splitbox-app.iam.gserviceaccount.com",
         ["token_uri"] = "https://oauth2.googleapis.com/token",
     });
 
@@ -132,7 +132,7 @@ public sealed class FcmPushGatewayTests
             LastBody = await request.Content!.ReadAsStringAsync(cancellationToken);
             return LastBody.Contains("desconocido", StringComparison.Ordinal)
                 ? new HttpResponseMessage(HttpStatusCode.NotFound) { Content = new StringContent("""{"error":{"status":"NOT_FOUND","details":[{"errorCode":"UNREGISTERED"}]}}""") }
-                : new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("""{"name":"projects/thre3ways-app/messages/1"}""") };
+                : new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("""{"name":"projects/splitbox-app/messages/1"}""") };
         }
     }
 }

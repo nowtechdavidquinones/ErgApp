@@ -216,9 +216,9 @@ public sealed class ResultSyncTests : IDisposable
     }
 
     private void SignedIn() => _store.Session = new CloudSession(
-        new Uri("https://box.thre3ways.com/"),
+        new Uri("https://box.splitbox.com/"),
         new CloudTokens("access", _clock.GetUtcNow().AddHours(1), "refresh", Guid.NewGuid(), false),
-        new CloudAccount(Guid.NewGuid(), "ana@box.com", "Ana", [new CloudBox(s_box, "Thre3ways", false, false, false)]))
+        new CloudAccount(Guid.NewGuid(), "ana@box.com", "Ana", [new CloudBox(s_box, "Splitbox", false, false, false)]))
     {
         LinkedAt = _clock.GetUtcNow(),
     };

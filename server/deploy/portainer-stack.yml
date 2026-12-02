@@ -11,7 +11,7 @@
 # the server makes its token signing key, each in its own volume, and keeps them.
 #
 # Stack variables (Portainer: Stacks > Add stack > Environment variables):
-#   THRE3WAYS_IMAGE   registry.tudominio.com/thre3ways/server:latest   (the image CI pushes)
+#   SPLITBOX_IMAGE    registry.tudominio.com/splitbox/server:latest   (the image CI pushes)
 #   TUNNEL_TOKEN      the tunnel's token (Cloudflare Zero Trust > Networks > Tunnels > the tunnel > install connector:
 #                     the long value after "--token"). In Cloudflare the tunnel publishes splitbox.tudominio.com with
 #                     service http://server:8080 and no TLS options.
@@ -20,9 +20,9 @@
 #   BOOTSTRAP_PLATFORM_ADMIN_EMAIL, BOOTSTRAP_PLATFORM_ADMIN_NAME
 #   Email (optional): EMAIL_ENABLED=true, EMAIL_HOST, EMAIL_PORT, EMAIL_SECURITY, EMAIL_USERNAME, EMAIL_PASSWORD, EMAIL_FROM
 #   Copies of the database (see the server's README, «Copias de seguridad»):
-#   THRE3WAYS_BACKUP_IMAGE  registry.tudominio.com/thre3ways/backup:latest   (CI pushes it next to the server's)
+#   SPLITBOX_BACKUP_IMAGE   registry.tudominio.com/splitbox/backup:latest   (CI pushes it next to the server's)
 #   BACKUP_PASSPHRASE       at least 16 characters; every copy is encrypted with it. Without it no copy can be read.
-#   BACKUP_REMOTE           optional, e.g. nube:thre3ways-copias; empty = copies only on this machine
+#   BACKUP_REMOTE           optional, e.g. nube:splitbox-copias; empty = copies only on this machine
 #   RCLONE_CONFIG_BASE64    the rclone configuration of that remote, in base64 (made with `rclone config` on a PC)
 #   BACKUP_TIME (03:30), BACKUP_TZ (Europe/Madrid), BACKUP_KEEP_LOCAL (7 copies), BACKUP_KEEP_DAYS (30 in the cloud)
 #   Push notifications (optional; empty = off, the app keeps its inbox as always):
@@ -57,25 +57,25 @@ services:
     image: postgres:17
     restart: unless-stopped
     environment:
-      POSTGRES_DB: thre3ways
-      POSTGRES_USER: thre3ways
-      POSTGRES_PASSWORD_FILE: /run/thre3ways/db-password
+      POSTGRES_DB: splitbox
+      POSTGRES_USER: splitbox
+      POSTGRES_PASSWORD_FILE: /run/splitbox/db-password
     depends_on:
       secrets:
         condition: service_completed_successfully
     volumes:
       - database:/var/lib/postgresql/data
-      - secrets:/run/thre3ways:ro
+      - secrets:/run/splitbox:ro
     networks:
       - database
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U thre3ways -d thre3ways"]
+      test: ["CMD-SHELL", "pg_isready -U splitbox -d splitbox"]
       interval: 10s
       timeout: 5s
       retries: 10
 
   server:
-    image: ${THRE3WAYS_IMAGE:?Set THRE3WAYS_IMAGE}
+    image: ${SPLITBOX_IMAGE:?Set SPLITBOX_IMAGE}
     restart: unless-stopped
     depends_on:
       secrets:
@@ -87,11 +87,11 @@ services:
       # 8080 for cloudflared; 8081 only for the copies' container, on the stack's internal network, with its token.
       ASPNETCORE_HTTP_PORTS: "8080;8081"
       Backup__InternalPort: 8081
-      Backup__TokenFile: /run/thre3ways/backup-token
+      Backup__TokenFile: /run/splitbox/backup-token
       Database__Provider: PostgreSql
-      Database__ConnectionString: Host=database;Database=thre3ways;Username=thre3ways
-      Database__PasswordFile: /run/thre3ways/db-password
-      Tokens__KeyDirectory: /var/lib/thre3ways/keys
+      Database__ConnectionString: Host=database;Database=splitbox;Username=splitbox
+      Database__PasswordFile: /run/splitbox/db-password
+      Tokens__KeyDirectory: /var/lib/splitbox/keys
       # Only cloudflared reaches the server (on the stack's own network), and it says who the client is.
       ReverseProxy__KnownNetworks__0: 172.16.0.0/12
       ReverseProxy__KnownNetworks__1: 10.0.0.0/8
@@ -111,8 +111,8 @@ services:
       Email__FromAddress: ${EMAIL_FROM:-}
       Push__ServiceAccountBase64: ${FCM_SERVICE_ACCOUNT_BASE64:-}
     volumes:
-      - secrets:/run/thre3ways:ro
-      - keys:/var/lib/thre3ways/keys
+      - secrets:/run/splitbox:ro
+      - keys:/var/lib/splitbox/keys
     networks:
       - database
       - tunnel
@@ -121,7 +121,7 @@ services:
   # (Plataforma > Copias) or BACKUP_REMOTE. It reaches the database, the server's internal port and the internet;
   # nothing reaches it.
   backup:
-    image: ${THRE3WAYS_BACKUP_IMAGE:?Set THRE3WAYS_BACKUP_IMAGE}
+    image: ${SPLITBOX_BACKUP_IMAGE:?Set SPLITBOX_BACKUP_IMAGE}
     restart: unless-stopped
     depends_on:
       secrets:
@@ -131,9 +131,9 @@ services:
     environment:
       TZ: ${BACKUP_TZ:-Europe/Madrid}
       PGHOST: database
-      PGDATABASE: thre3ways
-      PGUSER: thre3ways
-      PGPASSWORD_FILE: /run/thre3ways/db-password
+      PGDATABASE: splitbox
+      PGUSER: splitbox
+      PGPASSWORD_FILE: /run/splitbox/db-password
       BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:?Set BACKUP_PASSPHRASE (16 characters or more)}
       BACKUP_REMOTE: ${BACKUP_REMOTE:-}
       RCLONE_CONFIG_BASE64: ${RCLONE_CONFIG_BASE64:-}
@@ -142,9 +142,9 @@ services:
       BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
       # The destination a platform admin sets in the app wins over BACKUP_REMOTE; asked to the server each time.
       BACKUP_CONFIG_URL: http://server:8081/internal/backup
-      BACKUP_TOKEN_FILE: /run/thre3ways/backup-token
+      BACKUP_TOKEN_FILE: /run/splitbox/backup-token
     volumes:
-      - secrets:/run/thre3ways:ro
+      - secrets:/run/splitbox:ro
       - backups:/backups
     networks:
       - database

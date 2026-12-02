@@ -44,11 +44,11 @@ public sealed class ManageBoxTests
 
         Assert.Equal(AccountError.Forbidden, (await Manage(harness, manage => manage.RenameAsync(athlete, boxId, "Mío", CancellationToken.None))).Error);
         Assert.Equal(AccountError.Forbidden, (await Manage(harness, manage => manage.ChangePermissionsAsync(athlete, boxId, athlete.UserId, BoxPermissions.All, CancellationToken.None))).Error);
-        Assert.True((await Manage(harness, manage => manage.RenameAsync(manager, boxId, "Box Thre3ways Girona", CancellationToken.None))).Succeeded);
+        Assert.True((await Manage(harness, manage => manage.RenameAsync(manager, boxId, "Box Splitbox Girona", CancellationToken.None))).Succeeded);
         Assert.True((await Manage(harness, manage => manage.ChangePermissionsAsync(manager, boxId, athlete.UserId, BoxPermissions.Coach, CancellationToken.None))).Succeeded);
 
         BoxView box = (await Manage(harness, manage => manage.DetailsAsync(athlete, boxId, CancellationToken.None))).Value!;
-        Assert.Equal(("Box Thre3ways Girona", BoxPermissions.Coach), (box.Name, box.MyPermissions));
+        Assert.Equal(("Box Splitbox Girona", BoxPermissions.Coach), (box.Name, box.MyPermissions));
 
         // Coaching does not mean managing: the coach still cannot give themselves the manage permission.
         Assert.Equal(AccountError.Forbidden, (await Manage(harness, manage => manage.ChangePermissionsAsync(athlete, boxId, athlete.UserId, BoxPermissions.All, CancellationToken.None))).Error);

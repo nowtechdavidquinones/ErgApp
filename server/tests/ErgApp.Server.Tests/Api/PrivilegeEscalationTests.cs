@@ -271,12 +271,12 @@ public sealed class PrivilegeEscalationTests
     {
         public static async Task<World> CreateAsync(ServerFactory server)
         {
-            (Guid boxId, TokensResponse manager) = await server.BoxWithAdminAsync("Box Thre3ways", "admin@box.com");
+            (Guid boxId, TokensResponse manager) = await server.BoxWithAdminAsync("Box Splitbox", "admin@box.com");
             (_, TokensResponse otherManager) = await server.BoxWithAdminAsync("Otro box", "otro@box.com");
             CreatedMemberResponse coach = await server.AddMemberAsync(boxId, manager.AccessToken, "coach@box.com", isCoach: true);
             CreatedMemberResponse athlete = await server.AddMemberAsync(boxId, manager.AccessToken, "ana@box.com");
             NewOrExisting platform = (await server.WithScopeAsync(services => services.GetRequiredService<ConsoleRescue>()
-                .MakePlatformAdminAsync("plataforma@thre3ways.com", "Plataforma", CancellationToken.None))).Value!;
+                .MakePlatformAdminAsync("plataforma@splitbox.com", "Plataforma", CancellationToken.None))).Value!;
 
             using HttpClient client = server.CreateClient();
             AccountResponse? managerAccount = await Get(client, "/v1/me", manager.AccessToken, ContractsJsonContext.Default.AccountResponse);
@@ -291,7 +291,7 @@ public sealed class PrivilegeEscalationTests
                 athlete.UserId,
                 otherManager.AccessToken,
                 otherAccount!.Id,
-                (await server.FirstSignInAsync("plataforma@thre3ways.com", platform.TemporaryPassword!)).AccessToken);
+                (await server.FirstSignInAsync("plataforma@splitbox.com", platform.TemporaryPassword!)).AccessToken);
         }
 
         /// <summary>The route values: this box, and the person the requests act on.</summary>
@@ -308,7 +308,7 @@ public sealed class PrivilegeEscalationTests
             BoxResponse? box = await Get(client, $"/v1/boxes/{BoxId}", Manager, ContractsJsonContext.Default.BoxResponse);
             IReadOnlyList<MemberResponse>? members = await Get(client, $"/v1/boxes/{BoxId}/members", Manager, ContractsJsonContext.Default.IReadOnlyListMemberResponse);
 
-            Assert.Equal("Box Thre3ways", box!.Name);
+            Assert.Equal("Box Splitbox", box!.Name);
             Assert.Equal(
                 [("admin@box.com", true, true, false), ("ana@box.com", false, false, false), ("coach@box.com", false, true, false)],
                 members!.Select(member => (member.Email, member.CanManage, member.IsCoach, member.IsSuspended)).OrderBy(member => member.Email, StringComparer.Ordinal));

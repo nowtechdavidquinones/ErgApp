@@ -11,7 +11,7 @@ namespace ErgApp.Server.Tests.Security;
 /// <summary>Secrets the installation keeps by itself, so nobody has to make one up, paste it or see it.</summary>
 public sealed class KeptSecretsTests : IDisposable
 {
-    private readonly string _folder = Path.Combine(Path.GetTempPath(), $"thre3ways-{Guid.NewGuid():N}");
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), $"splitbox-{Guid.NewGuid():N}");
 
     [Fact]
     public void TheServer_MakesItsOwnTokenKeyOnce_AndKeepsUsingIt()
@@ -43,8 +43,8 @@ public sealed class KeptSecretsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(DatabaseProvider.PostgreSql, "Host=database;Database=thre3ways;Username=thre3ways", "Password=clave-generada")]
-    [InlineData(DatabaseProvider.SqlServer, "Server=cenit-sqlserver;Database=Thre3ways;User Id=thre3ways", "Password=clave-generada")]
+    [InlineData(DatabaseProvider.PostgreSql, "Host=database;Database=splitbox;Username=splitbox", "Password=clave-generada")]
+    [InlineData(DatabaseProvider.SqlServer, "Server=cenit-sqlserver;Database=Splitbox;User Id=splitbox", "Password=clave-generada")]
     public void ThePasswordFile_FillsTheConnectionString(DatabaseProvider provider, string connectionString, string expected)
     {
         Directory.CreateDirectory(_folder);

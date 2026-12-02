@@ -8,7 +8,7 @@ namespace ErgApp.Infrastructure.Tests.Cloud;
 
 public sealed class HttpCloudApiTests
 {
-    private static readonly Uri s_server = new("https://box.thre3ways.com/api/");
+    private static readonly Uri s_server = new("https://box.splitbox.com/api/");
 
     [Fact]
     public async Task SignIn_PostsToTheServersPath_AndReadsTheTokens()
@@ -18,7 +18,7 @@ public sealed class HttpCloudApiTests
 
         CloudTokens tokens = await new HttpCloudApi(http).SignInAsync(s_server, "ana@box.com", "buena", "Pixel", CancellationToken.None);
 
-        Assert.Equal(new Uri("https://box.thre3ways.com/api/v1/auth/sign-in"), handler.Request!.RequestUri);
+        Assert.Equal(new Uri("https://box.splitbox.com/api/v1/auth/sign-in"), handler.Request!.RequestUri);
         Assert.Contains("\"email\":\"ana@box.com\"", handler.Body, StringComparison.Ordinal);
         Assert.Equal(("a", "r", true), (tokens.AccessToken, tokens.RefreshToken, tokens.MustChangePassword));
     }
@@ -26,7 +26,7 @@ public sealed class HttpCloudApiTests
     [Fact]
     public async Task Me_SendsTheToken_AndAnySuspensionMarksTheBox()
     {
-        using ScriptedHandler handler = new(HttpStatusCode.OK, """{"id":"6a1f5f55-8a8e-4a50-9d0c-6c2a7f0f0b11","email":"ana@box.com","displayName":"Ana","mustChangePassword":false,"isPlatformAdmin":false,"boxes":[{"boxId":"7b1f5f55-8a8e-4a50-9d0c-6c2a7f0f0b11","name":"Thre3ways","canManage":false,"isCoach":true,"isSuspended":false,"boxIsSuspended":true}]}""");
+        using ScriptedHandler handler = new(HttpStatusCode.OK, """{"id":"6a1f5f55-8a8e-4a50-9d0c-6c2a7f0f0b11","email":"ana@box.com","displayName":"Ana","mustChangePassword":false,"isPlatformAdmin":false,"boxes":[{"boxId":"7b1f5f55-8a8e-4a50-9d0c-6c2a7f0f0b11","name":"Splitbox","canManage":false,"isCoach":true,"isSuspended":false,"boxIsSuspended":true}]}""");
         using HttpClient http = new(handler);
 
         CloudAccount account = await new HttpCloudApi(http).MeAsync(s_server, "a", CancellationToken.None);
@@ -44,7 +44,7 @@ public sealed class HttpCloudApiTests
 
         CloudNewMember member = await new HttpCloudApi(http).AddMemberAsync(s_server, "a", box, "marta@box.com", "Marta", false, true, CancellationToken.None);
 
-        Assert.Equal((HttpMethod.Post, new Uri($"https://box.thre3ways.com/api/v1/boxes/{box}/members")), (handler.Request!.Method, handler.Request.RequestUri));
+        Assert.Equal((HttpMethod.Post, new Uri($"https://box.splitbox.com/api/v1/boxes/{box}/members")), (handler.Request!.Method, handler.Request.RequestUri));
         Assert.Contains("\"isCoach\":true", handler.Body, StringComparison.Ordinal);
         Assert.Equal("tmp-123", member.TemporaryPassword);
     }
@@ -68,14 +68,14 @@ public sealed class HttpCloudApiTests
     [Fact]
     public async Task TheCopiesDestination_ComesWithoutItsSecret_AndIsSavedWithTheReason()
     {
-        const string Saved = """{"enabled":true,"destination":"webdav","address":"https://nube.example.com/dav","user":"copias","hasSecret":true,"path":"thre3ways","region":null,"keepDays":30,"updatedAt":"2026-12-02T08:00:00Z","lastAttemptAt":"2026-12-02T03:30:00Z","lastSuccessAt":"2026-12-02T03:30:00Z","lastMessage":"ok","lastBytes":123456}""";
+        const string Saved = """{"enabled":true,"destination":"webdav","address":"https://nube.example.com/dav","user":"copias","hasSecret":true,"path":"splitbox","region":null,"keepDays":30,"updatedAt":"2026-12-02T08:00:00Z","lastAttemptAt":"2026-12-02T03:30:00Z","lastSuccessAt":"2026-12-02T03:30:00Z","lastMessage":"ok","lastBytes":123456}""";
         using ScriptedHandler handler = new(HttpStatusCode.OK, Saved);
         using HttpClient http = new(handler);
         HttpCloudApi api = new(http);
 
         CloudBackupSettings read = await api.BackupSettingsAsync(s_server, "a", CancellationToken.None);
         CloudBackupSettings saved = await api.SaveBackupSettingsAsync(
-            s_server, "a", new CloudBackupDraft(true, "webdav", "https://nube.example.com/dav", "copias", Secret: null, "thre3ways", Region: null, 30), "Nube nueva", CancellationToken.None);
+            s_server, "a", new CloudBackupDraft(true, "webdav", "https://nube.example.com/dav", "copias", Secret: null, "splitbox", Region: null, 30), "Nube nueva", CancellationToken.None);
 
         Assert.Equal(("webdav", true, 30, 123456L), (read.Destination, read.HasSecret, read.KeepDays, read.LastBytes));
         Assert.True(saved.Enabled);
@@ -152,12 +152,12 @@ public sealed class HttpCloudApiTests
         using HttpClient giving = new(given);
         await new HttpCloudApi(giving).TransferResultAsync(s_server, "a", box, result, luis, CancellationToken.None);
 
-        Assert.StartsWith($"https://box.thre3ways.com/api/v1/boxes/{box}/results?take=50&before=2026-12-01T18", page.Request!.RequestUri!.ToString(), StringComparison.Ordinal);
+        Assert.StartsWith($"https://box.splitbox.com/api/v1/boxes/{box}/results?take=50&before=2026-12-01T18", page.Request!.RequestUri!.ToString(), StringComparison.Ordinal);
         CloudBoxResult row = Assert.Single(results.Items);
         Assert.Equal((true, true, true, true, false), (row.IsManual, row.IsHidden, row.IsArchived, row.BrokeRateCap, row.IsDisqualified));
         Assert.NotNull(results.Next);
-        Assert.Equal((HttpMethod.Put, $"https://box.thre3ways.com/api/v1/boxes/{box}/results/{result}/archived", "{\"archived\":true}"), (archived.Request!.Method, archived.Request.RequestUri!.ToString(), archived.Body));
-        Assert.Equal((HttpMethod.Put, $"https://box.thre3ways.com/api/v1/boxes/{box}/results/{result}/athlete"), (given.Request!.Method, given.Request.RequestUri!.ToString()));
+        Assert.Equal((HttpMethod.Put, $"https://box.splitbox.com/api/v1/boxes/{box}/results/{result}/archived", "{\"archived\":true}"), (archived.Request!.Method, archived.Request.RequestUri!.ToString(), archived.Body));
+        Assert.Equal((HttpMethod.Put, $"https://box.splitbox.com/api/v1/boxes/{box}/results/{result}/athlete"), (given.Request!.Method, given.Request.RequestUri!.ToString()));
         Assert.Contains(luis.ToString(), given.Body, StringComparison.Ordinal);
     }
 
@@ -175,7 +175,7 @@ public sealed class HttpCloudApiTests
 
         CloudChallenge global = Assert.Single(listed.Challenges);
         Assert.Equal((true, true, 42), (global.IsGlobal, global.IsMember, global.MemberCount));
-        Assert.Equal($"https://box.thre3ways.com/api/v1/global/challenges/{challenge}/ranking?age=30-39", ranking.Request!.RequestUri!.ToString());
+        Assert.Equal($"https://box.splitbox.com/api/v1/global/challenges/{challenge}/ranking?age=30-39", ranking.Request!.RequestUri!.ToString());
     }
 
     [Fact]

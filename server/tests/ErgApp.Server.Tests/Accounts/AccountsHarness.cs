@@ -83,7 +83,7 @@ internal sealed class AccountsHarness : IAsyncDisposable
     }
 
     /// <summary>A box and its admin, already past the temporary password.</summary>
-    public async Task<(Guid BoxId, Guid AdminId)> BoxWithAdminAsync(string boxName = "Box Thre3ways", string email = "admin@box.com")
+    public async Task<(Guid BoxId, Guid AdminId)> BoxWithAdminAsync(string boxName = "Box Splitbox", string email = "admin@box.com")
     {
         Outcome<CreatedBox> box = await RunAsync<ConsoleRescue, Outcome<CreatedBox>>(rescue => rescue.CreateBoxAsync(boxName, email, "Admin", CancellationToken.None));
         UserAccount admin = (await WithStoreAsync(store => store.FindUserByEmailAsync(EmailAddress.Create(email), CancellationToken.None)))!;

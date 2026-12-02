@@ -18,7 +18,7 @@ public interface ISecretStore
 /// <summary>The server session as one JSON secret. Anything unreadable counts as no session, never as an error.</summary>
 public sealed class SecretCloudSessionStore(ISecretStore secrets) : ICloudSessionStore
 {
-    internal const string Key = "thre3ways.cloud.session.v1";
+    internal const string Key = "splitbox.cloud.session.v1";
 
     public async Task<CloudSession?> LoadAsync(CancellationToken cancellationToken)
     {

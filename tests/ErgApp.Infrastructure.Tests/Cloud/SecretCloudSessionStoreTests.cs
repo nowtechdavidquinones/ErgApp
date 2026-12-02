@@ -12,9 +12,9 @@ public sealed class SecretCloudSessionStoreTests
     {
         SecretCloudSessionStore store = new(_secrets);
         CloudSession session = new(
-            new Uri("https://box.thre3ways.com/"),
+            new Uri("https://box.splitbox.com/"),
             new CloudTokens("access", new DateTimeOffset(2026, 12, 1, 18, 15, 0, TimeSpan.Zero), "refresh", Guid.NewGuid(), false),
-            new CloudAccount(Guid.NewGuid(), "ana@box.com", "Ana", [new CloudBox(Guid.NewGuid(), "Thre3ways", false, true, false)]));
+            new CloudAccount(Guid.NewGuid(), "ana@box.com", "Ana", [new CloudBox(Guid.NewGuid(), "Splitbox", false, true, false)]));
 
         await store.SaveAsync(session, CancellationToken.None);
         CloudSession loaded = (await store.LoadAsync(CancellationToken.None))!;
@@ -37,7 +37,7 @@ public sealed class SecretCloudSessionStoreTests
     public async Task Clearing_RemovesTheSecret()
     {
         SecretCloudSessionStore store = new(_secrets);
-        await store.SaveAsync(new CloudSession(new Uri("https://box.thre3ways.com/"), new CloudTokens("a", DateTimeOffset.UnixEpoch, "r", Guid.NewGuid(), true), null), CancellationToken.None);
+        await store.SaveAsync(new CloudSession(new Uri("https://box.splitbox.com/"), new CloudTokens("a", DateTimeOffset.UnixEpoch, "r", Guid.NewGuid(), true), null), CancellationToken.None);
 
         await store.ClearAsync(CancellationToken.None);
 

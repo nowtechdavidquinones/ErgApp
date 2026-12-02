@@ -7,8 +7,8 @@ namespace ErgApp.Application.Tests.Cloud;
 
 public sealed class CloudConnectionTests : IDisposable
 {
-    private static readonly Uri s_server = new("https://box.thre3ways.com/");
-    private static readonly CloudAccount s_ana = new(Guid.NewGuid(), "ana@box.com", "Ana", [new CloudBox(Guid.NewGuid(), "Thre3ways", false, false, false)]);
+    private static readonly Uri s_server = new("https://box.splitbox.com/");
+    private static readonly CloudAccount s_ana = new(Guid.NewGuid(), "ana@box.com", "Ana", [new CloudBox(Guid.NewGuid(), "Splitbox", false, false, false)]);
 
     private readonly FakeTimeProvider _clock = new(new DateTimeOffset(2026, 12, 1, 18, 0, 0, TimeSpan.Zero));
     private readonly FakeCloudApi _api;
@@ -22,8 +22,8 @@ public sealed class CloudConnectionTests : IDisposable
     }
 
     [Theory]
-    [InlineData("box.thre3ways.com", "https://box.thre3ways.com/")]
-    [InlineData(" https://box.thre3ways.com/api ", "https://box.thre3ways.com/api/")]
+    [InlineData("box.splitbox.com", "https://box.splitbox.com/")]
+    [InlineData(" https://box.splitbox.com/api ", "https://box.splitbox.com/api/")]
     [InlineData("http://10.0.2.2:8080", "http://10.0.2.2:8080/")]
     public void AServerAddress_IsHttps_OrTheDevelopmentMachine(string text, string expected)
     {
@@ -33,10 +33,10 @@ public sealed class CloudConnectionTests : IDisposable
 
     [Theory]
     [InlineData("")]
-    [InlineData("http://box.thre3ways.com")]
-    [InlineData("https://ana:secreto@box.thre3ways.com")]
-    [InlineData("https://box.thre3ways.com/?x=1")]
-    [InlineData("ftp://box.thre3ways.com")]
+    [InlineData("http://box.splitbox.com")]
+    [InlineData("https://ana:secreto@box.splitbox.com")]
+    [InlineData("https://box.splitbox.com/?x=1")]
+    [InlineData("ftp://box.splitbox.com")]
     public void APlainOrOddAddress_IsRefused(string text)
     {
         Assert.False(CloudServerAddress.TryParse(text, out _));
@@ -47,7 +47,7 @@ public sealed class CloudConnectionTests : IDisposable
     {
         _api.Account = s_ana;
 
-        CloudOutcome outcome = await _connection.SignInAsync("box.thre3ways.com", " ana@box.com ", "contraseña-buena", CancellationToken.None);
+        CloudOutcome outcome = await _connection.SignInAsync("box.splitbox.com", " ana@box.com ", "contraseña-buena", CancellationToken.None);
 
         Assert.True(outcome.Succeeded);
         Assert.Equal(("ana@box.com", "Pixel"), (_api.LastEmail, _api.LastDevice));
@@ -59,9 +59,9 @@ public sealed class CloudConnectionTests : IDisposable
     public async Task AWrongPasswordOrNoServer_SaysWhy_AndKeepsNothing()
     {
         _api.SignInFailure = new CloudApiException(CloudFailure.Unauthorized, "invalid_credentials", "No.");
-        CloudOutcome wrong = await _connection.SignInAsync("box.thre3ways.com", "ana@box.com", "mala", CancellationToken.None);
+        CloudOutcome wrong = await _connection.SignInAsync("box.splitbox.com", "ana@box.com", "mala", CancellationToken.None);
         _api.SignInFailure = new CloudApiException(CloudFailure.Unreachable, null, "Sin red.");
-        CloudOutcome offline = await _connection.SignInAsync("box.thre3ways.com", "ana@box.com", "buena", CancellationToken.None);
+        CloudOutcome offline = await _connection.SignInAsync("box.splitbox.com", "ana@box.com", "buena", CancellationToken.None);
 
         Assert.Equal((CloudProblem.InvalidCredentials, CloudProblem.Unreachable), (wrong.Problem, offline.Problem));
         Assert.Null(await _store.LoadAsync(CancellationToken.None));
@@ -72,7 +72,7 @@ public sealed class CloudConnectionTests : IDisposable
     {
         _api.Account = s_ana;
         _api.MustChangePassword = true;
-        await _connection.SignInAsync("box.thre3ways.com", "ana@box.com", "temporal", CancellationToken.None);
+        await _connection.SignInAsync("box.splitbox.com", "ana@box.com", "temporal", CancellationToken.None);
 
         CloudSignedOutException blocked = await Assert.ThrowsAsync<CloudSignedOutException>(() => _connection.CallAsync((_, _, _) => Task.FromResult(1), CancellationToken.None));
         _api.MustChangePassword = false;
@@ -183,7 +183,7 @@ public sealed class CloudConnectionTests : IDisposable
     private async Task SignedInAsync()
     {
         _api.Account = s_ana;
-        Assert.True((await _connection.SignInAsync("box.thre3ways.com", "ana@box.com", "buena", CancellationToken.None)).Succeeded);
+        Assert.True((await _connection.SignInAsync("box.splitbox.com", "ana@box.com", "buena", CancellationToken.None)).Succeeded);
     }
 
     private sealed class FakeCloudApi(TimeProvider clock) : ICloudApi

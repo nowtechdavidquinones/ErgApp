@@ -7,8 +7,8 @@
 set -eu
 
 : "${PGHOST:=database}"
-: "${PGDATABASE:=thre3ways}"
-: "${PGUSER:=thre3ways}"
+: "${PGDATABASE:=splitbox}"
+: "${PGUSER:=splitbox}"
 : "${BACKUP_TIME:=03:30}"
 : "${BACKUP_KEEP_LOCAL:=7}"
 : "${BACKUP_KEEP_DAYS:=30}"
@@ -82,7 +82,7 @@ report() {
 }
 
 copy_once() {
-  name="thre3ways-$(date '+%Y%m%d-%H%M%S').dump.enc"
+  name="splitbox-$(date '+%Y%m%d-%H%M%S').dump.enc"
   tmp="$BACKUP_DIR/.${name}.part"
   if ! pg_dump --format=custom --no-owner --no-privileges | openssl enc -aes-256-cbc -salt -pbkdf2 -iter 600000 -pass env:BACKUP_PASSPHRASE -out "$tmp"; then
     rm -f "$tmp"
@@ -93,14 +93,14 @@ copy_once() {
 
   mv "$tmp" "$BACKUP_DIR/$name"
   log "copy made: $name ($(wc -c < "$BACKUP_DIR/$name") bytes)"
-  ls -1t $BACKUP_DIR/thre3ways-*.dump.enc 2>/dev/null | tail -n +"$((BACKUP_KEEP_LOCAL + 1))" | xargs -r rm -f
+  ls -1t $BACKUP_DIR/splitbox-*.dump.enc 2>/dev/null | tail -n +"$((BACKUP_KEEP_LOCAL + 1))" | xargs -r rm -f
 
   bytes="$(wc -c < "$BACKUP_DIR/$name")"
   use_app_destination
   if [ -n "$REMOTE" ]; then
     if rclone copy "$BACKUP_DIR/$name" "$REMOTE" --retries 5 --low-level-retries 10 --stats 0; then
       log "uploaded to the cloud."
-      rclone delete "$REMOTE" --min-age "${KEEP_DAYS}d" --include "thre3ways-*.dump.enc" --stats 0 || log "could not remove old copies in the cloud."
+      rclone delete "$REMOTE" --min-age "${KEEP_DAYS}d" --include "splitbox-*.dump.enc" --stats 0 || log "could not remove old copies in the cloud."
       report true "$bytes" "Copied and uploaded: $name"
     else
       log "the upload to the cloud FAILED; the copy stays here and the next one tries again."

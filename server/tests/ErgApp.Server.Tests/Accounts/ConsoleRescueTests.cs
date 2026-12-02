@@ -12,15 +12,15 @@ public sealed class ConsoleRescueTests
     public async Task ResetPassword_WorksForAnyAccount_PlatformAdminsIncluded_AndEndsItsSessions()
     {
         await using AccountsHarness harness = new();
-        NewOrExisting platform = (await Rescue(harness, rescue => rescue.MakePlatformAdminAsync("plataforma@thre3ways.com", "Plataforma", CancellationToken.None))).Value!;
-        Caller signedIn = await harness.FirstSignInAsync("plataforma@thre3ways.com", platform.TemporaryPassword!);
+        NewOrExisting platform = (await Rescue(harness, rescue => rescue.MakePlatformAdminAsync("plataforma@splitbox.com", "Plataforma", CancellationToken.None))).Value!;
+        Caller signedIn = await harness.FirstSignInAsync("plataforma@splitbox.com", platform.TemporaryPassword!);
 
-        Outcome<string> reset = await Rescue(harness, rescue => rescue.ResetPasswordAsync("Plataforma@Thre3ways.com", CancellationToken.None));
+        Outcome<string> reset = await Rescue(harness, rescue => rescue.ResetPasswordAsync("Plataforma@Splitbox.com", CancellationToken.None));
 
         Assert.True(reset.Succeeded);
         Assert.NotNull((await harness.WithStoreAsync(store => store.FindSessionAsync(signedIn.SessionId, CancellationToken.None)))!.RevokedAt);
-        Assert.True((await harness.SignInAsync("plataforma@thre3ways.com", reset.Value!)).Value!.MustChangePassword);
-        Assert.Equal(AccountError.NotFound, (await Rescue(harness, rescue => rescue.ResetPasswordAsync("nadie@thre3ways.com", CancellationToken.None))).Error);
+        Assert.True((await harness.SignInAsync("plataforma@splitbox.com", reset.Value!)).Value!.MustChangePassword);
+        Assert.Equal(AccountError.NotFound, (await Rescue(harness, rescue => rescue.ResetPasswordAsync("nadie@splitbox.com", CancellationToken.None))).Error);
     }
 
     [Fact]
@@ -51,7 +51,7 @@ public sealed class ConsoleRescueTests
         await harness.BoxWithAdminAsync();
 
         NewOrExisting existing = (await Rescue(harness, rescue => rescue.MakePlatformAdminAsync("admin@box.com", null, CancellationToken.None))).Value!;
-        Outcome<NewOrExisting> nameless = await Rescue(harness, rescue => rescue.MakePlatformAdminAsync("nuevo@thre3ways.com", null, CancellationToken.None));
+        Outcome<NewOrExisting> nameless = await Rescue(harness, rescue => rescue.MakePlatformAdminAsync("nuevo@splitbox.com", null, CancellationToken.None));
 
         Assert.Null(existing.TemporaryPassword);
         Assert.True(existing.Account.IsPlatformAdmin);

@@ -9,9 +9,9 @@ public sealed class TokenOptions
 {
     public const string Section = "Tokens";
 
-    public string Issuer { get; set; } = "thre3ways";
+    public string Issuer { get; set; } = "splitbox";
 
-    public string Audience { get; set; } = "thre3ways-app";
+    public string Audience { get; set; } = "splitbox-app";
 
     public TimeSpan AccessTokenLifetime { get; set; } = TimeSpan.FromMinutes(10);
 

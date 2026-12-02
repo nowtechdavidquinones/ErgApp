@@ -10,7 +10,7 @@ public sealed class KeyFileBackupSecretsTests
     [Fact]
     public void TheSecret_IsKeptEncrypted_AndOnlyThatKeyOpensIt()
     {
-        string folder = Path.Combine(Path.GetTempPath(), $"thre3ways-keys-{Guid.NewGuid():N}");
+        string folder = Path.Combine(Path.GetTempPath(), $"splitbox-keys-{Guid.NewGuid():N}");
         try
         {
             IOptions<TokenOptions> options = Options.Create(new TokenOptions { KeyDirectory = folder });

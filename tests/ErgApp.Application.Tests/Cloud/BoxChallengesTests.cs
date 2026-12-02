@@ -22,9 +22,9 @@ public sealed class BoxChallengesTests : IDisposable
         _cloud = new CloudConnection(new NoCallsCloudApi(), _store, new CloudOptions("Pixel"), _clock, NullLogger<CloudConnection>.Instance);
         _challenges = new BoxChallenges(_cloud, _api, _clock);
         _store.Session = new CloudSession(
-            new Uri("https://box.thre3ways.com/"),
+            new Uri("https://box.splitbox.com/"),
             new CloudTokens("access", _clock.GetUtcNow().AddDays(7), "refresh", Guid.NewGuid(), false),
-            new CloudAccount(Guid.NewGuid(), "ana@box.com", "Ana", [new CloudBox(s_box, "Thre3ways", false, false, false)]))
+            new CloudAccount(Guid.NewGuid(), "ana@box.com", "Ana", [new CloudBox(s_box, "Splitbox", false, false, false)]))
         {
             LinkedAt = _clock.GetUtcNow(),
         };

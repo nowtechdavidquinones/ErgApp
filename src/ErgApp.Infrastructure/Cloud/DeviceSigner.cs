@@ -9,8 +9,8 @@ namespace ErgApp.Infrastructure.Cloud;
 /// </summary>
 public sealed class DeviceSigner(ISecretStore secrets) : IDisposable
 {
-    private const string KeyName = "thre3ways.device-key";
-    private const string RegisteredName = "thre3ways.device-key.session";
+    private const string KeyName = "splitbox.device-key";
+    private const string RegisteredName = "splitbox.device-key.session";
     private readonly SemaphoreSlim _gate = new(1, 1);
     private ECDsa? _key;
 
