@@ -38,6 +38,7 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
         AmountText = string.Empty;
         RestText = string.Empty;
         TargetRateText = string.Empty;
+        RateCapText = string.Empty;
         SplitText = string.Empty;
         NotesText = string.Empty;
         ChooseActivity(Activities[0]);
@@ -82,6 +83,10 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
     /// <summary>Optional cadence to hold on a machine.</summary>
     [ObservableProperty]
     public partial string TargetRateText { get; set; }
+
+    /// <summary>Optional cap on the average cadence: above it, the result stays out of a WOD's or contest's ranking.</summary>
+    [ObservableProperty]
+    public partial string RateCapText { get; set; }
 
     /// <summary>Optional split, in the target's unit, for a workout of a single segment.</summary>
     [ObservableProperty]
@@ -160,6 +165,7 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
         AmountText = Amount(segment.Target);
         RestText = segment.HasRest ? WorkoutFormat.Clock(segment.RestAfter) : string.Empty;
         TargetRateText = segment.TargetStrokeRate?.ToString(CultureInfo.CurrentCulture) ?? string.Empty;
+        RateCapText = segment.StrokeRateCap?.ToString(CultureInfo.CurrentCulture) ?? string.Empty;
         SplitText = segment.Split is SegmentTarget split ? Amount(split) : string.Empty;
         NotesText = segment.Notes ?? string.Empty;
     }
@@ -181,6 +187,7 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
         }
 
         if (!TryReadTargetRate(activity, out int? targetRate, out problem)
+            || !TryReadRateCap(activity, targetRate, out int? rateCap, out problem)
             || !TryReadSplit(activity, target, out SegmentTarget? split, out problem)
             || !TryReadLoad(out double? load, out problem))
         {
@@ -189,7 +196,7 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
 
         try
         {
-            segment = new WorkoutSegment(activity, target, rest) { TargetStrokeRate = targetRate, Split = split, Notes = NotesText, LoadKilograms = load };
+            segment = new WorkoutSegment(activity, target, rest) { TargetStrokeRate = targetRate, StrokeRateCap = rateCap, Split = split, Notes = NotesText, LoadKilograms = load };
         }
         catch (ArgumentOutOfRangeException exception) when (exception.ParamName == nameof(WorkoutSegment.LoadKilograms))
         {
@@ -228,6 +235,28 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
         }
 
         targetRate = rate;
+        return true;
+    }
+
+    private bool TryReadRateCap(SegmentActivity activity, int? targetRate, out int? rateCap, [NotNullWhen(false)] out string? problem)
+    {
+        rateCap = null;
+        problem = null;
+        string text = RateCapText.Trim();
+        if (activity is not ErgActivity { Machine: MachineType machine } || text.Length == 0)
+        {
+            return true;
+        }
+
+        int lowest = Math.Max(WorkoutSegment.MinimumTargetStrokeRate, targetRate ?? 0);
+        int highest = ErgTargetLimits.MaximumStrokeRateOn(machine);
+        if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.CurrentCulture, out int cap) || cap < lowest || cap > highest)
+        {
+            problem = Localized.Format(AppResources.ProblemRateCap, lowest, highest);
+            return false;
+        }
+
+        rateCap = cap;
         return true;
     }
 

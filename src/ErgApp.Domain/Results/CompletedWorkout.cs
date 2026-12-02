@@ -103,6 +103,12 @@ public sealed class CompletedWorkout
 
     public bool IsFinished => !IsInterrupted && !Plan.IsAmrap && Results.Count == Plan.OneRound.Count && !Results[^1].IsPartial;
 
+    /// <summary>
+    /// A segment on a machine went above its cadence cap: done for a WOD or contest, it stays out of the ranking (the
+    /// server decides; the phone says so at once).
+    /// </summary>
+    public bool BrokeRateCap => Results.Any(result => result.Segment.Machine is not null && result.Segment.IsBrokenBy(result.Measurement.AverageStrokeRate));
+
     public WorkoutScore Score
     {
         get

@@ -39,7 +39,8 @@ internal static class WorkoutPlanMapper
             segment.Notes,
             (segment.Target as RepsTarget)?.Repetitions,
             (segment.Activity as ManualActivity)?.Movement,
-            segment.LoadKilograms);
+            segment.LoadKilograms,
+            segment.StrokeRateCap);
     }
 
     public static WorkoutPlan ToPlan(WorkoutPlanDocument document)
@@ -85,6 +86,6 @@ internal static class WorkoutPlanMapper
             _ => null,
         };
 
-        return new WorkoutSegment(activity, target, document.RestAfter ?? TimeSpan.Zero) { TargetStrokeRate = document.TargetStrokeRate, Split = split, Notes = document.Notes, LoadKilograms = document.LoadKilograms };
+        return new WorkoutSegment(activity, target, document.RestAfter ?? TimeSpan.Zero) { TargetStrokeRate = document.TargetStrokeRate, StrokeRateCap = document.StrokeRateCap, Split = split, Notes = document.Notes, LoadKilograms = document.LoadKilograms };
     }
 }

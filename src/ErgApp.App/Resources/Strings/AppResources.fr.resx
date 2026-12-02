@@ -796,4 +796,9 @@
   <data name="LoadPlaceholder" xml:space="preserve"><value>Charge (facultatif)</value></data>
   <data name="ProblemLoad" xml:space="preserve"><value>La charge doit être un nombre de kilos jusqu'à {0}.</value></data>
   <data name="WithoutMachines" xml:space="preserve"><value>sans machines</value></data>
+  <data name="RateCapShort" xml:space="preserve"><value>max {0}/min</value></data>
+  <data name="RateCapOver" xml:space="preserve"><value>Au-dessus du max de {0} : ralentis ou pas de classement</value></data>
+  <data name="RateCapPlaceholder" xml:space="preserve"><value>Cadence max (facultatif) : au-dessus, hors classement</value></data>
+  <data name="ProblemRateCap" xml:space="preserve"><value>La cadence max doit être un nombre entier de {0} à {1}.</value></data>
+  <data name="RateCapBroken" xml:space="preserve"><value>Au-dessus de la cadence max sur un segment : il compte pour toi, mais pas au classement du WOD ou de la compétition.</value></data>
 </root>

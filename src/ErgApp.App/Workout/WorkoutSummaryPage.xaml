@@ -21,6 +21,7 @@
                         <Label Text="{Binding Summary.Kicker}" Style="{StaticResource Kicker}" />
                         <Label Text="{Binding Summary.Headline}" Style="{StaticResource BigFigure}" />
                         <Label Text="{Binding Summary.Detail}" FontFamily="BarlowSemiBold" />
+                        <Label Text="{x:Static strings:AppResources.RateCapBroken}" Style="{StaticResource Alert}" IsVisible="{Binding Summary.BrokeRateCap}" />
                         <Label Text="{x:Static strings:AppResources.ByMachine}" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
                         <VerticalStackLayout Spacing="4" BindableLayout.ItemsSource="{Binding Summary.Machines}">
                             <BindableLayout.ItemTemplate>

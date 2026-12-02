@@ -796,4 +796,9 @@
   <data name="LoadPlaceholder" xml:space="preserve"><value>Load (optional)</value></data>
   <data name="ProblemLoad" xml:space="preserve"><value>The load must be a number of kilos up to {0}.</value></data>
   <data name="WithoutMachines" xml:space="preserve"><value>no machines</value></data>
+  <data name="RateCapShort" xml:space="preserve"><value>cap {0}/min</value></data>
+  <data name="RateCapOver" xml:space="preserve"><value>Above the cap of {0}: ease off or it won't rank</value></data>
+  <data name="RateCapPlaceholder" xml:space="preserve"><value>Cadence cap (optional): above it, out of the ranking</value></data>
+  <data name="ProblemRateCap" xml:space="preserve"><value>The cadence cap must be a whole number from {0} to {1}.</value></data>
+  <data name="RateCapBroken" xml:space="preserve"><value>Above the cadence cap in a segment: it counts for you, but not in the WOD's or contest's ranking.</value></data>
 </root>

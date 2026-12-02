@@ -16,4 +16,5 @@ internal sealed record WorkoutSegmentDocument(
     string? Notes = null,
     int? Repetitions = null,
     string? Movement = null,
-    double? LoadKilograms = null);
+    double? LoadKilograms = null,
+    int? StrokeRateCap = null);

@@ -32,6 +32,10 @@ public sealed partial class WorkoutSummaryViewModel : ObservableObject
 
     public ObservableCollection<SegmentResultRow> Segments { get; } = [];
 
+    /// <summary>A machine segment went above its cadence cap: out of the WOD's or contest's ranking.</summary>
+    [ObservableProperty]
+    public partial bool BrokeRateCap { get; private set; }
+
     /// <summary>It beat the athlete's best in a standard test (2000 m, 1 minute…).</summary>
     [ObservableProperty]
     public partial bool IsPersonalBest { get; set; }
@@ -44,6 +48,7 @@ public sealed partial class WorkoutSummaryViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(workout);
         Workout = workout;
         IsPersonalBest = false;
+        BrokeRateCap = workout.BrokeRateCap;
         WorkoutScore score = workout.Score;
         Kicker = workout.IsInterrupted ? AppResources.WorkoutIncomplete : score.IsFinished ? AppResources.WorkoutCompleted : AppResources.TimeCapReached;
         Headline = score.IsFinished && workout.Plan.IsIntervals

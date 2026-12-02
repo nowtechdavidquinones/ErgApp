@@ -116,6 +116,13 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(ShowsStartButton), nameof(HasStartHint), nameof(ShowsDone))]
     public partial bool IsWaitingToStart { get; private set; }
 
+    /// <summary>The cadence right now is above the segment's cap: kept up, the result stays out of the ranking.</summary>
+    [ObservableProperty]
+    public partial bool IsOverRateCap { get; private set; }
+
+    [ObservableProperty]
+    public partial string RateCapText { get; private set; }
+
     /// <summary>The station the athlete is on is off the machines and nothing after it ends it: they say when it is done.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowsDone))]
@@ -263,6 +270,7 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         Calories = sample.Calories?.ToString(CultureInfo.CurrentCulture) ?? NoFigure;
         Watts = sample.Watts.ToString(CultureInfo.CurrentCulture);
         StrokeRate = sample.StrokeRate.ToString(CultureInfo.CurrentCulture);
+        IsOverRateCap = _current!.Segment.IsBrokenBy(sample.StrokeRate);
         HeartRate = sample.HeartRate?.ToString(CultureInfo.CurrentCulture) ?? NoFigure;
         StrokeCount = sample.StrokeCount?.ToString(CultureInfo.CurrentCulture) ?? NoFigure;
         DragFactor = sample.DragFactor?.ToString(CultureInfo.CurrentCulture) ?? NoFigure;
@@ -496,6 +504,8 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         IsCountingDown = false;
         IsWaitingToStart = false;
         EndsByHand = false;
+        IsOverRateCap = false;
+        RateCapText = string.Empty;
         _lastDoneAt = DateTimeOffset.MinValue;
         CanPressStart = false;
         _noteShownUntil = null;
@@ -558,6 +568,8 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         CurrentPaceLabel = current.Segment.Machine is MachineType onMachine ? Localized.Format(AppResources.CurrentPace, onMachine.PaceReferenceDistance().Meters) : string.Empty;
         string rateLabel = current.Segment.Machine == MachineType.BikeErg ? AppResources.Cadence : AppResources.StrokeRate;
         StrokeRateLabel = current.Segment.TargetStrokeRate is int targetRate ? Localized.Format(AppResources.RateWithTarget, rateLabel, targetRate) : rateLabel;
+        RateCapText = current.Segment.StrokeRateCap is int cap ? Localized.Format(AppResources.RateCapOver, cap) : string.Empty;
+        IsOverRateCap = false;
         ProjectionLabel = current.Segment.Target is TimeTarget ? AppResources.ProjectedMeters : AppResources.ProjectedTime;
         RemainingLabel = current.Segment.Target switch
         {
