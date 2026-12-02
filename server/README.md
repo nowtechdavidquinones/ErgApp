@@ -275,10 +275,17 @@ En Docker: `docker compose exec server dotnet ErgApp.Server.Api.dll reset-passwo
 | `POST` | `/v1/auth/sessions/revoke-all` | Cerrar todas (pide la contraseña) |
 | `GET` | `/v1/me` | Mi cuenta y mis boxes, con mis permisos y si estoy suspendido |
 | `PUT` | `/v1/me/password` | Cambiar contraseña (cierra las demás sesiones) |
+| `GET` | `/v1/me/export` | Todos mis datos (cuenta, perfil, boxes y resultados), para llevármelos |
+| `POST` | `/v1/me/delete` | Borrar mi cuenta para siempre (pide la contraseña) |
+| `PUT` | `/v1/me/device-key` | La clave pública de este móvil, una vez por sesión: desde entonces sus resultados llegan firmados |
+| `GET` | `/v1/me/notices` | Mis avisos (WOD nuevo, me han adelantado, me gusta, alguien entra en mi competición, decisión del coach) |
+| `POST` | `/v1/me/notices/read` | Marcar mis avisos como leídos |
 | `PUT` | `/v1/me/push` | El token push de este móvil (`android`/`ios`) y el idioma; queda atado a la sesión |
 | `POST` | `/v1/me/push/delete` | Deja de mandar push a este móvil |
 | `GET` | `/v1/boxes/{boxId}` | El box y mis permisos en él (sus miembros) |
 | `PUT` | `/v1/boxes/{boxId}` | Cambiar el nombre (gestor) |
+| `PUT` | `/v1/boxes/{boxId}/ranking-default` | Si los WOD y retos nuevos esconden la clasificación hasta que cierran (gestor) |
+| `PUT` | `/v1/boxes/{boxId}/age-groups` | Las edades donde empieza cada tramo de las clasificaciones (gestor) |
 | `GET` | `/v1/boxes/{boxId}/members` | Miembros; el correo solo lo ven los gestores |
 | `POST` | `/v1/boxes/{boxId}/members` | Alta en el box con sus permisos (gestor) |
 | `PUT` | `/v1/boxes/{boxId}/members/{userId}/permissions` | Gestionar y entrenar (gestor; nunca sin gestor activo) |
@@ -287,15 +294,22 @@ En Docker: `docker compose exec server dotnet ErgApp.Server.Api.dll reset-passwo
 | `DELETE` | `/v1/boxes/{boxId}/members/{userId}` | Quitar a alguien (gestor) o salir del box (uno mismo, aunque esté suspendido) |
 | `POST` | `/v1/results` | Subir un resultado (201; 200 si ya estaba) |
 | `GET` | `/v1/me/results?before=&take=` | Mis resultados, del más nuevo al más viejo, por páginas |
+| `GET` | `/v1/me/results/full?before=&take=` | Lo mismo con sus tramos: un móvil nuevo recupera el historial |
 | `GET` / `DELETE` | `/v1/results/{id}` | Ver uno (mío o de mi box) / borrar uno mío |
 | `PUT` | `/v1/results/{id}/box` | Compartirlo con uno de mis boxes, o dejar de compartirlo |
+| `PUT` | `/v1/results/{id}/hidden` | Sacar uno mío de todas las clasificaciones, o volver a enseñarlo (sigue en mi historial) |
+| `PUT` / `DELETE` | `/v1/results/{id}/like` | Me gusta en un resultado que puedo ver (nunca en el mío), o quitarlo |
 | `PUT` / `GET` | `/v1/results/{id}/photo` | Foto del PM5 (cuerpo `image/jpeg` o `image/png`) |
-| `GET` | `/v1/boxes/{boxId}/results?pending=&before=&take=` | Resultados compartidos con el box |
+| `GET` | `/v1/boxes/{boxId}/results?pending=&flagged=&before=&take=` | Resultados compartidos con el box |
 | `POST` | `/v1/boxes/{boxId}/results/{id}/review` | Aprobar o rechazar uno a mano (coach, nunca el suyo) |
+| `POST` | `/v1/boxes/{boxId}/results/{id}/verdict` | Decidir sobre uno marcado como raro: vale, o fuera de las clasificaciones del box (coach) |
+| `PUT` | `/v1/boxes/{boxId}/results/{id}/archived` | Sacar uno erróneo de todo el box, o devolverlo (coach; los resultados nunca se editan) |
+| `PUT` | `/v1/boxes/{boxId}/results/{id}/athlete` | Dárselo al atleta del box que lo hizo de verdad, en el móvil de otro (coach) |
 | `GET` / `PUT` | `/v1/me/profile` | Mi perfil de atleta |
 | `PUT` | `/v1/boxes/{boxId}/time-zone` | Zona horaria del box (gestor) |
 | `GET` | `/v1/boxes/{boxId}/wods?from=&to=` | WOD entre dos días del box; sin fechas, los de hoy |
 | `GET` | `/v1/boxes/{boxId}/wods/open` | WOD abiertos ahora mismo, el diario primero |
+| `GET` | `/v1/boxes/{boxId}/wods/{id}` | Un WOD del box |
 | `POST` / `PUT` / `DELETE` | `/v1/boxes/{boxId}/wods[/{id}]` | Planificar, cambiar o quitar un WOD (coach) |
 | `GET` | `/v1/boxes/{boxId}/wods/{id}/ranking?sex=&age=&weight=&origin=` | Clasificación del WOD |
 | `GET` | `/v1/boxes/{boxId}/challenges[/{id}]` | Retos del box |
@@ -306,6 +320,10 @@ En Docker: `docker compose exec server dotnet ErgApp.Server.Api.dll reset-passwo
 | `POST` | `/v1/contests/join` | Unirse con el código que compartió quien la creó (con el límite de intentos de inicio de sesión) |
 | `POST` | `/v1/contests/{id}/leave` | Salir de una competición (quien la creó no sale: la quita) |
 | `GET` | `/v1/contests/{id}/ranking` | Clasificación entre amigos y quién falta por hacerlo |
+| `GET` | `/v1/global` | WOD y retos para todos los boxes, y en cuáles estoy apuntado |
+| `POST` | `/v1/global/wods/{id}/join` | Apuntarme a un WOD global |
+| `POST` | `/v1/global/challenges/{id}/join`, `/leave` | Apuntarme a un reto global, o salir |
+| `GET` | `/v1/global/challenges/{id}/ranking` | Clasificación del reto global (entre los apuntados) |
 | `GET` | `/v1/platform/accounts?email=` | Buscar una cuenta |
 | `POST` | `/v1/platform/accounts/{id}/block`, `/unblock`, `/revoke-sessions`, `/reset-password` | Con motivo |
 | `GET` / `POST` | `/v1/platform/boxes` | Los boxes (nombre, gente, gestores, suspendido) / crear uno con su gestor |
@@ -313,7 +331,14 @@ En Docker: `docker compose exec server dotnet ErgApp.Server.Api.dll reset-passwo
 | `POST` | `/v1/platform/boxes/{boxId}/suspend`, `/reactivate` | Suspender o reactivar un box |
 | `GET` / `POST` | `/v1/platform/admins` | Admins de plataforma / hacer admin a una cuenta |
 | `POST` | `/v1/platform/admins/{id}/revoke` | Quitarle el admin a otro |
+| `POST` / `PUT` | `/v1/platform/global/wods[/{id}]`, `/v1/platform/global/challenges[/{id}]` | Crear o cambiar un WOD o reto global |
+| `POST` | `/v1/platform/global/wods/{id}/delete`, `/v1/platform/global/challenges/{id}/delete` | Quitar un WOD o reto global |
+| `GET` / `PUT` | `/v1/platform/backup` | Destino de las copias (nunca se devuelve su secreto) / cambiarlo |
 | `GET` | `/health/live`, `/health/ready` | Salud (sin token) |
+
+Aparte, `/internal/backup` (`GET` y `POST /report`) solo responde en el puerto interno de la pila y con el token
+que ella misma genera: es por donde el contenedor de copias pide el destino y avisa de cada copia. Desde fuera no
+existe.
 
 Todas las acciones de plataforma piden motivo (`reason`), que queda en la auditoría. Los errores son
 `application/problem+json` con un `code` estable (`invalid_credentials`, `locked_out`, `weak_password`,
