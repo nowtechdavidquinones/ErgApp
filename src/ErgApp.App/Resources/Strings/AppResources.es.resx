@@ -726,7 +726,7 @@
   <data name="NoticesFromPhone" xml:space="preserve"><value>Sin conexión: son los últimos avisos guardados en el móvil.</value></data>
   <data name="NoticesSignedOut" xml:space="preserve"><value>Entra en la cuenta de tu box para recibir avisos.</value></data>
   <data name="NoticesOnPhone" xml:space="preserve"><value>Mostrarlos en el móvil</value></data>
-  <data name="NoticesOnPhoneHint" xml:space="preserve"><value>Una notificación por cada aviso nuevo al abrir la app o mientras está abierta. Con la app cerrada esperan a que vuelvas.</value></data>
+  <data name="NoticesOnPhoneHint" xml:space="preserve"><value>Una notificación por cada aviso nuevo. Si el servidor tiene las notificaciones push activadas, llegan también con la app cerrada; si no, al abrirla.</value></data>
   <data name="NoticeSomeone" xml:space="preserve"><value>Alguien</value></data>
   <data name="NoticeWodTitle" xml:space="preserve"><value>Nuevo WOD</value></data>
   <data name="NoticeWodText" xml:space="preserve"><value>{0} ha publicado «{1}».</value></data>

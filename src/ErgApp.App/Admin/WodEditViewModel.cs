@@ -216,7 +216,7 @@ public sealed partial class WodEditViewModel : ObservableObject
     private (DateTimeOffset? Opens, DateTimeOffset? Closes) WindowOf(DateOnly day)
     {
         WodWindowChoice choice = (WodWindowChoice)Windows.First(option => option.IsSelected).Value;
-        DateTimeOffset Local(DateOnly date, TimeSpan time)
+        static DateTimeOffset Local(DateOnly date, TimeSpan time)
         {
             DateTime local = date.ToDateTime(TimeOnly.FromTimeSpan(time));
             return new DateTimeOffset(local, TimeZoneInfo.Local.GetUtcOffset(local));

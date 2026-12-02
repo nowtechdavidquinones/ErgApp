@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using ErgApp.App.Navigation;
 using ErgApp.App.Notices;
 using ErgApp.App.Resources.Strings;
+using ErgApp.Application.Cloud;
 
 namespace ErgApp.App.Settings;
 
@@ -17,12 +18,14 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly IBatteryOptimization _battery;
     private readonly INoticeSettings _noticeSettings;
     private readonly ILocalNotifier _notifier;
+    private readonly PushRegistration _push;
 
-    public SettingsViewModel(IThemeSettings themeSettings, ISimulationSettings simulationSettings, INavigator navigator, ILanguageSettings languageSettings, IAppInfo appInfo, IStartSettings startSettings, IBatteryOptimization battery, INoticeSettings noticeSettings, ILocalNotifier notifier)
+    public SettingsViewModel(IThemeSettings themeSettings, ISimulationSettings simulationSettings, INavigator navigator, ILanguageSettings languageSettings, IAppInfo appInfo, IStartSettings startSettings, IBatteryOptimization battery, INoticeSettings noticeSettings, ILocalNotifier notifier, PushRegistration push)
     {
         ArgumentNullException.ThrowIfNull(noticeSettings);
         _noticeSettings = noticeSettings;
         _notifier = notifier;
+        _push = push;
         ShowNoticesOnPhone = noticeSettings.ShowOnPhone;
         _battery = battery;
         RefreshBattery();
@@ -70,8 +73,18 @@ public sealed partial class SettingsViewModel : ObservableObject
         _noticeSettings.ShowOnPhone = value;
         if (value)
         {
-            _ = _notifier.AskAsync();
+            _ = AskThenTellTheServerAsync();
+            return;
         }
+
+        _push.Kick();
+    }
+
+    /// <summary>The phone may refuse notifications (Android 13 and later); the server is told either way.</summary>
+    private async Task AskThenTellTheServerAsync()
+    {
+        await _notifier.AskAsync();
+        _push.Kick();
     }
 
     [ObservableProperty]
@@ -105,6 +118,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         if (option.CultureName != _languageSettings.Selected)
         {
             _languageSettings.Choose(option.CultureName);
+            _push.Kick();
         }
     }
 

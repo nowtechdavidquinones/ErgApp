@@ -485,3 +485,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Firebase settings for Android pushes: CI writes it from a secret
+src/ErgApp.App/Platforms/Android/google-services.json

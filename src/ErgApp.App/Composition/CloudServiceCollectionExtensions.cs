@@ -39,6 +39,8 @@ public static class CloudServiceCollectionExtensions
         services.AddSingleton<ICloudGlobalEvents>(provider => provider.GetRequiredService<HttpCloudApi>());
         services.AddTransient<GlobalEvents>();
         services.AddSingleton<ICloudPlatform>(provider => provider.GetRequiredService<HttpCloudApi>());
+        services.AddSingleton<ICloudPush>(provider => provider.GetRequiredService<HttpCloudApi>());
+        services.AddSingleton<PushRegistration>();
         services.AddTransient<PlatformAdmin>();
         services.AddSingleton<ICloudAccountApi>(provider => provider.GetRequiredService<HttpCloudApi>());
         services.AddTransient<AccountData>();
