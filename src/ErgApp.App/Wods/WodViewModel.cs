@@ -4,12 +4,14 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using ErgApp.App.ManualEntry;
 using ErgApp.App.MyWorkouts;
 using ErgApp.App.Navigation;
 using ErgApp.App.Resources.Strings;
 using ErgApp.App.Workout;
 using ErgApp.App.Workout.Editor;
 using ErgApp.Application.Cloud;
+using ErgApp.Application.CompletedWorkouts;
 using ErgApp.Domain.Workouts;
 
 namespace ErgApp.App.Wods;
@@ -24,13 +26,15 @@ public sealed partial class WodViewModel : ObservableObject
     private readonly BoxToday _box;
     private readonly WorkoutViewModel _session;
     private readonly PlanCopies _copies;
+    private readonly ManualTarget _manual;
     private readonly INavigator _navigator;
     private readonly TimeProvider _timeProvider;
     private readonly ResultLiking _liking;
     private CloudWod? _wod;
 
-    public WodViewModel(WodSelection selection, BoxToday box, WorkoutViewModel session, PlanCopies copies, INavigator navigator, TimeProvider timeProvider, ResultLiking liking)
+    public WodViewModel(WodSelection selection, BoxToday box, WorkoutViewModel session, PlanCopies copies, ManualTarget manual, INavigator navigator, TimeProvider timeProvider, ResultLiking liking)
     {
+        _manual = manual;
         _liking = liking;
         _selection = selection;
         _box = box;
@@ -104,6 +108,11 @@ public sealed partial class WodViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(SaveAsMineCommand))]
     public partial bool CanCopy { get; private set; }
 
+    /// <summary>Open, and a single piece on one machine: the result can be typed in by hand if Bluetooth fails.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(TypeInCommand))]
+    public partial bool CanTypeIn { get; private set; }
+
     public IReadOnlyList<OptionViewModel> Sexes { get; }
 
     public IReadOnlyList<OptionViewModel> Origins { get; }
@@ -145,6 +154,7 @@ public sealed partial class WodViewModel : ObservableObject
 
         CanStart = _wod.Plan is not null && _wod.IsOpenAt(now);
         CanCopy = _wod.Plan is not null;
+        CanTypeIn = CanStart && ManualWod.TakesTypedResult(_wod.Plan!);
         Notice = _wod.Plan is null ? AppResources.WodCannotRun : string.Empty;
         await LoadStandingAsync(cancellationToken);
     }
@@ -154,6 +164,13 @@ public sealed partial class WodViewModel : ObservableObject
     {
         _session.StartWod(_wod!, DoScaled);
         return _navigator.GoToAsync(Routes.Machines);
+    }
+
+    [RelayCommand(CanExecute = nameof(CanTypeIn))]
+    private Task TypeInAsync()
+    {
+        _manual.Set(_wod!, DoScaled);
+        return _navigator.GoToAsync(Routes.ManualResult);
     }
 
     [RelayCommand(CanExecute = nameof(CanCopy))]

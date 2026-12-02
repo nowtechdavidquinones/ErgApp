@@ -5,16 +5,24 @@ using CommunityToolkit.Mvvm.Input;
 
 using ErgApp.App.Navigation;
 using ErgApp.App.Resources.Strings;
+using ErgApp.App.Workout;
 using ErgApp.App.Workout.Editor;
+using ErgApp.Application.Cloud;
 using ErgApp.Application.CompletedWorkouts;
 using ErgApp.Domain.Machines;
 using ErgApp.Domain.Measures;
+using ErgApp.Domain.Results;
+using ErgApp.Domain.Workouts;
 
 using Microsoft.Extensions.Logging;
 
 namespace ErgApp.App.ManualEntry;
 
-/// <summary>A result copied from the monitor's screen when Bluetooth failed, with a photo of the screen as proof.</summary>
+/// <summary>
+/// A result copied from the monitor's screen when Bluetooth failed, with a photo of the screen as proof. Opened from a
+/// WOD of a single piece on one machine, it is for that WOD: its machine and its figure are set, the photo is required
+/// and it counts once a coach approves it.
+/// </summary>
 public sealed partial class ManualResultViewModel : ObservableObject
 {
     private const string PhotosFolder = "photos";
@@ -30,10 +38,12 @@ public sealed partial class ManualResultViewModel : ObservableObject
     private readonly INavigator _navigator;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<ManualResultViewModel> _logger;
+    private readonly (CloudWod Wod, bool Scaled)? _forWod;
     private MachineType _machine = MachineType.RowErg;
 
-    public ManualResultViewModel(AddManualResult addManualResult, IMediaPicker mediaPicker, IFileSystem fileSystem, INavigator navigator, TimeProvider timeProvider, ILogger<ManualResultViewModel> logger)
+    public ManualResultViewModel(AddManualResult addManualResult, ManualTarget target, IMediaPicker mediaPicker, IFileSystem fileSystem, INavigator navigator, TimeProvider timeProvider, ILogger<ManualResultViewModel> logger)
     {
+        ArgumentNullException.ThrowIfNull(target);
         _addManualResult = addManualResult;
         _mediaPicker = mediaPicker;
         _fileSystem = fileSystem;
@@ -52,9 +62,20 @@ public sealed partial class ManualResultViewModel : ObservableObject
         CaloriesText = string.Empty;
         StrokeRateText = string.Empty;
         Problem = string.Empty;
+        _forWod = target.Take() is { Wod.Plan: { } plan } chosen && ManualWod.TakesTypedResult(plan) ? chosen : null;
+        WodText = _forWod is { } forWod ? Localized.Format(AppResources.ManualForWod, forWod.Wod.Title) : string.Empty;
+        FillWodFigure();
     }
 
     public IReadOnlyList<OptionViewModel> Machines { get; }
+
+    /// <summary>For a WOD: which one, and that it needs the photo and a coach; empty for the athlete's own result.</summary>
+    public string WodText { get; }
+
+    public bool IsForWod => _forWod is not null;
+
+    /// <summary>The machine is chosen only for the athlete's own result: a WOD's is set.</summary>
+    public bool ChoosesMachine => !IsForWod;
 
     [ObservableProperty]
     public partial string MetersText { get; set; }
@@ -95,6 +116,30 @@ public sealed partial class ManualResultViewModel : ObservableObject
         StrokeRateText = string.Empty;
         PhotoPath = null;
         Problem = string.Empty;
+        FillWodFigure();
+    }
+
+    /// <summary>For a WOD, its machine and the figure its piece stops at (the meters, the time or the calories), already typed in.</summary>
+    private void FillWodFigure()
+    {
+        if (_forWod is not { Wod.Plan: { } plan } || ManualWod.PieceOf(plan) is not { Machine: MachineType machine } piece)
+        {
+            return;
+        }
+
+        _machine = machine;
+        switch (piece.Target)
+        {
+            case DistanceTarget distance:
+                MetersText = ((int)distance.Distance.Meters).ToString(CultureInfo.CurrentCulture);
+                break;
+            case TimeTarget time:
+                TimeText = WorkoutFormat.Clock(time.Duration);
+                break;
+            case CaloriesTarget calories:
+                CaloriesText = calories.Calories.ToString(CultureInfo.CurrentCulture);
+                break;
+        }
     }
 
     [RelayCommand(CanExecute = nameof(CanUsePhoto))]
@@ -131,7 +176,22 @@ public sealed partial class ManualResultViewModel : ObservableObject
         int strokeRate = ReadOptional(StrokeRateText);
         string? photo = PhotoPath is null ? null : Path.GetFileName(PhotoPath);
         ManualResult result = new(_machine, Distance.FromMeters(meters), time, _timeProvider.GetLocalNow(), calories, strokeRate, PhotoFileName: photo);
-        await _addManualResult.ExecuteAsync(result, AppResources.ManualResultName, cancellationToken);
+        if (_forWod is { Wod: { Plan: { } plan } wod, Scaled: bool scaled })
+        {
+            ManualWodProblem problem = ManualWod.Check(plan, result);
+            if (problem != ManualWodProblem.None)
+            {
+                Problem = Describe(problem, plan);
+                return;
+            }
+
+            await _addManualResult.ExecuteForWodAsync(result, plan, new WodLink(wod.Id, wod.BoxId, wod.Title), scaled, cancellationToken);
+        }
+        else
+        {
+            await _addManualResult.ExecuteAsync(result, AppResources.ManualResultName, cancellationToken);
+        }
+
         Reset();
         await _navigator.GoToAsync("..");
     }
@@ -217,6 +277,15 @@ public sealed partial class ManualResultViewModel : ObservableObject
             LogPhotoFailed(_logger, exception);
         }
     }
+
+    private static string Describe(ManualWodProblem problem, WorkoutPlan plan) => (problem, ManualWod.PieceOf(plan)?.Target) switch
+    {
+        (ManualWodProblem.PhotoMissing, _) => AppResources.ProblemWodPhoto,
+        (ManualWodProblem.OtherDistance, DistanceTarget distance) => Localized.Format(AppResources.ProblemWodDistance, (int)distance.Distance.Meters),
+        (ManualWodProblem.OtherTime, TimeTarget time) => Localized.Format(AppResources.ProblemWodTime, WorkoutFormat.Clock(time.Duration)),
+        (ManualWodProblem.OtherCalories, CaloriesTarget calories) => Localized.Format(AppResources.ProblemWodCalories, calories.Calories),
+        _ => AppResources.ProblemWodNotTypeable,
+    };
 
     private static int ReadOptional(string text)
     {

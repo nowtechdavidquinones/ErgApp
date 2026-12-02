@@ -12,10 +12,11 @@
         <VerticalStackLayout Padding="20,24,20,24" Spacing="14">
             <Label Text="{x:Static strings:AppResources.ManualResultTitle}" Style="{StaticResource ScreenTitle}" />
             <Label Text="{x:Static strings:AppResources.ManualResultHint}" Style="{StaticResource Hint}" />
+            <Label Text="{Binding WodText}" FontFamily="BarlowSemiBold" FontSize="16" IsVisible="{Binding IsForWod}" />
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="10">
-                    <Label Text="{x:Static strings:AppResources.Activity}" Style="{StaticResource SectionTitle}" />
-                    <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Machines}">
+                    <Label Text="{x:Static strings:AppResources.Activity}" Style="{StaticResource SectionTitle}" IsVisible="{Binding ChoosesMachine}" />
+                    <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Machines}" IsVisible="{Binding ChoosesMachine}">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="editor:OptionViewModel">
                                 <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">

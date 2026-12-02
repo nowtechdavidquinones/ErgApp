@@ -243,6 +243,14 @@
   <data name="BatteryOpen" xml:space="preserve"><value>Abrir ajustes de batería</value></data>
   <data name="BatteryHint" xml:space="preserve"><value>Elige la app y «No optimizar» para que no se corte en entrenos largos.</value></data>
   <data name="ManualResultTitle" xml:space="preserve"><value>Resultado a mano</value></data>
+  <data name="WodTypeIn" xml:space="preserve"><value>Apuntar a mano</value></data>
+  <data name="WodTypeInHint" xml:space="preserve"><value>Si falla el Bluetooth: con foto del monitor; cuenta cuando el coach lo apruebe.</value></data>
+  <data name="ManualForWod" xml:space="preserve"><value>Para el WOD «{0}»: hace falta la foto y que el coach lo apruebe.</value></data>
+  <data name="ProblemWodPhoto" xml:space="preserve"><value>Añade la foto del monitor: el coach la necesita.</value></data>
+  <data name="ProblemWodDistance" xml:space="preserve"><value>El WOD es de {0} m.</value></data>
+  <data name="ProblemWodTime" xml:space="preserve"><value>El WOD es de {0}.</value></data>
+  <data name="ProblemWodCalories" xml:space="preserve"><value>El WOD es de {0} cal.</value></data>
+  <data name="ProblemWodNotTypeable" xml:space="preserve"><value>Este WOD solo cuenta lo que envía el monitor.</value></data>
   <data name="ManualResultName" xml:space="preserve"><value>Resultado a mano</value></data>
   <data name="ManualResultAdd" xml:space="preserve"><value>Añadir a mano</value></data>
   <data name="ManualResultBadge" xml:space="preserve"><value>A mano</value></data>
