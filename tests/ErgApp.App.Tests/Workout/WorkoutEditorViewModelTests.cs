@@ -42,4 +42,28 @@ public sealed class WorkoutEditorViewModelTests
         Assert.True(editor.Composer.IsEditing);
         Assert.Equal(("2000", "Brazos largos"), (editor.Composer.AmountText, editor.Composer.NotesText));
     }
+
+    [Fact]
+    public void InReorderMode_TheArrowsMoveTheSegments_AndTappingARowDoesNotOpenIt()
+    {
+        WorkoutEditorViewModel editor = new();
+        BlockEditorViewModel block = editor.Blocks[0];
+        block.QuickAddCommand.Execute("row");
+        block.QuickAddCommand.Execute("ski");
+        block.QuickAddCommand.Execute("bike");
+
+        block.ToggleReorderCommand.Execute(null);
+        block.Segments[0].MoveDownCommand.Execute(null);
+        block.Segments[2].EditCommand.Execute(null);
+
+        Assert.True(block.IsReordering && block.Segments.All(item => item.IsReordering));
+        Assert.Equal(["ski", "row", "bike"], block.Segments.Select(item => item.MachineKey));
+        Assert.Equal([1, 2, 3], block.Segments.Select(item => item.Number));
+        Assert.False(block.Segments[0].MoveUpCommand.CanExecute(null));
+        Assert.False(editor.Composer.IsEditing);
+
+        block.ToggleReorderCommand.Execute(null);
+
+        Assert.DoesNotContain(block.Segments, item => item.IsReordering);
+    }
 }

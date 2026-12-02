@@ -51,6 +51,15 @@ public sealed partial class BlockEditorViewModel : ObservableObject
 
     public bool IsNotComposing => !IsComposing;
 
+    /// <summary>Arrows on every row to put the segments in order; tapping a row does not open it meanwhile.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ReorderText))]
+    public partial bool IsReordering { get; private set; }
+
+    public bool CanReorder => Segments.Count > 1;
+
+    public string ReorderText => IsReordering ? AppResources.Done : AppResources.EditorReorder;
+
     public bool IsEmpty => Segments.Count == 0;
 
     public bool HasSegments => Segments.Count > 0;
@@ -86,6 +95,11 @@ public sealed partial class BlockEditorViewModel : ObservableObject
 
     internal void Edit(SegmentItemViewModel item)
     {
+        if (IsReordering)
+        {
+            return;
+        }
+
         _host.StartEditing(this, item);
         _editing = item;
     }
@@ -127,7 +141,25 @@ public sealed partial class BlockEditorViewModel : ObservableObject
     private void StartComposing()
     {
         _editing = null;
+        SetReordering(false);
         _host.StartComposing(this);
+    }
+
+    [RelayCommand]
+    private void ToggleReorder()
+    {
+        _editing = null;
+        _host.StopComposing();
+        SetReordering(!IsReordering && CanReorder);
+    }
+
+    private void SetReordering(bool reordering)
+    {
+        IsReordering = reordering;
+        foreach (SegmentItemViewModel item in Segments)
+        {
+            item.IsReordering = reordering;
+        }
     }
 
     [RelayCommand]
@@ -239,7 +271,9 @@ public sealed partial class BlockEditorViewModel : ObservableObject
             Segments[index].CanMoveDown = index < Segments.Count - 1;
         }
 
+        SetReordering(IsReordering && CanReorder);
         OnPropertyChanged(nameof(IsEmpty));
         OnPropertyChanged(nameof(HasSegments));
+        OnPropertyChanged(nameof(CanReorder));
     }
 }

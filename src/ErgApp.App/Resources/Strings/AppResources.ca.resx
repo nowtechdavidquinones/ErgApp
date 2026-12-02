@@ -53,6 +53,7 @@
   <data name="OneRound" xml:space="preserve"><value>1 volta</value></data>
   <data name="Rounds" xml:space="preserve"><value>{0} voltes</value></data>
   <data name="NoSegmentsYet" xml:space="preserve"><value>Encara no hi ha trams.</value></data>
+  <data name="EditorReorder" xml:space="preserve"><value>Ordenar</value></data>
   <data name="AddSegment" xml:space="preserve"><value>+ Tram</value></data>
   <data name="Activity" xml:space="preserve"><value>Activitat</value></data>
   <data name="OtherActivityPlaceholder" xml:space="preserve"><value>Nom del moviment</value></data>
