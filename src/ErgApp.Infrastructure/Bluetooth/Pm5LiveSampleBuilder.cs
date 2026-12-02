@@ -10,6 +10,7 @@ internal sealed class Pm5LiveSampleBuilder
     private Pm5AdditionalStatus? _additionalStatus;
     private Pm5AdditionalStrokeData? _strokeData;
     private Pm5AdditionalStatus2? _additionalStatus2;
+    private StrokeMetrics? _stroke;
 
     public ErgSample? Apply(Pm5GeneralStatus generalStatus)
     {
@@ -35,6 +36,12 @@ internal sealed class Pm5LiveSampleBuilder
         return Build();
     }
 
+    public ErgSample? Apply(Pm5StrokeData stroke)
+    {
+        _stroke = StrokeMetrics.FromPounds(stroke.DriveLengthMeters, stroke.AverageDriveForcePounds, stroke.PeakDriveForcePounds);
+        return Build();
+    }
+
     private ErgSample? Build()
     {
         if (_generalStatus is null)
@@ -55,6 +62,7 @@ internal sealed class Pm5LiveSampleBuilder
             DragFactor = _generalStatus.DragFactor > 0 ? _generalStatus.DragFactor : null,
             ProjectedTime = _strokeData?.ProjectedWorkTime is { Ticks: > 0 } projectedTime ? projectedTime : null,
             ProjectedDistanceMeters = _strokeData?.ProjectedWorkDistanceMeters is > 0 and int projectedDistance ? projectedDistance : null,
+            Stroke = _stroke,
         };
     }
 }

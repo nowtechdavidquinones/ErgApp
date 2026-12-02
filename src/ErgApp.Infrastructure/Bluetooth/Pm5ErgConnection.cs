@@ -940,6 +940,11 @@ public sealed partial class Pm5ErgConnection : IErgConnection
             return _sampleBuilder.Apply(Pm5AdditionalStrokeData.Parse(payload));
         }
 
+        if (characteristicId == Pm5Uuids.StrokeData)
+        {
+            return _sampleBuilder.Apply(Pm5StrokeData.Parse(payload));
+        }
+
         return null;
     }
 

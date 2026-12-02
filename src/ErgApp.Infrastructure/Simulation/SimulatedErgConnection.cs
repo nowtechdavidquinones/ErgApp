@@ -209,7 +209,21 @@ public sealed class SimulatedErgConnection : IErgConnection
         {
             StrokeCount = Strokes(),
             DragFactor = SimulatedDragFactor,
+            Stroke = SimulatedStroke(),
         };
+    }
+
+    /// <summary>A believable drive on a rower or a ski: the work of each stroke spread over its length, peaking at about 1.7 times the average.</summary>
+    private StrokeMetrics? SimulatedStroke()
+    {
+        if (Machine is not (MachineType.RowErg or MachineType.SkiErg) || _athlete.StrokeRate <= 0 || _elapsed <= TimeSpan.Zero)
+        {
+            return null;
+        }
+
+        double driveLength = Machine == MachineType.RowErg ? 1.42 : 1.05;
+        double averageNewtons = _athlete.Watts * 60.0 / _athlete.StrokeRate / driveLength;
+        return new StrokeMetrics(driveLength, averageNewtons, averageNewtons * 1.7);
     }
 
     private const int SimulatedDragFactor = 120;
