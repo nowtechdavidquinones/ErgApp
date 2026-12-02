@@ -117,7 +117,7 @@ internal sealed partial class FcmPushGateway : IPushGateway, IDisposable
             {
                 ["priority"] = "HIGH",
                 ["collapse_key"] = message.Tag,
-                ["notification"] = new JsonObject { ["tag"] = message.Tag, ["channel_id"] = "avisos" },
+                ["notification"] = new JsonObject { ["tag"] = message.Tag, ["channel_id"] = "notices" },
             },
             ["apns"] = new JsonObject
             {
