@@ -56,14 +56,35 @@ public sealed record WorkoutSegment
         get;
         init
         {
-            if (value is int rate && (Machine is not MachineType machine || rate < MinimumTargetStrokeRate || rate > ErgTargetLimits.MaximumStrokeRateOn(machine)))
+            if (value is int rate && (Machine is not MachineType machine || rate < MinimumTargetStrokeRate || rate > ErgTargetLimits.MaximumStrokeRateOn(machine) || rate > StrokeRateCap))
             {
-                throw new ArgumentOutOfRangeException(nameof(TargetStrokeRate), value, "A target cadence is for a machine segment, from 10 up to what that machine allows.");
+                throw new ArgumentOutOfRangeException(nameof(TargetStrokeRate), value, "A target cadence is for a machine segment, from 10 up to what that machine allows and never above its cap.");
             }
 
             field = value;
         }
     }
+
+    /// <summary>
+    /// Optional cap on the average cadence of the segment: above it, a result of a WOD or contest stays out of the
+    /// ranking (the work still counts for the athlete). Never below the cadence to hold.
+    /// </summary>
+    public int? StrokeRateCap
+    {
+        get;
+        init
+        {
+            if (value is int cap && (Machine is not MachineType machine || cap < MinimumTargetStrokeRate || cap > ErgTargetLimits.MaximumStrokeRateOn(machine) || cap < TargetStrokeRate))
+            {
+                throw new ArgumentOutOfRangeException(nameof(StrokeRateCap), value, "A cadence cap is for a machine segment, from 10 up to what that machine allows and never below the cadence to hold.");
+            }
+
+            field = value;
+        }
+    }
+
+    /// <summary>The average cadence of a segment done went above this segment's cap.</summary>
+    public bool IsBrokenBy(int averageStrokeRate) => StrokeRateCap is int cap && averageStrokeRate > cap;
 
     /// <summary>Optional split for a workout made of this single segment: the PM5 shows and logs it split by split.</summary>
     public SegmentTarget? Split

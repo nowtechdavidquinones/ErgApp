@@ -131,7 +131,7 @@ public sealed partial class WodEditViewModel : ObservableObject
         {
             Pick(Kinds, Kinds[0]);
             Pick(AttemptRules, AttemptRules[0]);
-            HideRanking = false;
+            HideRanking = _selection.HidesRankingsByDefault;
             ChooseWindow(Windows[0]);
             CurrentPlanText = AppResources.AdminPickPlan;
             return;

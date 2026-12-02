@@ -112,6 +112,18 @@ public sealed class WorkoutSegmentTests
     }
 
     [Fact]
+    public void StrokeRateCap_IsForAMachine_NeverBelowTheCadenceToHold_AndOnlyAHigherAverageBreaksIt()
+    {
+        WorkoutSegment capped = new(MachineType.RowErg, new DistanceTarget(Distance.FromMeters(500))) { TargetStrokeRate = 26, StrokeRateCap = 28 };
+
+        Assert.Equal((false, true), (capped.IsBrokenBy(28), capped.IsBrokenBy(29)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new WorkoutSegment(MachineType.RowErg, new TimeTarget(TimeSpan.FromMinutes(2))) { TargetStrokeRate = 30, StrokeRateCap = 28 });
+        Assert.Throws<ArgumentOutOfRangeException>(() => new WorkoutSegment(MachineType.RowErg, new TimeTarget(TimeSpan.FromMinutes(2))) { StrokeRateCap = 28, TargetStrokeRate = 30 });
+        Assert.Throws<ArgumentOutOfRangeException>(() => new WorkoutSegment(new ManualActivity("Correr"), new TimeTarget(TimeSpan.FromMinutes(2))) { StrokeRateCap = 30 });
+        Assert.False(new WorkoutSegment(MachineType.RowErg, new TimeTarget(TimeSpan.FromMinutes(2))).IsBrokenBy(60));
+    }
+
+    [Fact]
     public void Split_OfTheSameKindAndWithinTheLimits_IsKept()
     {
         WorkoutSegment segment = new(MachineType.RowErg, new DistanceTarget(Distance.FromMeters(2000))) { Split = new DistanceTarget(Distance.FromMeters(500)) };

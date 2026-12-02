@@ -10,6 +10,15 @@ public enum CloudNoticeKind
     ContestJoined,
     ResultReviewed,
 
+    /// <summary>A coach took one of their results out of the box because it was wrong.</summary>
+    ResultArchived,
+
+    /// <summary>A coach gave them a result recorded on someone else's phone.</summary>
+    ResultReceived,
+
+    /// <summary>A coach gave one of their results to the athlete who actually did it.</summary>
+    ResultGivenAway,
+
     /// <summary>A kind a newer server sends that this version does not know: shown plainly.</summary>
     Other,
 }

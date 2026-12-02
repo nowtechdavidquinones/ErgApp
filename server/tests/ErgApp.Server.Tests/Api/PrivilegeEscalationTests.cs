@@ -30,6 +30,8 @@ public sealed class PrivilegeEscalationTests
     [
         "POST /v1/boxes/{boxId:guid}/results/{resultId:guid}/review",
         "POST /v1/boxes/{boxId:guid}/results/{resultId:guid}/verdict",
+        "PUT /v1/boxes/{boxId:guid}/results/{resultId:guid}/archived",
+        "PUT /v1/boxes/{boxId:guid}/results/{resultId:guid}/athlete",
         "POST /v1/boxes/{boxId:guid}/wods",
         "PUT /v1/boxes/{boxId:guid}/wods/{wodId:guid}",
         "DELETE /v1/boxes/{boxId:guid}/wods/{wodId:guid}",

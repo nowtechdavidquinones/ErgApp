@@ -89,4 +89,42 @@ public sealed class WorkoutResultTests
 
         Assert.Equal((ResultReview.NotNeeded, true), (result.Review, result.CountsInBox));
     }
+
+    [Fact]
+    public void ACoach_ArchivesAResultOfTheBox_OutOfEverything_AndPutsItBack_NeverTheirOwn()
+    {
+        WorkoutResult result = WorkoutResult.Record(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), ThreeMachines(), s_now);
+        Guid coach = Guid.NewGuid();
+
+        Assert.False(result.Archive(true, result.UserId, s_now));
+        Assert.True(result.Archive(true, coach, s_now));
+        Assert.Equal((true, false, coach), (result.IsArchived, result.CountsInBox, result.ArchivedBy));
+        Assert.False(result.Archive(true, coach, s_now));
+        Assert.True(result.Archive(false, coach, s_now));
+        Assert.True(result.CountsInBox);
+        Assert.False(WorkoutResult.Record(Guid.NewGuid(), Guid.NewGuid(), null, ThreeMachines(), s_now).Archive(true, coach, s_now));
+    }
+
+    [Fact]
+    public void ACoach_GivesAResultToWhoDidIt_RemembersWhoseItWas_ButNeverOneOfAContestOrTheirOwn()
+    {
+        Guid ana = Guid.NewGuid();
+        Guid luis = Guid.NewGuid();
+        Guid coach = Guid.NewGuid();
+        WorkoutResult result = WorkoutResult.Record(Guid.NewGuid(), ana, Guid.NewGuid(), ThreeMachines(), s_now);
+        WorkoutResult forAContest = WorkoutResult.Record(Guid.NewGuid(), ana, Guid.NewGuid(), ThreeMachines(), s_now, contestId: Guid.NewGuid());
+
+        Assert.False(result.TransferTo(ana, coach, s_now));
+        Assert.False(result.TransferTo(luis, ana, s_now));
+        Assert.False(forAContest.TransferTo(luis, coach, s_now));
+        Assert.True(result.TransferTo(luis, coach, s_now));
+        Assert.Equal((luis, ana, coach), (result.UserId, result.TransferredFrom!.Value, result.TransferredBy!.Value));
+    }
+
+    [Fact]
+    public void BreakingTheStrokeRateCap_OnlyMarksAResultDoneForAWodOrAContest()
+    {
+        Assert.True(WorkoutResult.Record(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), ThreeMachines(), s_now, wodId: Guid.NewGuid(), brokeRateCap: true).BrokeRateCap);
+        Assert.False(WorkoutResult.Record(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), ThreeMachines(), s_now, brokeRateCap: true).BrokeRateCap);
+    }
 }

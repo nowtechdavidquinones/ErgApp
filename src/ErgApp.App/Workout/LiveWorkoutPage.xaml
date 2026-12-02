@@ -61,6 +61,9 @@
                     </Border>
                     <Label Text="{x:Static strings:AppResources.StartOnFirstStroke}" Style="{StaticResource Hint}" IsVisible="{Binding Live.HasStartHint}" />
                     <Button Text="{x:Static strings:AppResources.StationDone}" Style="{StaticResource ActionButton}" FontSize="40" HeightRequest="120" CornerRadius="20" Command="{Binding DoneCommand}" IsVisible="{Binding Live.ShowsDone}" />
+                    <Border IsVisible="{Binding Live.IsOverRateCap}" BackgroundColor="{StaticResource WaitAmber}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,12">
+                        <Label Text="{Binding Live.RateCapText}" TextColor="{StaticResource Thre3Black}" FontFamily="BarlowBold" FontSize="22" HorizontalTextAlignment="Center" />
+                    </Border>
                     <Border IsVisible="{Binding Live.IsResting}" BackgroundColor="{StaticResource RestBlue}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,18">
                         <Label Text="{Binding Live.RestText}" TextColor="{StaticResource White}" FontFamily="BarlowBold" FontSize="34" HorizontalTextAlignment="Center" />
                     </Border>

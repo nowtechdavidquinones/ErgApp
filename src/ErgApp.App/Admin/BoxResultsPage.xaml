@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
+             xmlns:admin="clr-namespace:ErgApp.App.Admin"
+             x:Class="ErgApp.App.Admin.BoxResultsPage"
+             x:DataType="admin:BoxResultsViewModel"
+             Title="{x:Static strings:AppResources.AdminBoxResults}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,28" Spacing="12">
+            <Label Text="{x:Static strings:AppResources.AdminCoachKicker}" Style="{StaticResource Kicker}" />
+            <Label Text="{x:Static strings:AppResources.AdminBoxResults}" Style="{StaticResource ScreenTitle}" />
+            <Label Text="{x:Static strings:AppResources.AdminBoxResultsHint}" Style="{StaticResource Hint}" FontSize="13" />
+            <Label Text="{Binding Status}" Style="{StaticResource Hint}" />
+            <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Results}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="admin:BoxResultRowViewModel">
+                        <Border Style="{StaticResource Card}">
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="{Binding Athlete}" Style="{StaticResource Kicker}" />
+                                <Label Text="{Binding Name}" Style="{StaticResource Figure}" FontSize="20" />
+                                <Label Text="{Binding ResultText}" FontFamily="BarlowSemiBold" />
+                                <Label Text="{Binding WhenText}" Style="{StaticResource Hint}" FontSize="13" />
+                                <Label Text="{Binding Flags}" TextColor="{StaticResource Thre3Red}" FontSize="14" />
+                                <Label Text="{x:Static strings:AppResources.AdminOwnResult}" Style="{StaticResource Hint}" IsVisible="{Binding IsMine}" />
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                    <Button Grid.Column="0" Text="{x:Static strings:AppResources.AdminTransfer}" Style="{StaticResource SecondaryButton}" Command="{Binding TransferCommand}" IsVisible="{Binding CanTransfer}" />
+                                    <Button Grid.Column="1" Text="{x:Static strings:AppResources.AdminArchive}" Style="{StaticResource SecondaryButton}" Command="{Binding ArchiveCommand}" IsVisible="{Binding CanArchive}" />
+                                    <Button Grid.Column="1" Text="{x:Static strings:AppResources.AdminRestore}" Style="{StaticResource SecondaryButton}" Command="{Binding RestoreCommand}" IsVisible="{Binding CanRestore}" />
+                                </Grid>
+                                <Label Text="{Binding Status}" Style="{StaticResource Alert}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+            <Button Text="{x:Static strings:AppResources.AdminLoadMore}" Style="{StaticResource SecondaryButton}" Command="{Binding MoreCommand}" IsVisible="{Binding HasMore}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -16,10 +16,13 @@ public sealed partial class BoxAdminViewModel : ObservableObject
     private readonly INavigator _navigator;
     private Guid _boxId;
 
-    public BoxAdminViewModel(BoxAdminService admin, INavigator navigator)
+    private readonly AdminSelection _selection;
+
+    public BoxAdminViewModel(BoxAdminService admin, INavigator navigator, AdminSelection selection)
     {
         _admin = admin;
         _navigator = navigator;
+        _selection = selection;
         BoxName = RoleText = Status = NameText = TimeZoneText = PendingText = string.Empty;
     }
 
@@ -44,6 +47,10 @@ public sealed partial class BoxAdminViewModel : ObservableObject
     [ObservableProperty]
     public partial string PendingText { get; private set; }
 
+    /// <summary>New WODs and challenges start with their ranking hidden from athletes until they close.</summary>
+    [ObservableProperty]
+    public partial bool HideRankingsByDefault { get; set; }
+
     [ObservableProperty]
     public partial string Status { get; private set; }
 
@@ -67,6 +74,7 @@ public sealed partial class BoxAdminViewModel : ObservableObject
         {
             NameText = details.Name;
             TimeZoneText = details.TimeZone;
+            HideRankingsByDefault = _selection.HidesRankingsByDefault = details.HidesRankingsByDefault;
         }
 
         if (box.IsCoach)
@@ -91,6 +99,9 @@ public sealed partial class BoxAdminViewModel : ObservableObject
     private Task MembersAsync() => _navigator.GoToAsync(Routes.Members);
 
     [RelayCommand]
+    private Task ResultsAsync() => _navigator.GoToAsync(Routes.BoxResults);
+
+    [RelayCommand]
     private async Task SaveBoxAsync(CancellationToken cancellationToken)
     {
         CloudReply<bool> renamed = await _admin.RunAsync((api, server, token, call) => api.RenameAsync(server, token, _boxId, NameText.Trim(), call), cancellationToken);
@@ -101,7 +112,20 @@ public sealed partial class BoxAdminViewModel : ObservableObject
         }
 
         CloudReply<bool> zone = await _admin.RunAsync((api, server, token, call) => api.ChangeTimeZoneAsync(server, token, _boxId, TimeZoneText.Trim(), call), cancellationToken);
-        Status = zone.Succeeded ? AppResources.AdminSaved : AdminText.Of(zone);
+        if (!zone.Succeeded)
+        {
+            Status = AdminText.Of(zone);
+            return;
+        }
+
+        bool hidden = HideRankingsByDefault;
+        CloudReply<bool> rankings = await _admin.RunAsync((api, server, token, call) => api.ChangeRankingDefaultAsync(server, token, _boxId, hidden, call), cancellationToken);
+        if (rankings.Succeeded)
+        {
+            _selection.HidesRankingsByDefault = hidden;
+        }
+
+        Status = rankings.Succeeded ? AppResources.AdminSaved : AdminText.Of(rankings);
         BoxName = NameText.Trim();
     }
 }

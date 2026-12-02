@@ -105,7 +105,8 @@ internal static class WodPlanMapping
             segment.TargetStrokeRate,
             segment.Notes,
             (segment.Activity as ManualActivity)?.Movement,
-            segment.LoadKilograms);
+            segment.LoadKilograms,
+            segment.StrokeRateCap);
     }
 
     private static WorkoutPlan? PlanOf(WodResponse wod)
@@ -162,6 +163,7 @@ internal static class WodPlanMapping
         return planned with
         {
             TargetStrokeRate = segment.TargetStrokeRate,
+            StrokeRateCap = machine is null ? null : segment.StrokeRateCap,
             Notes = string.IsNullOrWhiteSpace(segment.Note) ? null : segment.Note,
             LoadKilograms = machine is null ? segment.LoadKg : null,
         };

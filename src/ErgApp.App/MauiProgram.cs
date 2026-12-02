@@ -92,6 +92,8 @@ public static class MauiProgram
         builder.Services.AddTransient<ChallengeEditPage>();
         builder.Services.AddTransient<ReviewViewModel>();
         builder.Services.AddTransient<ReviewPage>();
+        builder.Services.AddTransient<BoxResultsViewModel>();
+        builder.Services.AddTransient<BoxResultsPage>();
         builder.Services.AddTransient<MembersViewModel>();
         builder.Services.AddTransient<MembersPage>();
         builder.Services.AddSingleton<INoticeSettings, NoticeSettings>();

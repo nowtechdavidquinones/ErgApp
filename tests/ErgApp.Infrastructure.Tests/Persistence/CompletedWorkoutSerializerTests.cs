@@ -82,7 +82,7 @@ public sealed class CompletedWorkoutSerializerTests
         CompletedWorkout restored = CompletedWorkoutSerializer.Deserialize(CompletedWorkoutSerializer.Serialize(original));
 
         Assert.Equal(original.Plan.Segments[0], restored.Plan.Segments[0]);
-        Assert.Equal(85, restored.Plan.Segments[0].TargetStrokeRate);
+        Assert.Equal((85, 95), (restored.Plan.Segments[0].TargetStrokeRate, restored.Plan.Segments[0].StrokeRateCap));
         Assert.Equal(original.Results[0].Measurement, restored.Results[0].Measurement);
         Assert.Equal(10300, restored.Results[0].Measurement.Details.StrokeCount);
         Assert.Equal(12, restored.Results[0].Measurement.Splits.Count);

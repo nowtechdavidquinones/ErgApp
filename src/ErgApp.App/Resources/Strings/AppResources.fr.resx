@@ -796,4 +796,37 @@
   <data name="LoadPlaceholder" xml:space="preserve"><value>Charge (facultatif)</value></data>
   <data name="ProblemLoad" xml:space="preserve"><value>La charge doit être un nombre de kilos jusqu'à {0}.</value></data>
   <data name="WithoutMachines" xml:space="preserve"><value>sans machines</value></data>
+  <data name="RateCapShort" xml:space="preserve"><value>max {0}/min</value></data>
+  <data name="RateCapOver" xml:space="preserve"><value>Au-dessus du max de {0} : ralentis ou pas de classement</value></data>
+  <data name="RateCapPlaceholder" xml:space="preserve"><value>Cadence max (facultatif) : au-dessus, hors classement</value></data>
+  <data name="ProblemRateCap" xml:space="preserve"><value>La cadence max doit être un nombre entier de {0} à {1}.</value></data>
+  <data name="RateCapBroken" xml:space="preserve"><value>Au-dessus de la cadence max sur un segment : il compte pour toi, mais pas au classement du WOD ou de la compétition.</value></data>
+  <data name="NoticeArchivedTitle" xml:space="preserve"><value>Résultat archivé</value></data>
+  <data name="NoticeArchivedText" xml:space="preserve"><value>{0} a retiré «{1}» des classements du box. S'il était faux, saisis le bon à la main.</value></data>
+  <data name="NoticeReceivedTitle" xml:space="preserve"><value>Un résultat pour toi</value></data>
+  <data name="NoticeReceivedText" xml:space="preserve"><value>{0} t'a attribué «{1}», enregistré sur un autre téléphone.</value></data>
+  <data name="NoticeGivenAwayTitle" xml:space="preserve"><value>Résultat transféré</value></data>
+  <data name="NoticeGivenAwayText" xml:space="preserve"><value>{0} a attribué «{1}» à l'athlète qui l'a fait. Il ne compte plus pour toi.</value></data>
+  <data name="AdminBoxResults" xml:space="preserve"><value>Résultats du box</value></data>
+  <data name="AdminBoxResultsHint" xml:space="preserve"><value>Les résultats ne se modifient pas : archive un résultat faux (l'athlète saisit le bon à la main) ou attribue celui enregistré sur le mauvais téléphone à qui l'a fait.</value></data>
+  <data name="AdminNoResults" xml:space="preserve"><value>Aucun résultat partagé avec le box pour l'instant.</value></data>
+  <data name="AdminArchive" xml:space="preserve"><value>Archiver</value></data>
+  <data name="AdminRestore" xml:space="preserve"><value>Rétablir</value></data>
+  <data name="AdminArchiveTitle" xml:space="preserve"><value>Archiver le résultat</value></data>
+  <data name="AdminArchiveQuestion" xml:space="preserve"><value>«{0}» de {1} quittera tous les classements et défis du box. Tu pourras le rétablir plus tard.</value></data>
+  <data name="AdminTransfer" xml:space="preserve"><value>Attribuer à…</value></data>
+  <data name="AdminTransferTitle" xml:space="preserve"><value>Qui l'a fait ?</value></data>
+  <data name="AdminTransferQuestion" xml:space="preserve"><value>«{0}» ne sera plus à {1} et passera à {2}. Les deux seront prévenus.</value></data>
+  <data name="AdminTransferred" xml:space="preserve"><value>Il est maintenant à {0}.</value></data>
+  <data name="AdminTransferNobody" xml:space="preserve"><value>Il n'y a personne d'autre d'actif dans le box.</value></data>
+  <data name="AdminTransferContest" xml:space="preserve"><value>Un résultat d'une compétition entre amis ne peut pas être attribué à quelqu'un d'autre.</value></data>
+  <data name="AdminTransferAthlete" xml:space="preserve"><value>Cette personne n'est pas un membre actif du box.</value></data>
+  <data name="AdminLoadMore" xml:space="preserve"><value>Voir les plus anciens</value></data>
+  <data name="AdminFlagArchived" xml:space="preserve"><value>Archivé</value></data>
+  <data name="AdminFlagRateCap" xml:space="preserve"><value>Au-dessus de la cadence max</value></data>
+  <data name="AdminFlagDisqualified" xml:space="preserve"><value>Hors classements</value></data>
+  <data name="AdminFlagHidden" xml:space="preserve"><value>Masqué par l'athlète</value></data>
+  <data name="AdminFlagManual" xml:space="preserve"><value>Saisi à la main</value></data>
+  <data name="AdminHideRankingsDefault" xml:space="preserve"><value>Classements masqués jusqu'à la clôture</value></data>
+  <data name="AdminHideRankingsDefaultHint" xml:space="preserve"><value>Réglage de départ des nouveaux WOD et défis : chaque athlète ne voit que sa ligne jusqu'à la clôture. Chacun reste modifiable.</value></data>
 </root>

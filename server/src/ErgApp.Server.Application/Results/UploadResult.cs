@@ -57,14 +57,19 @@ public sealed class UploadResult(IResultStore results, IWodStore wods, IContestS
 
         DateTimeOffset now = timeProvider.GetUtcNow();
         List<string> problems = [.. WorkoutResult.Problems(input, now)];
+        bool brokeRateCap = false;
         if (problems.Count == 0 && wodId is Guid wodToFollow)
         {
-            problems.AddRange(await WodProblemsAsync(wodToFollow, sharedWith, input, cancellationToken));
+            (IReadOnlyList<string> wodProblems, Wod? wod) = await WodProblemsAsync(wodToFollow, sharedWith, input, cancellationToken);
+            problems.AddRange(wodProblems);
+            brokeRateCap |= wod?.IsBrokenBy(input) == true;
         }
 
         if (problems.Count == 0 && contestId is Guid contestToFollow)
         {
-            problems.AddRange(await ContestProblemsAsync(contestToFollow, caller.UserId, input, cancellationToken));
+            (IReadOnlyList<string> contestProblems, Contest? contest) = await ContestProblemsAsync(contestToFollow, caller.UserId, input, cancellationToken);
+            problems.AddRange(contestProblems);
+            brokeRateCap |= contest?.IsBrokenBy(input) == true;
         }
 
         if (problems.Count > 0)
@@ -73,7 +78,7 @@ public sealed class UploadResult(IResultStore results, IWodStore wods, IContestS
         }
 
         ResultSigning signing = await deviceKeys.SigningOfAsync(caller, signature, cancellationToken);
-        WorkoutResult result = WorkoutResult.Record(resultId, caller.UserId, boxId, input, now, wodId, contestId, signing);
+        WorkoutResult result = WorkoutResult.Record(resultId, caller.UserId, boxId, input, now, wodId, contestId, signing, brokeRateCap);
         if (await results.TryAddAsync(result, cancellationToken))
         {
             if (result.WodId is not null && result.CountsInBox)
@@ -93,12 +98,12 @@ public sealed class UploadResult(IResultStore results, IWodStore wods, IContestS
     }
 
     /// <summary>A result for a WOD is shared with the WOD's box, follows its plan and was started while the WOD was open.</summary>
-    private async Task<IReadOnlyList<string>> WodProblemsAsync(Guid wodId, Box? box, ResultInput input, CancellationToken cancellationToken)
+    private async Task<(IReadOnlyList<string> Problems, Wod? Wod)> WodProblemsAsync(Guid wodId, Box? box, ResultInput input, CancellationToken cancellationToken)
     {
         Wod? wod = box is null ? null : await wods.FindAsync(wodId, cancellationToken);
         if (wod is null || wod.BoxId != box!.Id)
         {
-            return ["wod"];
+            return (["wod"], null);
         }
 
         List<string> problems = [];
@@ -112,19 +117,19 @@ public sealed class UploadResult(IResultStore results, IWodStore wods, IContestS
             problems.Add("wod_closed");
         }
 
-        return problems;
+        return (problems, wod);
     }
 
     /// <summary>
     /// A result for a contest between friends is done by someone in it, read from the monitor (nobody approves a
     /// typed-in one between friends), follows its workout and was started while it was open.
     /// </summary>
-    private async Task<IReadOnlyList<string>> ContestProblemsAsync(Guid contestId, Guid userId, ResultInput input, CancellationToken cancellationToken)
+    private async Task<(IReadOnlyList<string> Problems, Contest? Contest)> ContestProblemsAsync(Guid contestId, Guid userId, ResultInput input, CancellationToken cancellationToken)
     {
         Contest? contest = await contests.FindAsync(contestId, cancellationToken);
         if (contest is null || !contest.HasMember(userId))
         {
-            return ["contest"];
+            return (["contest"], null);
         }
 
         List<string> problems = [];
@@ -143,7 +148,7 @@ public sealed class UploadResult(IResultStore results, IWodStore wods, IContestS
             problems.Add("contest_closed");
         }
 
-        return problems;
+        return (problems, contest);
     }
 }
 

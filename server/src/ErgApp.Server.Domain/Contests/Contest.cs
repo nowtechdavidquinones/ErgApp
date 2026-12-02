@@ -129,6 +129,9 @@ public sealed class Contest
 
     public bool IsFollowedBy(ResultInput result) => PlanFollowing.IsFollowedBy(Scoring, TransitionsIncluded, _segments, result);
 
+    /// <summary>Done above the stroke rate cap of one of its segments: out of the contest's ranking.</summary>
+    public bool IsBrokenBy(ResultInput result) => PlanFollowing.BreaksRateCap(_segments, result);
+
     public bool IsOpenAt(DateTimeOffset moment) => moment >= OpensAt && moment < ClosesAt;
 
     public bool IsClosedAt(DateTimeOffset moment) => moment >= ClosesAt;
@@ -198,6 +201,9 @@ public sealed class ContestSegment : IPlannedSegment
     /// <summary>The load of an activity off the machines, in kilograms.</summary>
     public double? LoadKilograms { get; private set; }
 
+    /// <summary>The highest average stroke rate allowed on the machine.</summary>
+    public int? StrokeRateCap { get; private set; }
+
     internal static ContestSegment From(Guid contestId, int position, WodSegmentInput input) => new()
     {
         ContestId = contestId,
@@ -211,6 +217,7 @@ public sealed class ContestSegment : IPlannedSegment
         Note = string.IsNullOrWhiteSpace(input.Note) ? null : input.Note.Trim(),
         Movement = input.Machine is null ? input.Movement : null,
         LoadKilograms = input.Machine is null ? input.LoadKilograms : null,
+        StrokeRateCap = input.Machine is null ? null : input.StrokeRateCap,
     };
 }
 

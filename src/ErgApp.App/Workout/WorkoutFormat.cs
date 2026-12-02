@@ -30,6 +30,11 @@ public static class WorkoutFormat
             parts.Add(Localized.Format(AppResources.RateShort, rate));
         }
 
+        if (segment.StrokeRateCap is int cap)
+        {
+            parts.Add(Localized.Format(AppResources.RateCapShort, cap));
+        }
+
         if (segment.Split is SegmentTarget split)
         {
             parts.Add(Localized.Format(AppResources.SplitShort, Target(split)));

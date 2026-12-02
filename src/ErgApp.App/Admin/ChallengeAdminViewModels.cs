@@ -164,6 +164,7 @@ public sealed partial class ChallengeEditViewModel : ObservableObject
                 machine.IsSelected = true;
             }
 
+            HideRanking = _selection.HidesRankingsByDefault;
             ThisMonth();
             return;
         }

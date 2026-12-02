@@ -119,6 +119,18 @@ internal static class ResultEndpoints
             return outcome.Succeeded ? Http.NoContent() : Problems.For(outcome.Error!.Value, outcome.Details);
         });
 
+        box.MapPut("/{resultId:guid}/archived", async (Guid boxId, Guid resultId, ArchiveResultRequest request, HttpContext context, UseCases.BoxResults boxResults, CancellationToken cancellationToken) =>
+        {
+            Outcome<bool> outcome = await boxResults.ArchiveAsync(context.Caller(), boxId, resultId, request.Archived, cancellationToken);
+            return outcome.Succeeded ? Http.NoContent() : Problems.For(outcome.Error!.Value, outcome.Details);
+        });
+
+        box.MapPut("/{resultId:guid}/athlete", async (Guid boxId, Guid resultId, TransferResultRequest request, HttpContext context, UseCases.BoxResults boxResults, CancellationToken cancellationToken) =>
+        {
+            Outcome<bool> outcome = await boxResults.TransferAsync(context.Caller(), boxId, resultId, request.UserId, cancellationToken);
+            return outcome.Succeeded ? Http.NoContent() : Problems.For(outcome.Error!.Value, outcome.Details);
+        });
+
         endpoints.MapPut("/v1/me/device-key", async (DeviceKeyRequest request, HttpContext context, DeviceKeys keys, CancellationToken cancellationToken) =>
             AccountEndpoints.Done(await keys.UseAsync(context.Caller(), request.PublicKey, cancellationToken))).WithTags("Me");
 

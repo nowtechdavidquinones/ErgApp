@@ -24,7 +24,7 @@ public sealed class WodPlanMappingTests : IDisposable
         segments ??
         [
             new WodSegmentDto(null, "Correr", ResultTargets.Meters, 400),
-            new WodSegmentDto(ResultMachines.Row, null, ResultTargets.Meters, 500, RestAfterMs: 60_000, TargetStrokeRate: 26, Note: "Suave"),
+            new WodSegmentDto(ResultMachines.Row, null, ResultTargets.Meters, 500, RestAfterMs: 60_000, TargetStrokeRate: 26, Note: "Suave", StrokeRateCap: 30),
             new WodSegmentDto(ResultMachines.Bike, null, ResultTargets.Calories, 20),
         ],
         s_opens, s_opens.AddDays(1), WodKinds.Daily, WodAttemptRules.First);
@@ -41,7 +41,7 @@ public sealed class WodPlanMappingTests : IDisposable
         Assert.Equal(new WorkoutPlanId(response.Id), plan.Id);
         Assert.Equal(3, plan.OneRound.Count);
         WorkoutSegment row = plan.OneRound[1].Segment;
-        Assert.Equal((MachineType.RowErg, 26, "Suave", TimeSpan.FromMinutes(1)), (row.Machine!.Value, row.TargetStrokeRate!.Value, row.Notes!, row.RestAfter));
+        Assert.Equal((MachineType.RowErg, 26, 30, "Suave", TimeSpan.FromMinutes(1)), (row.Machine!.Value, row.TargetStrokeRate!.Value, row.StrokeRateCap!.Value, row.Notes!, row.RestAfter));
         Assert.True(plan.OneRound[0].Segment.IsManual);
         Assert.Equal(TransitionTiming.Included, plan.TransitionTiming);
     }

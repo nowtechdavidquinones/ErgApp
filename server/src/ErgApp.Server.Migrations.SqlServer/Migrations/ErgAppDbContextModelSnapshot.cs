@@ -30,6 +30,9 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<bool>("HidesRankingsByDefault")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -421,6 +424,9 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.Property<long?>("RestAfter")
                         .HasColumnType("bigint");
 
+                    b.Property<int?>("StrokeRateCap")
+                        .HasColumnType("int");
+
                     b.Property<int>("TargetKind")
                         .HasColumnType("int");
 
@@ -661,8 +667,17 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.Property<long>("ActiveTime")
                         .HasColumnType("bigint");
 
+                    b.Property<DateTimeOffset?>("ArchivedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("ArchivedBy")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid?>("BoxId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("BrokeRateCap")
+                        .HasColumnType("bit");
 
                     b.Property<int>("CompletedSegments")
                         .HasColumnType("int");
@@ -736,6 +751,15 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
 
                     b.Property<long>("TotalTime")
                         .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("TransferredAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("TransferredBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("TransferredFrom")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<bool>("TransitionsIncluded")
                         .HasColumnType("bit");
@@ -850,6 +874,9 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
 
                     b.Property<long?>("RestAfter")
                         .HasColumnType("bigint");
+
+                    b.Property<int?>("StrokeRateCap")
+                        .HasColumnType("int");
 
                     b.Property<int>("TargetKind")
                         .HasColumnType("int");

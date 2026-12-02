@@ -99,6 +99,33 @@ public sealed class HttpCloudApiTests
     }
 
     [Fact]
+    public async Task TheBoxsResults_ComeAPageAtATime_WithWhatIsSpecialAboutEach_AndACoachArchivesOrGivesOneAway()
+    {
+        Guid box = Guid.NewGuid();
+        Guid result = Guid.NewGuid();
+        Guid luis = Guid.NewGuid();
+        DateTimeOffset before = new(2026, 12, 1, 18, 0, 0, TimeSpan.Zero);
+        using ScriptedHandler page = new(HttpStatusCode.OK, $$"""{"items":[{"id":"{{result}}","userId":"6a1f5f55-8a8e-4a50-9d0c-6c2a7f0f0b11","displayName":"Ana","boxId":"{{box}}","name":"Escalera","origin":"manual","scoring":"for_time","startedAt":"2026-12-01T17:00:00Z","isFinished":true,"totalTimeMs":400000,"totalMeters":2000,"totalCalories":90,"completedSegments":3,"plannedSegments":3,"partialWork":0,"review":"approved","hasPhoto":true,"wodId":null,"scaled":false,"hidden":true,"brokeRateCap":true,"archived":true}],"next":"2026-12-01T17:00:00Z"}""");
+        using HttpClient http = new(page);
+
+        CloudBoxResultsPage results = await new HttpCloudApi(http).BoxResultsAsync(s_server, "a", box, before, CancellationToken.None);
+        using ScriptedHandler archived = new(HttpStatusCode.NoContent, string.Empty);
+        using HttpClient archiving = new(archived);
+        await new HttpCloudApi(archiving).ArchiveResultAsync(s_server, "a", box, result, archived: true, CancellationToken.None);
+        using ScriptedHandler given = new(HttpStatusCode.NoContent, string.Empty);
+        using HttpClient giving = new(given);
+        await new HttpCloudApi(giving).TransferResultAsync(s_server, "a", box, result, luis, CancellationToken.None);
+
+        Assert.StartsWith($"https://box.thre3ways.com/api/v1/boxes/{box}/results?take=50&before=2026-12-01T18", page.Request!.RequestUri!.ToString(), StringComparison.Ordinal);
+        CloudBoxResult row = Assert.Single(results.Items);
+        Assert.Equal((true, true, true, true, false), (row.IsManual, row.IsHidden, row.IsArchived, row.BrokeRateCap, row.IsDisqualified));
+        Assert.NotNull(results.Next);
+        Assert.Equal((HttpMethod.Put, $"https://box.thre3ways.com/api/v1/boxes/{box}/results/{result}/archived", "{\"archived\":true}"), (archived.Request!.Method, archived.Request.RequestUri!.ToString(), archived.Body));
+        Assert.Equal((HttpMethod.Put, $"https://box.thre3ways.com/api/v1/boxes/{box}/results/{result}/athlete"), (given.Request!.Method, given.Request.RequestUri!.ToString()));
+        Assert.Contains(luis.ToString(), given.Body, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task NoNetwork_IsUnreachable()
     {
         using ScriptedHandler handler = new(new HttpRequestException("Sin red."));

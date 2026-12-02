@@ -1,7 +1,10 @@
 namespace ErgApp.Contracts.V1.Boxes;
 
 /// <summary>A box as one of its members sees it, with what the caller can do in it.</summary>
-public sealed record BoxResponse(Guid Id, string Name, bool CanManage, bool IsCoach, int MemberCount, DateTimeOffset CreatedAt, string TimeZone);
+public sealed record BoxResponse(Guid Id, string Name, bool CanManage, bool IsCoach, int MemberCount, DateTimeOffset CreatedAt, string TimeZone, bool HidesRankingsByDefault = false);
+
+/// <summary>Whether new WODs and challenges start with their ranking hidden from athletes until they close.</summary>
+public sealed record RankingDefaultRequest(bool HideRankings);
 
 /// <summary>A member of the box; <see cref="Email"/> only reaches those who manage it.</summary>
 public sealed record MemberResponse(Guid UserId, string DisplayName, string? Email, bool CanManage, bool IsCoach, bool IsSuspended, DateTimeOffset JoinedAt);

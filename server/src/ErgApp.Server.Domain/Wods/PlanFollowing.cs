@@ -16,6 +16,9 @@ public interface IPlannedSegment
 
     /// <summary>The load of an activity off the machines, in kilograms.</summary>
     double? LoadKilograms { get; }
+
+    /// <summary>The highest average stroke rate allowed on the machine; above it the result stays out of the ranking.</summary>
+    int? StrokeRateCap { get; }
 }
 
 /// <summary>
@@ -51,6 +54,19 @@ public static class PlanFollowing
         return true;
     }
 
+    /// <summary>
+    /// A segment on a machine done at a higher average stroke rate than the plan's cap for it: the result is still the
+    /// athlete's and adds to the box's accumulated challenges, but it stays out of that plan's ranking.
+    /// </summary>
+    public static bool BreaksRateCap(IReadOnlyList<IPlannedSegment> plan, ResultInput result)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(result);
+        IReadOnlyList<SegmentInput> done = result.Segments ?? [];
+        return plan.Count > 0 && done.Select((segment, index) => (Segment: segment, Planned: plan[index % plan.Count]))
+            .Any(pair => pair.Segment.Machine is not null && pair.Planned.StrokeRateCap is int cap && pair.Segment.AverageStrokeRate > cap);
+    }
+
     /// <summary>The same work as a segment the plan already has: what has been done for it still stands.</summary>
     public static bool SameWork(IPlannedSegment planned, WodSegmentInput other)
     {
@@ -58,7 +74,8 @@ public static class PlanFollowing
         ArgumentNullException.ThrowIfNull(other);
         return planned.Machine == other.Machine && planned.TargetKind == other.TargetKind && planned.TargetValue == (other.TargetKind == SegmentTargetKind.None ? 0 : other.TargetValue)
             && string.Equals(planned.Activity, other.Machine is null ? other.Activity?.Trim() : null, StringComparison.OrdinalIgnoreCase)
-            && planned.LoadKilograms == (other.Machine is null ? other.LoadKilograms : null);
+            && planned.LoadKilograms == (other.Machine is null ? other.LoadKilograms : null)
+            && planned.StrokeRateCap == (other.Machine is null ? null : other.StrokeRateCap);
     }
 
     /// <summary>Intervals never count the changes of machine, an AMRAP always does, a for-time workout as planned.</summary>

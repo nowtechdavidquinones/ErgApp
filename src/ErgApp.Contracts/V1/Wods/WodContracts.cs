@@ -38,7 +38,8 @@ public sealed record WodSegmentDto(
     int? TargetStrokeRate = null,
     string? Note = null,
     string? Movement = null,
-    double? LoadKg = null);
+    double? LoadKg = null,
+    int? StrokeRateCap = null);
 
 public sealed record WodResponse(
     Guid Id,

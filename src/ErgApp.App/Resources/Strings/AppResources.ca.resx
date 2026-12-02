@@ -796,4 +796,37 @@
   <data name="LoadPlaceholder" xml:space="preserve"><value>Pes (opcional)</value></data>
   <data name="ProblemLoad" xml:space="preserve"><value>El pes ha de ser un nombre de quilos fins a {0}.</value></data>
   <data name="WithoutMachines" xml:space="preserve"><value>sense màquines</value></data>
+  <data name="RateCapShort" xml:space="preserve"><value>topall {0}/min</value></data>
+  <data name="RateCapOver" xml:space="preserve"><value>Per sobre del topall de {0}: baixa o no entra a la classificació</value></data>
+  <data name="RateCapPlaceholder" xml:space="preserve"><value>Topall de cadència (opcional): per sobre, fora de la classificació</value></data>
+  <data name="ProblemRateCap" xml:space="preserve"><value>El topall de cadència ha de ser un nombre enter de {0} a {1}.</value></data>
+  <data name="RateCapBroken" xml:space="preserve"><value>Per sobre del topall de cadència en un tram: compta per a tu, però no a la classificació del WOD o de la competició.</value></data>
+  <data name="NoticeArchivedTitle" xml:space="preserve"><value>Resultat arxivat</value></data>
+  <data name="NoticeArchivedText" xml:space="preserve"><value>{0} ha tret «{1}» de les classificacions del box. Si estava malament, apunta el bo a mà.</value></data>
+  <data name="NoticeReceivedTitle" xml:space="preserve"><value>Un resultat per a tu</value></data>
+  <data name="NoticeReceivedText" xml:space="preserve"><value>{0} t'ha passat «{1}», que es va gravar en un altre mòbil.</value></data>
+  <data name="NoticeGivenAwayTitle" xml:space="preserve"><value>Resultat passat</value></data>
+  <data name="NoticeGivenAwayText" xml:space="preserve"><value>{0} ha passat «{1}» a l'atleta que el va fer. Ja no compta per a tu.</value></data>
+  <data name="AdminBoxResults" xml:space="preserve"><value>Resultats del box</value></data>
+  <data name="AdminBoxResultsHint" xml:space="preserve"><value>Els resultats no s'editen: arxiva'n un d'erroni (el seu atleta apunta el bo a mà) o passa'n un de gravat al mòbil equivocat a qui el va fer.</value></data>
+  <data name="AdminNoResults" xml:space="preserve"><value>Encara no hi ha resultats compartits amb el box.</value></data>
+  <data name="AdminArchive" xml:space="preserve"><value>Arxivar</value></data>
+  <data name="AdminRestore" xml:space="preserve"><value>Recuperar</value></data>
+  <data name="AdminArchiveTitle" xml:space="preserve"><value>Arxivar el resultat</value></data>
+  <data name="AdminArchiveQuestion" xml:space="preserve"><value>«{0}» de {1} sortirà de totes les classificacions i reptes del box. El podràs recuperar després.</value></data>
+  <data name="AdminTransfer" xml:space="preserve"><value>Passar a…</value></data>
+  <data name="AdminTransferTitle" xml:space="preserve"><value>Qui el va fer?</value></data>
+  <data name="AdminTransferQuestion" xml:space="preserve"><value>«{0}» deixarà de ser de {1} i passarà a {2}. S'avisarà a tots dos.</value></data>
+  <data name="AdminTransferred" xml:space="preserve"><value>Ara és de {0}.</value></data>
+  <data name="AdminTransferNobody" xml:space="preserve"><value>No hi ha ningú més actiu al box a qui passar-lo.</value></data>
+  <data name="AdminTransferContest" xml:space="preserve"><value>Un resultat d'una competició entre amics no es pot passar a una altra persona.</value></data>
+  <data name="AdminTransferAthlete" xml:space="preserve"><value>Aquesta persona no és un membre actiu del box.</value></data>
+  <data name="AdminLoadMore" xml:space="preserve"><value>Veure'n més antics</value></data>
+  <data name="AdminFlagArchived" xml:space="preserve"><value>Arxivat</value></data>
+  <data name="AdminFlagRateCap" xml:space="preserve"><value>Va passar del topall de cadència</value></data>
+  <data name="AdminFlagDisqualified" xml:space="preserve"><value>Fora de les classificacions</value></data>
+  <data name="AdminFlagHidden" xml:space="preserve"><value>Amagat per l'atleta</value></data>
+  <data name="AdminFlagManual" xml:space="preserve"><value>Apuntat a mà</value></data>
+  <data name="AdminHideRankingsDefault" xml:space="preserve"><value>Classificacions amagades fins al tancament</value></data>
+  <data name="AdminHideRankingsDefaultHint" xml:space="preserve"><value>Amb què comencen els WOD i reptes nous: cada atleta veu només la seva fila fins al tancament. Cadascun es pot canviar.</value></data>
 </root>

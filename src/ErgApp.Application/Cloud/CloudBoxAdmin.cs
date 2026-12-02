@@ -3,7 +3,7 @@ using ErgApp.Domain.Workouts;
 
 namespace ErgApp.Application.Cloud;
 
-public sealed record CloudBoxInfo(Guid Id, string Name, bool CanManage, bool IsCoach, int MemberCount, string TimeZone);
+public sealed record CloudBoxInfo(Guid Id, string Name, bool CanManage, bool IsCoach, int MemberCount, string TimeZone, bool HidesRankingsByDefault = false);
 
 public sealed record CloudMember(Guid UserId, string DisplayName, string? Email, bool CanManage, bool IsCoach, bool IsSuspended, DateTimeOffset JoinedAt);
 
@@ -15,6 +15,25 @@ public sealed record CloudPendingResult(Guid Id, Guid UserId, string DisplayName
 
 /// <summary>A result of the box that looked wrong, with why (the server's codes), for a coach to decide.</summary>
 public sealed record CloudFlaggedResult(Guid Id, Guid UserId, string DisplayName, string Name, DateTimeOffset StartedAt, TimeSpan TotalTime, int TotalMeters, IReadOnlyList<string> Suspicions);
+
+/// <summary>A result shared with the box, as its coaches see it in the list of the box's results.</summary>
+public sealed record CloudBoxResult(
+    Guid Id,
+    Guid UserId,
+    string DisplayName,
+    string Name,
+    DateTimeOffset StartedAt,
+    TimeSpan TotalTime,
+    int TotalMeters,
+    int TotalCalories,
+    bool IsManual,
+    bool IsHidden,
+    bool IsArchived,
+    bool BrokeRateCap,
+    bool IsDisqualified);
+
+/// <summary>A page of the box's results, newest first; the next one starts before <see cref="Next"/>.</summary>
+public sealed record CloudBoxResultsPage(IReadOnlyList<CloudBoxResult> Items, DateTimeOffset? Next);
 
 /// <summary>A WOD as a coach plans it. Without a window it is open the whole day.</summary>
 public sealed record WodDraft(
@@ -46,6 +65,9 @@ public interface ICloudBoxAdmin
     Task RenameAsync(Uri server, string accessToken, Guid boxId, string name, CancellationToken cancellationToken);
 
     Task ChangeTimeZoneAsync(Uri server, string accessToken, Guid boxId, string timeZone, CancellationToken cancellationToken);
+
+    /// <summary>Whether new WODs and challenges start with their ranking hidden from athletes until they close.</summary>
+    Task ChangeRankingDefaultAsync(Uri server, string accessToken, Guid boxId, bool hidden, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<CloudMember>> MembersAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken);
 
@@ -82,6 +104,15 @@ public interface ICloudBoxAdmin
     Task JudgeAsync(Uri server, string accessToken, Guid boxId, Guid resultId, bool valid, string? note, CancellationToken cancellationToken);
 
     Task<byte[]?> PhotoAsync(Uri server, string accessToken, Guid resultId, CancellationToken cancellationToken);
+
+    /// <summary>The box's results, newest first, a page at a time.</summary>
+    Task<CloudBoxResultsPage> BoxResultsAsync(Uri server, string accessToken, Guid boxId, DateTimeOffset? before, CancellationToken cancellationToken);
+
+    /// <summary>Takes a wrong result out of everything in the box, or puts it back.</summary>
+    Task ArchiveResultAsync(Uri server, string accessToken, Guid boxId, Guid resultId, bool archived, CancellationToken cancellationToken);
+
+    /// <summary>Gives a result to the box's member who actually did it.</summary>
+    Task TransferResultAsync(Uri server, string accessToken, Guid boxId, Guid resultId, Guid athleteId, CancellationToken cancellationToken);
 }
 
 /// <summary>

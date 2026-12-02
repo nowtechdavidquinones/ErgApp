@@ -17,6 +17,15 @@ public enum NoticeKind
 
     /// <summary>A coach approved or rejected a result they typed in by hand.</summary>
     ResultReviewed = 5,
+
+    /// <summary>A coach took one of their results out of the box because it was wrong.</summary>
+    ResultArchived = 6,
+
+    /// <summary>A coach gave them a result recorded on someone else's phone.</summary>
+    ResultReceived = 7,
+
+    /// <summary>A coach gave one of their results to the athlete who actually did it.</summary>
+    ResultGivenAway = 8,
 }
 
 /// <summary>

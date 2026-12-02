@@ -30,6 +30,9 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool>("HidesRankingsByDefault")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -421,6 +424,9 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                     b.Property<long?>("RestAfter")
                         .HasColumnType("bigint");
 
+                    b.Property<int?>("StrokeRateCap")
+                        .HasColumnType("integer");
+
                     b.Property<int>("TargetKind")
                         .HasColumnType("integer");
 
@@ -661,8 +667,17 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                     b.Property<long>("ActiveTime")
                         .HasColumnType("bigint");
 
+                    b.Property<DateTimeOffset?>("ArchivedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ArchivedBy")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid?>("BoxId")
                         .HasColumnType("uuid");
+
+                    b.Property<bool>("BrokeRateCap")
+                        .HasColumnType("boolean");
 
                     b.Property<int>("CompletedSegments")
                         .HasColumnType("integer");
@@ -736,6 +751,15 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
 
                     b.Property<long>("TotalTime")
                         .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("TransferredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("TransferredBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TransferredFrom")
+                        .HasColumnType("uuid");
 
                     b.Property<bool>("TransitionsIncluded")
                         .HasColumnType("boolean");
@@ -850,6 +874,9 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
 
                     b.Property<long?>("RestAfter")
                         .HasColumnType("bigint");
+
+                    b.Property<int?>("StrokeRateCap")
+                        .HasColumnType("integer");
 
                     b.Property<int>("TargetKind")
                         .HasColumnType("integer");

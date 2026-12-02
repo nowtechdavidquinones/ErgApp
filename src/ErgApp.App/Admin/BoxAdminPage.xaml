@@ -19,6 +19,7 @@
                     <Button Text="{x:Static strings:AppResources.AdminPlanWods}" Style="{StaticResource ActionButton}" Command="{Binding PlanWodsCommand}" />
                     <Button Text="{x:Static strings:AppResources.AdminChallenges}" Style="{StaticResource SecondaryButton}" Command="{Binding ChallengesCommand}" />
                     <Button Text="{x:Static strings:AppResources.AdminReview}" Style="{StaticResource SecondaryButton}" Command="{Binding ReviewCommand}" />
+                    <Button Text="{x:Static strings:AppResources.AdminBoxResults}" Style="{StaticResource SecondaryButton}" Command="{Binding ResultsCommand}" />
                     <Label Text="{Binding PendingText}" Style="{StaticResource Hint}" />
                 </VerticalStackLayout>
             </Border>
@@ -31,6 +32,13 @@
                     <Entry Text="{Binding NameText}" />
                     <Label Text="{x:Static strings:AppResources.AdminTimeZone}" Style="{StaticResource Hint}" />
                     <Entry Text="{Binding TimeZoneText}" Placeholder="Europe/Madrid" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                            <Label Text="{x:Static strings:AppResources.AdminHideRankingsDefault}" FontFamily="BarlowSemiBold" />
+                            <Label Text="{x:Static strings:AppResources.AdminHideRankingsDefaultHint}" Style="{StaticResource Hint}" FontSize="13" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding HideRankingsByDefault}" VerticalOptions="Center" />
+                    </Grid>
                     <Button Text="{x:Static strings:AppResources.Save}" Style="{StaticResource SecondaryButton}" Command="{Binding SaveBoxCommand}" />
                 </VerticalStackLayout>
             </Border>

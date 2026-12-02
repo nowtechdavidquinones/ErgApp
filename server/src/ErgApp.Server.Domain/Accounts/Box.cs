@@ -29,6 +29,14 @@ public sealed class Box
 
     public bool IsSuspended => SuspendedAt is not null;
 
+    /// <summary>
+    /// What a new WOD or challenge starts with: athletes see only their own row until it closes. Each WOD and challenge
+    /// still says for itself, and each athlete can hide a result of theirs.
+    /// </summary>
+    public bool HidesRankingsByDefault { get; private set; }
+
+    public void HideRankingsByDefault(bool hidden) => HidesRankingsByDefault = hidden;
+
     public static Box Create(string name, DateTimeOffset now) => new(Guid.NewGuid(), CleanName(name), now);
 
     public void Rename(string name) => Name = CleanName(name);

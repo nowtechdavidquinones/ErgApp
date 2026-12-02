@@ -56,6 +56,22 @@ public sealed class NoticePoster(INoticeStore notices, IAccountStore accounts, I
         notices.Add(Notice.For(result.UserId, NoticeKind.ResultReviewed, timeProvider.GetUtcNow(), coachId, result.BoxId, result.Id, result.Name, approved));
     }
 
+    /// <summary>The owner of a result a coach has taken out of the box.</summary>
+    public void Archived(WorkoutResult result, Guid coachId)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        notices.Add(Notice.For(result.UserId, NoticeKind.ResultArchived, timeProvider.GetUtcNow(), coachId, result.BoxId, result.Id, result.Name));
+    }
+
+    /// <summary>Both athletes of a result a coach has given from one to the other.</summary>
+    public void Transferred(WorkoutResult result, Guid previousOwner, Guid coachId)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        DateTimeOffset now = timeProvider.GetUtcNow();
+        notices.Add(Notice.For(result.UserId, NoticeKind.ResultReceived, now, coachId, result.BoxId, result.Id, result.Name));
+        notices.Add(Notice.For(previousOwner, NoticeKind.ResultGivenAway, now, coachId, result.BoxId, result.Id, result.Name));
+    }
+
     /// <summary>
     /// A result that now counts in a WOD's ranking (read from the monitor, or approved by a coach): those in the box
     /// it has just got ahead of, if the result the athlete had before was not already ahead of them.
@@ -63,7 +79,7 @@ public sealed class NoticePoster(INoticeStore notices, IAccountStore accounts, I
     public async Task CountedForWodAsync(WorkoutResult result, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(result);
-        if (result.WodId is not Guid wodId || result.BoxId is not Guid boxId || !result.CountsInBox || result.IsHidden)
+        if (result.WodId is not Guid wodId || result.BoxId is not Guid boxId || !result.CountsInBox || result.IsHidden || result.BrokeRateCap)
         {
             return;
         }

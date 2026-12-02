@@ -41,8 +41,8 @@ internal sealed class EfResultStore(ErgAppDbContext database) : IResultStore
         IQueryable<WorkoutResult> query = database.Set<WorkoutResult>().AsNoTracking().Where(result => result.BoxId == boxId);
         query = filter switch
         {
-            BoxResultFilter.Pending => query.Where(result => result.Review == ResultReview.Pending),
-            BoxResultFilter.Flagged => query.Where(result => result.Suspicions != null && result.ReviewedAt == null && result.Review != ResultReview.Disqualified),
+            BoxResultFilter.Pending => query.Where(result => result.Review == ResultReview.Pending && result.ArchivedAt == null),
+            BoxResultFilter.Flagged => query.Where(result => result.Suspicions != null && result.ReviewedAt == null && result.Review != ResultReview.Disqualified && result.ArchivedAt == null),
             _ => query,
         };
 
