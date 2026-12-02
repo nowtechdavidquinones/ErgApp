@@ -42,6 +42,7 @@ internal static class ServerHosting
         builder.Services.AddServerInfrastructure(builder.Configuration, builder.Environment.IsDevelopment());
         builder.Services.AddServerAuthentication();
         builder.Services.AddSingleton<Microsoft.Extensions.Options.IPostConfigureOptions<ErgApp.Server.Application.Setup.BootstrapOptions>, SecretFiles>();
+        builder.Services.AddSingleton<BackupGate>();
         AddReverseProxy(builder);
         AddRequestLimits(builder);
         builder.Services.AddHsts(hsts =>
@@ -87,6 +88,8 @@ internal static class ServerHosting
         app.MapResultEndpoints();
         app.MapWodEndpoints();
         app.MapContestEndpoints();
+        app.MapGlobalEndpoints();
+        app.MapBackupEndpoints();
         app.MapNoticeEndpoints();
         app.MapChallengeEndpoints();
 

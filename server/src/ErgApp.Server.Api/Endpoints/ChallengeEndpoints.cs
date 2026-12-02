@@ -22,7 +22,7 @@ internal static class ChallengeEndpoints
         {
             Outcome<IReadOnlyList<Challenge>> outcome = await boxChallenges.ListAsync(context.Caller(), boxId, cancellationToken);
             return outcome.Succeeded
-                ? Http.Ok<IReadOnlyList<ChallengeResponse>>([.. outcome.Value!.Select(ToResponse)])
+                ? Http.Ok<IReadOnlyList<ChallengeResponse>>([.. outcome.Value!.Select(challenge => ToResponse(challenge))])
                 : Problems.For(outcome.Error!.Value);
         });
 
@@ -52,9 +52,17 @@ internal static class ChallengeEndpoints
                 return Problems.For(outcome.Error!.Value);
             }
 
-            ChallengeStanding standing = outcome.Value!;
-            return Http.Ok(new ChallengeRankingResponse(
-                ToResponse(standing.Challenge),
+            return Http.Ok(ToRanking(outcome.Value!, context.Caller().UserId));
+        });
+
+        return endpoints;
+    }
+
+    internal static ChallengeRankingResponse ToRanking(ChallengeStanding standing, Guid caller)
+    {
+        ArgumentNullException.ThrowIfNull(standing);
+        return new ChallengeRankingResponse(
+                ToResponse(standing.Challenge, caller),
                 [.. standing.Rows.Select(row => new ChallengeRankingRowResponse(
                     row.Position,
                     row.Athlete.UserId,
@@ -71,16 +79,13 @@ internal static class ChallengeEndpoints
                     standing.Mine.Progress.Workouts),
                 standing.DaysLeft,
                 standing.Hidden,
-                standing.AgeBands.Codes));
-        });
-
-        return endpoints;
+                standing.AgeBands.Codes);
     }
 
     private static IResult Answer(Outcome<Challenge> outcome)
         => outcome.Succeeded ? Http.Ok(ToResponse(outcome.Value!)) : Problems.For(outcome.Error!.Value, outcome.Details);
 
-    private static ChallengeInput ToInput(ChallengeRequest request) => new(
+    internal static ChallengeInput ToInput(ChallengeRequest request) => new(
         request.Name,
         request.Description,
         request.FirstDay,
@@ -102,9 +107,9 @@ internal static class ChallengeEndpoints
         request.Goal,
         request.HideRanking);
 
-    private static ChallengeResponse ToResponse(Challenge challenge) => new(
+    internal static ChallengeResponse ToResponse(Challenge challenge, Guid? caller = null) => new(
         challenge.Id,
-        challenge.BoxId,
+        challenge.BoxId ?? Guid.Empty,
         challenge.Name,
         challenge.Description,
         challenge.FirstDay,
@@ -117,5 +122,8 @@ internal static class ChallengeEndpoints
         },
         [.. Enum.GetValues<ErgMachine>().Where(challenge.Counts).Select(machine => ResultMapping.From(machine)!)],
         challenge.Goal,
-        challenge.HidesRankingUntilEnd);
+        challenge.HidesRankingUntilEnd,
+        challenge.IsGlobal,
+        caller is Guid member && challenge.HasMember(member),
+        challenge.Members.Count);
 }

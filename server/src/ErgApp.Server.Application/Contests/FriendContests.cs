@@ -150,7 +150,10 @@ public sealed class FriendContests(IContestStore contests, IAccountStore account
         }
 
         Audit(caller, now, "contest_joined", contest.Id);
-        notices.ContestJoined(contest, caller.UserId);
+        if (!contest.IsGlobal)
+        {
+            notices.ContestJoined(contest, caller.UserId);
+        }
         await contests.SaveChangesAsync(cancellationToken);
         return Outcome.Success(contest);
     }
@@ -199,7 +202,7 @@ public sealed class FriendContests(IContestStore contests, IAccountStore account
         return member.Value!.IsOwnedBy(caller.UserId) ? member : Outcome.Fail<Contest>(AccountError.Forbidden);
     }
 
-    private async Task<string> FreeCodeAsync(CancellationToken cancellationToken)
+    internal async Task<string> FreeCodeAsync(CancellationToken cancellationToken)
     {
         while (true)
         {

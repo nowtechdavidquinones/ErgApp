@@ -25,10 +25,17 @@ internal sealed class EfContestStore(ErgAppDbContext database) : IContestStore
         return [.. found.Where(contest => contest.ClosesAt > closedAfter)];
     }
 
+    public async Task<IReadOnlyList<Contest>> GlobalAsync(DateTimeOffset closedAfter, CancellationToken cancellationToken)
+    {
+        DateTimeOffset after = closedAfter.ToUniversalTime();
+        List<Contest> found = await Contests().AsNoTracking().Where(contest => contest.IsGlobal).ToListAsync(cancellationToken);
+        return [.. found.Where(contest => contest.ClosesAt > after).OrderBy(contest => contest.OpensAt)];
+    }
+
     public async Task<int> OpenOwnedByAsync(Guid userId, DateTimeOffset now, CancellationToken cancellationToken)
     {
         List<DateTimeOffset> closes = await database.Set<Contest>().AsNoTracking()
-            .Where(contest => contest.OwnerId == userId)
+            .Where(contest => contest.OwnerId == userId && !contest.IsGlobal)
             .Select(contest => contest.ClosesAt)
             .ToListAsync(cancellationToken);
         return closes.Count(closesAt => closesAt > now);

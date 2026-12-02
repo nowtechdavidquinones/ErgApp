@@ -28,7 +28,7 @@ public sealed class ContestRanking(IContestStore contests, IResultStore resultSt
         HashSet<Guid> people = [.. contest.Members.Select(person => person.UserId)];
         IReadOnlyDictionary<Guid, string> names = await contests.NamesOfAsync(people, cancellationToken);
         List<IGrouping<Guid, WorkoutResult>> done = [.. (await contests.ResultsOfAsync(contestId, cancellationToken))
-            .Where(result => result.Origin == ResultOrigin.Monitor && !result.IsArchived && people.Contains(result.UserId))
+            .Where(result => result.Origin == ResultOrigin.Monitor && !result.IsArchived && (result.IsSigned || !contest.IsGlobal) && people.Contains(result.UserId))
             .GroupBy(result => result.UserId)];
         List<(Guid UserId, WorkoutResult Result)> best = [.. done
             .Select(results => (UserId: results.Key, Result: Counting(contest, results)))

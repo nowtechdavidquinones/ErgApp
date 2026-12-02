@@ -76,8 +76,16 @@ public sealed partial class HttpCloudApi
 
     public Task<CloudChallenge> SaveChallengeAsync(Uri server, string accessToken, Guid boxId, Guid? challengeId, ChallengeDraft draft, CancellationToken cancellationToken)
     {
+        ChallengeRequest request = ToRequest(draft);
+        return SendAsync(
+            server, challengeId is null ? HttpMethod.Post : HttpMethod.Put, challengeId is null ? $"v1/boxes/{boxId}/challenges" : $"v1/boxes/{boxId}/challenges/{challengeId}", accessToken,
+            request, ContractsJsonContext.Default.ChallengeRequest, ContractsJsonContext.Default.ChallengeResponse, ToChallenge, cancellationToken);
+    }
+
+    internal static ChallengeRequest ToRequest(ChallengeDraft draft)
+    {
         ArgumentNullException.ThrowIfNull(draft);
-        ChallengeRequest request = new(
+        return new ChallengeRequest(
             draft.Name,
             draft.Description,
             draft.FirstDay,
@@ -86,9 +94,6 @@ public sealed partial class HttpCloudApi
             [.. draft.Machines.Select(machine => machine switch { MachineType.RowErg => ResultMachines.Row, MachineType.SkiErg => ResultMachines.Ski, _ => ResultMachines.Bike })],
             draft.Goal,
             draft.HideRanking);
-        return SendAsync(
-            server, challengeId is null ? HttpMethod.Post : HttpMethod.Put, challengeId is null ? $"v1/boxes/{boxId}/challenges" : $"v1/boxes/{boxId}/challenges/{challengeId}", accessToken,
-            request, ContractsJsonContext.Default.ChallengeRequest, ContractsJsonContext.Default.ChallengeResponse, ToChallenge, cancellationToken);
     }
 
     public Task DeleteChallengeAsync(Uri server, string accessToken, Guid boxId, Guid challengeId, CancellationToken cancellationToken)

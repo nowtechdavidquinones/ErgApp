@@ -59,4 +59,21 @@ public sealed partial class HttpCloudApi : ICloudPlatform
 
     private Task PlatformActionAsync(Uri server, string accessToken, string path, string reason, CancellationToken cancellationToken)
         => SendBodyAsync(server, HttpMethod.Post, path, accessToken, JsonContent.Create(new PlatformActionRequest(reason), ContractsJsonContext.Default.PlatformActionRequest), cancellationToken);
+
+    public Task<CloudBackupSettings> BackupSettingsAsync(Uri server, string accessToken, CancellationToken cancellationToken)
+        => SendAsync<object, BackupSettingsResponse, CloudBackupSettings>(
+            server, HttpMethod.Get, "v1/platform/backup", accessToken, null, null, ContractsJsonContext.Default.BackupSettingsResponse, ToBackup, cancellationToken);
+
+    public Task<CloudBackupSettings> SaveBackupSettingsAsync(Uri server, string accessToken, CloudBackupDraft draft, string reason, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(draft);
+        return SendAsync(
+            server, HttpMethod.Put, "v1/platform/backup", accessToken,
+            new BackupSettingsRequest(draft.Enabled, draft.Destination, draft.Address, draft.User, draft.Secret, draft.Path, draft.Region, draft.KeepDays, reason),
+            ContractsJsonContext.Default.BackupSettingsRequest, ContractsJsonContext.Default.BackupSettingsResponse, ToBackup, cancellationToken);
+    }
+
+    private static CloudBackupSettings ToBackup(BackupSettingsResponse settings) => new(
+        settings.Enabled, settings.Destination, settings.Address, settings.User, settings.HasSecret, settings.Path, settings.Region, settings.KeepDays,
+        settings.LastAttemptAt, settings.LastSuccessAt, settings.LastMessage, settings.LastBytes);
 }

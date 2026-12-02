@@ -49,6 +49,10 @@ public static class Routes
 
     public const string BoxResults = "boxresults";
 
+    public const string GlobalEvents = "globalevents";
+
+    public const string BackupSettings = "backupsettings";
+
     public const string Members = "members";
 
     public const string Notices = "notices";

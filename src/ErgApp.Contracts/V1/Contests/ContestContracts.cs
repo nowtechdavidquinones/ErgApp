@@ -31,7 +31,9 @@ public sealed record ContestResponse(
     DateTimeOffset ClosesAt,
     string Attempts,
     bool IsMine,
-    int MemberCount);
+    int MemberCount,
+    bool IsGlobal = false,
+    bool IsMember = true);
 
 /// <summary>The code a friend shared; case, spaces and dashes do not matter.</summary>
 public sealed record JoinContestRequest(string Code);

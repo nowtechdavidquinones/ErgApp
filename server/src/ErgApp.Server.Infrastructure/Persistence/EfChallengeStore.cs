@@ -8,7 +8,13 @@ namespace ErgApp.Server.Infrastructure.Persistence;
 internal sealed class EfChallengeStore(ErgAppDbContext database) : IChallengeStore
 {
     public Task<Challenge?> FindAsync(Guid challengeId, CancellationToken cancellationToken)
-        => database.Set<Challenge>().FirstOrDefaultAsync(challenge => challenge.Id == challengeId, cancellationToken);
+        => database.Set<Challenge>().Include(challenge => challenge.Members).FirstOrDefaultAsync(challenge => challenge.Id == challengeId, cancellationToken);
+
+    public async Task<IReadOnlyList<Challenge>> GlobalAsync(DateOnly endedAfter, CancellationToken cancellationToken)
+        => await database.Set<Challenge>().AsNoTracking().Include(challenge => challenge.Members)
+            .Where(challenge => challenge.BoxId == null && challenge.LastDay > endedAfter)
+            .OrderBy(challenge => challenge.FirstDay).ThenBy(challenge => challenge.Name)
+            .ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<Challenge>> OfBoxAsync(Guid boxId, CancellationToken cancellationToken)
         => await database.Set<Challenge>().AsNoTracking().Where(challenge => challenge.BoxId == boxId)

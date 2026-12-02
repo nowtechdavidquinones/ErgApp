@@ -11,6 +11,9 @@ namespace ErgApp.Server.Domain.Contests;
 public sealed class Contest
 {
     public const int MaximumMembers = 12;
+
+    /// <summary>A global WOD is open to every athlete of the platform who signs up.</summary>
+    public const int MaximumGlobalMembers = 100_000;
     public const int CodeLength = 8;
 
     /// <summary>From a quick race of a quarter of an hour to a month-long duel.</summary>
@@ -30,6 +33,12 @@ public sealed class Contest
 
     /// <summary>Who created it: the only one who changes or removes it.</summary>
     public Guid OwnerId { get; private set; }
+
+    /// <summary>
+    /// A WOD for every box, set by a platform admin: anyone signs up with a tap (no code), and only results read from
+    /// the monitor and signed by the phone count. Nobody in a box can change it.
+    /// </summary>
+    public bool IsGlobal { get; private set; }
 
     /// <summary>What friends type in to join: random, unambiguous letters and digits.</summary>
     public string Code { get; private set; }
@@ -89,6 +98,15 @@ public sealed class Contest
         return contest;
     }
 
+    /// <summary>A global WOD set by a platform admin, who is not in it unless they sign up like anyone else.</summary>
+    public static Contest CreateGlobal(Guid adminId, string code, DateTimeOffset opensAt, DateTimeOffset closesAt, WodInput plan, DateTimeOffset now)
+    {
+        Contest contest = Create(adminId, code, opensAt, closesAt, plan, now);
+        contest._members.Clear();
+        contest.IsGlobal = true;
+        return contest;
+    }
+
     /// <summary>Changes everything; the caller makes sure nobody has done it yet if the workout itself changes.</summary>
     public void Change(DateTimeOffset opensAt, DateTimeOffset closesAt, WodInput plan, DateTimeOffset now)
     {
@@ -140,7 +158,7 @@ public sealed class Contest
 
     public bool HasMember(Guid userId) => _members.Any(member => member.UserId == userId);
 
-    public bool IsFull => _members.Count >= MaximumMembers;
+    public bool IsFull => _members.Count >= (IsGlobal ? MaximumGlobalMembers : MaximumMembers);
 
     /// <summary>Joins someone; false when it is full. Joining again changes nothing.</summary>
     public bool Join(Guid userId, DateTimeOffset now)

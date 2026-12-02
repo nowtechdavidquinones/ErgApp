@@ -386,8 +386,17 @@ de `BACKUP_TZ`). Cada copia va cifrada (AES-256, clave derivada de `BACKUP_PASSP
 `backups`, que guarda las últimas 7, y si hay `BACKUP_REMOTE`, también a la nube, donde se guardan 30 días. Sin la
 frase no se puede leer ninguna copia: guárdala en tu gestor de contraseñas, fuera del servidor.
 
-**Llevarlas a la nube** (Google Drive, OneDrive, Dropbox, S3, Backblaze B2, WebDAV… lo que admita
-[rclone](https://rclone.org/overview/)):
+**Desde la app (lo normal)**: *Ajustes → Plataforma → Copias de seguridad*, con una cuenta de administrador de
+plataforma. Elige el destino (WebDAV como Nextcloud o un NAS, almacenamiento compatible con S3 como Backblaze B2 o
+Wasabi, o SFTP), escribe la dirección (https), el usuario, la contraseña o clave, la carpeta y cuántos días guardar.
+La contraseña se guarda cifrada con una clave que solo tiene el servidor y no vuelve nunca a la app; cada cambio pide
+un motivo y queda en la auditoría. El contenedor `backup` la pide al servidor antes de cada copia por su puerto
+interno (8081, que solo ve la red privada del stack, con un token que el stack genera) y le cuenta cómo fue: en la
+misma pantalla sale la última copia buena y el último mensaje. La frase `BACKUP_PASSPHRASE` sigue solo en Portainer:
+aunque alguien cambiara el destino, solo se llevaría archivos cifrados.
+
+**Desde Portainer (Google Drive, OneDrive, Dropbox…, que piden autorizar en el navegador)**: con
+[rclone](https://rclone.org/overview/). Si en la app no hay destino activo, se usa este:
 
 1. En tu ordenador, instala rclone y ejecuta `rclone config`: *n* (nuevo remoto), nombre `nube`, el proveedor, y deja
    que abra el navegador para autorizarlo. En Google Drive elige el alcance `drive.file` (solo ve lo que crea rclone).

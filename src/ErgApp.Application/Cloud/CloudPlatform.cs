@@ -11,6 +11,25 @@ public sealed record CloudPlatformAdmin(Guid Id, string Email, string DisplayNam
 /// <summary>Someone given a box to manage: their temporary password only when their account was just created.</summary>
 public sealed record CloudManager(string Email, string? TemporaryPassword);
 
+/// <summary>Where the daily copies go (never with its secret) and how the last copy went.</summary>
+/// <param name="Destination">webdav, s3 or sftp.</param>
+public sealed record CloudBackupSettings(
+    bool Enabled,
+    string Destination,
+    string? Address,
+    string? User,
+    bool HasSecret,
+    string? Path,
+    string? Region,
+    int KeepDays,
+    DateTimeOffset? LastAttemptAt,
+    DateTimeOffset? LastSuccessAt,
+    string? LastMessage,
+    long? LastBytes);
+
+/// <summary>What a platform admin sets for the copies; an empty secret keeps the one there was.</summary>
+public sealed record CloudBackupDraft(bool Enabled, string Destination, string? Address, string? User, string? Secret, string? Path, string? Region, int KeepDays);
+
 /// <summary>
 /// The platform's own actions: security and rescue, each with a reason that goes to the audit. The server allows them
 /// only to platform admins and never opens a box's insides to them.
@@ -38,6 +57,10 @@ public interface ICloudPlatform
     Task GrantAdminAsync(Uri server, string accessToken, string email, string reason, CancellationToken cancellationToken);
 
     Task RevokeAdminAsync(Uri server, string accessToken, Guid userId, string reason, CancellationToken cancellationToken);
+
+    Task<CloudBackupSettings> BackupSettingsAsync(Uri server, string accessToken, CancellationToken cancellationToken);
+
+    Task<CloudBackupSettings> SaveBackupSettingsAsync(Uri server, string accessToken, CloudBackupDraft draft, string reason, CancellationToken cancellationToken);
 }
 
 /// <summary>The platform as its admins run it from the app; each action goes straight to the server.</summary>

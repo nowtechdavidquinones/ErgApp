@@ -26,6 +26,9 @@ public interface IResultStore
 
     Task<ResultPhoto?> FindPhotoAsync(Guid resultId, CancellationToken cancellationToken);
 
+    /// <summary>The results of these people started between two moments, with their segments, whatever box they are in.</summary>
+    Task<IReadOnlyList<WorkoutResult>> OfUsersBetweenAsync(IReadOnlyCollection<Guid> userIds, DateTimeOffset since, DateTimeOffset until, CancellationToken cancellationToken);
+
     void Add(ResultPhoto photo);
 
     void Remove(ResultPhoto photo);

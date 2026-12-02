@@ -8,7 +8,8 @@ namespace ErgApp.Contracts.V1.Challenges;
 /// </summary>
 public sealed record ChallengeRequest(string Name, string? Description, DateOnly FirstDay, DateOnly LastDay, string Metric, IReadOnlyList<string> Machines, long? Goal, bool HideRanking = false);
 
-public sealed record ChallengeResponse(Guid Id, Guid BoxId, string Name, string? Description, DateOnly FirstDay, DateOnly LastDay, string Metric, IReadOnlyList<string> Machines, long? Goal, bool HideRanking = false);
+/// <param name="BoxId">Empty for a global challenge, set by the platform for every box.</param>
+public sealed record ChallengeResponse(Guid Id, Guid BoxId, string Name, string? Description, DateOnly FirstDay, DateOnly LastDay, string Metric, IReadOnlyList<string> Machines, long? Goal, bool HideRanking = false, bool IsGlobal = false, bool IsMember = false, int MemberCount = 0);
 
 /// <summary>
 /// The standings, the most first, with equal totals sharing a position; <see cref="Mine"/> is always there, with

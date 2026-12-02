@@ -78,7 +78,11 @@ public static class MauiProgram
         builder.Services.AddTransient<PersonalBestsPage>();
         builder.Services.AddTransient<AccountSecurityViewModel>();
         builder.Services.AddTransient<AccountSecurityPage>();
+        builder.Services.AddTransient<Events.GlobalEventsViewModel>();
+        builder.Services.AddTransient<Events.GlobalEventsPage>();
         builder.Services.AddTransient<PlatformViewModel>();
+        builder.Services.AddTransient<BackupSettingsViewModel>();
+        builder.Services.AddTransient<BackupSettingsPage>();
         builder.Services.AddTransient<PlatformPage>();
         builder.Services.AddTransient<BoxAdminViewModel>();
         builder.Services.AddTransient<BoxAdminPage>();

@@ -36,6 +36,8 @@ public static class CloudServiceCollectionExtensions
         services.AddSingleton<INoticeCache, SqliteNoticeCache>();
         services.AddTransient<Inbox>();
         services.AddSingleton<ICloudBoxAdmin>(provider => provider.GetRequiredService<HttpCloudApi>());
+        services.AddSingleton<ICloudGlobalEvents>(provider => provider.GetRequiredService<HttpCloudApi>());
+        services.AddTransient<GlobalEvents>();
         services.AddSingleton<ICloudPlatform>(provider => provider.GetRequiredService<HttpCloudApi>());
         services.AddTransient<PlatformAdmin>();
         services.AddSingleton<ICloudAccountApi>(provider => provider.GetRequiredService<HttpCloudApi>());

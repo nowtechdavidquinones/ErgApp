@@ -1,8 +1,10 @@
 # Thre3ways server for Portainer: one stack with everything it needs, on its own private networks.
 #
 #   cloudflared  the Cloudflare tunnel: the only way in, and HTTPS (thre3ways.tudominio.com -> http://server:8080)
-#   server       the API; reachable only by cloudflared, never by other containers or through a published port
-#   database     PostgreSQL; reachable only by the server, with no way out at all
+#   server       the API; reachable by cloudflared (8080) and by the copies on its internal port (8081, with a token),
+#                never by other stacks or through a published port
+#   database     PostgreSQL; reachable only by the server and the copies, with no way out at all
+#   backup       the daily encrypted copies, here and in the cloud
 #
 # Nothing of this stack is on the machine's shared networks (no Traefik, no "proxy"), so other stacks cannot see it.
 # Nothing secret is typed except the tunnel's token: on its first start the stack makes the database password, and
@@ -41,7 +43,10 @@ services:
         if [ ! -s /secrets/db-password ]; then
           head -c 48 /dev/urandom | base64 | tr -d '\n/+=' > /secrets/db-password
         fi
-        chmod 0444 /secrets/db-password
+        if [ ! -s /secrets/backup-token ]; then
+          head -c 48 /dev/urandom | base64 | tr -d '\n/+=' > /secrets/backup-token
+        fi
+        chmod 0444 /secrets/db-password /secrets/backup-token
         chown 1654:1654 /keys
         chmod 0700 /keys
 
@@ -76,6 +81,10 @@ services:
         condition: service_healthy
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      # 8080 for cloudflared; 8081 only for the copies' container, on the stack's internal network, with its token.
+      ASPNETCORE_HTTP_PORTS: "8080;8081"
+      Backup__InternalPort: 8081
+      Backup__TokenFile: /run/thre3ways/backup-token
       Database__Provider: PostgreSql
       Database__ConnectionString: Host=database;Database=thre3ways;Username=thre3ways
       Database__PasswordFile: /run/thre3ways/db-password
@@ -104,8 +113,9 @@ services:
       - database
       - tunnel
 
-  # Every day, an encrypted copy of the database in its own volume and, when BACKUP_REMOTE is set, in the cloud.
-  # It reaches the database and the internet; nothing reaches it.
+  # Every day, an encrypted copy of the database in its own volume and in the cloud: the destination set in the app
+  # (Plataforma > Copias) or BACKUP_REMOTE. It reaches the database, the server's internal port and the internet;
+  # nothing reaches it.
   backup:
     image: ${THRE3WAYS_BACKUP_IMAGE:?Set THRE3WAYS_BACKUP_IMAGE}
     restart: unless-stopped
@@ -126,6 +136,9 @@ services:
       BACKUP_TIME: ${BACKUP_TIME:-03:30}
       BACKUP_KEEP_LOCAL: ${BACKUP_KEEP_LOCAL:-7}
       BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
+      # The destination a platform admin sets in the app wins over BACKUP_REMOTE; asked to the server each time.
+      BACKUP_CONFIG_URL: http://server:8081/internal/backup
+      BACKUP_TOKEN_FILE: /run/thre3ways/backup-token
     volumes:
       - secrets:/run/thre3ways:ro
       - backups:/backups

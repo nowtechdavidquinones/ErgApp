@@ -61,6 +61,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<BoxChallenges>();
         services.AddScoped<ChallengeRanking>();
         services.AddScoped<FriendContests>();
+        services.AddScoped<PlatformEvents.GlobalEvents>();
+        services.AddScoped<Platform.BackupConfiguration>();
         services.AddScoped<ContestRanking>();
         services.AddScoped<NoticePoster>();
         services.AddScoped<MyNotices>();

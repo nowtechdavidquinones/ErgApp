@@ -860,4 +860,44 @@
   <data name="AdminAgeGroupsHint" xml:space="preserve"><value>Concept2's: 19, 30, 40, 50, 60, 70. Up to 10 ages, from 10 to 99, in order.</value></data>
   <data name="AdminInvalidAgeGroups" xml:space="preserve"><value>The age groups must be up to 10 ages, from 10 to 99, each older than the one before.</value></data>
   <data name="SuspicionTrace" xml:space="preserve"><value>What the monitor said second by second doesn't add up to the totals</value></data>
+  <data name="GlobalEventsOpen" xml:space="preserve"><value>🌍 Global events</value></data>
+  <data name="GlobalEventsTitle" xml:space="preserve"><value>Global events</value></data>
+  <data name="GlobalEventsKicker" xml:space="preserve"><value>FOR EVERY BOX</value></data>
+  <data name="GlobalEventsHint" xml:space="preserve"><value>WODs and challenges set by Thre3ways for athletes of every box. Sign up and your name appears in their rankings, seen by people of other boxes. Only results read from the monitor with the app count.</value></data>
+  <data name="GlobalEventsNone" xml:space="preserve"><value>There are no global events right now.</value></data>
+  <data name="GlobalWodsTitle" xml:space="preserve"><value>WODs</value></data>
+  <data name="GlobalChallengesTitle" xml:space="preserve"><value>Challenges</value></data>
+  <data name="GlobalNewWod" xml:space="preserve"><value>New global WOD</value></data>
+  <data name="GlobalNewChallenge" xml:space="preserve"><value>New global challenge</value></data>
+  <data name="GlobalJoin" xml:space="preserve"><value>Sign me up</value></data>
+  <data name="GlobalLeave" xml:space="preserve"><value>Leave</value></data>
+  <data name="GlobalOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="GlobalEdit" xml:space="preserve"><value>Edit</value></data>
+  <data name="GlobalMembers" xml:space="preserve"><value>{0} signed up</value></data>
+  <data name="GlobalGoal" xml:space="preserve"><value>Goal: {0}</value></data>
+  <data name="GlobalJoinQuestion" xml:space="preserve"><value>Your name will appear in its ranking, seen by athletes of other boxes. Only results read from the monitor with the app count.</value></data>
+  <data name="GlobalDeleteQuestion" xml:space="preserve"><value>It will disappear for everybody; the results stay with their athletes.</value></data>
+  <data name="GlobalChallengeEnded" xml:space="preserve"><value>That challenge has already ended.</value></data>
+  <data name="BackupTitle" xml:space="preserve"><value>Backups</value></data>
+  <data name="BackupHint" xml:space="preserve"><value>Every day the server makes an encrypted copy of the database and sends it here. The password is kept encrypted on the server and never comes back; leave it empty to keep it. The phrase that encrypts the copies stays in Portainer.</value></data>
+  <data name="BackupEnabled" xml:space="preserve"><value>Send the copies to the cloud</value></data>
+  <data name="BackupWebDav" xml:space="preserve"><value>WebDAV (Nextcloud, NAS…)</value></data>
+  <data name="BackupS3" xml:space="preserve"><value>S3 (Backblaze, Wasabi…)</value></data>
+  <data name="BackupSftp" xml:space="preserve"><value>SFTP</value></data>
+  <data name="BackupAddressWebDav" xml:space="preserve"><value>Address (https://…)</value></data>
+  <data name="BackupAddressS3" xml:space="preserve"><value>Endpoint (https://s3.…)</value></data>
+  <data name="BackupAddressSftp" xml:space="preserve"><value>Server (host or host:port)</value></data>
+  <data name="BackupUser" xml:space="preserve"><value>User</value></data>
+  <data name="BackupUserS3" xml:space="preserve"><value>Access key ID</value></data>
+  <data name="BackupSecret" xml:space="preserve"><value>Password</value></data>
+  <data name="BackupSecretS3" xml:space="preserve"><value>Secret access key</value></data>
+  <data name="BackupSecretKept" xml:space="preserve"><value> (saved: empty keeps it)</value></data>
+  <data name="BackupPath" xml:space="preserve"><value>Folder (or bucket/folder)</value></data>
+  <data name="BackupRegion" xml:space="preserve"><value>Region (optional)</value></data>
+  <data name="BackupKeepDays" xml:space="preserve"><value>Days to keep</value></data>
+  <data name="BackupDays" xml:space="preserve"><value>days</value></data>
+  <data name="BackupBadDays" xml:space="preserve"><value>The days to keep must be a whole number, 1 or more.</value></data>
+  <data name="BackupInvalid" xml:space="preserve"><value>Check: {0}.</value></data>
+  <data name="BackupNeverReported" xml:space="preserve"><value>No copy has been reported yet.</value></data>
+  <data name="BackupLastCopy" xml:space="preserve"><value>Last good copy: {0}. {1}</value></data>
 </root>

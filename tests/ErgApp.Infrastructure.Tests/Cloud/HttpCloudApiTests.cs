@@ -66,6 +66,26 @@ public sealed class HttpCloudApiTests
     }
 
     [Fact]
+    public async Task TheCopiesDestination_ComesWithoutItsSecret_AndIsSavedWithTheReason()
+    {
+        const string Saved = """{"enabled":true,"destination":"webdav","address":"https://nube.example.com/dav","user":"copias","hasSecret":true,"path":"thre3ways","region":null,"keepDays":30,"updatedAt":"2026-12-02T08:00:00Z","lastAttemptAt":"2026-12-02T03:30:00Z","lastSuccessAt":"2026-12-02T03:30:00Z","lastMessage":"ok","lastBytes":123456}""";
+        using ScriptedHandler handler = new(HttpStatusCode.OK, Saved);
+        using HttpClient http = new(handler);
+        HttpCloudApi api = new(http);
+
+        CloudBackupSettings read = await api.BackupSettingsAsync(s_server, "a", CancellationToken.None);
+        CloudBackupSettings saved = await api.SaveBackupSettingsAsync(
+            s_server, "a", new CloudBackupDraft(true, "webdav", "https://nube.example.com/dav", "copias", Secret: null, "thre3ways", Region: null, 30), "Nube nueva", CancellationToken.None);
+
+        Assert.Equal(("webdav", true, 30, 123456L), (read.Destination, read.HasSecret, read.KeepDays, read.LastBytes));
+        Assert.True(saved.Enabled);
+        Assert.Equal(HttpMethod.Put, handler.Request!.Method);
+        Assert.Equal("/api/v1/platform/backup", handler.Request.RequestUri!.AbsolutePath);
+        Assert.Contains("\"reason\":\"Nube nueva\"", handler.Body, StringComparison.Ordinal);
+        Assert.Contains("\"secret\":null", handler.Body, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task SuspendingAndReactivating_GoToTheirOwnPaths()
     {
         Guid box = Guid.NewGuid();
@@ -123,6 +143,23 @@ public sealed class HttpCloudApiTests
         Assert.Equal((HttpMethod.Put, $"https://box.thre3ways.com/api/v1/boxes/{box}/results/{result}/archived", "{\"archived\":true}"), (archived.Request!.Method, archived.Request.RequestUri!.ToString(), archived.Body));
         Assert.Equal((HttpMethod.Put, $"https://box.thre3ways.com/api/v1/boxes/{box}/results/{result}/athlete"), (given.Request!.Method, given.Request.RequestUri!.ToString()));
         Assert.Contains(luis.ToString(), given.Body, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task TheGlobalEvents_ComeWithWhetherTheAthleteSignedUp_AndAGlobalChallengesRankingHasItsOwnAddress()
+    {
+        Guid challenge = Guid.NewGuid();
+        using ScriptedHandler events = new(HttpStatusCode.OK, $$"""{"wods":[],"challenges":[{"id":"{{challenge}}","boxId":"00000000-0000-0000-0000-000000000000","name":"Diciembre 100 km","description":null,"firstDay":"2026-12-01","lastDay":"2026-12-31","metric":"meters","machines":["row"],"goal":100000,"hideRanking":false,"isGlobal":true,"isMember":true,"memberCount":42}]}""");
+        using HttpClient http = new(events);
+        CloudGlobalEvents listed = await new HttpCloudApi(http).GlobalEventsAsync(s_server, "a", CancellationToken.None);
+        using ScriptedHandler ranking = new(HttpStatusCode.NotFound, """{"code":"not_found"}""");
+        using HttpClient rankingHttp = new(ranking);
+
+        await Assert.ThrowsAsync<CloudApiException>(() => new HttpCloudApi(rankingHttp).StandingAsync(s_server, "a", Guid.Empty, challenge, new CloudRankingFilter(AgeGroup: "30-39"), CancellationToken.None));
+
+        CloudChallenge global = Assert.Single(listed.Challenges);
+        Assert.Equal((true, true, 42), (global.IsGlobal, global.IsMember, global.MemberCount));
+        Assert.Equal($"https://box.thre3ways.com/api/v1/global/challenges/{challenge}/ranking?age=30-39", ranking.Request!.RequestUri!.ToString());
     }
 
     [Fact]
