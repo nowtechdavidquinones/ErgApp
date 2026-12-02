@@ -6,6 +6,10 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="TabHome" xml:space="preserve"><value>Inici</value></data>
   <data name="TabHistory" xml:space="preserve"><value>Historial</value></data>
+  <data name="TabManage" xml:space="preserve"><value>Gestió</value></data>
+  <data name="SettingsTraining" xml:space="preserve"><value>ENTRENAMENT</value></data>
+  <data name="SettingsApp" xml:space="preserve"><value>APP</value></data>
+  <data name="SettingsAdvanced" xml:space="preserve"><value>AVANÇAT</value></data>
   <data name="TabSettings" xml:space="preserve"><value>Ajustos</value></data>
   <data name="GreetingMorning" xml:space="preserve"><value>Bon dia</value></data>
   <data name="GreetingAfternoon" xml:space="preserve"><value>Bona tarda</value></data>
@@ -240,7 +244,7 @@
   <data name="BatteryHint" xml:space="preserve"><value>Tria l'app i «No optimitzar» perquè no es talli en entrenaments llargs.</value></data>
   <data name="ManualResultTitle" xml:space="preserve"><value>Resultat a mà</value></data>
   <data name="ManualResultName" xml:space="preserve"><value>Resultat a mà</value></data>
-  <data name="ManualResultAdd" xml:space="preserve"><value>Afegir un resultat a mà</value></data>
+  <data name="ManualResultAdd" xml:space="preserve"><value>Afegir a mà</value></data>
   <data name="ManualResultBadge" xml:space="preserve"><value>A mà</value></data>
   <data name="ManualResultHint" xml:space="preserve"><value>Copia les dades de la pantalla del PM5 i afegeix-hi una foto.</value></data>
   <data name="ManualTimePlaceholder" xml:space="preserve"><value>Temps, m:ss.f</value></data>
@@ -378,7 +382,6 @@
   <data name="WodClosesToday" xml:space="preserve"><value>Fins avui a les {0}</value></data>
   <data name="WodClosesOn" xml:space="preserve"><value>Fins al {0} a les {1}</value></data>
   <data name="WodClosed" xml:space="preserve"><value>Tancat</value></data>
-  <data name="WodSavedAsMine" xml:space="preserve"><value>Desat a Els meus entrenaments.</value></data>
   <data name="WodSaveAsMine" xml:space="preserve"><value>Desar com a entrenament meu</value></data>
   <data name="WodReadOnly" xml:space="preserve"><value>Només lectura</value></data>
   <data name="WodReadOnlyHint" xml:space="preserve"><value>Per modificar-lo, desa'l com a entrenament teu (no comptarà per al WOD).</value></data>
@@ -413,6 +416,8 @@
   <data name="HistoryForWod" xml:space="preserve"><value>WOD · {0}</value></data>
   <data name="HistoryRepeat" xml:space="preserve"><value>Repetir</value></data>
   <data name="HistorySaveAsMine" xml:space="preserve"><value>Desar com a meu</value></data>
+  <data name="SaveAsMineTitle" xml:space="preserve"><value>Desar com a meu</value></data>
+  <data name="SaveAsMineMessage" xml:space="preserve"><value>Posa-li nom per trobar-lo a Els meus entrenaments.</value></data>
   <data name="HistorySavedAsMine" xml:space="preserve"><value>«{0}» desat a Els meus entrenaments.</value></data>
   <data name="HomeChallenges" xml:space="preserve"><value>REPTES</value></data>
   <data name="ChallengeKicker" xml:space="preserve"><value>REPTE DEL BOX</value></data>
@@ -602,6 +607,7 @@
   <data name="ContestSaveAndShare" xml:space="preserve"><value>Crear</value></data>
   <data name="HistoryForContest" xml:space="preserve"><value>COMPETICIÓ · {0}</value></data>
   <data name="LikeButton" xml:space="preserve"><value>M'agrada</value></data>
+  <data name="Share" xml:space="preserve"><value>Compartir</value></data>
   <data name="ShareResult" xml:space="preserve"><value>Compartir resultat</value></data>
   <data name="ShareKicker" xml:space="preserve"><value>Entreno</value></data>
   <data name="ShareManual" xml:space="preserve"><value>Introduït a mà</value></data>
@@ -667,7 +673,7 @@
   <data name="PersonalBestsTitle" xml:space="preserve"><value>Marques personals</value></data>
   <data name="PersonalBestsEmpty" xml:space="preserve"><value>Encara no hi ha marques. Fes una prova estàndard, com un 500 m o un 2000 m.</value></data>
   <data name="PersonalBestNew" xml:space="preserve"><value>NOVA MARCA PERSONAL!</value></data>
-  <data name="HistoryImport" xml:space="preserve"><value>Descarregar els meus entrenaments</value></data>
+  <data name="HistoryImport" xml:space="preserve"><value>Descarregar entrenaments</value></data>
   <data name="HistoryImporting" xml:space="preserve"><value>Descarregant entrenaments…</value></data>
   <data name="HistoryImported" xml:space="preserve"><value>{0} entrenaments descarregats.</value></data>
   <data name="HistoryImportedNone" xml:space="preserve"><value>Ja tens tots els teus entrenaments.</value></data>
@@ -677,9 +683,14 @@
   <data name="HistoryWeek" xml:space="preserve"><value>Setmana</value></data>
   <data name="HistoryMonth" xml:space="preserve"><value>Mes</value></data>
   <data name="HistoryYear" xml:space="preserve"><value>Any</value></data>
-  <data name="HistoryFiltered" xml:space="preserve"><value>{0} de {1} entrenos</value></data>
+  <data name="HistoryFiltered" xml:space="preserve"><value>{0} de {1} entrenaments</value></data>
+  <data name="HistoryMonthDays" xml:space="preserve"><value>{0} dies amb entrenament</value></data>
+  <data name="HistoryDayFilter" xml:space="preserve"><value>Entrenaments del {0}</value></data>
+  <data name="HistoryDayClear" xml:space="preserve"><value>Veure'ls tots</value></data>
+  <data name="HistoryPreviousMonth" xml:space="preserve"><value>Mes anterior</value></data>
+  <data name="HistoryNextMonth" xml:space="preserve"><value>Mes següent</value></data>
   <data name="HistoryMonthStats" xml:space="preserve"><value>{0} dies aquest mes · ratxa {1}</value></data>
-  <data name="SameWorkoutOpen" xml:space="preserve"><value>Totes les vegades</value></data>
+  <data name="SameWorkoutOpen" xml:space="preserve"><value>Comparar</value></data>
   <data name="SameWorkoutKicker" xml:space="preserve"><value>HISTORIAL</value></data>
   <data name="SameWorkoutSummary" xml:space="preserve"><value>{0} vegades · millor {1}</value></data>
   <data name="SameWorkoutHint" xml:space="preserve"><value>En verd, el teu millor resultat.</value></data>
@@ -806,6 +817,7 @@
   <data name="AdminFlagManual" xml:space="preserve"><value>Apuntat a mà</value></data>
   <data name="AdminHideRankingsDefault" xml:space="preserve"><value>Classificacions amagades fins al tancament</value></data>
   <data name="AdminHideRankingsDefaultHint" xml:space="preserve"><value>Valor per defecte per als WOD i reptes nous.</value></data>
+  <data name="ChartWatts" xml:space="preserve"><value>Màx {0} W · mitjana {1} W</value></data>
   <data name="ChartTitle" xml:space="preserve"><value>Potència i pols</value></data>
   <data name="HistoryExport" xml:space="preserve"><value>Exportar (CSV)</value></data>
   <data name="HistoryEmptyExport" xml:space="preserve"><value>Encara no hi ha res a l'historial per exportar.</value></data>

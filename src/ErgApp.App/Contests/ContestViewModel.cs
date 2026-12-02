@@ -4,12 +4,12 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using ErgApp.App.MyWorkouts;
 using ErgApp.App.Navigation;
 using ErgApp.App.Resources.Strings;
 using ErgApp.App.Wods;
 using ErgApp.App.Workout;
 using ErgApp.Application.Cloud;
-using ErgApp.Application.SavedWorkouts;
 using ErgApp.Domain.Workouts;
 
 namespace ErgApp.App.Contests;
@@ -23,7 +23,7 @@ public sealed partial class ContestViewModel : ObservableObject
     private readonly ContestSelection _selection;
     private readonly FriendContests _contests;
     private readonly WorkoutViewModel _session;
-    private readonly WorkoutLibrary _library;
+    private readonly PlanCopies _copies;
     private readonly INavigator _navigator;
     private readonly IDialogs _dialogs;
     private readonly IShare _share;
@@ -36,7 +36,7 @@ public sealed partial class ContestViewModel : ObservableObject
         ContestSelection selection,
         FriendContests contests,
         WorkoutViewModel session,
-        WorkoutLibrary library,
+        PlanCopies copies,
         INavigator navigator,
         IDialogs dialogs,
         IShare share,
@@ -48,7 +48,7 @@ public sealed partial class ContestViewModel : ObservableObject
         _selection = selection;
         _contests = contests;
         _session = session;
-        _library = library;
+        _copies = copies;
         _navigator = navigator;
         _dialogs = dialogs;
         _share = share;
@@ -139,9 +139,10 @@ public sealed partial class ContestViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanCopy))]
     private async Task SaveAsMineAsync(CancellationToken cancellationToken)
     {
-        WorkoutPlan plan = _contest!.Plan!;
-        await _library.SaveAsync(new WorkoutPlan(WorkoutPlanId.New(), plan.Name, plan.Blocks, plan.Scoring), cancellationToken);
-        Notice = AppResources.WodSavedAsMine;
+        if (await _copies.SaveAsMineAsync(_contest!.Plan!, cancellationToken) is string name)
+        {
+            Notice = Localized.Format(AppResources.HistorySavedAsMine, name);
+        }
     }
 
     [RelayCommand]

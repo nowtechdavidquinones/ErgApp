@@ -4,12 +4,12 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using ErgApp.App.MyWorkouts;
 using ErgApp.App.Navigation;
 using ErgApp.App.Resources.Strings;
 using ErgApp.App.Workout;
 using ErgApp.App.Workout.Editor;
 using ErgApp.Application.Cloud;
-using ErgApp.Application.SavedWorkouts;
 using ErgApp.Domain.Workouts;
 
 namespace ErgApp.App.Wods;
@@ -23,19 +23,19 @@ public sealed partial class WodViewModel : ObservableObject
     private readonly WodSelection _selection;
     private readonly BoxToday _box;
     private readonly WorkoutViewModel _session;
-    private readonly WorkoutLibrary _library;
+    private readonly PlanCopies _copies;
     private readonly INavigator _navigator;
     private readonly TimeProvider _timeProvider;
     private readonly ResultLiking _liking;
     private CloudWod? _wod;
 
-    public WodViewModel(WodSelection selection, BoxToday box, WorkoutViewModel session, WorkoutLibrary library, INavigator navigator, TimeProvider timeProvider, ResultLiking liking)
+    public WodViewModel(WodSelection selection, BoxToday box, WorkoutViewModel session, PlanCopies copies, INavigator navigator, TimeProvider timeProvider, ResultLiking liking)
     {
         _liking = liking;
         _selection = selection;
         _box = box;
         _session = session;
-        _library = library;
+        _copies = copies;
         _navigator = navigator;
         _timeProvider = timeProvider;
         Title = KindText = WindowText = AttemptsText = Description = Standing = Notice = RankingStatus = string.Empty;
@@ -159,9 +159,10 @@ public sealed partial class WodViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanCopy))]
     private async Task SaveAsMineAsync(CancellationToken cancellationToken)
     {
-        WorkoutPlan plan = _wod!.Plan!;
-        await _library.SaveAsync(new WorkoutPlan(WorkoutPlanId.New(), plan.Name, plan.Blocks, plan.Scoring), cancellationToken);
-        Notice = AppResources.WodSavedAsMine;
+        if (await _copies.SaveAsMineAsync(_wod!.Plan!, cancellationToken) is string name)
+        {
+            Notice = Localized.Format(AppResources.HistorySavedAsMine, name);
+        }
     }
 
     private void ChooseSex(OptionViewModel option) => Choose(Sexes, option);

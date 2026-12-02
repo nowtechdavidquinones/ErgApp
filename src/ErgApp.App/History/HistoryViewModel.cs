@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 using ErgApp.App.Account;
-using ErgApp.App.ManualEntry;
+using ErgApp.App.MyWorkouts;
 using ErgApp.App.Navigation;
 using ErgApp.App.Sharing;
 using ErgApp.App.Resources.Strings;
@@ -12,10 +12,8 @@ using ErgApp.App.Workout;
 using ErgApp.App.Workout.Editor;
 using ErgApp.Application.Cloud;
 using ErgApp.Application.CompletedWorkouts;
-using ErgApp.Application.SavedWorkouts;
 using ErgApp.Domain.Results;
 using ErgApp.Domain.Machines;
-using ErgApp.Domain.Workouts;
 
 namespace ErgApp.App.History;
 
@@ -26,14 +24,16 @@ public sealed partial class HistoryViewModel(
     CloudConnection cloud,
     IResultUploadLog uploads,
     WorkoutViewModel session,
-    WorkoutLibrary library,
+    PlanCopies copies,
     BoxToday box,
     ResultSharing sharing,
     CloudHistory cloudHistory,
     HistorySelection selection,
+    HistoryCalendarViewModel calendar,
     IShare share) : ObservableObject, IHistoryActions
 {
     private readonly List<HistoryItemViewModel> _all = [];
+    private bool _listening;
 
     public ObservableCollection<HistoryItemViewModel> Items { get; } = [];
 
@@ -48,14 +48,8 @@ public sealed partial class HistoryViewModel(
     [ObservableProperty]
     public partial string SearchText { get; set; } = string.Empty;
 
-    /// <summary>This month, day by day: which days had a workout.</summary>
-    public ObservableCollection<CalendarDayViewModel> Calendar { get; } = [];
-
-    [ObservableProperty]
-    public partial string MonthText { get; private set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string StreakText { get; private set; } = string.Empty;
+    /// <summary>Month by month, which days had a workout; a day chosen there narrows the list.</summary>
+    public HistoryCalendarViewModel Calendar { get; } = calendar;
 
     partial void OnSearchTextChanged(string value) => Filter();
 
@@ -96,11 +90,15 @@ public sealed partial class HistoryViewModel(
                 _all.Add(new HistoryItemViewModel(workout, fileSystem, upload, this));
             }
 
-            ShowCalendar(workouts);
-            foreach (OptionViewModel option in Machines.Concat(Periods))
+            Calendar.Show(workouts.Select(workout => workout.StartedAt));
+            if (!_listening)
             {
-                option.PropertyChanged -= OnOptionChanged;
-                option.PropertyChanged += OnOptionChanged;
+                _listening = true;
+                Calendar.ChosenDayChanged += (_, _) => Filter();
+                foreach (OptionViewModel option in Machines.Concat(Periods))
+                {
+                    option.PropertyChanged += OnOptionChanged;
+                }
             }
 
             Filter();
@@ -113,17 +111,24 @@ public sealed partial class HistoryViewModel(
 
     private void OnOptionChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(OptionViewModel.IsSelected) && sender is OptionViewModel { IsSelected: true })
+        if (e.PropertyName == nameof(OptionViewModel.IsSelected) && sender is OptionViewModel { IsSelected: true } chosen)
         {
+            if (Periods.Contains(chosen) && Calendar.HasChosenDay)
+            {
+                // A period replaces the day: filtering ends up below.
+                Calendar.ClearDayCommand.Execute(null);
+                return;
+            }
+
             Filter();
         }
     }
 
-    /// <summary>Only what matches the machine, the period and the words searched.</summary>
+    /// <summary>Only what matches the machine, the period (or the day chosen in the calendar) and the words searched.</summary>
     private void Filter()
     {
         int machine = Machines.FirstOrDefault(option => option.IsSelected)?.Value ?? 0;
-        int period = Periods.FirstOrDefault(option => option.IsSelected)?.Value ?? 0;
+        int period = Calendar.HasChosenDay ? 0 : Periods.FirstOrDefault(option => option.IsSelected)?.Value ?? 0;
         DateTimeOffset now = DateTimeOffset.Now;
         DateTimeOffset since = period switch
         {
@@ -136,6 +141,7 @@ public sealed partial class HistoryViewModel(
         Items.Clear();
         foreach (HistoryItemViewModel item in _all.Where(item =>
             item.Workout.StartedAt >= since
+            && Calendar.Includes(item.Workout.StartedAt)
             && (machine == 0 || item.Workout.Plan.RequiredMachines.Contains(machine switch { 1 => MachineType.RowErg, 2 => MachineType.SkiErg, _ => MachineType.BikeErg }))
             && (words.Length == 0 || item.Workout.Plan.Name.Contains(words, StringComparison.CurrentCultureIgnoreCase))))
         {
@@ -145,29 +151,6 @@ public sealed partial class HistoryViewModel(
         Status = _all.Count == 0 ? AppResources.HistoryEmpty
             : Items.Count == _all.Count ? (Items.Count == 1 ? AppResources.HistoryCountOne : Localized.Format(AppResources.HistoryCount, Items.Count))
             : Localized.Format(AppResources.HistoryFiltered, Items.Count, _all.Count);
-    }
-
-    private void ShowCalendar(IReadOnlyList<CompletedWorkout> workouts)
-    {
-        DateOnly today = DateOnly.FromDateTime(DateTime.Now);
-        HashSet<DateOnly> active = [.. workouts.Select(workout => DateOnly.FromDateTime(workout.StartedAt.ToLocalTime().DateTime))];
-        DateOnly first = new(today.Year, today.Month, 1);
-        int blanks = ((int)first.DayOfWeek + 6) % 7;
-        Calendar.Clear();
-        for (int blank = 0; blank < blanks; blank++)
-        {
-            Calendar.Add(new CalendarDayViewModel(string.Empty, false, false));
-        }
-
-        for (DateOnly day = first; day.Month == today.Month; day = day.AddDays(1))
-        {
-            Calendar.Add(new CalendarDayViewModel(day.Day.ToString(System.Globalization.CultureInfo.CurrentCulture), active.Contains(day), day == today));
-        }
-
-        int thisMonth = active.Count(day => day.Year == today.Year && day.Month == today.Month);
-        int streak = HistoryInsights.Streak(active, today);
-        MonthText = first.ToString("MMMM yyyy", System.Globalization.CultureInfo.CurrentCulture).ToUpper(System.Globalization.CultureInfo.CurrentCulture);
-        StreakText = Localized.Format(AppResources.HistoryMonthStats, thisMonth, streak);
     }
 
     public Task OpenSameAsync(CompletedWorkout workout)
@@ -242,9 +225,10 @@ public sealed partial class HistoryViewModel(
     public async Task SaveAsMineAsync(CompletedWorkout workout)
     {
         ArgumentNullException.ThrowIfNull(workout);
-        WorkoutPlan plan = workout.Plan;
-        await library.SaveAsync(new WorkoutPlan(WorkoutPlanId.New(), plan.Name, plan.Blocks, plan.Scoring), CancellationToken.None);
-        Status = Localized.Format(AppResources.HistorySavedAsMine, plan.Name);
+        if (await copies.SaveAsMineAsync(workout.Plan, CancellationToken.None) is string name)
+        {
+            Status = Localized.Format(AppResources.HistorySavedAsMine, name);
+        }
     }
 
     public Task ShareAsync(CompletedWorkout workout) => sharing.ShareAsync(workout, CancellationToken.None);
