@@ -31,7 +31,11 @@
             <Label Text="{Binding Greeting}" Style="{StaticResource ScreenTitle}" FontSize="40" />
 
             <VerticalStackLayout Spacing="10">
-                <Label Text="{Binding WodsTitle}" Style="{StaticResource SectionTitle}" />
+                <Label Text="{Binding WodsTitle}" Style="{StaticResource SectionTitle}">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SwitchBoxCommand}" />
+                    </Label.GestureRecognizers>
+                </Label>
                 <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Wods}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="wods:WodCardViewModel">

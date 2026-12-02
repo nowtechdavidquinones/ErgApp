@@ -689,6 +689,7 @@
   <data name="HistoryImporting" xml:space="preserve"><value>Downloading workouts…</value></data>
   <data name="HistoryImported" xml:space="preserve"><value>{0} workouts downloaded.</value></data>
   <data name="HistoryImportedNone" xml:space="preserve"><value>You already have all your workouts.</value></data>
+  <data name="HomeSwitchBox" xml:space="preserve"><value>Change box</value></data>
   <data name="AccountActiveBox" xml:space="preserve"><value>Active box</value></data>
   <data name="AccountActiveBoxHint" xml:space="preserve"><value>Your results are shared with this box.</value></data>
   <data name="HistoryAllTime" xml:space="preserve"><value>All</value></data>
