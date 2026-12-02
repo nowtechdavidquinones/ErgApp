@@ -20,7 +20,15 @@ public sealed class Challenge
 
     public Guid Id { get; private set; }
 
-    public Guid BoxId { get; private set; }
+    /// <summary>The box it belongs to; empty for a global challenge, open to every athlete who signs up.</summary>
+    public Guid? BoxId { get; private set; }
+
+    public bool IsGlobal => BoxId is null;
+
+    private readonly List<ChallengeMember> _members = [];
+
+    /// <summary>Who signed up for a global challenge; a box's challenge counts its members instead.</summary>
+    public IReadOnlyList<ChallengeMember> Members => _members;
 
     public string Name { get; private set; }
 
@@ -103,6 +111,36 @@ public sealed class Challenge
         return challenge;
     }
 
+    /// <summary>A challenge for every box, set by a platform admin: athletes sign up to be in it.</summary>
+    public static Challenge OpenGlobal(ChallengeInput input, Guid adminId, DateTimeOffset now)
+    {
+        Challenge challenge = new()
+        {
+            Id = Guid.NewGuid(),
+            BoxId = null,
+            CreatedBy = adminId,
+            CreatedAt = now,
+        };
+        challenge.Change(input, now);
+        return challenge;
+    }
+
+    public bool HasMember(Guid userId) => _members.Any(member => member.UserId == userId);
+
+    /// <summary>Signs someone up for a global challenge; nothing for a box's or when already in it.</summary>
+    public bool Join(Guid userId, DateTimeOffset now)
+    {
+        if (!IsGlobal || HasMember(userId))
+        {
+            return false;
+        }
+
+        _members.Add(ChallengeMember.For(Id, userId, now));
+        return true;
+    }
+
+    public bool Leave(Guid userId) => _members.RemoveAll(member => member.UserId == userId) > 0;
+
     /// <summary>Anything can change at any time: the standings are always worked out again from the results.</summary>
     public void Change(ChallengeInput input, DateTimeOffset now)
     {
@@ -179,3 +217,19 @@ public enum ChallengeMachines
 }
 
 public sealed record ChallengeInput(string? Name, string? Description, DateOnly FirstDay, DateOnly LastDay, ChallengeMetric Metric, ChallengeMachines Machines, long? Goal, bool HideRanking = false);
+
+/// <summary>Someone signed up for a global challenge, since that moment.</summary>
+public sealed class ChallengeMember
+{
+    private ChallengeMember()
+    {
+    }
+
+    public Guid ChallengeId { get; private set; }
+
+    public Guid UserId { get; private set; }
+
+    public DateTimeOffset JoinedAt { get; private set; }
+
+    internal static ChallengeMember For(Guid challengeId, Guid userId, DateTimeOffset now) => new() { ChallengeId = challengeId, UserId = userId, JoinedAt = now };
+}

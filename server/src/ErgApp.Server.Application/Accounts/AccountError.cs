@@ -71,6 +71,9 @@ public enum AccountError
     /// <summary>The challenge has started, so what counts in it cannot change; only its text, and it can end later.</summary>
     ChallengeStarted,
 
+    /// <summary>A global challenge that has ended takes nobody else.</summary>
+    ChallengeEnded,
+
     /// <summary>A ranking filter with a value that does not exist.</summary>
     InvalidFilter,
 

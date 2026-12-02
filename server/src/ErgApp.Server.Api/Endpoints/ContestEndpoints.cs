@@ -77,7 +77,7 @@ internal static class ContestEndpoints
     private static IResult Answer(Outcome<Contest> outcome, HttpContext context)
         => outcome.Succeeded ? Http.Ok(ToResponse(outcome.Value!, context.Caller().UserId)) : Problems.For(outcome.Error!.Value, outcome.Details);
 
-    private static WodInput ToPlan(ContestRequest request) => WodEndpoints.ToInput(new WodRequest(
+    internal static WodInput ToPlan(ContestRequest request) => WodEndpoints.ToInput(new WodRequest(
         new DateOnly(2000, 1, 1),
         request.Title,
         request.Description,
@@ -88,7 +88,7 @@ internal static class ContestEndpoints
         Kind: WodKinds.Daily,
         Attempts: request.Attempts));
 
-    private static ContestResponse ToResponse(Contest contest, Guid caller) => new(
+    internal static ContestResponse ToResponse(Contest contest, Guid caller) => new(
         contest.Id,
         contest.Code,
         contest.Title,
@@ -111,7 +111,9 @@ internal static class ContestEndpoints
         contest.ClosesAt,
         contest.Attempts == WodAttempts.First ? WodAttemptRules.First : WodAttemptRules.Best,
         contest.IsOwnedBy(caller),
-        contest.Members.Count);
+        contest.Members.Count,
+        contest.IsGlobal,
+        contest.HasMember(caller));
 
     private static ContestRankingRowResponse ToRow(ContestRankingRow row, LikeSummary likes) => new(
         row.Position,

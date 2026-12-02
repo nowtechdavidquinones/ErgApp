@@ -13,6 +13,9 @@ public interface IContestStore
     /// <summary>The contests someone is in that closed after that moment, with their workouts and members.</summary>
     Task<IReadOnlyList<Contest>> OfMemberAsync(Guid userId, DateTimeOffset closedAfter, CancellationToken cancellationToken);
 
+    /// <summary>The global WODs that closed after that moment, with their workouts and members.</summary>
+    Task<IReadOnlyList<Contest>> GlobalAsync(DateTimeOffset closedAfter, CancellationToken cancellationToken);
+
     /// <summary>How many contests someone created that are still open or coming at that moment.</summary>
     Task<int> OpenOwnedByAsync(Guid userId, DateTimeOffset now, CancellationToken cancellationToken);
 

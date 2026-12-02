@@ -68,7 +68,7 @@ public sealed class ChallengeRanking(IChallengeStore challenges, IResultStore re
         return Outcome.Success(new ChallengeStanding(challenge, rows, new ChallengeMine(mineInRanking?.Position, mine), daysLeft, hidden, box.AgeBands));
     }
 
-    private static Progress ProgressOf(Challenge challenge, IEnumerable<WorkoutResult> results)
+    internal static Progress ProgressOf(Challenge challenge, IEnumerable<WorkoutResult> results)
     {
         List<WorkoutResult> list = [.. results];
         Dictionary<ErgMachine, long> byMachine = Enum.GetValues<ErgMachine>()

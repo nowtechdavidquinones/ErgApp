@@ -279,7 +279,7 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("BoxId")
+                    b.Property<Guid?>("BoxId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTimeOffset>("CreatedAt")
@@ -325,6 +325,24 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.ToTable("Challenges", (string)null);
                 });
 
+            modelBuilder.Entity("ErgApp.Server.Domain.Challenges.ChallengeMember", b =>
+                {
+                    b.Property<Guid>("ChallengeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("JoinedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("ChallengeId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ChallengeMembers", (string)null);
+                });
+
             modelBuilder.Entity("ErgApp.Server.Domain.Contests.Contest", b =>
                 {
                     b.Property<Guid>("Id")
@@ -347,6 +365,9 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.Property<string>("Description")
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
+
+                    b.Property<bool>("IsGlobal")
+                        .HasColumnType("bit");
 
                     b.Property<DateTimeOffset>("OpensAt")
                         .HasColumnType("datetimeoffset");
@@ -961,7 +982,21 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.HasOne("ErgApp.Server.Domain.Accounts.Box", null)
                         .WithMany()
                         .HasForeignKey("BoxId")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("ErgApp.Server.Domain.Challenges.ChallengeMember", b =>
+                {
+                    b.HasOne("ErgApp.Server.Domain.Challenges.Challenge", null)
+                        .WithMany("Members")
+                        .HasForeignKey("ChallengeId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ErgApp.Server.Domain.Accounts.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });
 
@@ -1089,6 +1124,11 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                         .HasForeignKey("WodId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("ErgApp.Server.Domain.Challenges.Challenge", b =>
+                {
+                    b.Navigation("Members");
                 });
 
             modelBuilder.Entity("ErgApp.Server.Domain.Contests.Contest", b =>
