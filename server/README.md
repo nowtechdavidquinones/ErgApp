@@ -379,12 +379,35 @@ falta abrir puertos ni redirecciones, y el servidor ve la IP real de cada client
 **Actualizar**: la imagen nueva llega al registry y Portainer la despliega con *Pull and redeploy* (o solo, con el
 webhook). Las migraciones se aplican al arrancar.
 
-**Copia de seguridad** de la base de datos (los volúmenes del stack no entran en el `--backup` de cenit). Guarda
-también el volumen `secrets`: sin la contraseña generada el servidor no entra en su propia base de datos.
+### Copias de seguridad
+
+El servicio `backup` del stack copia la base de datos al arrancar y cada día a `BACKUP_TIME` (03:30 por defecto, hora
+de `BACKUP_TZ`). Cada copia va cifrada (AES-256, clave derivada de `BACKUP_PASSPHRASE` con PBKDF2) a su volumen
+`backups`, que guarda las últimas 7, y si hay `BACKUP_REMOTE`, también a la nube, donde se guardan 30 días. Sin la
+frase no se puede leer ninguna copia: guárdala en tu gestor de contraseñas, fuera del servidor.
+
+**Llevarlas a la nube** (Google Drive, OneDrive, Dropbox, S3, Backblaze B2, WebDAV… lo que admita
+[rclone](https://rclone.org/overview/)):
+
+1. En tu ordenador, instala rclone y ejecuta `rclone config`: *n* (nuevo remoto), nombre `nube`, el proveedor, y deja
+   que abra el navegador para autorizarlo. En Google Drive elige el alcance `drive.file` (solo ve lo que crea rclone).
+2. Comprueba que va: `rclone mkdir nube:thre3ways-copias` y `rclone lsd nube:`.
+3. Saca la configuración en una línea: `rclone config show nube` para verla y
+   `base64 -w0 ~/.config/rclone/rclone.conf` (en Windows: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:APPDATA\rclone\rclone.conf"))`).
+4. En Portainer, variables del stack: `RCLONE_CONFIG_BASE64` = esa línea, `BACKUP_REMOTE` = `nube:thre3ways-copias`,
+   `BACKUP_PASSPHRASE` = una frase larga tuya. *Update the stack*.
+5. En el log del contenedor `backup` sale «copy made» y «uploaded to the cloud».
+
+**Recuperar una copia**: descárgala de la nube (o del volumen `backups`) y, con la misma frase:
 
 ```bash
-docker exec <stack>-database-1 pg_dump -U thre3ways -Fc thre3ways > thre3ways-$(date +%F).dump
+docker exec -e BACKUP_PASSPHRASE='…' <stack>-backup-1 thre3ways-restore /backups/thre3ways-AAAAMMDD-HHMMSS.dump.enc /backups/restore.dump
+docker cp <stack>-backup-1:/backups/restore.dump . && docker cp restore.dump <stack>-database-1:/tmp/
+docker exec <stack>-database-1 pg_restore --clean --if-exists --no-owner -U thre3ways -d thre3ways /tmp/restore.dump
 ```
+
+Guarda también el volumen `secrets` (la contraseña generada de la base de datos) si vas a mover el stack de máquina; en
+una restauración en el mismo stack no hace falta.
 
 **Con el SQL Server común de cenit** en vez de PostgreSQL: quita el servicio `database`, une el servidor a la red
 `cenit_sql` y usa `Database__Provider=SqlServer` con
