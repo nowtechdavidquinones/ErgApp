@@ -1,6 +1,7 @@
 using ErgApp.Server.Application.Abstractions;
 using ErgApp.Server.Application.Accounts;
 using ErgApp.Server.Domain.Accounts;
+using ErgApp.Server.Domain.Athletes;
 using ErgApp.Server.Domain.Auditing;
 
 namespace ErgApp.Server.Application.Boxes;
@@ -28,7 +29,7 @@ public sealed class ManageBox(
 
         Box box = mine.Value!.Box;
         IReadOnlyList<BoxMember> members = await store.MembersOfAsync(boxId, cancellationToken);
-        return Outcome.Success(new BoxView(box.Id, box.Name, mine.Value.Membership.Permissions, members.Count, box.CreatedAt, box.TimeZone, box.HidesRankingsByDefault));
+        return Outcome.Success(new BoxView(box.Id, box.Name, mine.Value.Membership.Permissions, members.Count, box.CreatedAt, box.TimeZone, box.HidesRankingsByDefault, box.AgeBands.Limits));
     }
 
     public async Task<Outcome<IReadOnlyList<MemberView>>> MembersAsync(Caller caller, Guid boxId, CancellationToken cancellationToken)
@@ -103,6 +104,27 @@ public sealed class ManageBox(
 
         mine.Value!.Box.HideRankingsByDefault(hidden);
         Audit(caller, boxId, "ranking_default_changed", hidden ? "hidden" : "shown");
+        await store.SaveChangesAsync(cancellationToken);
+        return Outcome.Success(true);
+    }
+
+    /// <summary>The ages where the box's rankings start a new age group; Concept2's unless the box chooses others.</summary>
+    public async Task<Outcome<bool>> ChangeAgeBandsAsync(Caller caller, Guid boxId, IReadOnlyList<int>? limits, CancellationToken cancellationToken)
+    {
+        Outcome<BoxCaller> mine = await access.RequireAsync(caller, boxId, BoxPermissions.Manage, cancellationToken);
+        if (!mine.Succeeded)
+        {
+            return Outcome.Fail<bool>(mine.Error!.Value);
+        }
+
+        if (!AgeBands.AreValid(limits))
+        {
+            return Outcome.Fail<bool>(AccountError.InvalidAgeGroups);
+        }
+
+        AgeBands bands = AgeBands.Of(limits!);
+        mine.Value!.Box.UseAgeBands(bands);
+        Audit(caller, boxId, "age_groups_changed", bands.Stored);
         await store.SaveChangesAsync(cancellationToken);
         return Outcome.Success(true);
     }

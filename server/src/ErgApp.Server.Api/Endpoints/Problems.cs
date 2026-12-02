@@ -30,6 +30,7 @@ internal static class Problems
             AccountError.InOtherBoxes => (StatusCodes.Status403Forbidden, ErrorCodes.InOtherBoxes),
             AccountError.LastPlatformAdmin => (StatusCodes.Status409Conflict, ErrorCodes.LastPlatformAdmin),
             AccountError.InvalidTimeZone => (StatusCodes.Status400BadRequest, ErrorCodes.InvalidTimeZone),
+            AccountError.InvalidAgeGroups => (StatusCodes.Status400BadRequest, ErrorCodes.InvalidAgeGroups),
             AccountError.InvalidWod => (StatusCodes.Status400BadRequest, ErrorCodes.InvalidWod),
             AccountError.WodHasResults => (StatusCodes.Status409Conflict, ErrorCodes.WodHasResults),
             AccountError.ChallengeStarted => (StatusCodes.Status409Conflict, ErrorCodes.ChallengeStarted),

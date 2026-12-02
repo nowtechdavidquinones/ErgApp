@@ -88,6 +88,35 @@ public sealed class WodApiTests
     }
 
     [Fact]
+    public async Task ABox_ChoosesItsOwnAgeGroups_AndItsRankingsGroupAndFilterByThem()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        string path = $"/v1/boxes/{box.Id}/age-groups";
+        HttpResponseMessage byCoach = await Client(server, box.Coach).PutAsJsonAsync(path, new AgeGroupsRequest([20, 30, 40, 50, 60]), ContractsJsonContext.Default.AgeGroupsRequest);
+        HttpResponseMessage backwards = await Client(server, box.Manager).PutAsJsonAsync(path, new AgeGroupsRequest([40, 30]), ContractsJsonContext.Default.AgeGroupsRequest);
+        HttpResponseMessage chosen = await Client(server, box.Manager).PutAsJsonAsync(path, new AgeGroupsRequest([20, 30, 40, 50, 60]), ContractsJsonContext.Default.AgeGroupsRequest);
+        WodResponse wod = await CreateAsync(server, box);
+        await Profile(server, box.Athlete, new AthleteProfileDto(Sexes.Female, s_today.Year - 31, WeightClasses.Light));
+        await Profile(server, box.Coach, new AthleteProfileDto(Sexes.Male, s_today.Year - 19, WeightClasses.Heavy));
+        DateTimeOffset at = DateTimeOffset.UtcNow.AddMinutes(-60);
+        await Upload(server, box.Athlete, Result(box.Id, wod.Id, at, 430));
+        await Upload(server, box.Coach, Result(box.Id, wod.Id, at.AddMinutes(10), 415));
+
+        WodRankingResponse all = await RankingAsync(server, box, wod.Id, "");
+        WodRankingResponse young = await RankingAsync(server, box, wod.Id, "?age=u20");
+        BoxResponse seen = (await Client(server, box.Athlete).GetFromJsonAsync($"/v1/boxes/{box.Id}", ContractsJsonContext.Default.BoxResponse))!;
+
+        Assert.Equal(HttpStatusCode.Forbidden, byCoach.StatusCode);
+        Assert.Equal(ErrorCodes.InvalidAgeGroups, await ApiClient.CodeOfAsync(backwards));
+        Assert.Equal(HttpStatusCode.NoContent, chosen.StatusCode);
+        Assert.Equal(["u20", "20-29", "30-39", "40-49", "50-59", "60+"], all.AgeGroups!);
+        Assert.Equal(["u20", "30-39"], all.Rows.Select(row => row.AgeGroup!));
+        Assert.Equal("u20", Assert.Single(young.Rows).AgeGroup);
+        Assert.Equal([20, 30, 40, 50, 60], seen.AgeLimits!);
+    }
+
+    [Fact]
     public async Task AManualResult_EntersTheRanking_OnceACoachApprovesIt()
     {
         using ServerFactory server = new();

@@ -6,6 +6,7 @@ public sealed class Box
     public const int MaximumNameLength = 80;
     public const int MaximumTimeZoneLength = 64;
     public const string DefaultTimeZone = "Europe/Madrid";
+    public const int MaximumAgeLimitsLength = 40;
 
     private Box(Guid id, string name, DateTimeOffset createdAt)
     {
@@ -36,6 +37,17 @@ public sealed class Box
     public bool HidesRankingsByDefault { get; private set; }
 
     public void HideRankingsByDefault(bool hidden) => HidesRankingsByDefault = hidden;
+
+    /// <summary>The ages where its rankings start a new group, as kept; empty for Concept2's.</summary>
+    public string? AgeLimits { get; private set; }
+
+    public Athletes.AgeBands AgeBands => Athletes.AgeBands.Parse(AgeLimits);
+
+    public void UseAgeBands(Athletes.AgeBands bands)
+    {
+        ArgumentNullException.ThrowIfNull(bands);
+        AgeLimits = bands.IsConcept2 ? null : bands.Stored;
+    }
 
     public static Box Create(string name, DateTimeOffset now) => new(Guid.NewGuid(), CleanName(name), now);
 

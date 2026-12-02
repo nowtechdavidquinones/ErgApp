@@ -1,7 +1,11 @@
 namespace ErgApp.Contracts.V1.Boxes;
 
 /// <summary>A box as one of its members sees it, with what the caller can do in it.</summary>
-public sealed record BoxResponse(Guid Id, string Name, bool CanManage, bool IsCoach, int MemberCount, DateTimeOffset CreatedAt, string TimeZone, bool HidesRankingsByDefault = false);
+/// <param name="AgeLimits">The ages where its rankings start a new age group (Concept2's: 19, 30, 40, 50, 60, 70).</param>
+public sealed record BoxResponse(Guid Id, string Name, bool CanManage, bool IsCoach, int MemberCount, DateTimeOffset CreatedAt, string TimeZone, bool HidesRankingsByDefault = false, IReadOnlyList<int>? AgeLimits = null);
+
+/// <summary>The ages where the box's rankings start a new age group, youngest first.</summary>
+public sealed record AgeGroupsRequest(IReadOnlyList<int> Limits);
 
 /// <summary>Whether new WODs and challenges start with their ranking hidden from athletes until they close.</summary>
 public sealed record RankingDefaultRequest(bool HideRankings);

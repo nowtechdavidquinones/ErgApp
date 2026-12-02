@@ -24,18 +24,8 @@ internal static class AthleteMapping
         _ => (WeightClass)Unknown,
     };
 
-    public static AgeGroup? ToAgeGroup(string? age) => age switch
-    {
-        null or "" => null,
-        AgeGroupCodes.Under19 => AgeGroup.Under19,
-        AgeGroupCodes.From19To29 => AgeGroup.From19To29,
-        AgeGroupCodes.From30To39 => AgeGroup.From30To39,
-        AgeGroupCodes.From40To49 => AgeGroup.From40To49,
-        AgeGroupCodes.From50To59 => AgeGroup.From50To59,
-        AgeGroupCodes.From60To69 => AgeGroup.From60To69,
-        AgeGroupCodes.From70 => AgeGroup.From70,
-        _ => (AgeGroup)Unknown,
-    };
+    /// <summary>The code of an age group as the filter sent it («30-39»); empty for everyone. Its shape is checked with the filter.</summary>
+    public static string? ToAgeBand(string? age) => string.IsNullOrEmpty(age) ? null : age;
 
     public static string? From(Sex? sex) => sex switch
     {
@@ -48,18 +38,6 @@ internal static class AthleteMapping
     {
         WeightClass.Light => WeightClasses.Light,
         WeightClass.Heavy => WeightClasses.Heavy,
-        _ => null,
-    };
-
-    public static string? From(AgeGroup? age) => age switch
-    {
-        AgeGroup.Under19 => AgeGroupCodes.Under19,
-        AgeGroup.From19To29 => AgeGroupCodes.From19To29,
-        AgeGroup.From30To39 => AgeGroupCodes.From30To39,
-        AgeGroup.From40To49 => AgeGroupCodes.From40To49,
-        AgeGroup.From50To59 => AgeGroupCodes.From50To59,
-        AgeGroup.From60To69 => AgeGroupCodes.From60To69,
-        AgeGroup.From70 => AgeGroupCodes.From70,
         _ => null,
     };
 

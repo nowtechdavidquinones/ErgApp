@@ -26,7 +26,7 @@ internal static class BoxEndpoints
             }
 
             BoxView view = outcome.Value!;
-            return Results.Ok(new BoxResponse(view.Id, view.Name, view.MyPermissions.HasFlag(BoxPermissions.Manage), view.MyPermissions.HasFlag(BoxPermissions.Coach), view.MemberCount, view.CreatedAt, view.TimeZone, view.HidesRankingsByDefault));
+            return Results.Ok(new BoxResponse(view.Id, view.Name, view.MyPermissions.HasFlag(BoxPermissions.Manage), view.MyPermissions.HasFlag(BoxPermissions.Coach), view.MemberCount, view.CreatedAt, view.TimeZone, view.HidesRankingsByDefault, view.AgeLimits));
         });
 
         box.MapPut("/", async (Guid boxId, RenameBoxRequest request, HttpContext context, ManageBox manage, CancellationToken cancellationToken) =>
@@ -37,6 +37,9 @@ internal static class BoxEndpoints
 
         box.MapPut("/ranking-default", async (Guid boxId, RankingDefaultRequest request, HttpContext context, ManageBox manage, CancellationToken cancellationToken) =>
             AccountEndpoints.Done(await manage.ChangeRankingDefaultAsync(context.Caller(), boxId, request.HideRankings, cancellationToken)));
+
+        box.MapPut("/age-groups", async (Guid boxId, AgeGroupsRequest request, HttpContext context, ManageBox manage, CancellationToken cancellationToken) =>
+            AccountEndpoints.Done(await manage.ChangeAgeBandsAsync(context.Caller(), boxId, request.Limits, cancellationToken)));
 
         box.MapGet("/members", async (Guid boxId, HttpContext context, ManageBox manage, CancellationToken cancellationToken) =>
         {

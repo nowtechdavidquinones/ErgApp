@@ -3,6 +3,7 @@ using ErgApp.Server.Application.Accounts;
 using ErgApp.Server.Application.Boxes;
 using ErgApp.Server.Application.Rankings;
 using ErgApp.Server.Domain.Accounts;
+using ErgApp.Server.Domain.Athletes;
 using ErgApp.Server.Domain.Challenges;
 using ErgApp.Server.Domain.Results;
 
@@ -38,7 +39,7 @@ public sealed class ChallengeRanking(IChallengeStore challenges, IResultStore re
         }
 
         Box box = member.Value!.Box;
-        IReadOnlyDictionary<Guid, Athlete> people = await athletes.OfBoxAsync(boxId, challenge.FirstDay.Year, cancellationToken);
+        IReadOnlyDictionary<Guid, Athlete> people = await athletes.OfBoxAsync(box, challenge.FirstDay.Year, cancellationToken);
         IReadOnlyList<WorkoutResult> counted = [.. (await results.OfBoxBetweenAsync(boxId, box.StartOf(challenge.FirstDay), box.StartOf(challenge.LastDay.AddDays(1)), cancellationToken))
             .Where(result => result.CountsInBox && !result.IsHidden && people.ContainsKey(result.UserId))];
 
@@ -64,7 +65,7 @@ public sealed class ChallengeRanking(IChallengeStore challenges, IResultStore re
             mineInRanking = null;
         }
 
-        return Outcome.Success(new ChallengeStanding(challenge, rows, new ChallengeMine(mineInRanking?.Position, mine), daysLeft, hidden));
+        return Outcome.Success(new ChallengeStanding(challenge, rows, new ChallengeMine(mineInRanking?.Position, mine), daysLeft, hidden, box.AgeBands));
     }
 
     private static Progress ProgressOf(Challenge challenge, IEnumerable<WorkoutResult> results)
@@ -89,4 +90,5 @@ public sealed record ChallengeRankingRow(int Position, Athlete Athlete, Progress
 public sealed record ChallengeMine(int? Position, Progress Progress);
 
 /// <summary>The standings; while <see cref="Hidden"/> the rows are only the caller's own, without a position.</summary>
-public sealed record ChallengeStanding(Challenge Challenge, IReadOnlyList<ChallengeRankingRow> Rows, ChallengeMine Mine, int DaysLeft, bool Hidden = false);
+/// <param name="AgeBands">The box's age groups, for the ranking's filter.</param>
+public sealed record ChallengeStanding(Challenge Challenge, IReadOnlyList<ChallengeRankingRow> Rows, ChallengeMine Mine, int DaysLeft, bool Hidden, AgeBands AgeBands);

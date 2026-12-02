@@ -56,6 +56,9 @@ public enum AccountError
     /// <summary>Not a time zone the server knows (an IANA name such as Europe/Madrid).</summary>
     InvalidTimeZone,
 
+    /// <summary>A box's age groups that cannot be: from 1 to 10 ages, each from 10 to 99, every one older than the one before.</summary>
+    InvalidAgeGroups,
+
     /// <summary>The WOD cannot be planned like that; the details say why.</summary>
     InvalidWod,
 
