@@ -86,10 +86,24 @@ public sealed partial class ContestEditViewModel : ObservableObject
     public partial TimeSpan? ClosesTime { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsEditing))]
+    [NotifyPropertyChangedFor(nameof(IsEditing), nameof(SavesWithCode), nameof(SavesPlain))]
     public partial bool IsNew { get; private set; }
 
     public bool IsEditing => !IsNew;
+
+    /// <summary>A global WOD of the platform, not a contest between friends: no code to share.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SavesWithCode), nameof(SavesPlain), nameof(Kicker), nameof(Hint))]
+    public partial bool IsGlobal { get; private set; }
+
+    /// <summary>A new contest between friends is saved and its code shown; anything else is just saved.</summary>
+    public bool SavesWithCode => IsNew && !IsGlobal;
+
+    public bool SavesPlain => !SavesWithCode;
+
+    public string Kicker => IsGlobal ? AppResources.GlobalEventsKicker : AppResources.ContestsTitle;
+
+    public string Hint => IsGlobal ? AppResources.GlobalWodEditHint : AppResources.ContestEditHint;
 
     [ObservableProperty]
     public partial string Status { get; private set; }
@@ -99,6 +113,7 @@ public sealed partial class ContestEditViewModel : ObservableObject
     {
         _contest = _selection.Editing;
         IsNew = _contest is null;
+        IsGlobal = _selection.EditsGlobal;
         IReadOnlyList<SavedWorkoutEntry> saved = await _library.ListAsync(cancellationToken);
         _plans = [.. saved.Select(entry => entry.Workout.Plan)];
         PlanNames.Clear();

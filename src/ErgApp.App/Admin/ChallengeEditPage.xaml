@@ -10,7 +10,7 @@
 
     <ScrollView>
         <VerticalStackLayout Padding="20,16,20,28" Spacing="10">
-            <Label Text="{x:Static strings:AppResources.AdminCoachKicker}" Style="{StaticResource Kicker}" />
+            <Label Text="{Binding Kicker}" Style="{StaticResource Kicker}" />
             <Label Text="{x:Static strings:AppResources.AdminChallengeName}" Style="{StaticResource Hint}" />
             <Entry Text="{Binding NameText}" />
             <Label Text="{x:Static strings:AppResources.AdminWodNotes}" Style="{StaticResource Hint}" />

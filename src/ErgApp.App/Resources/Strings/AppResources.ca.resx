@@ -900,4 +900,5 @@
   <data name="BackupInvalid" xml:space="preserve"><value>Revisa: {0}.</value></data>
   <data name="BackupNeverReported" xml:space="preserve"><value>Encara no ha arribat cap còpia.</value></data>
   <data name="BackupLastCopy" xml:space="preserve"><value>Última còpia bona: {0}. {1}</value></data>
+  <data name="GlobalWodEditHint" xml:space="preserve"><value>Només el canvien els admins de plataforma. El fan atletes de tots els boxes que s'hi apunten, amb aquest mateix entrenament; només compten els resultats llegits del monitor.</value></data>
 </root>

@@ -166,6 +166,7 @@ public sealed partial class ContestViewModel : ObservableObject
     private Task EditAsync()
     {
         _selection.Editing = _contest;
+        _selection.EditsGlobal = false;
         return _navigator.GoToAsync(Routes.ContestEdit);
     }
 

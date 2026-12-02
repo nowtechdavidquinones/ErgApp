@@ -900,4 +900,5 @@
   <data name="BackupInvalid" xml:space="preserve"><value>Vérifie : {0}.</value></data>
   <data name="BackupNeverReported" xml:space="preserve"><value>Aucune copie signalée pour l'instant.</value></data>
   <data name="BackupLastCopy" xml:space="preserve"><value>Dernière bonne copie : {0}. {1}</value></data>
+  <data name="GlobalWodEditHint" xml:space="preserve"><value>Seuls les admins de la plateforme le modifient. Les athlètes de tous les box qui s'inscrivent font exactement cet entraînement ; seuls les résultats lus sur le moniteur comptent.</value></data>
 </root>
