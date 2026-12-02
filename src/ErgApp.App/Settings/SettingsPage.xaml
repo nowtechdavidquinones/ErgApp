@@ -28,7 +28,6 @@
                     <RadioButton GroupName="theme" Content="{x:Static strings:AppResources.ThemeSystem}" IsChecked="{Binding IsSystemTheme}" />
                     <RadioButton GroupName="theme" Content="{x:Static strings:AppResources.ThemeDark}" IsChecked="{Binding IsDarkTheme}" />
                     <RadioButton GroupName="theme" Content="{x:Static strings:AppResources.ThemeLight}" IsChecked="{Binding IsLightTheme}" />
-                    <Label Text="{x:Static strings:AppResources.ThemeHint}" Style="{StaticResource Hint}" Margin="0,8,0,0" />
                 </VerticalStackLayout>
             </Border>
 
@@ -42,7 +41,6 @@
                             </DataTemplate>
                         </BindableLayout.ItemTemplate>
                     </VerticalStackLayout>
-                    <Label Text="{x:Static strings:AppResources.LanguageHint}" Style="{StaticResource Hint}" Margin="0,8,0,0" />
                 </VerticalStackLayout>
             </Border>
 
@@ -56,7 +54,6 @@
                             </DataTemplate>
                         </BindableLayout.ItemTemplate>
                     </VerticalStackLayout>
-                    <Label Text="{x:Static strings:AppResources.CountdownHint}" Style="{StaticResource Hint}" Margin="0,8,0,0" />
                 </VerticalStackLayout>
             </Border>
 
@@ -67,7 +64,6 @@
                         <Label Grid.Column="0" Text="{x:Static strings:AppResources.NoticesOnPhone}" FontFamily="BarlowSemiBold" FontSize="17" VerticalOptions="Center" />
                         <Switch Grid.Column="1" IsToggled="{Binding ShowNoticesOnPhone}" />
                     </Grid>
-                    <Label Text="{x:Static strings:AppResources.NoticesOnPhoneHint}" Style="{StaticResource Hint}" />
                 </VerticalStackLayout>
             </Border>
 

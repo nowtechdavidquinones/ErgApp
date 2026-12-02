@@ -154,7 +154,6 @@
             <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding CanStart}">
                 <VerticalStackLayout Grid.Column="0" VerticalOptions="Center">
                     <Label Text="{x:Static strings:AppResources.WodDoScaled}" FontFamily="BarlowSemiBold" />
-                    <Label Text="{x:Static strings:AppResources.WodDoScaledHint}" Style="{StaticResource Hint}" FontSize="13" />
                 </VerticalStackLayout>
                 <Switch Grid.Column="1" IsToggled="{Binding DoScaled}" VerticalOptions="Center" />
             </Grid>

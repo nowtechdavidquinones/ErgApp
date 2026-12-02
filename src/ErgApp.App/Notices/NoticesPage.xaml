@@ -10,7 +10,6 @@
     <CollectionView ItemsSource="{Binding Items}" Margin="20,0">
         <CollectionView.Header>
             <VerticalStackLayout Spacing="8" Padding="0,16,0,8">
-                <Label Text="{x:Static strings:AppResources.NoticesKicker}" Style="{StaticResource Kicker}" />
                 <Label Text="{Binding Status}" Style="{StaticResource Hint}" IsVisible="{Binding HasStatus}" />
             </VerticalStackLayout>
         </CollectionView.Header>

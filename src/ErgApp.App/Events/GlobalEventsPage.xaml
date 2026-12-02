@@ -9,9 +9,7 @@
 
     <ScrollView>
         <VerticalStackLayout Padding="20,16,20,28" Spacing="12">
-            <Label Text="{x:Static strings:AppResources.GlobalEventsKicker}" Style="{StaticResource Kicker}" />
             <Label Text="{x:Static strings:AppResources.GlobalEventsTitle}" Style="{StaticResource ScreenTitle}" />
-            <Label Text="{x:Static strings:AppResources.GlobalEventsHint}" Style="{StaticResource Hint}" FontSize="13" />
             <Grid ColumnDefinitions="*,*" ColumnSpacing="10" IsVisible="{Binding IsAdmin}">
                 <Button Grid.Column="0" Text="{x:Static strings:AppResources.GlobalNewWod}" Style="{StaticResource ActionButton}" Command="{Binding NewWodCommand}" />
                 <Button Grid.Column="1" Text="{x:Static strings:AppResources.GlobalNewChallenge}" Style="{StaticResource SecondaryButton}" Command="{Binding NewChallengeCommand}" />

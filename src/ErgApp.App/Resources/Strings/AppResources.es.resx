@@ -5,14 +5,12 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="TabHome" xml:space="preserve"><value>Inicio</value></data>
-  <data name="TabTrain" xml:space="preserve"><value>Entrenar</value></data>
   <data name="TabHistory" xml:space="preserve"><value>Historial</value></data>
   <data name="TabSettings" xml:space="preserve"><value>Ajustes</value></data>
   <data name="GreetingMorning" xml:space="preserve"><value>Buenos días</value></data>
   <data name="GreetingAfternoon" xml:space="preserve"><value>Buenas tardes</value></data>
   <data name="GreetingEvening" xml:space="preserve"><value>Buenas noches</value></data>
   <data name="HomeWodTitle" xml:space="preserve"><value>WOD de hoy</value></data>
-  <data name="HomeWodPending" xml:space="preserve"><value>Aquí aparecerá el entreno del día del box cuando lleguen los retos.</value></data>
   <data name="HomeCreateWorkout" xml:space="preserve"><value>Crear entreno</value></data>
   <data name="HomeTemplates" xml:space="preserve"><value>Plantillas</value></data>
   <data name="HomeThisWeek" xml:space="preserve"><value>Esta semana</value></data>
@@ -41,8 +39,6 @@
   <data name="ProblemTime" xml:space="preserve"><value>Escribe el tiempo en minutos (2) o en m:ss (1:30).</value></data>
   <data name="ProblemCalories" xml:space="preserve"><value>Escribe unas calorías mayores que cero.</value></data>
   <data name="ProblemMeters" xml:space="preserve"><value>Escribe unos metros mayores que cero.</value></data>
-  <data name="TrainTitle" xml:space="preserve"><value>Entrenar</value></data>
-  <data name="TrainStepOne" xml:space="preserve"><value>Paso 1 de 2 · El entreno</value></data>
   <data name="ScoringForTime" xml:space="preserve"><value>Por tiempo</value></data>
   <data name="ScoringAmrap" xml:space="preserve"><value>AMRAP</value></data>
   <data name="MinutesShort" xml:space="preserve"><value>min</value></data>
@@ -55,14 +51,12 @@
   <data name="NoSegmentsYet" xml:space="preserve"><value>Sin tramos todavía.</value></data>
   <data name="AddSegment" xml:space="preserve"><value>+ Tramo</value></data>
   <data name="Activity" xml:space="preserve"><value>Actividad</value></data>
-  <data name="OtherActivityPlaceholder" xml:space="preserve"><value>Ponle nombre (o elígelo de la lista)</value></data>
+  <data name="OtherActivityPlaceholder" xml:space="preserve"><value>Nombre del movimiento</value></data>
   <data name="Target" xml:space="preserve"><value>Objetivo</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
   <data name="Add" xml:space="preserve"><value>Añadir</value></data>
   <data name="AddBlock" xml:space="preserve"><value>+ Añadir bloque</value></data>
-  <data name="StartOver" xml:space="preserve"><value>Empezar de cero</value></data>
-  <data name="NextMachines" xml:space="preserve"><value>Siguiente: máquinas</value></data>
-  <data name="EmptyPlanHint" xml:space="preserve"><value>Añade el primer tramo con «+ Tramo».</value></data>
+  <data name="EmptyPlanHint" xml:space="preserve"><value>Añade un tramo para empezar.</value></data>
   <data name="PlanInvalid" xml:space="preserve"><value>El entreno aún no es válido: {0}</value></data>
   <data name="PlanDefaultName" xml:space="preserve"><value>Entreno</value></data>
   <data name="TimeCapNotNumber" xml:space="preserve"><value>El tiempo tiene que ser un número de minutos mayor que cero.</value></data>
@@ -81,19 +75,19 @@
   <data name="MachinesInitialStatus" xml:space="preserve"><value>Busca los PM5 y elige uno para cada máquina.</value></data>
   <data name="Searching" xml:space="preserve"><value>Buscando PM5…</value></data>
   <data name="SearchFailed" xml:space="preserve"><value>La búsqueda ha fallado: {0}</value></data>
-  <data name="NoPm5Found" xml:space="preserve"><value>No se ha encontrado ningún PM5. Comprueba que están despiertos, que no están conectados a otro móvil y que el Bluetooth (y en Android antiguos, la ubicación) está activado.</value></data>
+  <data name="NoPm5Found" xml:space="preserve"><value>No se ha encontrado ningún PM5. Comprueba que estén encendidos y sin conectar a otro móvil, y que el Bluetooth esté activado.</value></data>
   <data name="ChoosePm5PerMachine" xml:space="preserve"><value>Elige qué PM5 usar para cada máquina.</value></data>
   <data name="ConnectingMachines" xml:space="preserve"><value>Conectando con las máquinas…</value></data>
-  <data name="WakeMonitorHint" xml:space="preserve"><value>Si algún monitor tiene la pantalla apagada, pulsa cualquier botón para despertarlo.</value></data>
-  <data name="WorkoutSaved" xml:space="preserve"><value>¡Entreno terminado y guardado!</value></data>
+  <data name="WakeMonitorHint" xml:space="preserve"><value>Si un monitor tiene la pantalla apagada, pulsa cualquier botón.</value></data>
+  <data name="WorkoutSaved" xml:space="preserve"><value>Entreno guardado</value></data>
   <data name="CouldNotConnect" xml:space="preserve"><value>No se han podido conectar: {0}. Revisa esas máquinas o elige otras.</value></data>
   <data name="MachineLost" xml:space="preserve"><value>Se ha perdido {0} {1}.</value></data>
-  <data name="SavedIncomplete" xml:space="preserve"><value>{0} Guardado como incompleto: hiciste {1} de {2} tramos.</value></data>
-  <data name="NothingSaved" xml:space="preserve"><value>{0} No llegaste a terminar ningún tramo, así que no se ha guardado nada.</value></data>
+  <data name="SavedIncomplete" xml:space="preserve"><value>{0} Guardado como incompleto ({1} de {2} tramos).</value></data>
+  <data name="NothingSaved" xml:space="preserve"><value>{0} No se ha completado ningún tramo; no se ha guardado nada.</value></data>
   <data name="WorkoutCancelled" xml:space="preserve"><value>Entreno cancelado.</value></data>
   <data name="WorkoutFailed" xml:space="preserve"><value>El entreno ha fallado: {0}</value></data>
   <data name="Saving" xml:space="preserve"><value>Guardando…</value></data>
-  <data name="Training" xml:space="preserve"><value>¡Entrenando!</value></data>
+  <data name="Training" xml:space="preserve"><value>En curso</value></data>
   <data name="LastResult" xml:space="preserve"><value>Último: {0}</value></data>
   <data name="Reconnecting" xml:space="preserve"><value>Reconectando con {0}… Sigue: el monitor guarda el tramo.</value></data>
   <data name="Reconnected" xml:space="preserve"><value>{0} reconectada.</value></data>
@@ -106,7 +100,7 @@
   <data name="CounterAmrap" xml:space="preserve"><value>Vuelta {0} · tramo {1} de {2}</value></data>
   <data name="CounterForTime" xml:space="preserve"><value>Tramo {0} de {1}</value></data>
   <data name="AveragePace" xml:space="preserve"><value>Ritmo medio /{0} m</value></data>
-  <data name="ManualSegmentHint" xml:space="preserve"><value>Sin máquina: el tramo acaba al empezar la siguiente</value></data>
+  <data name="ManualSegmentHint" xml:space="preserve"><value>Sin máquina: termina al empezar el siguiente tramo</value></data>
   <data name="NextSegment" xml:space="preserve"><value>Después: {0}</value></data>
   <data name="LastSegment" xml:space="preserve"><value>Último tramo</value></data>
   <data name="SummaryTitle" xml:space="preserve"><value>Resumen</value></data>
@@ -131,7 +125,7 @@
   <data name="SplitRate" xml:space="preserve"><value>spm</value></data>
   <data name="SplitHeartRate" xml:space="preserve"><value>FC</value></data>
   <data name="HistoryTitle" xml:space="preserve"><value>Historial</value></data>
-  <data name="HistoryEmpty" xml:space="preserve"><value>Aún no hay entrenos guardados. Cuando acabes uno, aparecerá aquí.</value></data>
+  <data name="HistoryEmpty" xml:space="preserve"><value>Aún no hay entrenos.</value></data>
   <data name="HistoryCountOne" xml:space="preserve"><value>1 entreno guardado.</value></data>
   <data name="HistoryCount" xml:space="preserve"><value>{0} entrenos guardados.</value></data>
   <data name="HistoryLoadFailed" xml:space="preserve"><value>No se han podido leer los entrenos: {0}</value></data>
@@ -140,22 +134,20 @@
   <data name="ThemeSystem" xml:space="preserve"><value>Según el sistema</value></data>
   <data name="ThemeDark" xml:space="preserve"><value>Oscuro</value></data>
   <data name="ThemeLight" xml:space="preserve"><value>Claro</value></data>
-  <data name="ThemeHint" xml:space="preserve"><value>«Según el sistema» sigue el modo claro u oscuro del móvil.</value></data>
   <data name="Language" xml:space="preserve"><value>Idioma</value></data>
   <data name="LanguageSystem" xml:space="preserve"><value>Según el móvil</value></data>
-  <data name="LanguageHint" xml:space="preserve"><value>Con «Según el móvil», la app usa el idioma del móvil, o inglés si no es uno de estos.</value></data>
   <data name="Testing" xml:space="preserve"><value>Pruebas</value></data>
   <data name="SimulatedMachines" xml:space="preserve"><value>Máquinas simuladas</value></data>
-  <data name="SimulatedMachinesHint" xml:space="preserve"><value>Al buscar PM5 aparecen un remo, un ski y una bici de mentira que hacen los tramos solos. Sirve para probar la app sin máquinas.</value></data>
+  <data name="SimulatedMachinesHint" xml:space="preserve"><value>Remo, ski y bici simulados para probar la app sin máquinas.</value></data>
   <data name="TestPm5" xml:space="preserve"><value>Probar un PM5</value></data>
-  <data name="TestPm5Hint" xml:space="preserve"><value>Conecta un monitor y mira sus datos en directo, sin crear un entreno.</value></data>
+  <data name="TestPm5Hint" xml:space="preserve"><value>Datos en directo de un monitor, sin entreno.</value></data>
   <data name="ErgTestTitle" xml:space="preserve"><value>Prueba PM5</value></data>
   <data name="Segment500" xml:space="preserve"><value>Tramo 500 m</value></data>
   <data name="Segment1Min" xml:space="preserve"><value>Tramo 1 min</value></data>
   <data name="Disconnect" xml:space="preserve"><value>Desconectar</value></data>
-  <data name="ErgTestInitialStatus" xml:space="preserve"><value>Pulsa «Buscar» para encontrar los PM5 cercanos.</value></data>
-  <data name="NoPm5FoundSingle" xml:space="preserve"><value>No se ha encontrado ningún PM5. Comprueba que está despierto, que no está conectado a otro móvil y que el Bluetooth (y en Android antiguos, la ubicación) está activado.</value></data>
-  <data name="TapPm5ToConnect" xml:space="preserve"><value>Toca los PM5 a los que te quieras conectar.</value></data>
+  <data name="ErgTestInitialStatus" xml:space="preserve"><value>Busca los PM5 cercanos.</value></data>
+  <data name="NoPm5FoundSingle" xml:space="preserve"><value>No se ha encontrado ningún PM5. Comprueba que esté encendido y sin conectar a otro móvil, y que el Bluetooth esté activado.</value></data>
+  <data name="TapPm5ToConnect" xml:space="preserve"><value>Toca un PM5 para conectarte.</value></data>
   <data name="AlreadyConnected" xml:space="preserve"><value>Ya estás conectado a {0}.</value></data>
   <data name="ConnectingTo" xml:space="preserve"><value>Conectando con {0}…</value></data>
   <data name="CouldNotConnectTo" xml:space="preserve"><value>No se ha podido conectar con {0}: {1}</value></data>
@@ -163,26 +155,23 @@
   <data name="MachinesConnected" xml:space="preserve"><value>{0} máquinas conectadas.</value></data>
   <data name="NoSegmentProgrammed" xml:space="preserve"><value>Sin tramo programado.</value></data>
   <data name="Disconnected" xml:space="preserve"><value>{0} desconectado.</value></data>
-  <data name="SegmentReady" xml:space="preserve"><value>Tramo de {0} listo: ¡empieza cuando quieras!</value></data>
+  <data name="SegmentReady" xml:space="preserve"><value>Tramo de {0} listo. Empieza cuando quieras.</value></data>
   <data name="SegmentFailed" xml:space="preserve"><value>El tramo ha fallado: {0}</value></data>
   <data name="OneMinute" xml:space="preserve"><value>1 minuto</value></data>
   <data name="ErgTestResult" xml:space="preserve"><value>Resultado: {0} m en {1} · {2} spm · {3} W · {4} cal</value></data>
   <data name="ConnectionLostWith" xml:space="preserve"><value>Se ha perdido la conexión con {0}.</value></data>
   <data name="ErrorReading" xml:space="preserve"><value>Error leyendo {0}: {1}</value></data>
-  <data name="BluetoothNoPermission" xml:space="preserve"><value>Sin permiso de Bluetooth no se pueden buscar PM5. Actívalo en los ajustes de la app (Dispositivos cercanos, o Ubicación en Android antiguos).</value></data>
+  <data name="BluetoothNoPermission" xml:space="preserve"><value>Falta el permiso de Bluetooth. Actívalo en los ajustes de la app (Dispositivos cercanos, o Ubicación en Android antiguos).</value></data>
   <data name="BluetoothOff" xml:space="preserve"><value>Activa el Bluetooth del móvil para buscar los PM5.</value></data>
-  <data name="BluetoothUnavailable" xml:space="preserve"><value>Este móvil no tiene Bluetooth de bajo consumo.</value></data>
-  <data name="LocationOff" xml:space="preserve"><value>En esta versión de Android hay que activar la ubicación del móvil para que la búsqueda Bluetooth encuentre algo.</value></data>
+  <data name="BluetoothUnavailable" xml:space="preserve"><value>Este móvil no es compatible con Bluetooth de bajo consumo.</value></data>
+  <data name="LocationOff" xml:space="preserve"><value>Activa la ubicación: esta versión de Android la necesita para buscar por Bluetooth.</value></data>
   <data name="DateFormat" xml:space="preserve"><value>dddd d MMM · HH:mm</value></data>
   <data name="About" xml:space="preserve"><value>Acerca de</value></data>
   <data name="AppVersion" xml:space="preserve"><value>Versión {0} (compilación {1})</value></data>
-  <data name="StepsTitle" xml:space="preserve"><value>Orden</value></data>
-  <data name="StepLine" xml:space="preserve"><value>{0}. {1}</value></data>
-  <data name="AmrapRepeat" xml:space="preserve"><value>Y vuelta al 1, una y otra vez hasta que se acabe el tiempo.</value></data>
-  <data name="StepRound" xml:space="preserve"><value>{0} · vuelta {1} de {2}</value></data>
+  <data name="AmrapRepeat" xml:space="preserve"><value>Repetir hasta que acabe el tiempo.</value></data>
   <data name="RoundTitle" xml:space="preserve"><value>Ronda</value></data>
   <data name="DiagnosticsTitle" xml:space="preserve"><value>Registro de diagnóstico</value></data>
-  <data name="DiagnosticsHint" xml:space="preserve"><value>Todo lo que pasa entre la app y los PM5. Si algo falla, compártelo para poder revisarlo.</value></data>
+  <data name="DiagnosticsHint" xml:space="preserve"><value>Comunicación con los PM5. Compártelo si algo falla.</value></data>
   <data name="DiagnosticsShare" xml:space="preserve"><value>Compartir</value></data>
   <data name="DiagnosticsRefresh" xml:space="preserve"><value>Actualizar</value></data>
   <data name="DiagnosticsClear" xml:space="preserve"><value>Borrar</value></data>
@@ -203,8 +192,8 @@
   <data name="ReadyWait" xml:space="preserve"><value>Espera… preparando la {0}</value></data>
   <data name="ReadyGo" xml:space="preserve"><value>¡Ya! Empieza en la {0}</value></data>
   <data name="ReadyStop" xml:space="preserve"><value>Para la {0}: ha perdido el entreno y se vuelve a programar</value></data>
-  <data name="ReadyFinishOnMonitor" xml:space="preserve"><value>El monitor de la {0} está en una pantalla suya. Acaba lo que pide (calibrar, por ejemplo), muévela y para: se vuelve a programar</value></data>
-  <data name="WorkoutOver" xml:space="preserve"><value>¡Entreno terminado!</value></data>
+  <data name="ReadyFinishOnMonitor" xml:space="preserve"><value>El monitor de la {0} está ocupado. Termina lo que pide la pantalla y para: se vuelve a programar</value></data>
+  <data name="WorkoutOver" xml:space="preserve"><value>Entreno terminado</value></data>
   <data name="ScoringIntervals" xml:space="preserve"><value>Intervalos</value></data>
   <data name="RestPlaceholder" xml:space="preserve"><value>Descanso después, m:ss (opcional)</value></data>
   <data name="ProblemRest" xml:space="preserve"><value>Descanso: de 0:00 a 10:00, en m:ss o en segundos.</value></data>
@@ -216,12 +205,11 @@
   <data name="TemplateThirtyThirtyName" xml:space="preserve"><value>Intervalos 30/30</value></data>
   <data name="TemplateThirtyThirtyDescription" xml:space="preserve"><value>8 vueltas: 30 s de remo a tope y 30 s de descanso.</value></data>
   <data name="StartButton" xml:space="preserve"><value>Empezar</value></data>
-  <data name="StartPressHint" xml:space="preserve"><value>Pulsa Empezar cuando estés en la máquina; luego viene la cuenta atrás.</value></data>
+  <data name="StartPressHint" xml:space="preserve"><value>Pulsa Empezar cuando estés en la máquina.</value></data>
   <data name="StartOnFirstStroke" xml:space="preserve"><value>Listo: el reloj arranca con tu primera palada.</value></data>
   <data name="CountdownSetting" xml:space="preserve"><value>Cuenta atrás al empezar</value></data>
-  <data name="CountdownOff" xml:space="preserve"><value>Sin cuenta atrás: el reloj arranca con la primera palada</value></data>
+  <data name="CountdownOff" xml:space="preserve"><value>Sin cuenta atrás</value></data>
   <data name="CountdownSeconds" xml:space="preserve"><value>{0} segundos</value></data>
-  <data name="CountdownHint" xml:space="preserve"><value>Si arrancas antes de que acabe la cuenta atrás, el reloj empieza con tu primera palada. Un entreno que empieza fuera de las máquinas siempre tiene al menos 3 segundos.</value></data>
   <data name="RateWithTarget" xml:space="preserve"><value>{0} · objetivo {1}</value></data>
   <data name="ProjectedTime" xml:space="preserve"><value>Tiempo previsto</value></data>
   <data name="ProjectedMeters" xml:space="preserve"><value>Metros previstos</value></data>
@@ -243,18 +231,18 @@
   <data name="SplitPlaceholderMeters" xml:space="preserve"><value>Split en metros (opcional)</value></data>
   <data name="SplitPlaceholderTime" xml:space="preserve"><value>Split en m:ss (opcional)</value></data>
   <data name="SplitPlaceholderCalories" xml:space="preserve"><value>Split en calorías (opcional)</value></data>
-  <data name="NotesPlaceholder" xml:space="preserve"><value>Nota del coach (opcional, sale al empezar)</value></data>
+  <data name="NotesPlaceholder" xml:space="preserve"><value>Nota (opcional)</value></data>
   <data name="ProblemNotes" xml:space="preserve"><value>Una nota tiene como mucho {0} caracteres.</value></data>
   <data name="BatteryTitle" xml:space="preserve"><value>Batería</value></data>
   <data name="BatteryRestricted" xml:space="preserve"><value>Android puede pausar la app para ahorrar batería.</value></data>
   <data name="BatteryFree" xml:space="preserve"><value>La app puede funcionar sin cortes durante los entrenos.</value></data>
   <data name="BatteryOpen" xml:space="preserve"><value>Abrir ajustes de batería</value></data>
-  <data name="BatteryHint" xml:space="preserve"><value>En la lista, elige Thre3ways y «No optimizar», para que el Bluetooth con los monitores no se corte en un entreno largo.</value></data>
+  <data name="BatteryHint" xml:space="preserve"><value>Elige la app y «No optimizar» para que no se corte en entrenos largos.</value></data>
   <data name="ManualResultTitle" xml:space="preserve"><value>Resultado a mano</value></data>
   <data name="ManualResultName" xml:space="preserve"><value>Resultado a mano</value></data>
   <data name="ManualResultAdd" xml:space="preserve"><value>Añadir un resultado a mano</value></data>
   <data name="ManualResultBadge" xml:space="preserve"><value>A mano</value></data>
-  <data name="ManualResultHint" xml:space="preserve"><value>Si el Bluetooth ha fallado, copia lo que marca la pantalla del PM5 y añade una foto.</value></data>
+  <data name="ManualResultHint" xml:space="preserve"><value>Copia los datos de la pantalla del PM5 y añade una foto.</value></data>
   <data name="ManualTimePlaceholder" xml:space="preserve"><value>Tiempo, m:ss.f</value></data>
   <data name="ManualCaloriesPlaceholder" xml:space="preserve"><value>Calorías (opcional)</value></data>
   <data name="ManualRatePlaceholder" xml:space="preserve"><value>Paladas/min (opcional)</value></data>
@@ -268,7 +256,7 @@
   <data name="ProblemNoCamera" xml:space="preserve"><value>Este teléfono no tiene cámara disponible. Elige la foto de la galería.</value></data>
   <data name="ManualPhotoBusy" xml:space="preserve"><value>Guardando la foto…</value></data>
   <data name="WorkoutRunningTitle" xml:space="preserve"><value>Entreno en marcha</value></data>
-  <data name="WorkoutRunningText" xml:space="preserve"><value>Thre3ways sigue conectado a los monitores con la pantalla bloqueada.</value></data>
+  <data name="WorkoutRunningText" xml:space="preserve"><value>Conectado a los monitores.</value></data>
   <data name="Save" xml:space="preserve"><value>Guardar</value></data>
   <data name="Delete" xml:space="preserve"><value>Eliminar</value></data>
   <data name="Back" xml:space="preserve"><value>Volver</value></data>
@@ -297,13 +285,13 @@
   <data name="MyWorkoutsSeveral" xml:space="preserve"><value>Varias</value></data>
   <data name="MyWorkoutsLastDone" xml:space="preserve"><value>Último: {0} · {1}</value></data>
   <data name="MyWorkoutsNeverDone" xml:space="preserve"><value>Sin hacer todavía</value></data>
-  <data name="MyWorkoutsEmpty" xml:space="preserve"><value>Aún no tienes nada guardado. Crea un entreno con + y guárdalo, o empieza desde una plantilla.</value></data>
+  <data name="MyWorkoutsEmpty" xml:space="preserve"><value>Aún no tienes entrenos guardados.</value></data>
   <data name="MyWorkoutsNoMatch" xml:space="preserve"><value>Ningún entreno coincide.</value></data>
   <data name="MyWorkoutsLoadFailed" xml:space="preserve"><value>No se han podido leer tus entrenos.</value></data>
   <data name="MyWorkoutsSwipeHint" xml:space="preserve"><value>Desliza un entreno a la izquierda para eliminarlo.</value></data>
   <data name="MyWorkoutsSortRecent" xml:space="preserve"><value>Recientes</value></data>
   <data name="MyWorkoutsSortName" xml:space="preserve"><value>A–Z</value></data>
-  <data name="MyWorkoutsCount" xml:space="preserve"><value>{0} de {1} · favoritos arriba</value></data>
+  <data name="MyWorkoutsCount" xml:space="preserve"><value>{0} de {1}</value></data>
   <data name="LiveCards" xml:space="preserve"><value>Tarjetas</value></data>
   <data name="LiveTable" xml:space="preserve"><value>Tabla</value></data>
   <data name="LivePaceColumn" xml:space="preserve"><value>Ritmo</value></data>
@@ -311,9 +299,9 @@
   <data name="FreeWorkoutName" xml:space="preserve"><value>Entreno libre</value></data>
   <data name="FreeKicker" xml:space="preserve"><value>ENTRENO LIBRE</value></data>
   <data name="FreeTitle" xml:space="preserve"><value>Elige un monitor</value></data>
-  <data name="FreeExplain" xml:space="preserve"><value>Conéctate a un PM5 y haz lo que quieras: sin programa, todo suma. Puedes cambiar de máquina por el camino.</value></data>
+  <data name="FreeExplain" xml:space="preserve"><value>Sin plan: todo suma. Puedes cambiar de máquina.</value></data>
   <data name="FreeNoneFound" xml:space="preserve"><value>No se ha encontrado ningún PM5. Despierta el monitor y vuelve a buscar.</value></data>
-  <data name="FreeChooseHint" xml:space="preserve"><value>Toca el PM5 que vas a usar; su número sale en la pantalla del monitor.</value></data>
+  <data name="FreeChooseHint" xml:space="preserve"><value>Toca tu PM5 (su número sale en la pantalla del monitor).</value></data>
   <data name="FreeConnecting" xml:space="preserve"><value>Conectando con el PM5 {0}…</value></data>
   <data name="FreeConnectFailed" xml:space="preserve"><value>No se ha podido conectar con el PM5 {0}. Vuelve a probar o elige otro.</value></data>
   <data name="FreeMachine" xml:space="preserve"><value>{0} · PM5 {1}</value></data>
@@ -324,16 +312,16 @@
   <data name="FreeFinish" xml:space="preserve"><value>Terminar</value></data>
   <data name="FreeFinishFirst" xml:space="preserve"><value>Toca Terminar primero para guardar lo que has hecho.</value></data>
   <data name="FreeDoneTitle" xml:space="preserve"><value>Guardado</value></data>
-  <data name="FreeSaved" xml:space="preserve"><value>{0} m en {1}. Ya está en tu historial.</value></data>
-  <data name="FreeNothingDone" xml:space="preserve"><value>No se ha hecho nada, así que no se ha guardado nada.</value></data>
+  <data name="FreeSaved" xml:space="preserve"><value>{0} m en {1}. Guardado en tu historial.</value></data>
+  <data name="FreeNothingDone" xml:space="preserve"><value>Sin datos; no se ha guardado nada.</value></data>
   <data name="FreeSaveFailed" xml:space="preserve"><value>No se ha podido guardar el entreno. Toca Terminar otra vez.</value></data>
   <data name="HomeFreeWorkoutHint" xml:space="preserve"><value>Conecta y acumula</value></data>
   <data name="HomeCreateWorkoutHint" xml:space="preserve"><value>Tramos y máquinas</value></data>
   <data name="HomeMyWorkoutsHint" xml:space="preserve"><value>Guardados y plantillas</value></data>
   <data name="HomeManualResultHint" xml:space="preserve"><value>Con foto del PM5</value></data>
   <data name="SavedCheck" xml:space="preserve"><value>Guardado ✓</value></data>
-  <data name="AccountTitle" xml:space="preserve"><value>Cuenta Thre3ways</value></data>
-  <data name="AccountIntro" xml:space="preserve"><value>Entra en el servidor de tu box para ver sus WOD y enviar tus resultados. Sin cuenta, o sin conexión, la app funciona igual.</value></data>
+  <data name="AccountTitle" xml:space="preserve"><value>Cuenta</value></data>
+  <data name="AccountIntro" xml:space="preserve"><value>Entra para ver los WOD de tu box y enviar tus resultados.</value></data>
   <data name="AccountSettingsHint" xml:space="preserve"><value>Los WOD, clasificaciones y resultados de tu box.</value></data>
   <data name="AccountOpen" xml:space="preserve"><value>Cuenta</value></data>
   <data name="AccountSignInTitle" xml:space="preserve"><value>ENTRAR</value></data>
@@ -342,7 +330,7 @@
   <data name="AccountPassword" xml:space="preserve"><value>Contraseña</value></data>
   <data name="AccountSignIn" xml:space="preserve"><value>Entrar</value></data>
   <data name="AccountNewPasswordTitle" xml:space="preserve"><value>ELIGE TU CONTRASEÑA</value></data>
-  <data name="AccountNewPasswordHint" xml:space="preserve"><value>La contraseña que te dieron es temporal. Elige la tuya para seguir: al menos 10 caracteres.</value></data>
+  <data name="AccountNewPasswordHint" xml:space="preserve"><value>Tu contraseña es temporal. Elige una nueva (mínimo 10 caracteres).</value></data>
   <data name="AccountCurrentPassword" xml:space="preserve"><value>Contraseña temporal</value></data>
   <data name="AccountNewPassword" xml:space="preserve"><value>Contraseña nueva</value></data>
   <data name="AccountRepeatPassword" xml:space="preserve"><value>Repítela</value></data>
@@ -353,47 +341,47 @@
   <data name="AccountNoBoxes" xml:space="preserve"><value>Aún no estás en ningún box.</value></data>
   <data name="AccountRoleAthlete" xml:space="preserve"><value>atleta</value></data>
   <data name="AccountRoleCoach" xml:space="preserve"><value>coach</value></data>
-  <data name="AccountRoleManager" xml:space="preserve"><value>lo gestionas</value></data>
+  <data name="AccountRoleManager" xml:space="preserve"><value>gestor</value></data>
   <data name="AccountBoxSuspended" xml:space="preserve"><value>{0} · {1} · suspendido</value></data>
-  <data name="AccountOfflineHint" xml:space="preserve"><value>Al salir, todos tus entrenos se quedan en el teléfono.</value></data>
-  <data name="AccountBusy" xml:space="preserve"><value>Hablando con el servidor…</value></data>
+  <data name="AccountOfflineHint" xml:space="preserve"><value>Tus entrenos se quedan en el móvil.</value></data>
+  <data name="AccountBusy" xml:space="preserve"><value>Conectando…</value></data>
   <data name="AccountProblemMissing" xml:space="preserve"><value>Rellena todos los campos.</value></data>
   <data name="AccountProblemRepeat" xml:space="preserve"><value>Las dos contraseñas no coinciden.</value></data>
-  <data name="AccountProblemUnreachable" xml:space="preserve"><value>El servidor no responde. Revisa la conexión y vuelve a probar; no se pierde nada.</value></data>
-  <data name="AccountProblemServer" xml:space="preserve"><value>Esa no es una dirección de servidor válida. Tiene que ser segura (https).</value></data>
+  <data name="AccountProblemUnreachable" xml:space="preserve"><value>No se puede conectar con el servidor. Revisa la conexión.</value></data>
+  <data name="AccountProblemServer" xml:space="preserve"><value>Dirección no válida: tiene que empezar por https://</value></data>
   <data name="AccountProblemCredentials" xml:space="preserve"><value>Email o contraseña incorrectos.</value></data>
   <data name="AccountProblemLockedOut" xml:space="preserve"><value>Demasiados intentos. Espera unos minutos y vuelve a probar.</value></data>
-  <data name="AccountProblemWeak" xml:space="preserve"><value>Esa contraseña es demasiado débil: usa al menos 10 caracteres y que no sea común.</value></data>
-  <data name="AccountProblemOther" xml:space="preserve"><value>El servidor no lo ha aceptado. Vuelve a probar más tarde.</value></data>
-  <data name="AccountEndedByServer" xml:space="preserve"><value>Tu sesión se cerró en el servidor. Vuelve a entrar; tus entrenos siguen en el teléfono.</value></data>
-  <data name="AccountEndedBlocked" xml:space="preserve"><value>Tu cuenta está bloqueada. Habla con tu box. Tus entrenos siguen en el teléfono.</value></data>
-  <data name="UploadDone" xml:space="preserve"><value>☁ Subido a tu cuenta</value></data>
+  <data name="AccountProblemWeak" xml:space="preserve"><value>Contraseña demasiado débil: mínimo 10 caracteres y que no sea común.</value></data>
+  <data name="AccountProblemOther" xml:space="preserve"><value>No se ha podido completar. Inténtalo más tarde.</value></data>
+  <data name="AccountEndedByServer" xml:space="preserve"><value>Tu sesión ha caducado. Vuelve a entrar.</value></data>
+  <data name="AccountEndedBlocked" xml:space="preserve"><value>Tu cuenta está bloqueada. Contacta con tu box.</value></data>
+  <data name="UploadDone" xml:space="preserve"><value>Subido</value></data>
   <data name="UploadWaiting" xml:space="preserve"><value>Pendiente de subir</value></data>
   <data name="UploadRefused" xml:space="preserve"><value>No aceptado: {0}</value></data>
-  <data name="UploadReasonImpossible" xml:space="preserve"><value>valores imposibles para la máquina</value></data>
+  <data name="UploadReasonImpossible" xml:space="preserve"><value>valores fuera de rango</value></data>
   <data name="UploadReasonWodClosed" xml:space="preserve"><value>el WOD ya estaba cerrado</value></data>
   <data name="UploadReasonWodPlan" xml:space="preserve"><value>no sigue el plan del WOD</value></data>
   <data name="UploadReasonTooLong" xml:space="preserve"><value>demasiado largo</value></data>
-  <data name="UploadReasonInvalid" xml:space="preserve"><value>el servidor lo ve incoherente</value></data>
+  <data name="UploadReasonInvalid" xml:space="preserve"><value>datos incoherentes</value></data>
   <data name="AccountResults" xml:space="preserve"><value>RESULTADOS</value></data>
   <data name="AccountUploads" xml:space="preserve"><value>{0} subidos · {1} pendientes · {2} no aceptados</value></data>
   <data name="AccountSendNow" xml:space="preserve"><value>Subir ahora</value></data>
-  <data name="AccountResultsHint" xml:space="preserve"><value>Suben solos tras cada entreno y al volver la conexión. Los hechos desde que entraste se comparten con tu box.</value></data>
+  <data name="AccountResultsHint" xml:space="preserve"><value>Se suben automáticamente y se comparten con tu box.</value></data>
   <data name="WodDaily" xml:space="preserve"><value>WOD DEL DÍA</value></data>
   <data name="WodExtra" xml:space="preserve"><value>EXTRA</value></data>
   <data name="WodAttemptsBest" xml:space="preserve"><value>Cuenta el mejor intento</value></data>
   <data name="WodAttemptsFirst" xml:space="preserve"><value>Un solo intento</value></data>
-  <data name="WodAttemptsBestLong" xml:space="preserve"><value>Cuenta el mejor: repítelo mientras esté abierto</value></data>
-  <data name="WodAttemptsFirstLong" xml:space="preserve"><value>Cuenta el primero</value></data>
-  <data name="WodCannotRun" xml:space="preserve"><value>Esta versión de la app no puede hacer este WOD. Actualiza la app.</value></data>
+  <data name="WodAttemptsBestLong" xml:space="preserve"><value>Cuenta el mejor intento</value></data>
+  <data name="WodAttemptsFirstLong" xml:space="preserve"><value>Solo cuenta el primer intento</value></data>
+  <data name="WodCannotRun" xml:space="preserve"><value>Actualiza la app para hacer este WOD.</value></data>
   <data name="WodClosesIn" xml:space="preserve"><value>Cierra en {0}</value></data>
   <data name="WodClosesToday" xml:space="preserve"><value>Hasta hoy a las {0}</value></data>
   <data name="WodClosesOn" xml:space="preserve"><value>Hasta el {0} a las {1}</value></data>
-  <data name="WodClosed" xml:space="preserve"><value>Cerrado: hacerlo ya no cuenta</value></data>
-  <data name="WodSavedAsMine" xml:space="preserve"><value>Guardado en Mis entrenos. Esa copia es tuya para cambiarla, y no compite.</value></data>
+  <data name="WodClosed" xml:space="preserve"><value>Cerrado</value></data>
+  <data name="WodSavedAsMine" xml:space="preserve"><value>Guardado en Mis entrenos.</value></data>
   <data name="WodSaveAsMine" xml:space="preserve"><value>Guardar como entreno mío</value></data>
-  <data name="WodReadOnly" xml:space="preserve"><value>🔒 Solo lectura</value></data>
-  <data name="WodReadOnlyHint" xml:space="preserve"><value>Un WOD no se puede cambiar: todos lo hacen igual. Para hacerlo a tu manera, guárdalo como entreno tuyo (ya no compite).</value></data>
+  <data name="WodReadOnly" xml:space="preserve"><value>Solo lectura</value></data>
+  <data name="WodReadOnlyHint" xml:space="preserve"><value>Para modificarlo, guárdalo como entreno tuyo (no contará para el WOD).</value></data>
   <data name="WodOpenLabel" xml:space="preserve"><value>Abierto</value></data>
   <data name="WodAttemptsLabel" xml:space="preserve"><value>Intentos</value></data>
   <data name="WodCoachNotes" xml:space="preserve"><value>NOTAS DEL COACH</value></data>
@@ -402,7 +390,7 @@
   <data name="WodDoneTimes" xml:space="preserve"><value>Hecho {0} veces</value></data>
   <data name="WodYourPlace" xml:space="preserve"><value>tu resultado {0}, puesto {1}</value></data>
   <data name="WodAgainDoesNotCount" xml:space="preserve"><value>Si lo repites, no contará.</value></data>
-  <data name="WodAgainBestCounts" xml:space="preserve"><value>Repítelo si quieres: cuenta el mejor.</value></data>
+  <data name="WodAgainBestCounts" xml:space="preserve"><value>Puedes repetirlo: cuenta el mejor.</value></data>
   <data name="RankingTitle" xml:space="preserve"><value>CLASIFICACIÓN</value></data>
   <data name="RankingEverybody" xml:space="preserve"><value>Todos</value></data>
   <data name="RankingWomen" xml:space="preserve"><value>Mujeres</value></data>
@@ -411,17 +399,17 @@
   <data name="RankingMonitor" xml:space="preserve"><value>Monitor</value></data>
   <data name="RankingByHand" xml:space="preserve"><value>A mano</value></data>
   <data name="RankingLoading" xml:space="preserve"><value>Cargando la clasificación…</value></data>
-  <data name="RankingOffline" xml:space="preserve"><value>Sin conexión: la clasificación sale cuando vuelva.</value></data>
+  <data name="RankingOffline" xml:space="preserve"><value>Sin conexión.</value></data>
   <data name="RankingUnavailable" xml:space="preserve"><value>La clasificación no está disponible ahora.</value></data>
-  <data name="RankingEmpty" xml:space="preserve"><value>Aún no lo ha hecho nadie. ¡Sé el primero!</value></data>
+  <data name="RankingEmpty" xml:space="preserve"><value>Aún no hay resultados.</value></data>
   <data name="RankingSegments" xml:space="preserve"><value>{0} tramos</value></data>
   <data name="HomeWodsOfBox" xml:space="preserve"><value>HOY EN {0}</value></data>
-  <data name="HomeWodsSignIn" xml:space="preserve"><value>Entra en la cuenta de tu box para ver sus WOD.</value></data>
+  <data name="HomeWodsSignIn" xml:space="preserve"><value>Inicia sesión para ver los WOD de tu box.</value></data>
   <data name="HomeWodsNoBox" xml:space="preserve"><value>Tu cuenta aún no está en ningún box activo.</value></data>
-  <data name="HomeWodsNone" xml:space="preserve"><value>Ahora no hay nada abierto en tu box.</value></data>
-  <data name="HomeWodsOffline" xml:space="preserve"><value>Sin conexión: son los últimos que bajaste. Lo que hagas cuenta igual si está abierto.</value></data>
-  <data name="HomeWodsOfflineNone" xml:space="preserve"><value>Sin conexión, y nada abierto guardado en el teléfono.</value></data>
-  <data name="UploadNotForWod" xml:space="preserve"><value>☁ Subido · no contó para el WOD: {0}</value></data>
+  <data name="HomeWodsNone" xml:space="preserve"><value>No hay WOD abiertos.</value></data>
+  <data name="HomeWodsOffline" xml:space="preserve"><value>Sin conexión: datos guardados en el móvil.</value></data>
+  <data name="HomeWodsOfflineNone" xml:space="preserve"><value>Sin conexión.</value></data>
+  <data name="UploadNotForWod" xml:space="preserve"><value>Subido · no cuenta para el WOD: {0}</value></data>
   <data name="HistoryForWod" xml:space="preserve"><value>WOD · {0}</value></data>
   <data name="HistoryRepeat" xml:space="preserve"><value>Repetir</value></data>
   <data name="HistorySaveAsMine" xml:space="preserve"><value>Guardar como mío</value></data>
@@ -435,10 +423,10 @@
   <data name="ChallengeOfGoal" xml:space="preserve"><value>{0} de {1}</value></data>
   <data name="ChallengePlace" xml:space="preserve"><value>{0}.º</value></data>
   <data name="ChallengeYours" xml:space="preserve"><value>TU TOTAL</value></data>
-  <data name="ChallengeHowItCounts" xml:space="preserve"><value>Suma todo lo compartido con tu box en estas máquinas y días, WOD incluidos. Lo hecho sin conexión cuenta en cuanto se sube.</value></data>
+  <data name="ChallengeHowItCounts" xml:space="preserve"><value>Suma todo lo que hagas en estas máquinas durante el reto.</value></data>
   <data name="ChallengeNobodyYet" xml:space="preserve"><value>Aún no ha sumado nadie.</value></data>
-  <data name="ProfileTitle" xml:space="preserve"><value>PERFIL PARA CLASIFICACIONES</value></data>
-  <data name="ProfileHint" xml:space="preserve"><value>Solo sirve para filtrar las clasificaciones como las de Concept2 (sexo, edad, peso). Cada dato es opcional.</value></data>
+  <data name="ProfileTitle" xml:space="preserve"><value>PERFIL</value></data>
+  <data name="ProfileHint" xml:space="preserve"><value>Se usa para filtrar las clasificaciones. Todos los datos son opcionales.</value></data>
   <data name="ProfileSex" xml:space="preserve"><value>Sexo</value></data>
   <data name="ProfileBirthYear" xml:space="preserve"><value>Año de nacimiento</value></data>
   <data name="ProfileWeight" xml:space="preserve"><value>Categoría de peso</value></data>
@@ -451,10 +439,10 @@
   <data name="ProfileSave" xml:space="preserve"><value>Guardar perfil</value></data>
   <data name="ProfileSaved" xml:space="preserve"><value>Perfil guardado.</value></data>
   <data name="ProfileBadYear" xml:space="preserve"><value>Escribe el año con cuatro cifras, p. ej. 1990.</value></data>
-  <data name="ProfileRejected" xml:space="preserve"><value>El servidor no ha aceptado el perfil: revisa el año.</value></data>
+  <data name="ProfileRejected" xml:space="preserve"><value>Revisa el año de nacimiento.</value></data>
   <data name="AdminOpen" xml:space="preserve"><value>Gestionar el box</value></data>
   <data name="AdminTitle" xml:space="preserve"><value>Gestionar el box</value></data>
-  <data name="AdminNoRole" xml:space="preserve"><value>Esta cuenta no es coach ni gestiona ningún box.</value></data>
+  <data name="AdminNoRole" xml:space="preserve"><value>No eres coach ni gestor de ningún box.</value></data>
   <data name="AdminRoleAthlete" xml:space="preserve"><value>Atleta</value></data>
   <data name="AdminRoleCoach" xml:space="preserve"><value>Coach</value></data>
   <data name="AdminRoleManager" xml:space="preserve"><value>Gestor</value></data>
@@ -470,36 +458,33 @@
   <data name="AdminBoxName" xml:space="preserve"><value>Nombre del box</value></data>
   <data name="AdminTimeZone" xml:space="preserve"><value>Zona horaria (p. ej. Europe/Madrid)</value></data>
   <data name="AdminSaved" xml:space="preserve"><value>Guardado.</value></data>
-  <data name="AdminOnlineHint" xml:space="preserve"><value>Gestionar el box necesita conexión: cada cambio va directo al servidor, que comprueba quién puede hacerlo.</value></data>
   <data name="AdminOffline" xml:space="preserve"><value>Sin conexión: vuelve a probar cuando tengas red.</value></data>
-  <data name="AdminWodHasResults" xml:space="preserve"><value>Alguien ya ha hecho este WOD: solo cambian el título, las notas o un cierre más tarde.</value></data>
-  <data name="AdminChallengeStarted" xml:space="preserve"><value>El reto ya ha empezado: solo cambian el nombre, las notas y un final más tarde.</value></data>
-  <data name="AdminDailyTaken" xml:space="preserve"><value>Ese día ya tiene WOD diario: ponlo como extra o elige otro día.</value></data>
-  <data name="AdminBadWindow" xml:space="preserve"><value>Revisa las horas: tiene que cerrar después de abrir.</value></data>
-  <data name="AdminInvalidWod" xml:space="preserve"><value>El servidor no ha aceptado el WOD ({0}).</value></data>
-  <data name="AdminInvalidChallenge" xml:space="preserve"><value>El servidor no ha aceptado el reto ({0}).</value></data>
-  <data name="AdminLastManager" xml:space="preserve"><value>El box se quedaría sin nadie que lo gestione: da el rol a otra persona primero.</value></data>
+  <data name="AdminWodHasResults" xml:space="preserve"><value>Ya tiene resultados: solo se puede cambiar el título, las notas o cerrarlo más tarde.</value></data>
+  <data name="AdminChallengeStarted" xml:space="preserve"><value>El reto ya ha empezado: solo se puede cambiar el nombre, las notas o alargar el final.</value></data>
+  <data name="AdminDailyTaken" xml:space="preserve"><value>Ese día ya tiene WOD diario. Ponlo como extra o elige otro día.</value></data>
+  <data name="AdminBadWindow" xml:space="preserve"><value>El cierre tiene que ser posterior a la apertura.</value></data>
+  <data name="AdminInvalidWod" xml:space="preserve"><value>No se ha podido guardar el WOD ({0}).</value></data>
+  <data name="AdminInvalidChallenge" xml:space="preserve"><value>No se ha podido guardar el reto ({0}).</value></data>
+  <data name="AdminLastManager" xml:space="preserve"><value>El box necesita al menos un gestor: asigna el rol a otra persona antes.</value></data>
   <data name="AdminAlreadyMember" xml:space="preserve"><value>Esa persona ya está en el box.</value></data>
-  <data name="AdminInvalidEmail" xml:space="preserve"><value>Revisa el correo.</value></data>
-  <data name="AdminInvalidName" xml:space="preserve"><value>Revisa el nombre.</value></data>
-  <data name="AdminForbidden" xml:space="preserve"><value>Tu rol en el box no lo permite.</value></data>
+  <data name="AdminInvalidEmail" xml:space="preserve"><value>Correo no válido.</value></data>
+  <data name="AdminInvalidName" xml:space="preserve"><value>Nombre no válido.</value></data>
+  <data name="AdminForbidden" xml:space="preserve"><value>No tienes permiso para hacerlo.</value></data>
   <data name="AdminInvalidTimeZone" xml:space="preserve"><value>Zona horaria desconocida: escríbela como Europe/Madrid.</value></data>
-  <data name="AdminInOtherBoxes" xml:space="preserve"><value>Esta cuenta también está en otros boxes: solo el administrador de la plataforma puede restablecer su contraseña.</value></data>
-  <data name="AdminNotFound" xml:space="preserve"><value>Ya no existe: vuelve a cargar.</value></data>
+  <data name="AdminInOtherBoxes" xml:space="preserve"><value>Esta cuenta está en otros boxes: solo un admin de plataforma puede restablecer su contraseña.</value></data>
+  <data name="AdminNotFound" xml:space="preserve"><value>Ya no existe. Actualiza la pantalla.</value></data>
   <data name="AdminNotPending" xml:space="preserve"><value>Otro coach ya lo ha revisado.</value></data>
-  <data name="AdminRejected" xml:space="preserve"><value>El servidor ha dicho que no ({0}).</value></data>
+  <data name="AdminRejected" xml:space="preserve"><value>No se ha podido completar ({0}).</value></data>
   <data name="AdminPreviousWeek" xml:space="preserve"><value>Semana anterior</value></data>
   <data name="AdminNextWeek" xml:space="preserve"><value>Semana siguiente</value></data>
   <data name="AdminAddWod" xml:space="preserve"><value>+ WOD</value></data>
   <data name="AdminNoDaily" xml:space="preserve"><value>Sin WOD diario</value></data>
-  <data name="AdminPlannerHint" xml:space="preserve"><value>Toca un WOD para cambiarlo. Cuando alguien ya lo ha hecho, solo cambia el texto o un cierre más tarde.</value></data>
   <data name="AdminWodTitle" xml:space="preserve"><value>WOD</value></data>
   <data name="AdminWodName" xml:space="preserve"><value>Título</value></data>
   <data name="AdminWodNotes" xml:space="preserve"><value>Notas para los atletas</value></data>
   <data name="AdminWodWorkout" xml:space="preserve"><value>ENTRENO</value></data>
   <data name="AdminPickPlan" xml:space="preserve"><value>Elige un entreno de Mis entrenos</value></data>
   <data name="AdminCurrentPlan" xml:space="preserve"><value>Ahora: {0}</value></data>
-  <data name="AdminWodPlanHint" xml:space="preserve"><value>Monta el entreno en el editor y guárdalo en Mis entrenos; aquí lo eliges. Los atletas no lo pueden cambiar.</value></data>
   <data name="AdminWodDay" xml:space="preserve"><value>DÍA</value></data>
   <data name="AdminWodKind" xml:space="preserve"><value>TIPO</value></data>
   <data name="AdminWodAttempts" xml:space="preserve"><value>INTENTOS</value></data>
@@ -510,7 +495,7 @@
   <data name="AdminWindowTwoDays" xml:space="preserve"><value>Dos días</value></data>
   <data name="AdminOpens" xml:space="preserve"><value>Abre</value></data>
   <data name="AdminCloses" xml:space="preserve"><value>Cierra</value></data>
-  <data name="AdminWodFrozenHint" xml:space="preserve"><value>Un WOD diario por día; extras, los que quieras. «Un solo intento» cuenta solo el primer resultado.</value></data>
+  <data name="AdminWodFrozenHint" xml:space="preserve"><value>Un WOD diario por día; extras sin límite.</value></data>
   <data name="AdminNeedTitle" xml:space="preserve"><value>Ponle un título al WOD.</value></data>
   <data name="AdminDeleteWodQuestion" xml:space="preserve"><value>¿Borrar este WOD? No se puede deshacer.</value></data>
   <data name="AdminNewChallenge" xml:space="preserve"><value>+ Nuevo reto</value></data>
@@ -533,11 +518,11 @@
   <data name="AdminMetricTime" xml:space="preserve"><value>Tiempo</value></data>
   <data name="AdminChallengeMachines" xml:space="preserve"><value>MÁQUINAS</value></data>
   <data name="AdminGoal" xml:space="preserve"><value>OBJETIVO POR ATLETA</value></data>
-  <data name="AdminGoalHint" xml:space="preserve"><value>Metros, calorías u horas según lo que cuente. Vacío: sin objetivo, solo clasificación.</value></data>
+  <data name="AdminGoalHint" xml:space="preserve"><value>Opcional, en la unidad del reto.</value></data>
   <data name="AdminBadGoal" xml:space="preserve"><value>El objetivo tiene que ser un número mayor que cero.</value></data>
-  <data name="AdminChallengeFrozenHint" xml:space="preserve"><value>Cuando empieza solo cambian el nombre, las notas y un final más tarde, para que no se mueva el progreso de nadie.</value></data>
+  <data name="AdminChallengeFrozenHint" xml:space="preserve"><value>Una vez empezado, solo se puede cambiar el nombre, las notas o alargar el final.</value></data>
   <data name="AdminDeleteChallengeQuestion" xml:space="preserve"><value>¿Borrar este reto y su clasificación? No se puede deshacer.</value></data>
-  <data name="AdminReviewHint" xml:space="preserve"><value>Los resultados a mano cuentan cuando un coach los aprueba. Mira la foto del monitor si la hay.</value></data>
+  <data name="AdminReviewHint" xml:space="preserve"><value>Comprueba la foto antes de aprobar.</value></data>
   <data name="AdminNothingPending" xml:space="preserve"><value>Nada por revisar.</value></data>
   <data name="AdminShowPhoto" xml:space="preserve"><value>Ver foto</value></data>
   <data name="AdminPhotoMissing" xml:space="preserve"><value>No se ha podido cargar la foto.</value></data>
@@ -550,64 +535,63 @@
   <data name="AdminAddMember" xml:space="preserve"><value>Añadir miembro</value></data>
   <data name="AdminMemberName" xml:space="preserve"><value>Nombre (opcional)</value></data>
   <data name="AdminMemberCoach" xml:space="preserve"><value>Coach</value></data>
-  <data name="AdminMemberManager" xml:space="preserve"><value>Gestiona el box</value></data>
-  <data name="AdminAddHint" xml:space="preserve"><value>Una cuenta nueva recibe una contraseña temporal, que se muestra una sola vez aquí. Quien ya tiene cuenta solo se une.</value></data>
+  <data name="AdminMemberManager" xml:space="preserve"><value>Gestor</value></data>
+  <data name="AdminAddHint" xml:space="preserve"><value>Si no tiene cuenta, se crea con una contraseña temporal.</value></data>
   <data name="AdminExistingAccountAdded" xml:space="preserve"><value>Añadido: ya tenía cuenta y mantiene su contraseña.</value></data>
   <data name="AdminPasswordFor" xml:space="preserve"><value>Contraseña temporal de {0}</value></data>
-  <data name="AdminPasswordHint" xml:space="preserve"><value>Solo se muestra ahora: dásela en persona. Al entrar tendrá que cambiarla.</value></data>
+  <data name="AdminPasswordHint" xml:space="preserve"><value>Solo se muestra una vez. Tendrá que cambiarla al entrar.</value></data>
   <data name="AdminCopy" xml:space="preserve"><value>Copiar</value></data>
   <data name="AdminPasswordDone" xml:space="preserve"><value>Hecho</value></data>
   <data name="AdminPasswordCopied" xml:space="preserve"><value>Copiada.</value></data>
   <data name="AdminSuspended" xml:space="preserve"><value>Suspendido</value></data>
   <data name="AdminMakeCoach" xml:space="preserve"><value>Hacer coach</value></data>
   <data name="AdminTakeCoach" xml:space="preserve"><value>Quitar coach</value></data>
-  <data name="AdminMakeManager" xml:space="preserve"><value>Dar gestión del box</value></data>
-  <data name="AdminTakeManager" xml:space="preserve"><value>Quitar gestión</value></data>
+  <data name="AdminMakeManager" xml:space="preserve"><value>Hacer gestor</value></data>
+  <data name="AdminTakeManager" xml:space="preserve"><value>Quitar gestor</value></data>
   <data name="AdminSuspend" xml:space="preserve"><value>Suspender</value></data>
   <data name="AdminReactivate" xml:space="preserve"><value>Reactivar</value></data>
   <data name="AdminSuspendQuestion" xml:space="preserve"><value>¿Suspender a este miembro? Se cierran sus sesiones y no podrá usar el box hasta que lo reactives.</value></data>
   <data name="AdminResetPassword" xml:space="preserve"><value>Restablecer contraseña</value></data>
   <data name="AdminResetQuestion" xml:space="preserve"><value>¿Dar una contraseña temporal nueva? La actual y sus sesiones dejan de funcionar.</value></data>
   <data name="AdminRemove" xml:space="preserve"><value>Quitar del box</value></data>
-  <data name="AdminRemoveQuestion" xml:space="preserve"><value>¿Quitar a este miembro del box? Sus resultados siguen siendo suyos, pero sale de las clasificaciones del box.</value></data>
+  <data name="AdminRemoveQuestion" xml:space="preserve"><value>¿Quitar a este miembro del box? Conserva sus resultados, pero sale de las clasificaciones del box.</value></data>
   <data name="Close" xml:space="preserve"><value>Cerrar</value></data>
-  <data name="ContestsTitle" xml:space="preserve"><value>ENTRE AMIGOS</value></data>
-  <data name="ContestsNone" xml:space="preserve"><value>Reta a tus amigos: elige uno de tus entrenos, cuándo está abierto y comparte el código.</value></data>
-  <data name="ContestsOffline" xml:space="preserve"><value>Sin conexión: son las últimas que bajaste. Lo que hagas cuenta al volver, si estaba abierta.</value></data>
+  <data name="ContestsTitle" xml:space="preserve"><value>COMPETICIONES</value></data>
+  <data name="ContestsNone" xml:space="preserve"><value>Crea una competición y comparte el código.</value></data>
+  <data name="ContestsOffline" xml:space="preserve"><value>Sin conexión: datos guardados en el móvil.</value></data>
   <data name="ContestsSignIn" xml:space="preserve"><value>Inicia sesión para competir con amigos.</value></data>
   <data name="ContestJoin" xml:space="preserve"><value>Unirme</value></data>
   <data name="ContestCreate" xml:space="preserve"><value>+ Crear</value></data>
   <data name="ContestJoinTitle" xml:space="preserve"><value>Unirme a una competición</value></data>
-  <data name="ContestJoinMessage" xml:space="preserve"><value>Escribe el código que te ha pasado tu amigo (p. ej. ABCD-2345).</value></data>
-  <data name="ContestNotFound" xml:space="preserve"><value>Ninguna competición tiene ese código: revísalo con quien te lo pasó.</value></data>
-  <data name="ContestFull" xml:space="preserve"><value>Esta competición ya está llena (12 personas).</value></data>
-  <data name="ContestClosedToJoin" xml:space="preserve"><value>Esta competición ya ha cerrado: ya no se puede entrar.</value></data>
-  <data name="ContestHasResults" xml:space="preserve"><value>Alguien ya la ha hecho: solo cambian el título, las notas o un cierre más tarde.</value></data>
+  <data name="ContestJoinMessage" xml:space="preserve"><value>Código de la competición (p. ej. ABCD-2345).</value></data>
+  <data name="ContestNotFound" xml:space="preserve"><value>No hay ninguna competición con ese código.</value></data>
+  <data name="ContestFull" xml:space="preserve"><value>Competición completa (máximo 12 personas).</value></data>
+  <data name="ContestClosedToJoin" xml:space="preserve"><value>Esta competición ya ha cerrado.</value></data>
+  <data name="ContestHasResults" xml:space="preserve"><value>Ya tiene resultados: solo se puede cambiar el título, las notas o cerrarla más tarde.</value></data>
   <data name="ContestTooMany" xml:space="preserve"><value>Ya tienes 20 competiciones abiertas: espera a que cierre alguna.</value></data>
-  <data name="ContestBadWindow" xml:space="preserve"><value>Revisa las fechas: de un cuarto de hora a un mes, y que cierre en el futuro.</value></data>
-  <data name="ContestInvalid" xml:space="preserve"><value>El servidor no ha aceptado la competición ({0}).</value></data>
+  <data name="ContestBadWindow" xml:space="preserve"><value>Tiene que durar entre 15 minutos y un mes y cerrar en el futuro.</value></data>
+  <data name="ContestInvalid" xml:space="preserve"><value>No se ha podido guardar la competición ({0}).</value></data>
   <data name="ContestOnlyCreator" xml:space="preserve"><value>Solo quien la creó puede hacerlo.</value></data>
   <data name="ContestOffline" xml:space="preserve"><value>Sin conexión: vuelve a probar cuando tengas red.</value></data>
   <data name="ContestOpensAt" xml:space="preserve"><value>Abre {0}</value></data>
-  <data name="ContestPeople" xml:space="preserve"><value>{0} dentro</value></data>
-  <data name="ContestYoursWithPeople" xml:space="preserve"><value>Tuya · {0} dentro</value></data>
-  <data name="ContestCodeTitle" xml:space="preserve"><value>CÓDIGO PARA UNIRSE</value></data>
+  <data name="ContestPeople" xml:space="preserve"><value>{0} participantes</value></data>
+  <data name="ContestYoursWithPeople" xml:space="preserve"><value>Tuya · {0} participantes</value></data>
+  <data name="ContestCodeTitle" xml:space="preserve"><value>CÓDIGO</value></data>
   <data name="ContestShare" xml:space="preserve"><value>Compartir</value></data>
-  <data name="ContestCodeHint" xml:space="preserve"><value>Quien tenga el código puede entrar mientras no cierre. Pásalo solo a quien quieras dentro.</value></data>
+  <data name="ContestCodeHint" xml:space="preserve"><value>Cualquiera con el código puede unirse hasta el cierre.</value></data>
   <data name="ContestShareText" xml:space="preserve"><value>Únete a mi competición «{0}» en Thre3ways: código {1}. {2}.</value></data>
   <data name="ContestCodeCopied" xml:space="preserve"><value>Código copiado.</value></data>
   <data name="ContestNotes" xml:space="preserve"><value>NOTAS</value></data>
   <data name="ContestNobodyYet" xml:space="preserve"><value>Aún no lo ha hecho nadie.</value></data>
-  <data name="ContestWaiting" xml:space="preserve"><value>Les falta: {0}</value></data>
-  <data name="ContestMonitorOnly" xml:space="preserve"><value>Solo cuentan los resultados leídos del monitor: entre amigos nadie aprueba uno escrito a mano.</value></data>
+  <data name="ContestWaiting" xml:space="preserve"><value>Pendientes: {0}</value></data>
+  <data name="ContestMonitorOnly" xml:space="preserve"><value>Solo cuentan los resultados leídos del monitor.</value></data>
   <data name="ContestEdit" xml:space="preserve"><value>Cambiar</value></data>
   <data name="ContestLeave" xml:space="preserve"><value>Salir</value></data>
-  <data name="ContestLeaveQuestion" xml:space="preserve"><value>¿Salir de esta competición? Tus resultados siguen siendo tuyos, fuera de su clasificación.</value></data>
-  <data name="ContestDeleteQuestion" xml:space="preserve"><value>¿Borrar esta competición para todos? Cada uno conserva sus resultados, sin la competición.</value></data>
-  <data name="ContestEditHint" xml:space="preserve"><value>Solo tú puedes cambiarla. Tus amigos hacen exactamente este entreno y no lo pueden cambiar.</value></data>
+  <data name="ContestLeaveQuestion" xml:space="preserve"><value>¿Salir de esta competición? Conservas tus resultados.</value></data>
+  <data name="ContestDeleteQuestion" xml:space="preserve"><value>¿Borrar esta competición para todos? Cada participante conserva sus resultados.</value></data>
   <data name="ContestWorkout" xml:space="preserve"><value>ENTRENO</value></data>
   <data name="ContestPickWorkout" xml:space="preserve"><value>Elige uno de tus entrenos</value></data>
-  <data name="ContestTitlePlaceholder" xml:space="preserve"><value>Si lo dejas vacío, el nombre del entreno</value></data>
+  <data name="ContestTitlePlaceholder" xml:space="preserve"><value>Título (opcional)</value></data>
   <data name="ContestWhen" xml:space="preserve"><value>CUÁNDO</value></data>
   <data name="ContestNow" xml:space="preserve"><value>Ahora</value></data>
   <data name="ContestLengthHour" xml:space="preserve"><value>1 hora</value></data>
@@ -615,23 +599,22 @@
   <data name="ContestLengthThreeDays" xml:space="preserve"><value>3 días</value></data>
   <data name="ContestLengthWeek" xml:space="preserve"><value>1 semana</value></data>
   <data name="ContestLengthMonth" xml:space="preserve"><value>1 mes</value></data>
-  <data name="ContestFrozenHint" xml:space="preserve"><value>Cuando alguien la haya hecho, solo podrás cambiar el título, las notas y cerrarla más tarde.</value></data>
-  <data name="ContestSaveAndShare" xml:space="preserve"><value>Crear y obtener el código</value></data>
-  <data name="HistoryForContest" xml:space="preserve"><value>ENTRE AMIGOS · {0}</value></data>
+  <data name="ContestSaveAndShare" xml:space="preserve"><value>Crear</value></data>
+  <data name="HistoryForContest" xml:space="preserve"><value>COMPETICIÓN · {0}</value></data>
   <data name="LikeButton" xml:space="preserve"><value>Me gusta</value></data>
   <data name="ShareResult" xml:space="preserve"><value>Compartir resultado</value></data>
   <data name="ShareKicker" xml:space="preserve"><value>Entreno</value></data>
-  <data name="ShareManual" xml:space="preserve"><value>Apuntado del monitor</value></data>
+  <data name="ShareManual" xml:space="preserve"><value>Introducido a mano</value></data>
   <data name="PlatformTitle" xml:space="preserve"><value>Plataforma</value></data>
-  <data name="PlatformKicker" xml:space="preserve"><value>ADMIN DE PLATAFORMA</value></data>
-  <data name="PlatformHint" xml:space="preserve"><value>Solo seguridad y rescate: nunca ves lo que pasa dentro de un box. Cada acción pide el motivo, que queda en la auditoría.</value></data>
-  <data name="PlatformNotAdmin" xml:space="preserve"><value>Esta cuenta no es admin de plataforma.</value></data>
+  <data name="PlatformKicker" xml:space="preserve"><value>ADMINISTRACIÓN</value></data>
+  <data name="PlatformHint" xml:space="preserve"><value>Cada acción pide un motivo y queda registrada.</value></data>
+  <data name="PlatformNotAdmin" xml:space="preserve"><value>No eres admin de plataforma.</value></data>
   <data name="PlatformBoxes" xml:space="preserve"><value>BOXES</value></data>
-  <data name="PlatformBoxDetail" xml:space="preserve"><value>{0} miembros · lo gestionan: {1}</value></data>
+  <data name="PlatformBoxDetail" xml:space="preserve"><value>{0} miembros · gestores: {1}</value></data>
   <data name="PlatformNoManager" xml:space="preserve"><value>nadie</value></data>
   <data name="PlatformAssignManager" xml:space="preserve"><value>Nombrar gestor</value></data>
-  <data name="PlatformManagerEmailQuestion" xml:space="preserve"><value>Correo de quien gestionará este box. Si no tiene cuenta, se le crea con contraseña temporal.</value></data>
-  <data name="PlatformSuspendQuestion" xml:space="preserve"><value>¿Suspender este box? Nadie de dentro lo verá hasta reactivarlo; no se borra nada.</value></data>
+  <data name="PlatformManagerEmailQuestion" xml:space="preserve"><value>Correo del nuevo gestor. Si no tiene cuenta, se crea con una contraseña temporal.</value></data>
+  <data name="PlatformSuspendQuestion" xml:space="preserve"><value>¿Suspender este box? Sus miembros no podrán acceder hasta que se reactive. No se borra nada.</value></data>
   <data name="PlatformNewBox" xml:space="preserve"><value>NUEVO BOX</value></data>
   <data name="PlatformManagerEmail" xml:space="preserve"><value>Correo del gestor</value></data>
   <data name="PlatformCreateBox" xml:space="preserve"><value>Crear box</value></data>
@@ -641,7 +624,7 @@
   <data name="PlatformBlock" xml:space="preserve"><value>Bloquear cuenta</value></data>
   <data name="PlatformUnblock" xml:space="preserve"><value>Desbloquear cuenta</value></data>
   <data name="PlatformCloseSessions" xml:space="preserve"><value>Cerrar todas sus sesiones</value></data>
-  <data name="PlatformSessionsClosed" xml:space="preserve"><value>Sus sesiones están cerradas en todos los dispositivos.</value></data>
+  <data name="PlatformSessionsClosed" xml:space="preserve"><value>Sesiones cerradas en todos los dispositivos.</value></data>
   <data name="PlatformBlocked" xml:space="preserve"><value>bloqueada</value></data>
   <data name="PlatformActive" xml:space="preserve"><value>activa</value></data>
   <data name="PlatformIsAdmin" xml:space="preserve"><value>admin de plataforma</value></data>
@@ -651,18 +634,18 @@
   <data name="PlatformRevokeAdmin" xml:space="preserve"><value>Quitar</value></data>
   <data name="PlatformRevokeAdminQuestion" xml:space="preserve"><value>¿Quitar este admin de plataforma? Conserva su cuenta y sus boxes.</value></data>
   <data name="PlatformReasonTitle" xml:space="preserve"><value>Motivo</value></data>
-  <data name="PlatformReasonMessage" xml:space="preserve"><value>¿Por qué? Queda en la auditoría con la acción.</value></data>
-  <data name="PlatformReasonGo" xml:space="preserve"><value>Adelante</value></data>
-  <data name="PlatformReasonRequired" xml:space="preserve"><value>Toda acción de plataforma necesita un motivo.</value></data>
-  <data name="PlatformLastAdmin" xml:space="preserve"><value>La plataforma se quedaría sin admin: nombra otro primero.</value></data>
+  <data name="PlatformReasonMessage" xml:space="preserve"><value>Indica el motivo. Queda registrado.</value></data>
+  <data name="PlatformReasonGo" xml:space="preserve"><value>Confirmar</value></data>
+  <data name="PlatformReasonRequired" xml:space="preserve"><value>Indica un motivo.</value></data>
+  <data name="PlatformLastAdmin" xml:space="preserve"><value>Tiene que quedar al menos un admin de plataforma.</value></data>
   <data name="PlatformNotFound" xml:space="preserve"><value>No hay ninguna cuenta con ese correo.</value></data>
   <data name="AccountForgot" xml:space="preserve"><value>¿Olvidaste la contraseña?</value></data>
-  <data name="AccountResetCodeSent" xml:space="preserve"><value>Si ese correo tiene cuenta, te llega un código (dura 15 minutos). Mira también el spam.</value></data>
-  <data name="AccountResetHint" xml:space="preserve"><value>Escribe el código del correo y tu nueva contraseña. Se cierran todas las sesiones de la cuenta.</value></data>
+  <data name="AccountResetCodeSent" xml:space="preserve"><value>Si el correo está registrado, recibirás un código válido durante 15 minutos. Revisa también el spam.</value></data>
+  <data name="AccountResetHint" xml:space="preserve"><value>Introduce el código y tu nueva contraseña.</value></data>
   <data name="AccountResetCode" xml:space="preserve"><value>Código del correo</value></data>
   <data name="AccountResetConfirm" xml:space="preserve"><value>Cambiar contraseña</value></data>
-  <data name="AccountResetDone" xml:space="preserve"><value>Contraseña cambiada: entra con ella.</value></data>
-  <data name="AccountProblemCode" xml:space="preserve"><value>El código no es correcto, ha caducado o ya se usó: pide otro.</value></data>
+  <data name="AccountResetDone" xml:space="preserve"><value>Contraseña cambiada. Ya puedes entrar.</value></data>
+  <data name="AccountProblemCode" xml:space="preserve"><value>Código no válido o caducado. Solicita otro.</value></data>
   <data name="SecurityTitle" xml:space="preserve"><value>Sesiones y datos</value></data>
   <data name="SecuritySessions" xml:space="preserve"><value>SESIONES ABIERTAS</value></data>
   <data name="SecurityThisPhone" xml:space="preserve"><value>este móvil</value></data>
@@ -670,7 +653,7 @@
   <data name="SecurityClose" xml:space="preserve"><value>Cerrar</value></data>
   <data name="SecurityData" xml:space="preserve"><value>MIS DATOS</value></data>
   <data name="SecurityExport" xml:space="preserve"><value>Exportar mis datos</value></data>
-  <data name="SecurityExportHint" xml:space="preserve"><value>Un fichero con todo lo que el servidor guarda de ti: cuenta, boxes, perfil, sesiones y resultados.</value></data>
+  <data name="SecurityExportHint" xml:space="preserve"><value>Descarga todos tus datos en un archivo.</value></data>
   <data name="SecurityWithPassword" xml:space="preserve"><value>CON TU CONTRASEÑA</value></data>
   <data name="SecurityNeedPassword" xml:space="preserve"><value>Escribe primero tu contraseña.</value></data>
   <data name="SecurityWrongPassword" xml:space="preserve"><value>Esa no es tu contraseña.</value></data>
@@ -678,20 +661,18 @@
   <data name="SecurityCloseAllQuestion" xml:space="preserve"><value>¿Cerrar la sesión en todos los dispositivos, también este? Tendrás que volver a entrar.</value></data>
   <data name="SecurityDelete" xml:space="preserve"><value>Borrar mi cuenta</value></data>
   <data name="SecurityDeleteConfirm" xml:space="preserve"><value>Borrar para siempre</value></data>
-  <data name="SecurityDeleteQuestion" xml:space="preserve"><value>¿Borrar tu cuenta y todo lo que el servidor guarda de ti (resultados, clasificaciones, competiciones que creaste)? No se puede deshacer. Los entrenos de este móvil se quedan.</value></data>
-  <data name="SecurityDeleteHint" xml:space="preserve"><value>Si eres el único que gestiona un box, da antes ese rol a otra persona.</value></data>
-  <data name="SecurityDeleted" xml:space="preserve"><value>Tu cuenta está borrada. Tus entrenos siguen en este móvil.</value></data>
-  <data name="SecurityLastManager" xml:space="preserve"><value>Eres el único que gestiona un box: da el rol a otra persona primero.</value></data>
+  <data name="SecurityDeleteQuestion" xml:space="preserve"><value>¿Borrar tu cuenta y todos tus datos del servidor? No se puede deshacer. Los entrenos de este móvil se conservan.</value></data>
+  <data name="SecurityDeleted" xml:space="preserve"><value>Cuenta borrada. Tus entrenos siguen en este móvil.</value></data>
+  <data name="SecurityLastManager" xml:space="preserve"><value>Eres el único gestor de un box: asigna el rol a otra persona antes.</value></data>
   <data name="PersonalBestsTitle" xml:space="preserve"><value>Marcas personales</value></data>
-  <data name="PersonalBestsHint" xml:space="preserve"><value>Tu mejor marca en cada prueba estándar (una sola pieza en una máquina: 500 m, 2000 m, 1 minuto…), del historial de este móvil.</value></data>
-  <data name="PersonalBestsEmpty" xml:space="preserve"><value>Aún no hay pruebas: haz un 500 m, un 2000 m o un minuto en una máquina.</value></data>
+  <data name="PersonalBestsEmpty" xml:space="preserve"><value>Aún no hay marcas. Haz una prueba estándar, como un 500 m o un 2000 m.</value></data>
   <data name="PersonalBestNew" xml:space="preserve"><value>¡NUEVA MARCA PERSONAL!</value></data>
-  <data name="HistoryImport" xml:space="preserve"><value>Traer mis entrenos de la nube</value></data>
-  <data name="HistoryImporting" xml:space="preserve"><value>Trayendo tus entrenos del servidor…</value></data>
-  <data name="HistoryImported" xml:space="preserve"><value>{0} entrenos traídos de la nube.</value></data>
-  <data name="HistoryImportedNone" xml:space="preserve"><value>Nada nuevo: este móvil ya tiene todos tus entrenos.</value></data>
+  <data name="HistoryImport" xml:space="preserve"><value>Descargar mis entrenos</value></data>
+  <data name="HistoryImporting" xml:space="preserve"><value>Descargando entrenos…</value></data>
+  <data name="HistoryImported" xml:space="preserve"><value>{0} entrenos descargados.</value></data>
+  <data name="HistoryImportedNone" xml:space="preserve"><value>Ya tienes todos tus entrenos.</value></data>
   <data name="AccountActiveBox" xml:space="preserve"><value>Box activo</value></data>
-  <data name="AccountActiveBoxHint" xml:space="preserve"><value>Inicio, los WOD, los retos y los resultados que hagas desde ahora van a este box.</value></data>
+  <data name="AccountActiveBoxHint" xml:space="preserve"><value>Tus resultados se comparten con este box.</value></data>
   <data name="HistoryAllTime" xml:space="preserve"><value>Todo</value></data>
   <data name="HistoryWeek" xml:space="preserve"><value>Semana</value></data>
   <data name="HistoryMonth" xml:space="preserve"><value>Mes</value></data>
@@ -699,34 +680,31 @@
   <data name="HistoryFiltered" xml:space="preserve"><value>{0} de {1} entrenos</value></data>
   <data name="HistoryMonthStats" xml:space="preserve"><value>{0} días este mes · racha {1}</value></data>
   <data name="SameWorkoutOpen" xml:space="preserve"><value>Todas las veces</value></data>
-  <data name="SameWorkoutKicker" xml:space="preserve"><value>TODAS LAS VECES QUE LO HICISTE</value></data>
+  <data name="SameWorkoutKicker" xml:space="preserve"><value>HISTORIAL</value></data>
   <data name="SameWorkoutSummary" xml:space="preserve"><value>{0} veces · mejor {1}</value></data>
-  <data name="SameWorkoutHint" xml:space="preserve"><value>El mismo plan, o uno con las mismas máquinas y objetivos. En verde, tu mejor; la cifra es el cambio respecto a la vez anterior.</value></data>
+  <data name="SameWorkoutHint" xml:space="preserve"><value>En verde, tu mejor resultado.</value></data>
   <data name="RankingAllDivisions" xml:space="preserve"><value>Rx y escalado</value></data>
   <data name="RankingRx" xml:space="preserve"><value>Rx</value></data>
   <data name="RankingScaled" xml:space="preserve"><value>Escalado</value></data>
   <data name="RankingScaledTag" xml:space="preserve"><value>(esc.)</value></data>
   <data name="WodDoScaled" xml:space="preserve"><value>Lo hago escalado</value></data>
-  <data name="WodDoScaledHint" xml:space="preserve"><value>Los resultados escalados van detrás de los Rx.</value></data>
-  <data name="WodRankingHidden" xml:space="preserve"><value>El coach oculta la clasificación hasta que cierre el WOD: de momento solo ves tu resultado.</value></data>
+  <data name="WodRankingHidden" xml:space="preserve"><value>Clasificación oculta hasta el cierre del WOD.</value></data>
   <data name="WodYourResult" xml:space="preserve"><value>tu resultado {0}</value></data>
-  <data name="ChallengeRankingHidden" xml:space="preserve"><value>El coach oculta la clasificación hasta que acabe el reto: de momento solo ves tu progreso.</value></data>
+  <data name="ChallengeRankingHidden" xml:space="preserve"><value>Clasificación oculta hasta el final del reto.</value></data>
   <data name="AdminHideRankingWod" xml:space="preserve"><value>Ocultar la clasificación hasta que cierre</value></data>
   <data name="AdminHideRankingChallenge" xml:space="preserve"><value>Ocultar la clasificación hasta que acabe</value></data>
-  <data name="AdminHideRankingHint" xml:space="preserve"><value>Los atletas solo ven su resultado; los coaches lo ven todo. Puedes quitarlo cuando quieras.</value></data>
+  <data name="AdminHideRankingHint" xml:space="preserve"><value>Los atletas solo ven su propio resultado.</value></data>
   <data name="HistoryHide" xml:space="preserve"><value>Ocultar de las clasificaciones</value></data>
   <data name="HistoryShow" xml:space="preserve"><value>Mostrar en las clasificaciones</value></data>
   <data name="HistoryHiddenTag" xml:space="preserve"><value>OCULTO EN CLASIFICACIONES</value></data>
   <data name="HistoryScaledTag" xml:space="preserve"><value>ESCALADO</value></data>
-  <data name="HistoryHiddenStatus" xml:space="preserve"><value>Oculto en las clasificaciones; el cambio se envía en cuanto haya red.</value></data>
-  <data name="HistoryShownStatus" xml:space="preserve"><value>Vuelve a salir en las clasificaciones.</value></data>
+  <data name="HistoryHiddenStatus" xml:space="preserve"><value>Oculto en las clasificaciones.</value></data>
+  <data name="HistoryShownStatus" xml:space="preserve"><value>Visible en las clasificaciones.</value></data>
   <data name="NoticesTitle" xml:space="preserve"><value>Avisos</value></data>
-  <data name="NoticesKicker" xml:space="preserve"><value>LO QUE TE AFECTA</value></data>
-  <data name="NoticesEmpty" xml:space="preserve"><value>Nada todavía. Aquí verás los WOD nuevos, quién te supera, los me gusta y tus competiciones.</value></data>
-  <data name="NoticesFromPhone" xml:space="preserve"><value>Sin conexión: son los últimos avisos guardados en el móvil.</value></data>
-  <data name="NoticesSignedOut" xml:space="preserve"><value>Entra en la cuenta de tu box para recibir avisos.</value></data>
-  <data name="NoticesOnPhone" xml:space="preserve"><value>Mostrarlos en el móvil</value></data>
-  <data name="NoticesOnPhoneHint" xml:space="preserve"><value>Una notificación por cada aviso nuevo. Si el servidor tiene las notificaciones push activadas, llegan también con la app cerrada; si no, al abrirla.</value></data>
+  <data name="NoticesEmpty" xml:space="preserve"><value>No tienes avisos.</value></data>
+  <data name="NoticesFromPhone" xml:space="preserve"><value>Sin conexión: avisos guardados en el móvil.</value></data>
+  <data name="NoticesSignedOut" xml:space="preserve"><value>Inicia sesión para recibir avisos.</value></data>
+  <data name="NoticesOnPhone" xml:space="preserve"><value>Notificaciones</value></data>
   <data name="NoticeSomeone" xml:space="preserve"><value>Alguien</value></data>
   <data name="NoticeWodTitle" xml:space="preserve"><value>Nuevo WOD</value></data>
   <data name="NoticeWodText" xml:space="preserve"><value>{0} ha publicado «{1}».</value></data>
@@ -741,12 +719,12 @@
   <data name="NoticeRejectedTitle" xml:space="preserve"><value>Resultado rechazado</value></data>
   <data name="NoticeRejectedText" xml:space="preserve"><value>El coach ha rechazado «{0}». Mira la nota en tu historial.</value></data>
   <data name="NoticeOtherTitle" xml:space="preserve"><value>Aviso</value></data>
-  <data name="NoticeOtherText" xml:space="preserve"><value>Tienes un aviso nuevo. Actualiza la app para verlo entero.</value></data>
+  <data name="NoticeOtherText" xml:space="preserve"><value>Actualiza la app para ver este aviso.</value></data>
   <data name="NoticeJustNow" xml:space="preserve"><value>ahora</value></data>
   <data name="NoticeMinutesAgo" xml:space="preserve"><value>{0} min</value></data>
   <data name="NoticeHoursAgo" xml:space="preserve"><value>{0} h</value></data>
   <data name="AdminFlaggedTitle" xml:space="preserve"><value>Resultados marcados</value></data>
-  <data name="AdminFlaggedHint" xml:space="preserve"><value>Leídos del monitor, pero algo no cuadra. Siguen contando hasta que decidas: válido, o fuera de las clasificaciones con una nota para el atleta.</value></data>
+  <data name="AdminFlaggedHint" xml:space="preserve"><value>Resultados con datos anómalos. Cuentan hasta que decidas.</value></data>
   <data name="AdminResultValid" xml:space="preserve"><value>Es válido</value></data>
   <data name="AdminDisqualify" xml:space="preserve"><value>Descalificar</value></data>
   <data name="SuspicionWattsPace" xml:space="preserve"><value>Pocos vatios para ese ritmo</value></data>
@@ -758,12 +736,12 @@
   <data name="SuspicionUnsigned" xml:space="preserve"><value>Enviado sin la firma del móvil con el que entró</value></data>
   <data name="SuspicionBadSignature" xml:space="preserve"><value>La firma del móvil no cuadra con el resultado</value></data>
   <data name="StationDone" xml:space="preserve"><value>HECHO</value></data>
-  <data name="ByHandSegmentHint" xml:space="preserve"><value>Fuera de las máquinas: pulsa HECHO al acabar esta estación</value></data>
+  <data name="ByHandSegmentHint" xml:space="preserve"><value>Pulsa HECHO al terminar</value></data>
   <data name="RepetitionsShort" xml:space="preserve"><value>{0} reps</value></data>
   <data name="RepetitionsAtCapTitle" xml:space="preserve"><value>Se acabó el tiempo</value></data>
   <data name="RepetitionsAtCapMessage" xml:space="preserve"><value>¿Cuántas {0} llegaste a hacer? (de {1})</value></data>
   <data name="Skip" xml:space="preserve"><value>Omitir</value></data>
-  <data name="NoMachinesHint" xml:space="preserve"><value>Este entreno no lleva máquinas: no hay nada que buscar. Pulsa Empezar cuando estés y HECHO en cada estación.</value></data>
+  <data name="NoMachinesHint" xml:space="preserve"><value>Entreno sin máquinas. Pulsa HECHO al terminar cada estación.</value></data>
   <data name="MovementBurpee" xml:space="preserve"><value>Burpees</value></data>
   <data name="MovementPullUp" xml:space="preserve"><value>Dominadas</value></data>
   <data name="MovementToesToBar" xml:space="preserve"><value>Toes-to-bar</value></data>
@@ -789,7 +767,7 @@
   <data name="MovementFarmersCarry" xml:space="preserve"><value>Paseo del granjero</value></data>
   <data name="MovementSledPush" xml:space="preserve"><value>Empuje de trineo</value></data>
   <data name="MovementPlank" xml:space="preserve"><value>Plancha</value></data>
-  <data name="MovementOwn" xml:space="preserve"><value>No está en la lista (escríbelo)</value></data>
+  <data name="MovementOwn" xml:space="preserve"><value>Otro</value></data>
   <data name="MovementLabel" xml:space="preserve"><value>Movimiento</value></data>
   <data name="TargetRepetitions" xml:space="preserve"><value>Repeticiones</value></data>
   <data name="ProblemRepetitions" xml:space="preserve"><value>Las repeticiones tienen que ser un número entero de 1 a {0}.</value></data>
@@ -797,29 +775,28 @@
   <data name="ProblemLoad" xml:space="preserve"><value>El peso tiene que ser un número de kilos hasta {0}.</value></data>
   <data name="WithoutMachines" xml:space="preserve"><value>sin máquinas</value></data>
   <data name="RateCapShort" xml:space="preserve"><value>tope {0}/min</value></data>
-  <data name="RateCapOver" xml:space="preserve"><value>Por encima del tope de {0}: baja o no entra en la clasificación</value></data>
-  <data name="RateCapPlaceholder" xml:space="preserve"><value>Tope de cadencia (opcional): por encima, fuera de la clasificación</value></data>
+  <data name="RateCapOver" xml:space="preserve"><value>Por encima del tope de {0}</value></data>
+  <data name="RateCapPlaceholder" xml:space="preserve"><value>Tope de cadencia (opcional)</value></data>
   <data name="ProblemRateCap" xml:space="preserve"><value>El tope de cadencia tiene que ser un número entero de {0} a {1}.</value></data>
-  <data name="RateCapBroken" xml:space="preserve"><value>Por encima del tope de cadencia en un tramo: cuenta para ti, pero no en la clasificación del WOD o de la competición.</value></data>
+  <data name="RateCapBroken" xml:space="preserve"><value>Tope de cadencia superado: no cuenta para la clasificación.</value></data>
   <data name="NoticeArchivedTitle" xml:space="preserve"><value>Resultado archivado</value></data>
-  <data name="NoticeArchivedText" xml:space="preserve"><value>{0} ha sacado «{1}» de las clasificaciones del box. Si estaba mal, apunta el bueno a mano.</value></data>
-  <data name="NoticeReceivedTitle" xml:space="preserve"><value>Un resultado para ti</value></data>
-  <data name="NoticeReceivedText" xml:space="preserve"><value>{0} te ha pasado «{1}», que se grabó en otro móvil.</value></data>
-  <data name="NoticeGivenAwayTitle" xml:space="preserve"><value>Resultado pasado</value></data>
-  <data name="NoticeGivenAwayText" xml:space="preserve"><value>{0} ha pasado «{1}» al atleta que lo hizo. Ya no cuenta para ti.</value></data>
+  <data name="NoticeArchivedText" xml:space="preserve"><value>{0} ha archivado «{1}».</value></data>
+  <data name="NoticeReceivedTitle" xml:space="preserve"><value>Resultado asignado</value></data>
+  <data name="NoticeReceivedText" xml:space="preserve"><value>{0} te ha asignado «{1}».</value></data>
+  <data name="NoticeGivenAwayTitle" xml:space="preserve"><value>Resultado reasignado</value></data>
+  <data name="NoticeGivenAwayText" xml:space="preserve"><value>{0} ha asignado «{1}» a otro atleta.</value></data>
   <data name="AdminBoxResults" xml:space="preserve"><value>Resultados del box</value></data>
-  <data name="AdminBoxResultsHint" xml:space="preserve"><value>Los resultados no se editan: archiva uno erróneo (su atleta apunta el bueno a mano) o pasa uno grabado en el móvil equivocado a quien lo hizo.</value></data>
-  <data name="AdminNoResults" xml:space="preserve"><value>Todavía no hay resultados compartidos con el box.</value></data>
+  <data name="AdminNoResults" xml:space="preserve"><value>Aún no hay resultados.</value></data>
   <data name="AdminArchive" xml:space="preserve"><value>Archivar</value></data>
   <data name="AdminRestore" xml:space="preserve"><value>Recuperar</value></data>
   <data name="AdminArchiveTitle" xml:space="preserve"><value>Archivar el resultado</value></data>
   <data name="AdminArchiveQuestion" xml:space="preserve"><value>«{0}» de {1} saldrá de todas las clasificaciones y retos del box. Podrás recuperarlo después.</value></data>
-  <data name="AdminTransfer" xml:space="preserve"><value>Pasar a…</value></data>
+  <data name="AdminTransfer" xml:space="preserve"><value>Reasignar…</value></data>
   <data name="AdminTransferTitle" xml:space="preserve"><value>¿Quién lo hizo?</value></data>
-  <data name="AdminTransferQuestion" xml:space="preserve"><value>«{0}» dejará de ser de {1} y pasará a {2}. Se avisará a los dos.</value></data>
+  <data name="AdminTransferQuestion" xml:space="preserve"><value>«{0}» pasará de {1} a {2}. Se avisará a ambos.</value></data>
   <data name="AdminTransferred" xml:space="preserve"><value>Ahora es de {0}.</value></data>
-  <data name="AdminTransferNobody" xml:space="preserve"><value>No hay nadie más activo en el box a quien pasarlo.</value></data>
-  <data name="AdminTransferContest" xml:space="preserve"><value>Un resultado de una competición entre amigos no se puede pasar a otra persona.</value></data>
+  <data name="AdminTransferNobody" xml:space="preserve"><value>No hay otros miembros activos.</value></data>
+  <data name="AdminTransferContest" xml:space="preserve"><value>Los resultados de competiciones no se pueden reasignar.</value></data>
   <data name="AdminTransferAthlete" xml:space="preserve"><value>Esa persona no es un miembro activo del box.</value></data>
   <data name="AdminLoadMore" xml:space="preserve"><value>Ver más antiguos</value></data>
   <data name="AdminFlagArchived" xml:space="preserve"><value>Archivado</value></data>
@@ -828,7 +805,7 @@
   <data name="AdminFlagHidden" xml:space="preserve"><value>Oculto por el atleta</value></data>
   <data name="AdminFlagManual" xml:space="preserve"><value>Apuntado a mano</value></data>
   <data name="AdminHideRankingsDefault" xml:space="preserve"><value>Clasificaciones ocultas hasta el cierre</value></data>
-  <data name="AdminHideRankingsDefaultHint" xml:space="preserve"><value>Con lo que empiezan los WOD y retos nuevos: cada atleta ve solo su fila hasta el cierre. Cada uno se puede cambiar.</value></data>
+  <data name="AdminHideRankingsDefaultHint" xml:space="preserve"><value>Valor por defecto para los WOD y retos nuevos.</value></data>
   <data name="ChartTitle" xml:space="preserve"><value>Potencia y pulso</value></data>
   <data name="HistoryExport" xml:space="preserve"><value>Exportar (CSV)</value></data>
   <data name="HistoryEmptyExport" xml:space="preserve"><value>Todavía no hay nada en el historial para exportar.</value></data>
@@ -857,14 +834,13 @@
   <data name="CsvAthlete" xml:space="preserve"><value>Atleta</value></data>
   <data name="RankingAllAges" xml:space="preserve"><value>Todas las edades</value></data>
   <data name="AdminAgeGroups" xml:space="preserve"><value>Tramos de edad (edades donde empieza cada uno)</value></data>
-  <data name="AdminAgeGroupsHint" xml:space="preserve"><value>Los de Concept2: 19, 30, 40, 50, 60, 70. Hasta 10 edades, de 10 a 99, en orden.</value></data>
+  <data name="AdminAgeGroupsHint" xml:space="preserve"><value>Por defecto, los de Concept2: 19, 30, 40, 50, 60, 70.</value></data>
   <data name="AdminInvalidAgeGroups" xml:space="preserve"><value>Los tramos de edad tienen que ser hasta 10 edades, de 10 a 99, cada una mayor que la anterior.</value></data>
   <data name="SuspicionTrace" xml:space="preserve"><value>Lo que dijo el monitor segundo a segundo no cuadra con los totales</value></data>
-  <data name="GlobalEventsOpen" xml:space="preserve"><value>🌍 Eventos globales</value></data>
+  <data name="GlobalEventsOpen" xml:space="preserve"><value>Eventos globales</value></data>
   <data name="GlobalEventsTitle" xml:space="preserve"><value>Eventos globales</value></data>
-  <data name="GlobalEventsKicker" xml:space="preserve"><value>PARA TODOS LOS BOXES</value></data>
-  <data name="GlobalEventsHint" xml:space="preserve"><value>WOD y retos de Thre3ways para atletas de todos los boxes. Si te apuntas, tu nombre sale en sus clasificaciones y lo ven personas de otros boxes. Solo cuentan los resultados leídos del monitor con la app.</value></data>
-  <data name="GlobalEventsNone" xml:space="preserve"><value>Ahora no hay eventos globales.</value></data>
+  <data name="GlobalEventsKicker" xml:space="preserve"><value>EVENTO GLOBAL</value></data>
+  <data name="GlobalEventsNone" xml:space="preserve"><value>No hay eventos activos.</value></data>
   <data name="GlobalWodsTitle" xml:space="preserve"><value>WOD</value></data>
   <data name="GlobalChallengesTitle" xml:space="preserve"><value>Retos</value></data>
   <data name="GlobalNewWod" xml:space="preserve"><value>Nuevo WOD global</value></data>
@@ -875,11 +851,11 @@
   <data name="GlobalEdit" xml:space="preserve"><value>Editar</value></data>
   <data name="GlobalMembers" xml:space="preserve"><value>{0} apuntados</value></data>
   <data name="GlobalGoal" xml:space="preserve"><value>Meta: {0}</value></data>
-  <data name="GlobalJoinQuestion" xml:space="preserve"><value>Tu nombre saldrá en su clasificación y lo verán atletas de otros boxes. Solo cuentan los resultados leídos del monitor con la app.</value></data>
-  <data name="GlobalDeleteQuestion" xml:space="preserve"><value>Desaparecerá para todos; los resultados se quedan con sus atletas.</value></data>
+  <data name="GlobalJoinQuestion" xml:space="preserve"><value>Tu nombre aparecerá en una clasificación visible para otros boxes.</value></data>
+  <data name="GlobalDeleteQuestion" xml:space="preserve"><value>Se eliminará para todos. Los atletas conservan sus resultados.</value></data>
   <data name="GlobalChallengeEnded" xml:space="preserve"><value>Ese reto ya ha terminado.</value></data>
   <data name="BackupTitle" xml:space="preserve"><value>Copias de seguridad</value></data>
-  <data name="BackupHint" xml:space="preserve"><value>Cada día el servidor hace una copia cifrada de la base de datos y la manda aquí. La contraseña se guarda cifrada en el servidor y nunca vuelve; déjala vacía para mantenerla. La frase que cifra las copias sigue en Portainer.</value></data>
+  <data name="BackupHint" xml:space="preserve"><value>Copia diaria cifrada de la base de datos. La contraseña guardada no se muestra; déjala vacía para conservarla.</value></data>
   <data name="BackupEnabled" xml:space="preserve"><value>Mandar las copias a la nube</value></data>
   <data name="BackupWebDav" xml:space="preserve"><value>WebDAV (Nextcloud, NAS…)</value></data>
   <data name="BackupS3" xml:space="preserve"><value>S3 (Backblaze, Wasabi…)</value></data>
@@ -900,11 +876,10 @@
   <data name="BackupInvalid" xml:space="preserve"><value>Revisa: {0}.</value></data>
   <data name="BackupNeverReported" xml:space="preserve"><value>Todavía no ha llegado ninguna copia.</value></data>
   <data name="BackupLastCopy" xml:space="preserve"><value>Última copia buena: {0}. {1}</value></data>
-  <data name="GlobalWodEditHint" xml:space="preserve"><value>Solo lo cambian los admins de plataforma. Lo hacen atletas de todos los boxes que se apuntan, con este mismo entreno; solo cuentan los resultados leídos del monitor.</value></data>
   <data name="PaceNone" xml:space="preserve"><value>Sin ritmo</value></data>
   <data name="PaceFixed" xml:space="preserve"><value>Ritmo fijo</value></data>
   <data name="PaceFromBest2K" xml:space="preserve"><value>Según mi 2000 m</value></data>
-  <data name="PaceTitle" xml:space="preserve"><value>Ritmo objetivo (opcional): un aviso si te sales; no cambia ninguna clasificación</value></data>
+  <data name="PaceTitle" xml:space="preserve"><value>Ritmo objetivo (opcional)</value></data>
   <data name="PaceFixedPlaceholder" xml:space="preserve"><value>Ritmo, m:ss.t (p. ej. 1:55.0)</value></data>
   <data name="PaceOffsetPlaceholder" xml:space="preserve"><value>Segundos sobre tu 2000 m (p. ej. +5 o -3)</value></data>
   <data name="PaceOffsetUnit" xml:space="preserve"><value>s</value></data>
@@ -919,32 +894,32 @@
   <data name="PaceOnLive" xml:space="preserve"><value>{0} · en ritmo</value></data>
   <data name="PaceSlowLive" xml:space="preserve"><value>{0} · lento {1} s</value></data>
   <data name="PaceFastLive" xml:space="preserve"><value>{0} · rápido {1} s</value></data>
-  <data name="PaceNoBest2K" xml:space="preserve"><value>Sin un 2000 m en esta máquina no hay ritmo objetivo: haz un 2000 m y se calcula solo.</value></data>
+  <data name="PaceNoBest2K" xml:space="preserve"><value>Sin un 2000 m en esta máquina no hay ritmo objetivo.</value></data>
   <data name="PaceReport" xml:space="preserve"><value>Objetivo {0} ±{1} · medio {2} ({3} s)</value></data>
   <data name="PaceReportWithShare" xml:space="preserve"><value>Objetivo {0} ±{1} · medio {2} ({3} s) · {4} % en ritmo</value></data>
   <data name="HeartRateZoneLive" xml:space="preserve"><value>Z{0} · {1} %</value></data>
-  <data name="GhostWaiting" xml:space="preserve"><value>Fantasma: listo, esperando a que empieces</value></data>
+  <data name="GhostWaiting" xml:space="preserve"><value>Fantasma listo</value></data>
   <data name="GhostAhead" xml:space="preserve"><value>Fantasma: le sacas {0}</value></data>
   <data name="GhostBehind" xml:space="preserve"><value>Fantasma: te saca {0}</value></data>
   <data name="GhostTitle" xml:space="preserve"><value>Contra el fantasma</value></data>
   <data name="GhostOfferBest" xml:space="preserve"><value>Tu mejor vez: {0} · {1}</value></data>
   <data name="GhostOfferChosen" xml:space="preserve"><value>La vez del {0} · {1}</value></data>
   <data name="GhostRaceThis" xml:space="preserve"><value>Competir contra esta</value></data>
-  <data name="HeartRateWillUse" xml:space="preserve"><value>Pulso: se usará {0} si el monitor no lo da.</value></data>
-  <data name="HeartRateNotConnected" xml:space="preserve"><value>El pulsómetro aún no está a tiro: lo sigue buscando y se conecta solo en cuanto esté cerca.</value></data>
+  <data name="HeartRateWillUse" xml:space="preserve"><value>Pulso: {0}</value></data>
+  <data name="HeartRateNotConnected" xml:space="preserve"><value>Pulsómetro no encontrado. Se conectará al detectarlo.</value></data>
   <data name="HeartRateTitle" xml:space="preserve"><value>PULSO</value></data>
   <data name="HeartRateMax" xml:space="preserve"><value>Pulso máximo</value></data>
-  <data name="HeartRateMaxHint" xml:space="preserve"><value>Para las zonas de pulso, de {0} a {1}. Vacío: 220 menos tu edad (pon tu año en el perfil).</value></data>
-  <data name="HeartRateMaxEstimated" xml:space="preserve"><value>Vacío: se usa {0}, calculado con tu edad. Si sabes el tuyo, escríbelo.</value></data>
+  <data name="HeartRateMaxHint" xml:space="preserve"><value>Entre {0} y {1}. Si lo dejas vacío, se calcula con tu edad.</value></data>
+  <data name="HeartRateMaxEstimated" xml:space="preserve"><value>Estimado por tu edad: {0}.</value></data>
   <data name="HeartRateMonitor" xml:space="preserve"><value>Banda o reloj</value></data>
-  <data name="HeartRateMonitorHint" xml:space="preserve"><value>Una banda de pecho o un reloj que transmita el pulso (en Garmin: «Transmitir frecuencia cardiaca»). Se usa cuando el PM5 no da el pulso.</value></data>
+  <data name="HeartRateMonitorHint" xml:space="preserve"><value>Banda de pecho o reloj que emita el pulso por Bluetooth. Garmin: «Transmitir frecuencia cardiaca» o, en modelos como el Forerunner 245, la actividad «Carrera virtual».</value></data>
   <data name="HeartRateFind" xml:space="preserve"><value>Buscar</value></data>
   <data name="HeartRateForget" xml:space="preserve"><value>Olvidar</value></data>
   <data name="HeartRateSearching" xml:space="preserve"><value>Buscando bandas y relojes…</value></data>
-  <data name="HeartRateNoneFound" xml:space="preserve"><value>No se ha encontrado ninguno: pon el reloj a transmitir el pulso o humedece la banda y vuelve a buscar.</value></data>
+  <data name="HeartRateNoneFound" xml:space="preserve"><value>No se ha encontrado ninguno. Activa la emisión en el reloj o humedece la banda y vuelve a buscar.</value></data>
   <data name="HeartRateChooseOne" xml:space="preserve"><value>Toca el tuyo:</value></data>
   <data name="HeartRateSearchFailed" xml:space="preserve"><value>No se ha podido buscar: revisa que el Bluetooth esté encendido.</value></data>
-  <data name="HeartRateChosen" xml:space="preserve"><value>Elegido: {0}. Se conecta al empezar cada entreno, y vuelve a conectarse solo si se aleja (una carrera fuera).</value></data>
+  <data name="HeartRateChosen" xml:space="preserve"><value>{0}. Se conecta automáticamente en cada entreno.</value></data>
   <data name="StrokeLengthLabel" xml:space="preserve"><value>Longitud de palada</value></data>
   <data name="StrokeLengthValue" xml:space="preserve"><value>{0} m</value></data>
   <data name="StrokeForceLabel" xml:space="preserve"><value>Fuerza media / pico</value></data>
