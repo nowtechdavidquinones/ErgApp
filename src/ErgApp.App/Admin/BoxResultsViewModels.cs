@@ -23,14 +23,18 @@ public sealed partial class BoxResultsViewModel : ObservableObject
     private readonly BoxAdminService _admin;
     private readonly AdminSelection _selection;
     private readonly IDialogs _dialogs;
+    private readonly IShare _share;
+    private readonly IFileSystem _fileSystem;
     private DateTimeOffset? _next;
     private IReadOnlyList<CloudMember> _members = [];
 
-    public BoxResultsViewModel(BoxAdminService admin, AdminSelection selection, IDialogs dialogs)
+    public BoxResultsViewModel(BoxAdminService admin, AdminSelection selection, IDialogs dialogs, IShare share, IFileSystem fileSystem)
     {
         _admin = admin;
         _selection = selection;
         _dialogs = dialogs;
+        _share = share;
+        _fileSystem = fileSystem;
         Status = string.Empty;
     }
 
@@ -77,6 +81,45 @@ public sealed partial class BoxResultsViewModel : ObservableObject
         _next = page.Value?.Next;
         HasMore = _next is not null;
         Status = page.Succeeded ? (Results.Count == 0 ? AppResources.AdminNoResults : string.Empty) : AdminText.Of(page);
+    }
+
+    /// <summary>The longest export: 40 pages of 50, the box's last 2,000 results.</summary>
+    private const int MostPagesToExport = 40;
+
+    /// <summary>The box's results as a spreadsheet, newest 2,000 at most, through the share sheet.</summary>
+    [RelayCommand]
+    private async Task ExportCsvAsync(CancellationToken cancellationToken)
+    {
+        Guid boxId = _selection.BoxId;
+        List<CloudBoxResult> all = [];
+        DateTimeOffset? before = null;
+        for (int page = 0; page < MostPagesToExport; page++)
+        {
+            DateTimeOffset? from = before;
+            CloudReply<CloudBoxResultsPage> reply = await _admin.RunAsync((api, server, token, call) => api.BoxResultsAsync(server, token, boxId, from, call), cancellationToken);
+            if (!reply.Succeeded)
+            {
+                Status = AdminText.Of(reply);
+                return;
+            }
+
+            all.AddRange(reply.Value!.Items);
+            before = reply.Value.Next;
+            if (before is null)
+            {
+                break;
+            }
+        }
+
+        if (all.Count == 0)
+        {
+            Status = AppResources.AdminNoResults;
+            return;
+        }
+
+        string path = Path.Combine(_fileSystem.CacheDirectory, $"thre3ways-box-{DateTime.Now:yyyyMMdd-HHmm}.csv");
+        await File.WriteAllBytesAsync(path, BoxResultsCsv.Of(all), cancellationToken);
+        await _share.RequestAsync(new ShareFileRequest { Title = AppResources.AdminBoxResults, File = new ShareFile(path, "text/csv") });
     }
 
     internal async Task<string?> ArchiveAsync(BoxResultRowViewModel row, bool archived, CancellationToken cancellationToken)

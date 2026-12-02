@@ -20,7 +20,8 @@
                 <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="8">
                     <Button Grid.Row="0" Grid.Column="0" Text="{x:Static strings:AppResources.ManualResultAdd}" Style="{StaticResource SecondaryButton}" Command="{Binding AddManualResultCommand}" />
                     <Button Grid.Row="0" Grid.Column="1" Text="{x:Static strings:AppResources.PersonalBestsTitle}" Style="{StaticResource SecondaryButton}" Command="{Binding OpenBestsCommand}" />
-                    <Button Grid.Row="1" Grid.ColumnSpan="2" Text="{x:Static strings:AppResources.HistoryImport}" Style="{StaticResource SecondaryButton}" Command="{Binding ImportFromCloudCommand}" IsVisible="{Binding IsSignedIn}" />
+                    <Button Grid.Row="1" Grid.Column="0" Text="{x:Static strings:AppResources.HistoryExport}" Style="{StaticResource SecondaryButton}" Command="{Binding ExportCsvCommand}" />
+                    <Button Grid.Row="1" Grid.Column="1" Text="{x:Static strings:AppResources.HistoryImport}" Style="{StaticResource SecondaryButton}" Command="{Binding ImportFromCloudCommand}" IsVisible="{Binding IsSignedIn}" />
                 </Grid>
                 <VerticalStackLayout Spacing="8">
                     <Border Style="{StaticResource Card}" Padding="12,10">

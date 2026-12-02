@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 using ErgApp.App.Resources.Strings;
+using ErgApp.Application.CompletedWorkouts;
 using ErgApp.Domain.Results;
 
 namespace ErgApp.App.Workout;
@@ -32,6 +33,13 @@ public sealed partial class WorkoutSummaryViewModel : ObservableObject
 
     public ObservableCollection<SegmentResultRow> Segments { get; } = [];
 
+    /// <summary>Power and heart rate in time, segment by segment; drawn only when there is something to draw.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasChart))]
+    public partial WorkoutChartDrawing? Chart { get; private set; }
+
+    public bool HasChart => Chart is not null;
+
     /// <summary>A machine segment went above its cadence cap: out of the WOD's or contest's ranking.</summary>
     [ObservableProperty]
     public partial bool BrokeRateCap { get; private set; }
@@ -49,6 +57,8 @@ public sealed partial class WorkoutSummaryViewModel : ObservableObject
         Workout = workout;
         IsPersonalBest = false;
         BrokeRateCap = workout.BrokeRateCap;
+        WorkoutChart chart = WorkoutChart.Of(workout);
+        Chart = chart.HasData ? new WorkoutChartDrawing(chart) : null;
         WorkoutScore score = workout.Score;
         Kicker = workout.IsInterrupted ? AppResources.WorkoutIncomplete : score.IsFinished ? AppResources.WorkoutCompleted : AppResources.TimeCapReached;
         Headline = score.IsFinished && workout.Plan.IsIntervals
