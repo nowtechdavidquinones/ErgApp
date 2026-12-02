@@ -12,9 +12,10 @@ using BoxAdminService = ErgApp.Application.Cloud.BoxAdmin;
 namespace ErgApp.App.Admin;
 
 /// <summary>
-/// The box's people, for those who manage it: add someone (a new account gets a temporary password, shown once
-/// here), give or take coaching and managing, suspend, reset a password or remove. The server keeps a box from
-/// being left without anyone to manage it.
+/// The box's people, for those who manage it, ready for a few hundred: the code athletes use to ask to join (and
+/// those waiting to be accepted), a search by name or email with filters, and each person's actions. Adding someone
+/// by hand stays (a new account gets a temporary password, shown once here). The server keeps a box from being left
+/// without anyone to manage it.
 /// </summary>
 public sealed partial class MembersViewModel : ObservableObject
 {
@@ -22,18 +23,66 @@ public sealed partial class MembersViewModel : ObservableObject
     private readonly AdminSelection _selection;
     private readonly IDialogs _dialogs;
     private readonly IClipboard _clipboard;
+    private readonly IShare _share;
+    private readonly List<MemberViewModel> _all = [];
     private Guid? _me;
+    private string _boxName = string.Empty;
 
-    public MembersViewModel(BoxAdminService admin, AdminSelection selection, IDialogs dialogs, IClipboard clipboard)
+    public MembersViewModel(BoxAdminService admin, AdminSelection selection, IDialogs dialogs, IClipboard clipboard, IShare share)
     {
         _admin = admin;
         _selection = selection;
         _dialogs = dialogs;
         _clipboard = clipboard;
+        _share = share;
         NewEmail = NewName = Status = PasswordFor = string.Empty;
+        Filters =
+        [
+            new(() => AppResources.MembersAll, 0, ChooseFilter),
+            new(() => AppResources.MembersCoaches, 1, ChooseFilter),
+            new(() => AppResources.MembersManagers, 2, ChooseFilter),
+            new(() => AppResources.MembersSuspended, 3, ChooseFilter),
+        ];
+        Filters[0].IsSelected = true;
     }
 
+    /// <summary>The members that match the search and the filter; those waiting to be accepted are in <see cref="Requests"/>.</summary>
     public ObservableCollection<MemberViewModel> Members { get; } = [];
+
+    /// <summary>Asked to join with the box's code, waiting for a manager.</summary>
+    public ObservableCollection<MemberViewModel> Requests { get; } = [];
+
+    public IReadOnlyList<Workout.Editor.OptionViewModel> Filters { get; }
+
+    [ObservableProperty]
+    public partial string SearchText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string CountText { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string RequestsTitle { get; private set; } = string.Empty;
+
+    public bool HasRequests => Requests.Count > 0;
+
+    /// <summary>The code athletes use to ask to join, as read out (ABCD-2345); null while closed.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasJoinCode), nameof(IsCodeClosed), nameof(JoinCodeText), nameof(NewCodeText))]
+    public partial string? JoinCode { get; private set; }
+
+    public bool HasJoinCode => JoinCode is not null;
+
+    public bool IsCodeClosed => JoinCode is null;
+
+    public string JoinCodeText => JoinCode is string code ? $"{code[..4]}-{code[4..]}" : AppResources.MembersJoinClosed;
+
+    public string NewCodeText => HasJoinCode ? AppResources.MembersJoinNew : AppResources.MembersJoinOpen;
+
+    /// <summary>The form to add someone by hand, folded away: most people join with the code.</summary>
+    [ObservableProperty]
+    public partial bool IsAdding { get; private set; }
+
+    partial void OnSearchTextChanged(string value) => Filter();
 
     [ObservableProperty]
     public partial string NewEmail { get; set; }
@@ -71,8 +120,71 @@ public sealed partial class MembersViewModel : ObservableObject
         }
 
         _selection.BoxId = box.BoxId;
+        _boxName = box.Name;
         _me = await _admin.MeAsync(cancellationToken);
         await RefreshAsync(cancellationToken);
+        Guid boxId = box.BoxId;
+        CloudReply<string?> code = await _admin.RunAsync((api, server, token, call) => api.JoinCodeAsync(server, token, boxId, call), cancellationToken);
+        JoinCode = code.Value;
+    }
+
+    [RelayCommand]
+    private void ToggleAdding() => IsAdding = !IsAdding;
+
+    /// <summary>A new code: joining opens, or the old one (shared too widely) stops working.</summary>
+    [RelayCommand]
+    private async Task NewCodeAsync(CancellationToken cancellationToken)
+    {
+        if (HasJoinCode && !await _dialogs.ConfirmAsync(AppResources.MembersJoinTitle, AppResources.MembersJoinNewQuestion, AppResources.MembersJoinNew, AppResources.Cancel))
+        {
+            return;
+        }
+
+        Guid boxId = _selection.BoxId;
+        CloudReply<string> code = await _admin.RunAsync((api, server, token, call) => api.NewJoinCodeAsync(server, token, boxId, call), cancellationToken);
+        Status = code.Succeeded ? string.Empty : AdminText.Of(code);
+        JoinCode = code.Value ?? JoinCode;
+    }
+
+    [RelayCommand]
+    private async Task CloseCodeAsync(CancellationToken cancellationToken)
+    {
+        if (!await _dialogs.ConfirmAsync(AppResources.MembersJoinTitle, AppResources.MembersJoinCloseQuestion, AppResources.MembersJoinClose, AppResources.Cancel))
+        {
+            return;
+        }
+
+        Guid boxId = _selection.BoxId;
+        CloudReply<bool> closed = await _admin.RunAsync((api, server, token, call) => api.CloseJoinCodeAsync(server, token, boxId, call), cancellationToken);
+        Status = closed.Succeeded ? string.Empty : AdminText.Of(closed);
+        JoinCode = closed.Succeeded ? null : JoinCode;
+    }
+
+    [RelayCommand]
+    private async Task CopyCodeAsync()
+    {
+        if (JoinCode is not null)
+        {
+            await _clipboard.SetTextAsync(JoinCodeText);
+            Status = AppResources.MembersCodeCopied;
+        }
+    }
+
+    /// <summary>The code with what to do with it, for the box's group or a message.</summary>
+    [RelayCommand]
+    private async Task ShareCodeAsync(CancellationToken cancellationToken)
+    {
+        if (JoinCode is null)
+        {
+            return;
+        }
+
+        string server = await _admin.ServerHostAsync(cancellationToken) ?? string.Empty;
+        await _share.RequestAsync(new ShareTextRequest
+        {
+            Title = AppResources.MembersJoinTitle,
+            Text = Localized.Format(AppResources.MembersJoinShareText, _boxName, server, JoinCodeText),
+        });
     }
 
     [RelayCommand]
@@ -155,6 +267,25 @@ public sealed partial class MembersViewModel : ObservableObject
         Status = AdminText.Of(reset);
     }
 
+    internal async Task AcceptAsync(MemberViewModel member, CancellationToken cancellationToken)
+    {
+        Guid boxId = _selection.BoxId;
+        CloudReply<bool> accepted = await _admin.RunAsync((api, server, token, call) => api.AcceptMemberAsync(server, token, boxId, member.UserId, call), cancellationToken);
+        await AfterAsync(accepted, cancellationToken);
+    }
+
+    internal async Task RejectAsync(MemberViewModel member, CancellationToken cancellationToken)
+    {
+        if (!await _dialogs.ConfirmAsync(member.Name, AppResources.MembersRejectQuestion, AppResources.MembersReject, AppResources.Cancel))
+        {
+            return;
+        }
+
+        Guid boxId = _selection.BoxId;
+        CloudReply<bool> rejected = await _admin.RunAsync((api, server, token, call) => api.RemoveMemberAsync(server, token, boxId, member.UserId, call), cancellationToken);
+        await AfterAsync(rejected, cancellationToken);
+    }
+
     internal async Task RemoveAsync(MemberViewModel member, CancellationToken cancellationToken)
     {
         if (!await _dialogs.ConfirmAsync(member.Name, AppResources.AdminRemoveQuestion, AppResources.AdminRemove, AppResources.Cancel))
@@ -189,11 +320,46 @@ public sealed partial class MembersViewModel : ObservableObject
             return;
         }
 
-        Members.Clear();
+        _all.Clear();
+        Requests.Clear();
         foreach (CloudMember member in members.Value.OrderBy(member => member.IsSuspended).ThenBy(member => member.DisplayName, StringComparer.CurrentCultureIgnoreCase))
         {
-            Members.Add(new MemberViewModel(member, this));
+            (member.IsPending ? (ICollection<MemberViewModel>)Requests : _all).Add(new MemberViewModel(member, this));
         }
+
+        RequestsTitle = Localized.Format(AppResources.MembersRequests, Requests.Count);
+        OnPropertyChanged(nameof(HasRequests));
+        Filter();
+    }
+
+    private void ChooseFilter(Workout.Editor.OptionViewModel chosen)
+    {
+        foreach (Workout.Editor.OptionViewModel option in Filters)
+        {
+            option.IsSelected = ReferenceEquals(option, chosen);
+        }
+
+        Filter();
+    }
+
+    /// <summary>The members whose name or email has the words searched, of the kind chosen.</summary>
+    private void Filter()
+    {
+        int kind = Filters.FirstOrDefault(option => option.IsSelected)?.Value ?? 0;
+        string words = SearchText.Trim();
+        Members.Clear();
+        foreach (MemberViewModel member in _all.Where(member =>
+            (kind switch { 1 => member.IsCoach, 2 => member.CanManage, 3 => member.IsSuspended, _ => true })
+            && (words.Length == 0
+                || member.Name.Contains(words, StringComparison.CurrentCultureIgnoreCase)
+                || member.Email?.Contains(words, StringComparison.CurrentCultureIgnoreCase) == true)))
+        {
+            Members.Add(member);
+        }
+
+        CountText = Members.Count == _all.Count
+            ? Localized.Format(AppResources.MembersCount, _all.Count)
+            : Localized.Format(AppResources.MembersCountFiltered, Members.Count, _all.Count);
     }
 }
 
@@ -215,6 +381,8 @@ public sealed partial class MemberViewModel(CloudMember member, MembersViewModel
     public bool CanManage { get; } = member.CanManage;
 
     public bool IsSuspended { get; } = member.IsSuspended;
+
+    public bool IsPending { get; } = member.IsPending;
 
     public string RoleText { get; } = member.IsSuspended
         ? AppResources.AdminSuspended
@@ -249,4 +417,10 @@ public sealed partial class MemberViewModel(CloudMember member, MembersViewModel
 
     [RelayCommand]
     private Task RemoveAsync(CancellationToken cancellationToken) => members.RemoveAsync(this, cancellationToken);
+
+    [RelayCommand]
+    private Task AcceptAsync(CancellationToken cancellationToken) => members.AcceptAsync(this, cancellationToken);
+
+    [RelayCommand]
+    private Task RejectAsync(CancellationToken cancellationToken) => members.RejectAsync(this, cancellationToken);
 }

@@ -150,6 +150,10 @@ public sealed class BoxAdmin(CloudConnection cloud, ICloudBoxAdmin api)
         => StaffAccess.Of(await cloud.ReadySessionAsync(cancellationToken));
 
     /// <summary>The signed-in account: a coach never reviews their own result, and the lists mark it.</summary>
+    /// <summary>The server's address as the athletes type it, for sharing the box's join code.</summary>
+    public async Task<string?> ServerHostAsync(CancellationToken cancellationToken)
+        => (await cloud.ReadySessionAsync(cancellationToken))?.Server.Host;
+
     public async Task<Guid?> MeAsync(CancellationToken cancellationToken)
         => (await cloud.ReadySessionAsync(cancellationToken))?.Account?.UserId;
 

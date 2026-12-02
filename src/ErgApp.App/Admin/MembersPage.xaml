@@ -8,8 +8,9 @@
              x:DataType="admin:MembersViewModel"
              Title="{x:Static strings:AppResources.AdminMembers}">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="20,16,20,28" Spacing="12">
+    <CollectionView ItemsSource="{Binding Members}" SelectionMode="None" Margin="20,0">
+        <CollectionView.Header>
+            <VerticalStackLayout Padding="0,16,0,12" Spacing="12">
             <Label Text="{x:Static strings:AppResources.AdminManageSection}" Style="{StaticResource Kicker}" />
             <Label Text="{x:Static strings:AppResources.AdminMembers}" Style="{StaticResource ScreenTitle}" />
 
@@ -26,6 +27,44 @@
             </Border>
 
             <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{x:Static strings:AppResources.MembersJoinTitle}" Style="{StaticResource SectionTitle}" />
+                    <Label Text="{Binding JoinCodeText}" Style="{StaticResource Figure}" FontSize="34" CharacterSpacing="2" IsVisible="{Binding HasJoinCode}" />
+                    <Label Text="{Binding JoinCodeText}" Style="{StaticResource Hint}" IsVisible="{Binding IsCodeClosed}" />
+                    <Label Text="{x:Static strings:AppResources.MembersJoinHint}" Style="{StaticResource Hint}" FontSize="13" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10" IsVisible="{Binding HasJoinCode}">
+                        <Button Grid.Column="0" Text="{x:Static strings:AppResources.Share}" Style="{StaticResource ActionButton}" Command="{Binding ShareCodeCommand}" />
+                        <Button Grid.Column="1" Text="{x:Static strings:AppResources.AdminCopy}" Style="{StaticResource SecondaryButton}" Command="{Binding CopyCodeCommand}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button Grid.Column="0" Text="{Binding NewCodeText}" Style="{StaticResource SecondaryButton}" Command="{Binding NewCodeCommand}" />
+                        <Button Grid.Column="1" Text="{x:Static strings:AppResources.MembersJoinClose}" Style="{StaticResource SecondaryButton}" Command="{Binding CloseCodeCommand}" IsVisible="{Binding HasJoinCode}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}" IsVisible="{Binding HasRequests}" Stroke="{StaticResource BrandRed}" StrokeThickness="2">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="{Binding RequestsTitle}" Style="{StaticResource SectionTitle}" />
+                    <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Requests}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="admin:MemberViewModel">
+                                <VerticalStackLayout Spacing="6">
+                                    <Label Text="{Binding Name}" FontFamily="BarlowSemiBold" FontSize="17" LineBreakMode="TailTruncation" />
+                                    <Label Text="{Binding Email}" Style="{StaticResource Hint}" FontSize="13" LineBreakMode="TailTruncation" />
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                        <Button Grid.Column="0" Text="{x:Static strings:AppResources.MembersAccept}" Style="{StaticResource ActionButton}" Command="{Binding AcceptCommand}" />
+                                        <Button Grid.Column="1" Text="{x:Static strings:AppResources.MembersReject}" Style="{StaticResource SecondaryButton}" Command="{Binding RejectCommand}" />
+                                    </Grid>
+                                </VerticalStackLayout>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="{x:Static strings:AppResources.MembersAddToggle}" Style="{StaticResource SecondaryButton}" Command="{Binding ToggleAddingCommand}" />
+            <Border Style="{StaticResource Card}" IsVisible="{Binding IsAdding}">
                 <VerticalStackLayout Spacing="8">
                     <Label Text="{x:Static strings:AppResources.AdminAddMember}" Style="{StaticResource SectionTitle}" />
                     <Label Text="{x:Static strings:AppResources.AccountEmail}" Style="{StaticResource Hint}" />
@@ -47,33 +86,53 @@
 
             <Label Text="{Binding Status}" Style="{StaticResource Alert}" />
 
-            <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Members}">
-                <BindableLayout.ItemTemplate>
-                    <DataTemplate x:DataType="admin:MemberViewModel">
-                        <Border Style="{StaticResource Card}">
-                            <VerticalStackLayout Spacing="6">
-                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                    <Grid.GestureRecognizers>
-                                        <TapGestureRecognizer Command="{Binding ToggleCommand}" />
-                                    </Grid.GestureRecognizers>
-                                    <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                        <Label Text="{Binding Name}" FontFamily="BarlowSemiBold" FontSize="17" LineBreakMode="TailTruncation" />
-                                        <Label Text="{Binding Email}" Style="{StaticResource Hint}" FontSize="13" LineBreakMode="TailTruncation" />
-                                    </VerticalStackLayout>
-                                    <Label Grid.Column="1" Text="{Binding RoleText}" Style="{StaticResource Hint}" VerticalOptions="Center" />
-                                </Grid>
-                                <VerticalStackLayout Spacing="6" IsVisible="{Binding IsExpanded}">
-                                    <Button Text="{Binding CoachText}" Style="{StaticResource SecondaryButton}" Command="{Binding ToggleCoachCommand}" />
-                                    <Button Text="{Binding ManagerText}" Style="{StaticResource SecondaryButton}" Command="{Binding ToggleManagerCommand}" />
-                                    <Button Text="{Binding SuspendText}" Style="{StaticResource SecondaryButton}" Command="{Binding SuspendCommand}" />
-                                    <Button Text="{x:Static strings:AppResources.AdminResetPassword}" Style="{StaticResource SecondaryButton}" Command="{Binding ResetPasswordCommand}" IsVisible="{Binding CanReset}" />
-                                    <Button Text="{x:Static strings:AppResources.AdminRemove}" Style="{StaticResource SecondaryButton}" TextColor="{StaticResource BrandRed}" Command="{Binding RemoveCommand}" />
-                                </VerticalStackLayout>
-                            </VerticalStackLayout>
-                        </Border>
-                    </DataTemplate>
-                </BindableLayout.ItemTemplate>
+            <Entry Text="{Binding SearchText}" Placeholder="{x:Static strings:AppResources.MembersSearch}" ClearButtonVisibility="WhileEditing" IsSpellCheckEnabled="False" />
+            <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                <HorizontalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Filters}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="editor:OptionViewModel">
+                            <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
+                                        <Setter Property="BorderColor" Value="{StaticResource BrandRed}" />
+                                        <Setter Property="TextColor" Value="{StaticResource White}" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </HorizontalStackLayout>
+            </ScrollView>
+            <Label Text="{Binding CountText}" Style="{StaticResource Hint}" />
             </VerticalStackLayout>
-        </VerticalStackLayout>
-    </ScrollView>
+        </CollectionView.Header>
+        <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="admin:MemberViewModel">
+                <Grid Padding="0,0,0,8">
+                    <Border Style="{StaticResource Card}">
+                        <VerticalStackLayout Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding ToggleCommand}" />
+                                </Grid.GestureRecognizers>
+                                <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                    <Label Text="{Binding Name}" FontFamily="BarlowSemiBold" FontSize="17" LineBreakMode="TailTruncation" />
+                                    <Label Text="{Binding Email}" Style="{StaticResource Hint}" FontSize="13" LineBreakMode="TailTruncation" />
+                                </VerticalStackLayout>
+                                <Label Grid.Column="1" Text="{Binding RoleText}" Style="{StaticResource Hint}" VerticalOptions="Center" />
+                            </Grid>
+                            <VerticalStackLayout Spacing="6" IsVisible="{Binding IsExpanded}">
+                                <Button Text="{Binding CoachText}" Style="{StaticResource SecondaryButton}" Command="{Binding ToggleCoachCommand}" />
+                                <Button Text="{Binding ManagerText}" Style="{StaticResource SecondaryButton}" Command="{Binding ToggleManagerCommand}" />
+                                <Button Text="{Binding SuspendText}" Style="{StaticResource SecondaryButton}" Command="{Binding SuspendCommand}" />
+                                <Button Text="{x:Static strings:AppResources.AdminResetPassword}" Style="{StaticResource SecondaryButton}" Command="{Binding ResetPasswordCommand}" IsVisible="{Binding CanReset}" />
+                                <Button Text="{x:Static strings:AppResources.AdminRemove}" Style="{StaticResource SecondaryButton}" TextColor="{StaticResource BrandRed}" Command="{Binding RemoveCommand}" />
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+    </CollectionView>
 </ContentPage>
