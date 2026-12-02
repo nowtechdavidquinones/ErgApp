@@ -6,6 +6,8 @@
              x:Class="ErgApp.App.Workout.SegmentResultsView"
              x:DataType="workout:WorkoutSummaryViewModel">
     <VerticalStackLayout Spacing="10">
+        <Label Text="{x:Static strings:AppResources.ChartTitle}" Style="{StaticResource SectionTitle}" IsVisible="{Binding HasChart}" />
+        <GraphicsView Drawable="{Binding Chart}" HeightRequest="150" IsVisible="{Binding HasChart}" SemanticProperties.Description="{x:Static strings:AppResources.ChartTitle}" />
         <Label Text="{x:Static strings:AppResources.SegmentsTitle}" Style="{StaticResource SectionTitle}" />
         <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Segments}">
             <BindableLayout.ItemTemplate>
