@@ -66,6 +66,26 @@ public sealed class HttpCloudApiTests
     }
 
     [Fact]
+    public async Task TheCopiesDestination_ComesWithoutItsSecret_AndIsSavedWithTheReason()
+    {
+        const string Saved = """{"enabled":true,"destination":"webdav","address":"https://nube.example.com/dav","user":"copias","hasSecret":true,"path":"thre3ways","region":null,"keepDays":30,"updatedAt":"2026-12-02T08:00:00Z","lastAttemptAt":"2026-12-02T03:30:00Z","lastSuccessAt":"2026-12-02T03:30:00Z","lastMessage":"ok","lastBytes":123456}""";
+        using ScriptedHandler handler = new(HttpStatusCode.OK, Saved);
+        using HttpClient http = new(handler);
+        HttpCloudApi api = new(http);
+
+        CloudBackupSettings read = await api.BackupSettingsAsync(s_server, "a", CancellationToken.None);
+        CloudBackupSettings saved = await api.SaveBackupSettingsAsync(
+            s_server, "a", new CloudBackupDraft(true, "webdav", "https://nube.example.com/dav", "copias", Secret: null, "thre3ways", Region: null, 30), "Nube nueva", CancellationToken.None);
+
+        Assert.Equal(("webdav", true, 30, 123456L), (read.Destination, read.HasSecret, read.KeepDays, read.LastBytes));
+        Assert.True(saved.Enabled);
+        Assert.Equal(HttpMethod.Put, handler.Request!.Method);
+        Assert.Equal("/api/v1/platform/backup", handler.Request.RequestUri!.AbsolutePath);
+        Assert.Contains("\"reason\":\"Nube nueva\"", handler.Body, StringComparison.Ordinal);
+        Assert.Contains("\"secret\":null", handler.Body, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task SuspendingAndReactivating_GoToTheirOwnPaths()
     {
         Guid box = Guid.NewGuid();

@@ -13,6 +13,10 @@
             <Label Text="{x:Static strings:AppResources.PlatformTitle}" Style="{StaticResource ScreenTitle}" />
             <Label Text="{x:Static strings:AppResources.PlatformHint}" Style="{StaticResource Hint}" FontSize="13" />
             <Label Text="{Binding Status}" Style="{StaticResource Alert}" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button Grid.Column="0" Text="{x:Static strings:AppResources.BackupTitle}" Style="{StaticResource SecondaryButton}" Command="{Binding BackupsCommand}" />
+                <Button Grid.Column="1" Text="{x:Static strings:AppResources.GlobalEventsTitle}" Style="{StaticResource SecondaryButton}" Command="{Binding GlobalEventsCommand}" />
+            </Grid>
 
             <Border Style="{StaticResource Card}" IsVisible="{Binding HasPassword}">
                 <VerticalStackLayout Spacing="8">

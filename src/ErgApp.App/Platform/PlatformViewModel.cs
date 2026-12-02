@@ -22,13 +22,15 @@ public sealed partial class PlatformViewModel : ObservableObject
     private readonly PlatformService _platform;
     private readonly IDialogs _dialogs;
     private readonly IClipboard _clipboard;
+    private readonly INavigator _navigator;
     private Guid? _me;
 
-    public PlatformViewModel(PlatformService platform, IDialogs dialogs, IClipboard clipboard)
+    public PlatformViewModel(PlatformService platform, IDialogs dialogs, IClipboard clipboard, INavigator navigator)
     {
         _platform = platform;
         _dialogs = dialogs;
         _clipboard = clipboard;
+        _navigator = navigator;
         Status = NewBoxName = NewManagerEmail = NewManagerName = SearchEmail = AccountText = PasswordFor = NewAdminEmail = string.Empty;
     }
 
@@ -87,6 +89,12 @@ public sealed partial class PlatformViewModel : ObservableObject
         _me = await _platform.MeAsync(cancellationToken);
         await RefreshAsync(cancellationToken);
     }
+
+    [RelayCommand]
+    private Task BackupsAsync() => _navigator.GoToAsync(Routes.BackupSettings);
+
+    [RelayCommand]
+    private Task GlobalEventsAsync() => _navigator.GoToAsync(Routes.GlobalEvents);
 
     [RelayCommand]
     private async Task CreateBoxAsync(CancellationToken cancellationToken)

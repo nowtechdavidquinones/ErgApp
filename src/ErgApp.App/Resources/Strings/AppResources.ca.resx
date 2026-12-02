@@ -878,4 +878,26 @@
   <data name="GlobalJoinQuestion" xml:space="preserve"><value>El teu nom sortirà a la seva classificació i el veuran atletes d'altres boxes. Només compten els resultats llegits del monitor amb l'app.</value></data>
   <data name="GlobalDeleteQuestion" xml:space="preserve"><value>Desapareixerà per a tothom; els resultats es queden amb els seus atletes.</value></data>
   <data name="GlobalChallengeEnded" xml:space="preserve"><value>Aquest repte ja ha acabat.</value></data>
+  <data name="BackupTitle" xml:space="preserve"><value>Còpies de seguretat</value></data>
+  <data name="BackupHint" xml:space="preserve"><value>Cada dia el servidor fa una còpia xifrada de la base de dades i l'envia aquí. La contrasenya es desa xifrada al servidor i no torna mai; deixa-la buida per mantenir-la. La frase que xifra les còpies continua a Portainer.</value></data>
+  <data name="BackupEnabled" xml:space="preserve"><value>Enviar les còpies al núvol</value></data>
+  <data name="BackupWebDav" xml:space="preserve"><value>WebDAV (Nextcloud, NAS…)</value></data>
+  <data name="BackupS3" xml:space="preserve"><value>S3 (Backblaze, Wasabi…)</value></data>
+  <data name="BackupSftp" xml:space="preserve"><value>SFTP</value></data>
+  <data name="BackupAddressWebDav" xml:space="preserve"><value>Adreça (https://…)</value></data>
+  <data name="BackupAddressS3" xml:space="preserve"><value>Endpoint (https://s3.…)</value></data>
+  <data name="BackupAddressSftp" xml:space="preserve"><value>Servidor (host o host:port)</value></data>
+  <data name="BackupUser" xml:space="preserve"><value>Usuari</value></data>
+  <data name="BackupUserS3" xml:space="preserve"><value>ID de la clau d'accés</value></data>
+  <data name="BackupSecret" xml:space="preserve"><value>Contrasenya</value></data>
+  <data name="BackupSecretS3" xml:space="preserve"><value>Clau secreta d'accés</value></data>
+  <data name="BackupSecretKept" xml:space="preserve"><value> (desada: buida la manté)</value></data>
+  <data name="BackupPath" xml:space="preserve"><value>Carpeta (o bucket/carpeta)</value></data>
+  <data name="BackupRegion" xml:space="preserve"><value>Regió (opcional)</value></data>
+  <data name="BackupKeepDays" xml:space="preserve"><value>Dies a guardar</value></data>
+  <data name="BackupDays" xml:space="preserve"><value>dies</value></data>
+  <data name="BackupBadDays" xml:space="preserve"><value>Els dies a guardar han de ser un nombre enter, 1 o més.</value></data>
+  <data name="BackupInvalid" xml:space="preserve"><value>Revisa: {0}.</value></data>
+  <data name="BackupNeverReported" xml:space="preserve"><value>Encara no ha arribat cap còpia.</value></data>
+  <data name="BackupLastCopy" xml:space="preserve"><value>Última còpia bona: {0}. {1}</value></data>
 </root>

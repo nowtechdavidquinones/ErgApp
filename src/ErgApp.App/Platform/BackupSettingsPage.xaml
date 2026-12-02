@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
+             xmlns:platform="clr-namespace:ErgApp.App.Platform"
+             xmlns:editor="clr-namespace:ErgApp.App.Workout.Editor"
+             x:Class="ErgApp.App.Platform.BackupSettingsPage"
+             x:DataType="platform:BackupSettingsViewModel"
+             Title="{x:Static strings:AppResources.BackupTitle}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,28" Spacing="12">
+            <Label Text="{x:Static strings:AppResources.PlatformKicker}" Style="{StaticResource Kicker}" />
+            <Label Text="{x:Static strings:AppResources.BackupTitle}" Style="{StaticResource ScreenTitle}" />
+            <Label Text="{x:Static strings:AppResources.BackupHint}" Style="{StaticResource Hint}" FontSize="13" />
+            <Border Style="{StaticResource Card}">
+                <Label Text="{Binding LastCopyText}" FontFamily="BarlowSemiBold" />
+            </Border>
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Grid.Column="0" Text="{x:Static strings:AppResources.BackupEnabled}" FontFamily="BarlowSemiBold" VerticalOptions="Center" />
+                <Switch Grid.Column="1" IsToggled="{Binding Enabled}" />
+            </Grid>
+            <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Destinations}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="editor:OptionViewModel">
+                        <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}" Margin="0,0,6,6">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+                                    <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                    <Setter Property="TextColor" Value="{StaticResource White}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </FlexLayout>
+            <Entry Text="{Binding AddressText}" Placeholder="{Binding AddressHint}" Keyboard="Url" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
+            <Entry Text="{Binding UserText}" Placeholder="{Binding UserHint}" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
+            <Entry Text="{Binding SecretText}" Placeholder="{Binding SecretHint}" IsPassword="True" />
+            <Entry Text="{Binding PathText}" Placeholder="{x:Static strings:AppResources.BackupPath}" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
+            <Entry Text="{Binding RegionText}" Placeholder="{x:Static strings:AppResources.BackupRegion}" IsVisible="{Binding IsS3}" IsSpellCheckEnabled="False" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Entry Grid.Column="0" Text="{Binding KeepDaysText}" Keyboard="Numeric" Placeholder="{x:Static strings:AppResources.BackupKeepDays}" />
+                <Label Grid.Column="1" Text="{x:Static strings:AppResources.BackupDays}" VerticalOptions="Center" Style="{StaticResource Hint}" />
+            </Grid>
+            <Button Text="{x:Static strings:AppResources.Save}" Style="{StaticResource ActionButton}" Command="{Binding SaveCommand}" />
+            <Label Text="{Binding Status}" Style="{StaticResource Alert}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

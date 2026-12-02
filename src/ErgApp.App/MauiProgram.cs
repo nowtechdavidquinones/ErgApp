@@ -81,6 +81,8 @@ public static class MauiProgram
         builder.Services.AddTransient<Events.GlobalEventsViewModel>();
         builder.Services.AddTransient<Events.GlobalEventsPage>();
         builder.Services.AddTransient<PlatformViewModel>();
+        builder.Services.AddTransient<BackupSettingsViewModel>();
+        builder.Services.AddTransient<BackupSettingsPage>();
         builder.Services.AddTransient<PlatformPage>();
         builder.Services.AddTransient<BoxAdminViewModel>();
         builder.Services.AddTransient<BoxAdminPage>();

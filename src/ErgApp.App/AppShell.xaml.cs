@@ -37,6 +37,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(Routes.Review, typeof(Admin.ReviewPage));
         Routing.RegisterRoute(Routes.BoxResults, typeof(Admin.BoxResultsPage));
         Routing.RegisterRoute(Routes.GlobalEvents, typeof(Events.GlobalEventsPage));
+        Routing.RegisterRoute(Routes.BackupSettings, typeof(Platform.BackupSettingsPage));
         Routing.RegisterRoute(Routes.Members, typeof(Admin.MembersPage));
     }
 
