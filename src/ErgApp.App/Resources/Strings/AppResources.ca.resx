@@ -32,12 +32,12 @@
   <data name="ActivitySki" xml:space="preserve"><value>Ski</value></data>
   <data name="ActivityBike" xml:space="preserve"><value>Bici</value></data>
   <data name="ActivityRun" xml:space="preserve"><value>Córrer</value></data>
-  <data name="ActivityOther" xml:space="preserve"><value>Altra</value></data>
+  <data name="ActivityOther" xml:space="preserve"><value>Moviment</value></data>
   <data name="TargetMeters" xml:space="preserve"><value>Metres</value></data>
   <data name="TargetTime" xml:space="preserve"><value>Temps</value></data>
   <data name="TargetCalories" xml:space="preserve"><value>Calories</value></data>
   <data name="AmountTimePlaceholder" xml:space="preserve"><value>Minuts o m:ss (2:00)</value></data>
-  <data name="ProblemOtherActivity" xml:space="preserve"><value>Escriu quina activitat és (burpees, corda…).</value></data>
+  <data name="ProblemOtherActivity" xml:space="preserve"><value>Tria el moviment de la llista o escriu-ne el nom.</value></data>
   <data name="ProblemTime" xml:space="preserve"><value>Escriu el temps en minuts (2) o en m:ss (1:30).</value></data>
   <data name="ProblemCalories" xml:space="preserve"><value>Escriu unes calories més grans que zero.</value></data>
   <data name="ProblemMeters" xml:space="preserve"><value>Escriu uns metres més grans que zero.</value></data>
@@ -55,7 +55,7 @@
   <data name="NoSegmentsYet" xml:space="preserve"><value>Encara no hi ha trams.</value></data>
   <data name="AddSegment" xml:space="preserve"><value>+ Tram</value></data>
   <data name="Activity" xml:space="preserve"><value>Activitat</value></data>
-  <data name="OtherActivityPlaceholder" xml:space="preserve"><value>Quina activitat? (burpees, corda…)</value></data>
+  <data name="OtherActivityPlaceholder" xml:space="preserve"><value>Posa-li nom (o tria'l de la llista)</value></data>
   <data name="Target" xml:space="preserve"><value>Objectiu</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel·lar</value></data>
   <data name="Add" xml:space="preserve"><value>Afegir</value></data>
@@ -65,9 +65,6 @@
   <data name="EmptyPlanHint" xml:space="preserve"><value>Afegeix el primer tram amb «+ Tram».</value></data>
   <data name="PlanInvalid" xml:space="preserve"><value>L'entrenament encara no és vàlid: {0}</value></data>
   <data name="PlanDefaultName" xml:space="preserve"><value>Entrenament</value></data>
-  <data name="NeedsMachineSegment" xml:space="preserve"><value>Afegeix almenys un tram en una màquina.</value></data>
-  <data name="ForTimeEndsManual" xml:space="preserve"><value>Un entrenament per temps no pot acabar amb un tram sense màquina: acaba amb una màquina.</value></data>
-  <data name="ManualFollowedByManual" xml:space="preserve"><value>Després d'un tram sense màquina hi ha d'anar una màquina: així l'app sap quan acaba.</value></data>
   <data name="TimeCapNotNumber" xml:space="preserve"><value>El temps ha de ser un nombre de minuts més gran que zero.</value></data>
   <data name="AmrapNeedsMinutes" xml:space="preserve"><value>Escriu quants minuts dura l'AMRAP.</value></data>
   <data name="OverviewAmrap" xml:space="preserve"><value>AMRAP {0} min</value></data>
@@ -760,4 +757,43 @@
   <data name="SuspicionHeartRate" xml:space="preserve"><value>Pols màxim per sota de la mitjana</value></data>
   <data name="SuspicionUnsigned" xml:space="preserve"><value>Enviat sense la signatura del mòbil amb què va entrar</value></data>
   <data name="SuspicionBadSignature" xml:space="preserve"><value>La signatura del mòbil no quadra amb el resultat</value></data>
+  <data name="StationDone" xml:space="preserve"><value>FET</value></data>
+  <data name="ByHandSegmentHint" xml:space="preserve"><value>Fora de les màquines: prem FET en acabar aquesta estació</value></data>
+  <data name="RepetitionsShort" xml:space="preserve"><value>{0} reps</value></data>
+  <data name="RepetitionsAtCapTitle" xml:space="preserve"><value>S'ha acabat el temps</value></data>
+  <data name="RepetitionsAtCapMessage" xml:space="preserve"><value>Quantes {0} vas arribar a fer? (de {1})</value></data>
+  <data name="Skip" xml:space="preserve"><value>Omet</value></data>
+  <data name="NoMachinesHint" xml:space="preserve"><value>Aquest entrenament no porta màquines: no cal buscar res. Prem Comença quan estiguis i FET a cada estació.</value></data>
+  <data name="MovementBurpee" xml:space="preserve"><value>Burpees</value></data>
+  <data name="MovementPullUp" xml:space="preserve"><value>Dominades</value></data>
+  <data name="MovementToesToBar" xml:space="preserve"><value>Toes-to-bar</value></data>
+  <data name="MovementPushUp" xml:space="preserve"><value>Flexions</value></data>
+  <data name="MovementSitUp" xml:space="preserve"><value>Abdominals</value></data>
+  <data name="MovementAirSquat" xml:space="preserve"><value>Esquats</value></data>
+  <data name="MovementLunge" xml:space="preserve"><value>Gambades</value></data>
+  <data name="MovementBoxJump" xml:space="preserve"><value>Salts al calaix</value></data>
+  <data name="MovementDoubleUnder" xml:space="preserve"><value>Dobles de corda</value></data>
+  <data name="MovementSingleUnder" xml:space="preserve"><value>Salts de corda</value></data>
+  <data name="MovementHandstandPushUp" xml:space="preserve"><value>Flexions fent el pi</value></data>
+  <data name="MovementMuscleUp" xml:space="preserve"><value>Muscle-ups</value></data>
+  <data name="MovementWallBall" xml:space="preserve"><value>Wall balls</value></data>
+  <data name="MovementKettlebellSwing" xml:space="preserve"><value>Swings amb kettlebell</value></data>
+  <data name="MovementSnatch" xml:space="preserve"><value>Arrencades</value></data>
+  <data name="MovementClean" xml:space="preserve"><value>Cleans</value></data>
+  <data name="MovementCleanAndJerk" xml:space="preserve"><value>Dos temps</value></data>
+  <data name="MovementThruster" xml:space="preserve"><value>Thrusters</value></data>
+  <data name="MovementDeadlift" xml:space="preserve"><value>Pes mort</value></data>
+  <data name="MovementFrontSquat" xml:space="preserve"><value>Esquats frontals</value></data>
+  <data name="MovementOverheadSquat" xml:space="preserve"><value>Esquats overhead</value></data>
+  <data name="MovementDumbbellSnatch" xml:space="preserve"><value>Arrencades amb manuella</value></data>
+  <data name="MovementFarmersCarry" xml:space="preserve"><value>Passeig del granger</value></data>
+  <data name="MovementSledPush" xml:space="preserve"><value>Empenta de trineu</value></data>
+  <data name="MovementPlank" xml:space="preserve"><value>Planxa</value></data>
+  <data name="MovementOwn" xml:space="preserve"><value>No és a la llista (escriu-lo)</value></data>
+  <data name="MovementLabel" xml:space="preserve"><value>Moviment</value></data>
+  <data name="TargetRepetitions" xml:space="preserve"><value>Repeticions</value></data>
+  <data name="ProblemRepetitions" xml:space="preserve"><value>Les repeticions han de ser un nombre enter d'1 a {0}.</value></data>
+  <data name="LoadPlaceholder" xml:space="preserve"><value>Pes (opcional)</value></data>
+  <data name="ProblemLoad" xml:space="preserve"><value>El pes ha de ser un nombre de quilos fins a {0}.</value></data>
+  <data name="WithoutMachines" xml:space="preserve"><value>sense màquines</value></data>
 </root>

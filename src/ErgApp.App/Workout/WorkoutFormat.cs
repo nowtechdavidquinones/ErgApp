@@ -105,10 +105,13 @@ public static class WorkoutFormat
         return segment.Activity switch
         {
             ErgActivity erg => erg.Machine.ToString(),
+            ManualActivity manual when segment.LoadKilograms is double load => $"{manual.Name} · {Kilograms(load)}",
             ManualActivity manual => manual.Name,
             _ => segment.Activity.ToString(),
         };
     }
+
+    public static string Kilograms(double load) => $"{load.ToString("0.#", CultureInfo.CurrentCulture)} kg";
 
     public static string Target(SegmentTarget target)
     {
@@ -117,6 +120,7 @@ public static class WorkoutFormat
             DistanceTarget distance => $"{distance.Distance.Meters} m",
             TimeTarget time => time.Duration.ToString(time.Duration >= TimeSpan.FromHours(1) ? @"h\:mm\:ss" : @"m\:ss", CultureInfo.InvariantCulture),
             CaloriesTarget calories => $"{calories.Calories} cal",
+            RepsTarget repetitions => Localized.Format(AppResources.RepetitionsShort, repetitions.Repetitions),
             _ => target.ToString() ?? string.Empty,
         };
     }
@@ -135,8 +139,9 @@ public static class WorkoutFormat
     {
         SegmentMeasurement measurement = result.Measurement;
         string partial = result.IsPartial ? AppResources.CutSuffix : string.Empty;
+        string repetitions = result.IsPartial && measurement.Repetitions is int done ? $" · {Localized.Format(AppResources.RepetitionsShort, done)}" : string.Empty;
         return result.Segment.IsManual
-            ? $"{Segment(result.Segment)}: {Time(measurement.ElapsedTime)}{partial}"
+            ? $"{Segment(result.Segment)}: {Time(measurement.ElapsedTime)}{repetitions}{partial}"
             : Localized.Format(
                 AppResources.ResultLine,
                 Segment(result.Segment),
@@ -155,6 +160,11 @@ public static class WorkoutFormat
 
     public static string Work(SegmentWork work)
     {
-        return work.Unit == WorkUnit.Calories ? $"{work.Amount} cal" : $"{work.Amount} m";
+        return work.Unit switch
+        {
+            WorkUnit.Calories => $"{work.Amount} cal",
+            WorkUnit.Repetitions => Localized.Format(AppResources.RepetitionsShort, work.Amount),
+            _ => $"{work.Amount} m",
+        };
     }
 }

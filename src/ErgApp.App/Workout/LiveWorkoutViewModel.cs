@@ -95,6 +95,7 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
     public partial bool IsWaitingForMachine { get; private set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsDone))]
     public partial bool IsFinished { get; private set; }
 
     [ObservableProperty]
@@ -112,8 +113,34 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
 
     /// <summary>The machines are set up for the first segment and the clock has not started yet.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsStartButton), nameof(HasStartHint))]
+    [NotifyPropertyChangedFor(nameof(ShowsStartButton), nameof(HasStartHint), nameof(ShowsDone))]
     public partial bool IsWaitingToStart { get; private set; }
+
+    /// <summary>The station the athlete is on is off the machines and nothing after it ends it: they say when it is done.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsDone))]
+    public partial bool EndsByHand { get; private set; }
+
+    /// <summary>The big «Done» button: a station closed by hand, with the clock running.</summary>
+    public bool ShowsDone => EndsByHand && !IsWaitingToStart && !IsFinished;
+
+    private static readonly TimeSpan s_doneGuard = TimeSpan.FromSeconds(1.5);
+    private DateTimeOffset _lastDoneAt = DateTimeOffset.MinValue;
+
+    /// <summary>
+    /// The athlete says the station is done; false for a second tap straight after the first (a sweaty double tap must
+    /// not close the next station too) or when there is nothing to close.
+    /// </summary>
+    public bool TryDone(DateTimeOffset now)
+    {
+        if (!ShowsDone || now - _lastDoneAt < s_doneGuard)
+        {
+            return false;
+        }
+
+        _lastDoneAt = now;
+        return true;
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowsStartButton))]
@@ -468,6 +495,8 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         _countdownEndsAt = null;
         IsCountingDown = false;
         IsWaitingToStart = false;
+        EndsByHand = false;
+        _lastDoneAt = DateTimeOffset.MinValue;
         CanPressStart = false;
         _noteShownUntil = null;
         _noteWaitsForStart = false;
@@ -505,6 +534,8 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         ResetFigures();
         ShowReadiness();
         IsFinished = _plan is not null && current is null;
+        EndsByHand = _plan is not null && current is not null && _plan.EndsByHand(current.Position);
+        OnPropertyChanged(nameof(ShowsDone));
         if (_plan is null || current is null)
         {
             Counter = AppResources.Saving;
@@ -521,7 +552,9 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         CurrentActivity = WorkoutFormat.Activity(current.Segment);
         CurrentTarget = WorkoutFormat.Target(current.Segment.Target);
         IsOnMachine = current.Segment.Machine is not null;
-        PaceLabel = current.Segment.Machine is MachineType machine ? Localized.Format(AppResources.AveragePace, machine.PaceReferenceDistance().Meters) : AppResources.ManualSegmentHint;
+        PaceLabel = current.Segment.Machine is MachineType machine ? Localized.Format(AppResources.AveragePace, machine.PaceReferenceDistance().Meters)
+            : EndsByHand ? AppResources.ByHandSegmentHint
+            : AppResources.ManualSegmentHint;
         CurrentPaceLabel = current.Segment.Machine is MachineType onMachine ? Localized.Format(AppResources.CurrentPace, onMachine.PaceReferenceDistance().Meters) : string.Empty;
         string rateLabel = current.Segment.Machine == MachineType.BikeErg ? AppResources.Cadence : AppResources.StrokeRate;
         StrokeRateLabel = current.Segment.TargetStrokeRate is int targetRate ? Localized.Format(AppResources.RateWithTarget, rateLabel, targetRate) : rateLabel;
