@@ -360,7 +360,7 @@
   <data name="AccountProblemOther" xml:space="preserve"><value>Couldn't complete it. Try again later.</value></data>
   <data name="AccountEndedByServer" xml:space="preserve"><value>Your session has expired. Sign in again.</value></data>
   <data name="AccountEndedBlocked" xml:space="preserve"><value>Your account is blocked. Contact your box.</value></data>
-  <data name="UploadDone" xml:space="preserve"><value>Uploaded</value></data>
+  <data name="UploadDone" xml:space="preserve"><value>☁ Uploaded</value></data>
   <data name="UploadWaiting" xml:space="preserve"><value>Waiting to be sent</value></data>
   <data name="UploadRefused" xml:space="preserve"><value>Not accepted: {0}</value></data>
   <data name="UploadReasonImpossible" xml:space="preserve"><value>values out of range</value></data>
@@ -384,7 +384,7 @@
   <data name="WodClosesOn" xml:space="preserve"><value>Until {0} {1}</value></data>
   <data name="WodClosed" xml:space="preserve"><value>Closed</value></data>
   <data name="WodSaveAsMine" xml:space="preserve"><value>Save as my workout</value></data>
-  <data name="WodReadOnly" xml:space="preserve"><value>Read only</value></data>
+  <data name="WodReadOnly" xml:space="preserve"><value>🔒 Read only</value></data>
   <data name="WodReadOnlyHint" xml:space="preserve"><value>To change it, save it as your own workout (it won't count for the WOD).</value></data>
   <data name="WodOpenLabel" xml:space="preserve"><value>Open</value></data>
   <data name="WodAttemptsLabel" xml:space="preserve"><value>Attempts</value></data>
@@ -413,7 +413,7 @@
   <data name="HomeWodsNone" xml:space="preserve"><value>No open WODs.</value></data>
   <data name="HomeWodsOffline" xml:space="preserve"><value>Offline: showing what's saved on this phone.</value></data>
   <data name="HomeWodsOfflineNone" xml:space="preserve"><value>Offline.</value></data>
-  <data name="UploadNotForWod" xml:space="preserve"><value>Uploaded · doesn't count for the WOD: {0}</value></data>
+  <data name="UploadNotForWod" xml:space="preserve"><value>☁ Uploaded · doesn't count for the WOD: {0}</value></data>
   <data name="HistoryForWod" xml:space="preserve"><value>WOD · {0}</value></data>
   <data name="HistoryRepeat" xml:space="preserve"><value>Repeat</value></data>
   <data name="HistorySaveAsMine" xml:space="preserve"><value>Save as mine</value></data>
@@ -848,7 +848,7 @@
   <data name="AdminAgeGroupsHint" xml:space="preserve"><value>Concept2 default: 19, 30, 40, 50, 60, 70.</value></data>
   <data name="AdminInvalidAgeGroups" xml:space="preserve"><value>The age groups must be up to 10 ages, from 10 to 99, each older than the one before.</value></data>
   <data name="SuspicionTrace" xml:space="preserve"><value>What the monitor said second by second doesn't add up to the totals</value></data>
-  <data name="GlobalEventsOpen" xml:space="preserve"><value>Global events</value></data>
+  <data name="GlobalEventsOpen" xml:space="preserve"><value>🌍 Global events</value></data>
   <data name="GlobalEventsTitle" xml:space="preserve"><value>Global events</value></data>
   <data name="GlobalEventsKicker" xml:space="preserve"><value>GLOBAL EVENT</value></data>
   <data name="GlobalEventsNone" xml:space="preserve"><value>No active events.</value></data>

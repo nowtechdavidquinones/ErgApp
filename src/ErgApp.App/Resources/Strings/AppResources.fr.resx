@@ -360,7 +360,7 @@
   <data name="AccountProblemOther" xml:space="preserve"><value>Impossible de terminer. Réessaie plus tard.</value></data>
   <data name="AccountEndedByServer" xml:space="preserve"><value>Ta session a expiré. Reconnecte-toi.</value></data>
   <data name="AccountEndedBlocked" xml:space="preserve"><value>Ton compte est bloqué. Contacte ta box.</value></data>
-  <data name="UploadDone" xml:space="preserve"><value>Envoyé</value></data>
+  <data name="UploadDone" xml:space="preserve"><value>☁ Envoyé</value></data>
   <data name="UploadWaiting" xml:space="preserve"><value>En attente d'envoi</value></data>
   <data name="UploadRefused" xml:space="preserve"><value>Non accepté : {0}</value></data>
   <data name="UploadReasonImpossible" xml:space="preserve"><value>valeurs hors limites</value></data>
@@ -384,7 +384,7 @@
   <data name="WodClosesOn" xml:space="preserve"><value>Jusqu'au {0} à {1}</value></data>
   <data name="WodClosed" xml:space="preserve"><value>Fermé</value></data>
   <data name="WodSaveAsMine" xml:space="preserve"><value>Enregistrer comme ma séance</value></data>
-  <data name="WodReadOnly" xml:space="preserve"><value>Lecture seule</value></data>
+  <data name="WodReadOnly" xml:space="preserve"><value>🔒 Lecture seule</value></data>
   <data name="WodReadOnlyHint" xml:space="preserve"><value>Pour le modifier, enregistre-le comme ta séance (il ne comptera pas pour le WOD).</value></data>
   <data name="WodOpenLabel" xml:space="preserve"><value>Ouvert</value></data>
   <data name="WodAttemptsLabel" xml:space="preserve"><value>Essais</value></data>
@@ -413,7 +413,7 @@
   <data name="HomeWodsNone" xml:space="preserve"><value>Aucun WOD ouvert.</value></data>
   <data name="HomeWodsOffline" xml:space="preserve"><value>Hors ligne : données enregistrées sur le téléphone.</value></data>
   <data name="HomeWodsOfflineNone" xml:space="preserve"><value>Hors ligne.</value></data>
-  <data name="UploadNotForWod" xml:space="preserve"><value>Envoyé · ne compte pas pour le WOD : {0}</value></data>
+  <data name="UploadNotForWod" xml:space="preserve"><value>☁ Envoyé · ne compte pas pour le WOD : {0}</value></data>
   <data name="HistoryForWod" xml:space="preserve"><value>WOD · {0}</value></data>
   <data name="HistoryRepeat" xml:space="preserve"><value>Refaire</value></data>
   <data name="HistorySaveAsMine" xml:space="preserve"><value>Garder comme ma séance</value></data>
@@ -848,7 +848,7 @@
   <data name="AdminAgeGroupsHint" xml:space="preserve"><value>Par défaut, ceux de Concept2 : 19, 30, 40, 50, 60, 70.</value></data>
   <data name="AdminInvalidAgeGroups" xml:space="preserve"><value>Les tranches d'âge doivent être jusqu'à 10 âges, de 10 à 99, chacun plus grand que le précédent.</value></data>
   <data name="SuspicionTrace" xml:space="preserve"><value>Ce que le moniteur a dit seconde par seconde ne correspond pas aux totaux</value></data>
-  <data name="GlobalEventsOpen" xml:space="preserve"><value>Événements globaux</value></data>
+  <data name="GlobalEventsOpen" xml:space="preserve"><value>🌍 Événements globaux</value></data>
   <data name="GlobalEventsTitle" xml:space="preserve"><value>Événements globaux</value></data>
   <data name="GlobalEventsKicker" xml:space="preserve"><value>ÉVÉNEMENT GLOBAL</value></data>
   <data name="GlobalEventsNone" xml:space="preserve"><value>Aucun événement en cours.</value></data>
