@@ -652,6 +652,10 @@
   <data name="AccountResetDone" xml:space="preserve"><value>Contraseña cambiada. Ya puedes entrar.</value></data>
   <data name="AccountProblemCode" xml:space="preserve"><value>Código no válido o caducado. Solicita otro.</value></data>
   <data name="SecurityTitle" xml:space="preserve"><value>Sesiones y datos</value></data>
+  <data name="SecurityPasswordSection" xml:space="preserve"><value>CAMBIAR CONTRASEÑA</value></data>
+  <data name="SecurityCurrentPassword" xml:space="preserve"><value>Contraseña actual</value></data>
+  <data name="SecurityPasswordHint" xml:space="preserve"><value>Se cerrarán tus sesiones en los demás móviles; en este sigues dentro.</value></data>
+  <data name="SecurityPasswordChanged" xml:space="preserve"><value>Contraseña cambiada. Tus otras sesiones se han cerrado.</value></data>
   <data name="SecuritySessions" xml:space="preserve"><value>SESIONES ABIERTAS</value></data>
   <data name="SecurityThisPhone" xml:space="preserve"><value>este móvil</value></data>
   <data name="SecurityLastUsed" xml:space="preserve"><value>último uso {0}</value></data>

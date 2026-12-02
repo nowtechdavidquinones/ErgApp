@@ -14,6 +14,20 @@
 
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="8">
+                    <Label Text="{x:Static strings:AppResources.SecurityPasswordSection}" Style="{StaticResource SectionTitle}" />
+                    <Label Text="{x:Static strings:AppResources.SecurityCurrentPassword}" Style="{StaticResource Hint}" />
+                    <Entry Text="{Binding CurrentPassword}" IsPassword="True" />
+                    <Label Text="{x:Static strings:AppResources.AccountNewPassword}" Style="{StaticResource Hint}" />
+                    <Entry Text="{Binding NewPassword}" IsPassword="True" />
+                    <Label Text="{x:Static strings:AppResources.AccountRepeatPassword}" Style="{StaticResource Hint}" />
+                    <Entry Text="{Binding RepeatPassword}" IsPassword="True" ReturnCommand="{Binding ChangePasswordCommand}" />
+                    <Label Text="{x:Static strings:AppResources.SecurityPasswordHint}" Style="{StaticResource Hint}" FontSize="13" />
+                    <Button Text="{x:Static strings:AppResources.AccountChangePassword}" Style="{StaticResource ActionButton}" Command="{Binding ChangePasswordCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
                     <Label Text="{x:Static strings:AppResources.SecuritySessions}" Style="{StaticResource SectionTitle}" />
                     <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Sessions}">
                         <BindableLayout.ItemTemplate>

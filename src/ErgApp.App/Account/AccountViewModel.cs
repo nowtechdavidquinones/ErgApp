@@ -194,7 +194,7 @@ public sealed partial class AccountViewModel : ObservableObject
         try
         {
             CloudOutcome outcome = await _connection.SignInAsync(ServerText, Email, Password, cancellationToken);
-            Problem = Describe(outcome.Problem);
+            Problem = AccountProblems.Describe(outcome.Problem);
             if (outcome.Succeeded)
             {
                 _temporaryPassword = Password;
@@ -229,7 +229,7 @@ public sealed partial class AccountViewModel : ObservableObject
         try
         {
             CloudOutcome outcome = await _data.RequestPasswordCodeAsync(ServerText, Email, cancellationToken);
-            Problem = Describe(outcome.Problem);
+            Problem = AccountProblems.Describe(outcome.Problem);
             if (outcome.Succeeded)
             {
                 IsResettingPassword = true;
@@ -261,7 +261,7 @@ public sealed partial class AccountViewModel : ObservableObject
         try
         {
             CloudOutcome outcome = await _data.ResetPasswordWithCodeAsync(ServerText, Email, ResetCode, NewPassword, cancellationToken);
-            Problem = Describe(outcome.Problem);
+            Problem = AccountProblems.Describe(outcome.Problem);
             if (outcome.Succeeded)
             {
                 Password = NewPassword;
@@ -306,7 +306,7 @@ public sealed partial class AccountViewModel : ObservableObject
         try
         {
             CloudOutcome outcome = await _connection.ChangePasswordAsync(current, NewPassword, cancellationToken);
-            Problem = Describe(outcome.Problem);
+            Problem = AccountProblems.Describe(outcome.Problem);
             if (outcome.Succeeded)
             {
                 _temporaryPassword = null;
@@ -328,7 +328,7 @@ public sealed partial class AccountViewModel : ObservableObject
         try
         {
             CloudOutcome outcome = await _connection.RefreshAccountAsync(cancellationToken);
-            Problem = Describe(outcome.Problem);
+            Problem = AccountProblems.Describe(outcome.Problem);
             await ShowAsync(cancellationToken);
         }
         finally
@@ -345,7 +345,7 @@ public sealed partial class AccountViewModel : ObservableObject
         {
             SyncReport report = await _uploads.SyncNowAsync(cancellationToken);
             ShowUploads(report);
-            Problem = report.Problem is CloudProblem.None or CloudProblem.NotSignedIn ? string.Empty : Describe(report.Problem);
+            Problem = report.Problem is CloudProblem.None or CloudProblem.NotSignedIn ? string.Empty : AccountProblems.Describe(report.Problem);
         }
         finally
         {
@@ -505,18 +505,4 @@ public sealed partial class AccountViewModel : ObservableObject
             Problem = AppResources.AccountProblemOther;
         }
     }
-
-    private static string Describe(CloudProblem problem) => problem switch
-    {
-        CloudProblem.None => string.Empty,
-        CloudProblem.Unreachable => AppResources.AccountProblemUnreachable,
-        CloudProblem.InvalidServer => AppResources.AccountProblemServer,
-        CloudProblem.InvalidCredentials => AppResources.AccountProblemCredentials,
-        CloudProblem.LockedOut => AppResources.AccountProblemLockedOut,
-        CloudProblem.Blocked => AppResources.AccountEndedBlocked,
-        CloudProblem.WeakPassword => AppResources.AccountProblemWeak,
-        CloudProblem.InvalidCode => AppResources.AccountProblemCode,
-        CloudProblem.SessionEnded or CloudProblem.NotSignedIn => AppResources.AccountEndedByServer,
-        _ => AppResources.AccountProblemOther,
-    };
 }
