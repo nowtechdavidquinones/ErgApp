@@ -922,4 +922,33 @@
   <data name="PaceNoBest2K" xml:space="preserve"><value>Pas encore de 2000 m sur cette machine, donc pas d'allure cible : fais un 2000 m et elle se calcule seule.</value></data>
   <data name="PaceReport" xml:space="preserve"><value>Cible {0} ±{1} · moyenne {2} ({3} s)</value></data>
   <data name="PaceReportWithShare" xml:space="preserve"><value>Cible {0} ±{1} · moyenne {2} ({3} s) · {4} % dans l'allure</value></data>
+  <data name="HeartRateZoneLive" xml:space="preserve"><value>Z{0} · {1} %</value></data>
+  <data name="GhostWaiting" xml:space="preserve"><value>Fantôme : prêt, il attend que tu commences</value></data>
+  <data name="GhostAhead" xml:space="preserve"><value>Fantôme : tu as {0} d'avance</value></data>
+  <data name="GhostBehind" xml:space="preserve"><value>Fantôme : il a {0} d'avance</value></data>
+  <data name="GhostTitle" xml:space="preserve"><value>Contre le fantôme</value></data>
+  <data name="GhostOfferBest" xml:space="preserve"><value>Ta meilleure fois : {0} · {1}</value></data>
+  <data name="GhostOfferChosen" xml:space="preserve"><value>La séance du {0} · {1}</value></data>
+  <data name="GhostRaceThis" xml:space="preserve"><value>Affronter celle-ci</value></data>
+  <data name="HeartRateWillUse" xml:space="preserve"><value>Fréquence cardiaque : {0} sera utilisé si le moniteur ne la donne pas.</value></data>
+  <data name="HeartRateNotConnected" xml:space="preserve"><value>Le cardiofréquencemètre n'est pas encore à portée : il continue de le chercher et se connecte tout seul dès qu'il est proche.</value></data>
+  <data name="HeartRateTitle" xml:space="preserve"><value>FRÉQUENCE CARDIAQUE</value></data>
+  <data name="HeartRateMax" xml:space="preserve"><value>Fréquence cardiaque max.</value></data>
+  <data name="HeartRateMaxHint" xml:space="preserve"><value>Pour les zones, de {0} à {1}. Vide : 220 moins ton âge (mets ton année dans le profil).</value></data>
+  <data name="HeartRateMaxEstimated" xml:space="preserve"><value>Vide : {0} est utilisé, calculé avec ton âge. Si tu connais la tienne, écris-la.</value></data>
+  <data name="HeartRateMonitor" xml:space="preserve"><value>Ceinture ou montre</value></data>
+  <data name="HeartRateMonitorHint" xml:space="preserve"><value>Une ceinture ou une montre qui diffuse la fréquence cardiaque (sur Garmin : « Diffuser la fréquence cardiaque »). Utilisée quand le PM5 ne la donne pas.</value></data>
+  <data name="HeartRateFind" xml:space="preserve"><value>Rechercher</value></data>
+  <data name="HeartRateForget" xml:space="preserve"><value>Oublier</value></data>
+  <data name="HeartRateSearching" xml:space="preserve"><value>Recherche de ceintures et de montres…</value></data>
+  <data name="HeartRateNoneFound" xml:space="preserve"><value>Aucun trouvé : mets la montre en diffusion ou humidifie la ceinture, puis relance la recherche.</value></data>
+  <data name="HeartRateChooseOne" xml:space="preserve"><value>Touche la tienne :</value></data>
+  <data name="HeartRateSearchFailed" xml:space="preserve"><value>Recherche impossible : vérifie que le Bluetooth est activé.</value></data>
+  <data name="HeartRateChosen" xml:space="preserve"><value>Choisi : {0}. Il se connecte au début de chaque séance, et de nouveau tout seul s'il s'éloigne (une course dehors).</value></data>
+  <data name="StrokeLengthLabel" xml:space="preserve"><value>Longueur de poussée</value></data>
+  <data name="StrokeLengthValue" xml:space="preserve"><value>{0} m</value></data>
+  <data name="StrokeForceLabel" xml:space="preserve"><value>Force moy. / pic</value></data>
+  <data name="StrokeForceValue" xml:space="preserve"><value>{0} / {1} kg</value></data>
+  <data name="GhostGap" xml:space="preserve"><value>{0} m</value></data>
+  <data name="GhostGapWithTime" xml:space="preserve"><value>{0} m · {1} s</value></data>
 </root>

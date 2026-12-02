@@ -23,8 +23,12 @@ public sealed partial class AccountViewModel : ObservableObject
     private readonly AccountData _data;
     private string? _temporaryPassword;
 
-    public AccountViewModel(CloudConnection connection, ResultUploadTrigger uploads, BoxChallenges profiles, INavigator navigator, AccountData data)
+    /// <summary>The profile's birth year is kept on the phone to estimate the maximum heart rate for the zones.</summary>
+    private readonly Settings.IHeartRateSettings _heartRateSettings;
+
+    public AccountViewModel(CloudConnection connection, ResultUploadTrigger uploads, BoxChallenges profiles, INavigator navigator, AccountData data, Settings.IHeartRateSettings heartRateSettings)
     {
+        _heartRateSettings = heartRateSettings;
         _data = data;
         ResetCode = string.Empty;
         _connection = connection;
@@ -452,6 +456,11 @@ public sealed partial class AccountViewModel : ObservableObject
         try
         {
             CloudProblem problem = await _profiles.SaveProfileAsync(profile, cancellationToken);
+            if (problem == CloudProblem.None)
+            {
+                _heartRateSettings.BirthYear = year;
+            }
+
             ProfileStatus = problem switch
             {
                 CloudProblem.None => AppResources.ProfileSaved,
@@ -476,6 +485,7 @@ public sealed partial class AccountViewModel : ObservableObject
         Pick(Sexes, Sexes[profile.Sex switch { "female" => 1, "male" => 2, _ => 0 }]);
         Pick(Weights, Weights[profile.WeightClass switch { "light" => 1, "heavy" => 2, _ => 0 }]);
         BirthYearText = profile.BirthYear?.ToString(System.Globalization.CultureInfo.CurrentCulture) ?? string.Empty;
+        _heartRateSettings.BirthYear = profile.BirthYear;
     }
 
     private static void Pick(IReadOnlyList<Workout.Editor.OptionViewModel> options, Workout.Editor.OptionViewModel chosen)

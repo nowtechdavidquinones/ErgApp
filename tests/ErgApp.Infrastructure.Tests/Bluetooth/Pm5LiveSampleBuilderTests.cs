@@ -78,4 +78,19 @@ public sealed class Pm5LiveSampleBuilderTests
 
         Assert.Equal(260, sample?.Watts);
     }
+
+    [Fact]
+    public void Apply_TheStrokeData_AddsTheDriveLengthAndForce_WhenItMeasuredAny()
+    {
+        Pm5LiveSampleBuilder builder = new();
+        builder.Apply(s_generalStatus);
+
+        ErgSample? still = builder.Apply(new Pm5StrokeData(TimeSpan.FromSeconds(95.5), 0, TimeSpan.Zero, TimeSpan.Zero, 0, 0, 0, 0));
+        ErgSample? pulled = builder.Apply(new Pm5StrokeData(TimeSpan.FromSeconds(96), 1.42, TimeSpan.FromSeconds(0.8), TimeSpan.FromSeconds(1.5), 220.5, 130, 450, 42));
+
+        Assert.Null(still!.Stroke);
+        Assert.Equal(1.42, pulled!.Stroke!.DriveLengthMeters, precision: 6);
+        Assert.Equal(59, Math.Round(pulled.Stroke.AverageForceKilos));
+        Assert.Equal(100, Math.Round(pulled.Stroke.PeakForceKilos));
+    }
 }

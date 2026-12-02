@@ -1,4 +1,5 @@
 using ErgApp.Application.Ergs;
+using ErgApp.Application.HeartRate;
 using ErgApp.Application.Tests.Fakes;
 using ErgApp.Application.Workouts;
 using ErgApp.Domain.Machines;
@@ -199,10 +200,33 @@ public sealed class RunWorkoutTests
         Assert.Equal(workout.Results[0].Trace, (await _repository.ListAsync(CancellationToken.None)).Single().Results[0].Trace);
     }
 
-    private Task<CompletedWorkout> Execute(CancellationToken cancellationToken, WorkoutObservers? observers = null)
+    [Fact]
+    public async Task ExecuteAsync_TakesTheStrapsHeartRate_OnlyWhenTheMonitorHasNone()
+    {
+        await using FakeErgConnection ski = new(MachineType.SkiErg, _clock, s_skiDevice.SerialNumber);
+        await using FakeErgConnection row = new(MachineType.RowErg, _clock, s_rowDevice.SerialNumber);
+        ski.WillSendSample(new ErgSample(TimeSpan.FromSeconds(12), Distance.FromMeters(48), 30, 210, null));
+        ski.WillComplete(Measurement());
+        row.WillSendSample(new ErgSample(TimeSpan.FromSeconds(12), Distance.FromMeters(50), 28, 220, 160));
+        row.WillComplete(Measurement());
+        ConnectBoth(ski, row);
+        await using HeartRateSource strap = new(new OneStrap(), _clock, NullLogger<HeartRateSource>.Instance);
+        await strap.ConnectAsync("strap", CancellationToken.None);
+        strap.Report(148);
+
+        RecordingProgress<ErgLiveSample> live = new();
+
+        CompletedWorkout workout = await Execute(CancellationToken.None, new WorkoutObservers(LiveSamples: live), strap);
+
+        Assert.Equal(148, Assert.Single(workout.Results[0].Trace!.Points).HeartRate);
+        Assert.Contains(live.Reports, sample => sample.Machine == MachineType.SkiErg && sample.Sample.HeartRate == 148);
+        Assert.Contains(live.Reports, sample => sample.Machine == MachineType.RowErg && sample.Sample.HeartRate == 160);
+    }
+
+    private Task<CompletedWorkout> Execute(CancellationToken cancellationToken, WorkoutObservers? observers = null, HeartRateSource? strap = null)
     {
         WorkoutPreparer preparer = new(new ErgConnectionRetry(_connector, ErgConnectionRetryOptions.Default, _clock, NullLogger<ErgConnectionRetry>.Instance), NullLogger<WorkoutPreparer>.Instance);
-        RunWorkout runWorkout = new(preparer, new WorkoutRunner(_clock), _repository, new RunningWorkouts(), _clock);
+        RunWorkout runWorkout = new(preparer, new WorkoutRunner(_clock), _repository, new RunningWorkouts(), _clock, strap);
         Dictionary<MachineType, DiscoveredErg> selection = new()
         {
             [MachineType.SkiErg] = s_skiDevice,
@@ -221,5 +245,20 @@ public sealed class RunWorkoutTests
     private static SegmentMeasurement Measurement()
     {
         return new SegmentMeasurement(Distance.FromMeters(500), TimeSpan.FromMinutes(2), 25, 28, 200, null);
+    }
+
+    private sealed class OneStrap : IHeartRateMonitors
+    {
+        public IAsyncEnumerable<HeartRateDevice> ScanAsync(CancellationToken cancellationToken) => AsyncEnumerable.Empty<HeartRateDevice>();
+
+        public Task<IHeartRateLink> ConnectAsync(string deviceId, IProgress<int> heartRates, CancellationToken cancellationToken)
+            => Task.FromResult<IHeartRateLink>(new NoLink());
+
+        private sealed class NoLink : IHeartRateLink
+        {
+            public Task Lost { get; } = new TaskCompletionSource().Task;
+
+            public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+        }
     }
 }

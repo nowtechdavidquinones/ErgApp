@@ -25,7 +25,7 @@ public sealed partial class DeviceWorkoutFeedback(IVibration vibration, IDeviceD
 
     public void MachineReady() => _ = BuzzAsync(s_readyBuzz, times: 2);
 
-    public void OffPace() => _ = BuzzAsync(s_countdownBuzz, times: 3);
+    public void OffTarget() => _ = BuzzAsync(s_countdownBuzz, times: 3);
 
     public void Confirm() => Vibrate(s_countdownBuzz);
 

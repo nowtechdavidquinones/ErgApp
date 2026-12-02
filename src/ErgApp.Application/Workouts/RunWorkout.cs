@@ -8,7 +8,7 @@ using ErgApp.Domain.Workouts;
 
 namespace ErgApp.Application.Workouts;
 
-public sealed class RunWorkout(WorkoutPreparer preparer, WorkoutRunner runner, ICompletedWorkoutRepository repository, RunningWorkouts running, TimeProvider timeProvider)
+public sealed class RunWorkout(WorkoutPreparer preparer, WorkoutRunner runner, ICompletedWorkoutRepository repository, RunningWorkouts running, TimeProvider timeProvider, HeartRate.HeartRateSource? heartRate = null)
 {
     public async Task<CompletedWorkout> ExecuteAsync(
         WorkoutPlan plan,
@@ -28,7 +28,8 @@ public sealed class RunWorkout(WorkoutPreparer preparer, WorkoutRunner runner, I
         {
             await using ConnectedErgs ergs = await preparer.ConnectAsync(plan, selectedErgs, cancellationToken);
             using IDisposable connectionReporting = ErgConnectionReporter.Start(ergs.Connections, observers.ConnectionChanges, observers.Readiness);
-            await using IAsyncDisposable sampleReporting = ErgSampleReporter.Start(ergs.Connections, observers.LiveSamples is { } live ? new BothProgress<ErgLiveSample>(live, trace) : trace);
+            IProgress<ErgLiveSample> samples = observers.LiveSamples is { } live ? new BothProgress<ErgLiveSample>(live, trace) : trace;
+            await using IAsyncDisposable sampleReporting = ErgSampleReporter.Start(ergs.Connections, heartRate is null ? samples : new HeartRateFill(samples, heartRate));
             CompletedWorkoutId? kept = null;
             try
             {
@@ -60,6 +61,13 @@ public sealed class RunWorkout(WorkoutPreparer preparer, WorkoutRunner runner, I
         CompletedWorkout done = For(Paced(trace.Attach(workout!), pace), doneFor, scaled);
         await repository.SaveAsync(done, cancellationToken);
         return done;
+    }
+
+    /// <summary>A sample without the monitor's heart rate takes the strap's, so the live screen and the trace both have it.</summary>
+    private sealed class HeartRateFill(IProgress<ErgLiveSample> inner, HeartRate.HeartRateSource source) : IProgress<ErgLiveSample>
+    {
+        public void Report(ErgLiveSample value)
+            => inner.Report(value.Sample.HeartRate is null && source.Current is int beats ? value with { Sample = value.Sample.WithHeartRate(beats) } : value);
     }
 
     /// <summary>A sample goes to the live screen and to the trace alike.</summary>

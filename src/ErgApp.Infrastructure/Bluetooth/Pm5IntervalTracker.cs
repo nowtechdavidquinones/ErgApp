@@ -169,6 +169,7 @@ internal sealed class Pm5IntervalTracker
             DragFactor = sample.DragFactor,
             ProjectedTime = sample.ProjectedTime,
             ProjectedDistanceMeters = sample.ProjectedDistanceMeters,
+            Stroke = sample.Stroke,
         };
     }
 

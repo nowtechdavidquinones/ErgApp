@@ -28,6 +28,7 @@ public sealed partial class Pm5ErgConnectionTests
     private readonly ICharacteristic _additionalStatus2 = Characteristic(Pm5Uuids.AdditionalStatus2);
     private readonly ICharacteristic _strokeData = Characteristic(Pm5Uuids.AdditionalStrokeData);
     private readonly ICharacteristic _summary = Characteristic(Pm5Uuids.EndOfWorkoutSummary);
+    private readonly ICharacteristic _drive = Characteristic(Pm5Uuids.StrokeData);
     private readonly ICharacteristic _control = Characteristic(Pm5Uuids.ControlReceive);
     private readonly FakeLogger _logger = new();
     private readonly FakeTimeProvider _time = new();
@@ -62,6 +63,20 @@ public sealed partial class Pm5ErgConnectionTests
         Assert.Equal(26, sample.StrokeRate);
         Assert.Equal(205, sample.Watts);
         Assert.Equal(140, sample.HeartRate);
+    }
+
+    [Fact]
+    public async Task ReadSamplesAsync_CarriesTheDriveOfTheLastStroke()
+    {
+        await using Pm5ErgConnection connection = await StartConnectionAsync();
+
+        await _drive.Received(1).StartUpdatesAsync(Arg.Any<CancellationToken>());
+        Notify(_drive, [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x8E, 0x50, 0x96, 0x00, 0x00, 0x00, 0x9D, 0x08, 0x14, 0x05, 0x94, 0x11, 0x05, 0x00]);
+        Notify(_generalStatus, Pm5Payloads.GeneralStatus(elapsedHundredths: 1500, distanceTenths: 600));
+
+        ErgSample sample = await FirstSampleAsync(connection);
+        Assert.Equal(1.42, sample.Stroke!.DriveLengthMeters, precision: 6);
+        Assert.Equal(59, Math.Round(sample.Stroke.AverageForceKilos));
     }
 
     [Fact]
@@ -451,7 +466,7 @@ public sealed partial class Pm5ErgConnectionTests
             _device,
             "430000001",
             MachineType.RowErg,
-            new Pm5Characteristics(_generalStatus, _additionalStatus, _additionalStatus2, _strokeData, _summary, _control),
+            new Pm5Characteristics(_generalStatus, _additionalStatus, _additionalStatus2, _strokeData, _summary, _control, StrokeData: _drive),
             new Pm5Reconnection(token => _reconnect(token), _reconnectionOptions, _time),
             _logger,
             new Pm5ProgrammingOptions(TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(100)));

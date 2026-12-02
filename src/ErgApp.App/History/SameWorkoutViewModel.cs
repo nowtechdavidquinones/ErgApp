@@ -16,7 +16,7 @@ namespace ErgApp.App.History;
 /// Every time the athlete did this same workout, oldest first: the score, the change from the time before, the best
 /// marked, and a bar per attempt that grows the better it was.
 /// </summary>
-public sealed partial class SameWorkoutViewModel(HistorySelection selection, ICompletedWorkoutRepository repository, INavigator navigator) : ObservableObject
+public sealed partial class SameWorkoutViewModel(HistorySelection selection, ICompletedWorkoutRepository repository, INavigator navigator, WorkoutViewModel session) : ObservableObject
 {
     public ObservableCollection<AttemptRowViewModel> Attempts { get; } = [];
 
@@ -43,16 +43,29 @@ public sealed partial class SameWorkoutViewModel(HistorySelection selection, ICo
         Attempts.Clear();
         foreach (Attempt attempt in attempts.Reverse())
         {
-            Attempts.Add(new AttemptRowViewModel(attempt, fastest, slowest));
+            Attempts.Add(new AttemptRowViewModel(attempt, fastest, slowest, RaceAsync));
         }
 
         Attempt? best = attempts.FirstOrDefault(attempt => attempt.IsBest);
         Summary = Localized.Format(AppResources.SameWorkoutSummary, attempts.Count, best is null ? "—" : AttemptRowViewModel.ScoreOf(best.Workout));
     }
+
+    /// <summary>The workout again, racing against that run of it.</summary>
+    private Task RaceAsync(CompletedWorkout earlier)
+    {
+        session.RaceAgainst(earlier);
+        return navigator.GoToAsync(Routes.Machines);
+    }
 }
 
-public sealed class AttemptRowViewModel(Attempt attempt, TimeSpan fastest, TimeSpan slowest)
+public sealed partial class AttemptRowViewModel(Attempt attempt, TimeSpan fastest, TimeSpan slowest, Func<CompletedWorkout, Task>? race = null)
 {
+    /// <summary>This run has a trace and can be raced against again (ErgZone's ReRow).</summary>
+    public bool CanRace { get; } = race is not null && Application.Workouts.GhostRun.From(attempt.Workout) is not null;
+
+    [RelayCommand]
+    private Task RaceAsync() => race?.Invoke(attempt.Workout) ?? Task.CompletedTask;
+
     public string Date { get; } = attempt.Workout.StartedAt.ToLocalTime().ToString("d MMM yyyy", CultureInfo.CurrentCulture);
 
     public string Score { get; } = ScoreOf(attempt.Workout);

@@ -21,6 +21,6 @@ public interface IWorkoutFeedback
     /// <summary>The whole workout is over: long buzzes and a sound, unmistakable even mid-effort.</summary>
     void WorkoutEnded();
 
-    /// <summary>Off the target pace for a few seconds: three short buzzes, so the athlete knows without looking.</summary>
-    void OffPace();
+    /// <summary>Off the target pace or cadence for a few seconds: three short buzzes, so the athlete knows without looking.</summary>
+    void OffTarget();
 }

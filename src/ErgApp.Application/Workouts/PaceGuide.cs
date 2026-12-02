@@ -61,17 +61,42 @@ public sealed class PaceGuides(ICompletedWorkoutRepository repository)
 }
 
 /// <summary>
-/// Follows the pace live against a segment's band: where it stands at each sample, and when to tell the athlete they
-/// have been off pace for a while (once per stretch off pace, and not during the first seconds of the segment, while
-/// they get going).
+/// When to tell the athlete they have been off a target for a while: once per stretch off it, and not during the first
+/// seconds of the segment, while they get going.
 /// </summary>
-public sealed class PaceWatch(PaceBand band)
+public sealed class OffTargetTimer
 {
     public static readonly TimeSpan SettlingTime = TimeSpan.FromSeconds(10);
-    public static readonly TimeSpan OffPaceFor = TimeSpan.FromSeconds(5);
+    public static readonly TimeSpan OffFor = TimeSpan.FromSeconds(5);
 
     private TimeSpan? _offSince;
     private bool _told;
+
+    /// <summary>Whether this is the moment to tell them.</summary>
+    public bool Observe(TimeSpan segmentTime, bool offTarget)
+    {
+        if (!offTarget || segmentTime < SettlingTime)
+        {
+            _offSince = null;
+            _told = false;
+            return false;
+        }
+
+        _offSince ??= segmentTime;
+        if (!_told && segmentTime - _offSince.Value >= OffFor)
+        {
+            _told = true;
+            return true;
+        }
+
+        return false;
+    }
+}
+
+/// <summary>Follows the pace live against a segment's band: where it stands at each sample, and when to tell the athlete.</summary>
+public sealed class PaceWatch(PaceBand band)
+{
+    private readonly OffTargetTimer _timer = new();
 
     public PaceBand Band { get; } = band;
 
@@ -79,20 +104,23 @@ public sealed class PaceWatch(PaceBand band)
     public (PaceVerdict Verdict, bool Tell) Observe(TimeSpan segmentTime, TimeSpan pace)
     {
         PaceVerdict verdict = Band.Judge(pace);
-        if (verdict == PaceVerdict.OnPace || segmentTime < SettlingTime)
-        {
-            _offSince = null;
-            _told = false;
-            return (verdict, false);
-        }
+        return (verdict, _timer.Observe(segmentTime, verdict != PaceVerdict.OnPace));
+    }
+}
 
-        _offSince ??= segmentTime;
-        if (!_told && segmentTime - _offSince.Value >= OffPaceFor)
-        {
-            _told = true;
-            return (verdict, true);
-        }
+/// <summary>Follows the cadence live against the segment's target, two strokes either side.</summary>
+public sealed class RateWatch(int target)
+{
+    public const int Margin = 2;
 
-        return (verdict, false);
+    private readonly OffTargetTimer _timer = new();
+
+    public int Target { get; } = target;
+
+    /// <summary>Whether the cadence is off the target now, and whether this is the moment to tell the athlete.</summary>
+    public (bool Off, bool Tell) Observe(TimeSpan segmentTime, int strokeRate)
+    {
+        bool off = strokeRate > 0 && Math.Abs(strokeRate - Target) > Margin;
+        return (off, _timer.Observe(segmentTime, off));
     }
 }
