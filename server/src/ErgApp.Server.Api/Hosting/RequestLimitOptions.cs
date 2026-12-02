@@ -7,8 +7,13 @@ public sealed class RequestLimitOptions
 
     public int PermitsPerMinute { get; set; } = 120;
 
-    /// <summary>Signing in, registering and anything that asks for a password, per address: much stricter.</summary>
-    public int CredentialAttemptsPerMinute { get; set; } = 10;
+    /// <summary>
+    /// Signing in, registering and anything that asks for a password, per address: much stricter. A whole class on the
+    /// box's wifi shares one address, so it allows a class signing in at once; guessing one account's password is
+    /// stopped by its own lockout.
+    /// </summary>
+    public int CredentialAttemptsPerMinute { get; set; } = 60;
 
-    public int RefreshesPerMinute { get; set; } = 30;
+    /// <summary>Renewing sessions, per address: every phone on the box's wifi renews every few minutes.</summary>
+    public int RefreshesPerMinute { get; set; } = 300;
 }
