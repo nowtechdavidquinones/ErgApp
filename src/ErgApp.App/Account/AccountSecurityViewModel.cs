@@ -12,8 +12,9 @@ using ErgApp.Application.Cloud;
 namespace ErgApp.App.Account;
 
 /// <summary>
-/// The account's security and data: the devices with a session (close one, or all with the password), a copy of
-/// everything the server keeps (to save or send), and forgetting the account for good. The phone's workouts stay.
+/// The account's security and data: a new password (which ends every other session), the devices with a session
+/// (close one, or all with the password), a copy of everything the server keeps (to save or send), and forgetting the
+/// account for good. The phone's workouts stay.
 /// </summary>
 public sealed partial class AccountSecurityViewModel : ObservableObject
 {
@@ -22,10 +23,12 @@ public sealed partial class AccountSecurityViewModel : ObservableObject
     private readonly IShare _share;
     private readonly IFileSystem _fileSystem;
     private readonly INavigator _navigator;
+    private readonly CloudConnection _connection;
 
-    public AccountSecurityViewModel(AccountData data, IDialogs dialogs, IShare share, IFileSystem fileSystem, INavigator navigator)
+    public AccountSecurityViewModel(AccountData data, CloudConnection connection, IDialogs dialogs, IShare share, IFileSystem fileSystem, INavigator navigator)
     {
         _data = data;
+        _connection = connection;
         _dialogs = dialogs;
         _share = share;
         _fileSystem = fileSystem;
@@ -41,6 +44,46 @@ public sealed partial class AccountSecurityViewModel : ObservableObject
 
     [ObservableProperty]
     public partial string Status { get; private set; }
+
+    [ObservableProperty]
+    public partial string CurrentPassword { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string NewPassword { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string RepeatPassword { get; set; } = string.Empty;
+
+    /// <summary>
+    /// A new password, with the current one: the server ends every session and gives this phone a fresh one, so the
+    /// other phones have to sign in again with it. The account's email is told.
+    /// </summary>
+    [RelayCommand]
+    private async Task ChangePasswordAsync(CancellationToken cancellationToken)
+    {
+        if (CurrentPassword.Length == 0 || NewPassword.Length == 0)
+        {
+            Status = AppResources.AccountProblemMissing;
+            return;
+        }
+
+        if (NewPassword != RepeatPassword)
+        {
+            Status = AppResources.AccountProblemRepeat;
+            return;
+        }
+
+        CloudOutcome outcome = await _connection.ChangePasswordAsync(CurrentPassword, NewPassword, cancellationToken);
+        if (!outcome.Succeeded)
+        {
+            Status = AccountProblems.Describe(outcome.Problem);
+            return;
+        }
+
+        CurrentPassword = NewPassword = RepeatPassword = string.Empty;
+        await LoadCommand.ExecuteAsync(null);
+        Status = AppResources.SecurityPasswordChanged;
+    }
 
     [RelayCommand]
     private async Task LoadAsync(CancellationToken cancellationToken)

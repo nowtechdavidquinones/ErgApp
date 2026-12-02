@@ -652,6 +652,10 @@
   <data name="AccountResetDone" xml:space="preserve"><value>Password changed. You can sign in now.</value></data>
   <data name="AccountProblemCode" xml:space="preserve"><value>Invalid or expired code. Request a new one.</value></data>
   <data name="SecurityTitle" xml:space="preserve"><value>Sessions and data</value></data>
+  <data name="SecurityPasswordSection" xml:space="preserve"><value>CHANGE PASSWORD</value></data>
+  <data name="SecurityCurrentPassword" xml:space="preserve"><value>Current password</value></data>
+  <data name="SecurityPasswordHint" xml:space="preserve"><value>Your sessions on other phones will close; this one stays signed in.</value></data>
+  <data name="SecurityPasswordChanged" xml:space="preserve"><value>Password changed. Your other sessions are closed.</value></data>
   <data name="SecuritySessions" xml:space="preserve"><value>OPEN SESSIONS</value></data>
   <data name="SecurityThisPhone" xml:space="preserve"><value>this phone</value></data>
   <data name="SecurityLastUsed" xml:space="preserve"><value>last used {0}</value></data>

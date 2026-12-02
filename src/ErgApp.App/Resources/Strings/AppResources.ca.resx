@@ -652,6 +652,10 @@
   <data name="AccountResetDone" xml:space="preserve"><value>Contrasenya canviada. Ja pots entrar.</value></data>
   <data name="AccountProblemCode" xml:space="preserve"><value>Codi no vàlid o caducat. Sol·licita'n un altre.</value></data>
   <data name="SecurityTitle" xml:space="preserve"><value>Sessions i dades</value></data>
+  <data name="SecurityPasswordSection" xml:space="preserve"><value>CANVIAR CONTRASENYA</value></data>
+  <data name="SecurityCurrentPassword" xml:space="preserve"><value>Contrasenya actual</value></data>
+  <data name="SecurityPasswordHint" xml:space="preserve"><value>Es tancaran les teves sessions als altres mòbils; en aquest continues dins.</value></data>
+  <data name="SecurityPasswordChanged" xml:space="preserve"><value>Contrasenya canviada. Les teves altres sessions s'han tancat.</value></data>
   <data name="SecuritySessions" xml:space="preserve"><value>SESSIONS OBERTES</value></data>
   <data name="SecurityThisPhone" xml:space="preserve"><value>aquest mòbil</value></data>
   <data name="SecurityLastUsed" xml:space="preserve"><value>últim ús {0}</value></data>
