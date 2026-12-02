@@ -48,4 +48,17 @@ public sealed record ErgSample
 
     /// <summary>The monitor's projection of the distance a timed piece will cover; none when it does not project.</summary>
     public int? ProjectedDistanceMeters { get; init; }
+
+    /// <summary>How the last stroke went (drive length and force), when the monitor sends it.</summary>
+    public StrokeMetrics? Stroke { get; init; }
+
+    /// <summary>The same sample with a heart rate from a strap or watch, when the monitor sent none.</summary>
+    public ErgSample WithHeartRate(int heartRate) => HeartRate is not null ? this : new ErgSample(ElapsedTime, Distance, StrokeRate, Watts, heartRate, CurrentSpeedMetersPerSecond, Calories)
+    {
+        StrokeCount = StrokeCount,
+        DragFactor = DragFactor,
+        ProjectedTime = ProjectedTime,
+        ProjectedDistanceMeters = ProjectedDistanceMeters,
+        Stroke = Stroke,
+    };
 }
