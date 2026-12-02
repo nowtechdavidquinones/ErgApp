@@ -92,6 +92,28 @@ public sealed class WodTests
     }
 
     [Fact]
+    public void ATargetPace_IsForAMachine_WholeAndSensible_AndNeverChangesWhoFollowsTheWod()
+    {
+        WodInput good = ThreeMachines();
+        WodSegmentInput row = good.Segments[1];
+        WodInput paced = good with { Segments = [good.Segments[0], row with { PaceKind = PaceKind.Fixed, PaceMs = 115_000 }, good.Segments[2]] };
+
+        Assert.Empty(Wod.Problems(paced));
+        Assert.Empty(Wod.Problems(good with { Segments = [row with { PaceKind = PaceKind.FromBest2K, PaceMs = 5_000, PaceMarginMs = 3_000 }] }));
+        Assert.Contains("pace", Wod.Problems(good with { Segments = [row with { PaceKind = PaceKind.Fixed, PaceMs = 20_000 }] }));
+        Assert.Contains("pace", Wod.Problems(good with { Segments = [row with { PaceKind = PaceKind.Fixed, PaceMs = 115_050 }] }));
+        Assert.Contains("pace", Wod.Problems(good with { Segments = [row with { PaceKind = PaceKind.FromBest2K, PaceMs = 90_000 }] }));
+        Assert.Contains("pace", Wod.Problems(good with { Segments = [row with { PaceKind = PaceKind.Fixed, PaceMs = 115_000, PaceMarginMs = 30_000 }] }));
+        Assert.Contains("pace", Wod.Problems(good with { Segments = [row with { PaceMs = 115_000 }] }));
+        Assert.Contains("pace", Wod.Problems(good with { Segments = [row with { PaceKind = (PaceKind)(-1), PaceMs = 115_000 }] }));
+        Assert.Contains("activity", Wod.Problems(good with { Segments = [good.Segments[2] with { PaceKind = PaceKind.Fixed, PaceMs = 115_000 }] }));
+
+        Wod wod = Wod.Plan(Guid.NewGuid(), new DateOnly(2026, 12, 1), s_opens, s_opens.AddDays(1), paced, Guid.NewGuid(), s_now);
+        Assert.Equal((PaceKind.Fixed, 115_000, 2_000), (wod.Segments[1].PaceKind, wod.Segments[1].PaceMs, wod.Segments[1].PaceMarginMs));
+        Assert.True(wod.IsFollowedBy(Done(wod, 3)));
+    }
+
+    [Fact]
     public void AStrokeRateCap_IsForAMachine_NotBelowItsTargetRate_AndARoundAboveItBreaksIt()
     {
         WodInput capped = ThreeMachines(ResultScoring.Amrap, TimeSpan.FromMinutes(10)) is var amrap

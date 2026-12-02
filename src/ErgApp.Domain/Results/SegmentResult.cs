@@ -27,6 +27,45 @@ public sealed record SegmentResult
     /// <summary>What the monitor said about once a second during the segment, when the phone recorded it.</summary>
     public StrokeTrace? Trace { get; init; }
 
+    /// <summary>The pace the athlete aimed at in this segment, as it was worked out when they did it.</summary>
+    public PaceBand? PaceBand { get; init; }
+
+    /// <summary>
+    /// How much of the segment's time went at the target pace, from the trace (0 to 1); none without a target or a
+    /// trace. Each second between two points of the trace counts at the pace of that stretch.
+    /// </summary>
+    public double? ShareOnPace
+    {
+        get
+        {
+            if (PaceBand is not PaceBand band || Machine is not MachineType machine || Trace is not StrokeTrace trace || trace.Points.Count < 2)
+            {
+                return null;
+            }
+
+            double reference = machine.PaceReferenceDistance().Meters;
+            TimeSpan total = TimeSpan.Zero, onPace = TimeSpan.Zero;
+            for (int index = 1; index < trace.Points.Count; index++)
+            {
+                TracePoint before = trace.Points[index - 1], after = trace.Points[index];
+                TimeSpan stretch = after.At - before.At;
+                if (stretch <= TimeSpan.Zero)
+                {
+                    continue;
+                }
+
+                total += stretch;
+                int meters = after.Meters - before.Meters;
+                if (meters > 0 && band.Judge(stretch * (reference / meters)) == PaceVerdict.OnPace)
+                {
+                    onPace += stretch;
+                }
+            }
+
+            return total > TimeSpan.Zero ? onPace / total : null;
+        }
+    }
+
     public MachineType? Machine => Segment.Machine;
 
     public DateTimeOffset FinishedAt => StartedAt + Measurement.ElapsedTime;

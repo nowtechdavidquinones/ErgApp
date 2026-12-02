@@ -32,6 +32,8 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
     private int _finishedPosition;
     private int _shownRound;
     private static readonly TimeSpan s_noteTime = TimeSpan.FromSeconds(10);
+    private PaceGuide _paceGuide = PaceGuide.None;
+    private PaceWatch? _paceWatch;
 
     public LiveWorkoutViewModel()
     {
@@ -115,6 +117,40 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowsStartButton), nameof(HasStartHint), nameof(ShowsDone))]
     public partial bool IsWaitingToStart { get; private set; }
+
+    /// <summary>The segment has a target pace worked out for the athlete: shown beside the pace, in colour.</summary>
+    [ObservableProperty]
+    public partial bool HasPaceTarget { get; private set; }
+
+    [ObservableProperty]
+    public partial string PaceTargetText { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsOnPace), nameof(IsSlow), nameof(IsFast))]
+    public partial PaceVerdict? PaceState { get; private set; }
+
+    public bool IsOnPace => PaceState is null or PaceVerdict.OnPace;
+
+    public bool IsSlow => PaceState == PaceVerdict.Slow;
+
+    public bool IsFast => PaceState == PaceVerdict.Fast;
+
+    /// <summary>The segment asks for the 2000 m pace and there is no 2000 m on that machine yet.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPaceHint))]
+    public partial string PaceHint { get; private set; } = string.Empty;
+
+    public bool HasPaceHint => PaceHint.Length > 0;
+
+    /// <summary>The athlete has been off the target pace for a few seconds: a buzz tells them without looking.</summary>
+    public event EventHandler<PaceVerdict>? OffPace;
+
+    /// <summary>The target paces of the workout about to start, worked out for this athlete.</summary>
+    public void UsePaceGuide(PaceGuide guide)
+    {
+        ArgumentNullException.ThrowIfNull(guide);
+        _paceGuide = guide;
+    }
 
     /// <summary>The cadence right now is above the segment's cap: kept up, the result stays out of the ranking.</summary>
     [ObservableProperty]
@@ -271,6 +307,7 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         Watts = sample.Watts.ToString(CultureInfo.CurrentCulture);
         StrokeRate = sample.StrokeRate.ToString(CultureInfo.CurrentCulture);
         IsOverRateCap = _current!.Segment.IsBrokenBy(sample.StrokeRate);
+        WatchPace(sample, reference);
         HeartRate = sample.HeartRate?.ToString(CultureInfo.CurrentCulture) ?? NoFigure;
         StrokeCount = sample.StrokeCount?.ToString(CultureInfo.CurrentCulture) ?? NoFigure;
         DragFactor = sample.DragFactor?.ToString(CultureInfo.CurrentCulture) ?? NoFigure;
@@ -286,6 +323,50 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
             _hasMovedThisSegment = true;
             ShowReadiness();
         }
+    }
+
+    /// <summary>The pace right now (or the average until the monitor gives one) against the target, once the athlete is moving.</summary>
+    private void WatchPace(ErgSample sample, Distance reference)
+    {
+        if (_paceWatch is not PaceWatch watch)
+        {
+            return;
+        }
+
+        TimeSpan? pace = sample.CurrentSpeedMetersPerSecond is double speed
+            ? TimeSpan.FromSeconds(reference.Meters / speed)
+            : Domain.Measures.Pace.Calculate(sample.Distance, sample.ElapsedTime, reference)?.Time;
+        if (pace is not TimeSpan now || sample.Distance.Meters == 0)
+        {
+            PaceState = null;
+            PaceTargetText = PaceTargetLine(watch.Band, null);
+            return;
+        }
+
+        (PaceVerdict verdict, bool tell) = watch.Observe(sample.ElapsedTime, now);
+        PaceState = verdict;
+        PaceTargetText = PaceTargetLine(watch.Band, now);
+        if (tell)
+        {
+            OffPace?.Invoke(this, verdict);
+        }
+    }
+
+    private static string PaceTargetLine(PaceBand band, TimeSpan? now)
+    {
+        string target = Localized.Format(AppResources.PaceTargetLive, WorkoutFormat.PaceText(band.Target), (int)band.Margin.TotalSeconds);
+        if (now is not TimeSpan pace)
+        {
+            return target;
+        }
+
+        string gap = (pace - band.Target).TotalSeconds.ToString("+0.0;-0.0;0.0", CultureInfo.CurrentCulture);
+        return band.Judge(pace) switch
+        {
+            PaceVerdict.Slow => Localized.Format(AppResources.PaceSlowLive, target, gap),
+            PaceVerdict.Fast => Localized.Format(AppResources.PaceFastLive, target, gap),
+            _ => Localized.Format(AppResources.PaceOnLive, target),
+        };
     }
 
     /// <summary>Takes a machine's readiness; returns true when the machine the athlete is on has just become ready.</summary>
@@ -529,6 +610,7 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         CurrentTarget = string.Empty;
         NextSegment = string.Empty;
         PaceLabel = string.Empty;
+        ShowPaceTarget(null);
         ResetFigures();
     }
 
@@ -553,6 +635,7 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
             CurrentTarget = string.Empty;
             NextSegment = string.Empty;
             IsOnMachine = false;
+            ShowPaceTarget(null);
             return;
         }
 
@@ -570,6 +653,7 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         StrokeRateLabel = current.Segment.TargetStrokeRate is int targetRate ? Localized.Format(AppResources.RateWithTarget, rateLabel, targetRate) : rateLabel;
         RateCapText = current.Segment.StrokeRateCap is int cap ? Localized.Format(AppResources.RateCapOver, cap) : string.Empty;
         IsOverRateCap = false;
+        ShowPaceTarget(current.Segment);
         ProjectionLabel = current.Segment.Target is TimeTarget ? AppResources.ProjectedMeters : AppResources.ProjectedTime;
         RemainingLabel = current.Segment.Target switch
         {
@@ -578,6 +662,20 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
             _ => AppResources.MetersLeft,
         };
         NextSegment = _plan.SegmentAt(current.Position + 1) is PlannedSegment next ? Localized.Format(AppResources.NextSegment, WorkoutFormat.Segment(next.Segment)) : AppResources.LastSegment;
+    }
+
+    private void ShowPaceTarget(WorkoutSegment? segment)
+    {
+        PaceBand? band = segment?.Machine is null ? null : _paceGuide.BandFor(segment);
+        if (_paceWatch?.Band != band || band is null)
+        {
+            _paceWatch = band is null ? null : new PaceWatch(band);
+        }
+
+        HasPaceTarget = band is not null;
+        PaceState = null;
+        PaceTargetText = band is null ? string.Empty : PaceTargetLine(band, null);
+        PaceHint = segment is not null && _paceGuide.LacksBest2K(segment) ? AppResources.PaceNoBest2K : string.Empty;
     }
 
     private void ResetFigures()

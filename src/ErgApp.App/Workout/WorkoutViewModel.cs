@@ -79,6 +79,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         _feedback = feedback;
         Editor = new WorkoutEditorViewModel();
         Editor.PlanChanged += OnPlanChanged;
+        Live.OffPace += (_, _) => _feedback.OffPace();
         Status = AppResources.MachinesInitialStatus;
         LastResultText = string.Empty;
         ConnectionNotice = string.Empty;
@@ -338,6 +339,8 @@ public sealed partial class WorkoutViewModel : ObservableObject
             countdown = Math.Max(countdown, MinimumCountdownSeconds);
         }
 
+        PaceGuide pace = await new PaceGuides(_history).ForAsync(plan, CancellationToken.None);
+        Live.UsePaceGuide(pace);
         Live.Start(plan, countdown);
         Live.IsTableView = _liveViewSettings.PrefersTable;
         IsRunning = true;
@@ -358,7 +361,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         string outcome;
         try
         {
-            CompletedWorkout workout = await _runWorkout.ExecuteAsync(plan, selectedErgs, new WorkoutObservers(progress, connectionChanges, liveSamples, readiness, manual), cancellationToken, _start, (SharedPlanLink?)Wod ?? Contest, Wod is not null && Scaled);
+            CompletedWorkout workout = await _runWorkout.ExecuteAsync(plan, selectedErgs, new WorkoutObservers(progress, connectionChanges, liveSamples, readiness, manual), cancellationToken, _start, (SharedPlanLink?)Wod ?? Contest, Wod is not null && Scaled, pace);
             outcome = AppResources.WorkoutSaved;
             LogWorkoutSaved(_logger, workout.Results.Count);
             Summary.Show(workout);

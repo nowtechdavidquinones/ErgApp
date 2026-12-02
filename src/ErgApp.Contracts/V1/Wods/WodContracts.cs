@@ -28,6 +28,8 @@ public sealed record WodRequest(
 /// <summary>
 /// A segment of the plan: a machine with its target (meters, milliseconds or calories), or a named activity off the
 /// machines with a distance, a time, repetitions or nothing, its catalogue code (<see cref="Movement"/>) and load.
+/// A machine segment may carry a target pace (<see cref="PaceKind"/>, see <see cref="PaceKinds"/>): <see cref="PaceMs"/>
+/// is the pace per 500 m (1000 m on the bike) or the milliseconds added to the athlete's 2000 m pace, with a margin.
 /// </summary>
 public sealed record WodSegmentDto(
     string? Machine,
@@ -39,7 +41,19 @@ public sealed record WodSegmentDto(
     string? Note = null,
     string? Movement = null,
     double? LoadKg = null,
-    int? StrokeRateCap = null);
+    int? StrokeRateCap = null,
+    string? PaceKind = null,
+    int? PaceMs = null,
+    int? PaceMarginMs = null);
+
+public static class PaceKinds
+{
+    /// <summary>A pace written down, the same for everyone.</summary>
+    public const string Fixed = "fixed";
+
+    /// <summary>Each athlete's best 2000 m pace on that machine, plus or minus some seconds.</summary>
+    public const string FromBest2K = "best2k";
+}
 
 public sealed record WodResponse(
     Guid Id,

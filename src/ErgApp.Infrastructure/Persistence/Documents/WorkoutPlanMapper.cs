@@ -40,7 +40,10 @@ internal static class WorkoutPlanMapper
             (segment.Target as RepsTarget)?.Repetitions,
             (segment.Activity as ManualActivity)?.Movement,
             segment.LoadKilograms,
-            segment.StrokeRateCap);
+            segment.StrokeRateCap,
+            segment.PaceTarget?.Kind,
+            segment.PaceTarget?.Value,
+            segment.PaceTarget?.Margin);
     }
 
     public static WorkoutPlan ToPlan(WorkoutPlanDocument document)
@@ -86,6 +89,14 @@ internal static class WorkoutPlanMapper
             _ => null,
         };
 
-        return new WorkoutSegment(activity, target, document.RestAfter ?? TimeSpan.Zero) { TargetStrokeRate = document.TargetStrokeRate, StrokeRateCap = document.StrokeRateCap, Split = split, Notes = document.Notes, LoadKilograms = document.LoadKilograms };
+        PaceTarget? pace = (document.PaceKind, document.PaceValue) switch
+        {
+            (PaceTargetKind.Fixed, { } value) => PaceTarget.Fixed(value, document.PaceMargin),
+            (PaceTargetKind.FromBest2K, { } value) => PaceTarget.FromBest2K(value, document.PaceMargin),
+            (null, null) => null,
+            _ => throw new InvalidWorkoutDocumentException("A stored target pace needs its kind and its value."),
+        };
+
+        return new WorkoutSegment(activity, target, document.RestAfter ?? TimeSpan.Zero) { TargetStrokeRate = document.TargetStrokeRate, StrokeRateCap = document.StrokeRateCap, Split = split, Notes = document.Notes, LoadKilograms = document.LoadKilograms, PaceTarget = pace };
     }
 }

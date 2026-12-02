@@ -901,4 +901,25 @@
   <data name="BackupNeverReported" xml:space="preserve"><value>Aucune copie signalée pour l'instant.</value></data>
   <data name="BackupLastCopy" xml:space="preserve"><value>Dernière bonne copie : {0}. {1}</value></data>
   <data name="GlobalWodEditHint" xml:space="preserve"><value>Seuls les admins de la plateforme le modifient. Les athlètes de tous les box qui s'inscrivent font exactement cet entraînement ; seuls les résultats lus sur le moniteur comptent.</value></data>
+  <data name="PaceNone" xml:space="preserve"><value>Sans allure</value></data>
+  <data name="PaceFixed" xml:space="preserve"><value>Allure fixe</value></data>
+  <data name="PaceFromBest2K" xml:space="preserve"><value>Selon mon 2000 m</value></data>
+  <data name="PaceTitle" xml:space="preserve"><value>Allure cible (facultatif) : une alerte si tu t'en écartes ; elle ne change aucun classement</value></data>
+  <data name="PaceFixedPlaceholder" xml:space="preserve"><value>Allure, m:ss.t (ex. 1:55.0)</value></data>
+  <data name="PaceOffsetPlaceholder" xml:space="preserve"><value>Secondes sur ton 2000 m (ex. +5 ou -3)</value></data>
+  <data name="PaceOffsetUnit" xml:space="preserve"><value>s</value></data>
+  <data name="PacePerDistance" xml:space="preserve"><value>/{0} m</value></data>
+  <data name="PaceMarginUnit" xml:space="preserve"><value>± s</value></data>
+  <data name="ProblemPaceMargin" xml:space="preserve"><value>La marge doit être de {0} à {1} secondes entières.</value></data>
+  <data name="ProblemPaceFixed" xml:space="preserve"><value>Écris l'allure en m:ss ou m:ss.t, entre 0:50 et 9:59.</value></data>
+  <data name="ProblemPaceOffset" xml:space="preserve"><value>Écris les secondes sur ton 2000 m en nombre entier de -{0} à +{0}.</value></data>
+  <data name="PaceRuleFixed" xml:space="preserve"><value>allure {0} ±{1}</value></data>
+  <data name="PaceRuleFromBest2K" xml:space="preserve"><value>2000 m {0} s ±{1}</value></data>
+  <data name="PaceTargetLive" xml:space="preserve"><value>Cible {0} ±{1}</value></data>
+  <data name="PaceOnLive" xml:space="preserve"><value>{0} · dans l'allure</value></data>
+  <data name="PaceSlowLive" xml:space="preserve"><value>{0} · lent {1} s</value></data>
+  <data name="PaceFastLive" xml:space="preserve"><value>{0} · rapide {1} s</value></data>
+  <data name="PaceNoBest2K" xml:space="preserve"><value>Pas encore de 2000 m sur cette machine, donc pas d'allure cible : fais un 2000 m et elle se calcule seule.</value></data>
+  <data name="PaceReport" xml:space="preserve"><value>Cible {0} ±{1} · moyenne {2} ({3} s)</value></data>
+  <data name="PaceReportWithShare" xml:space="preserve"><value>Cible {0} ±{1} · moyenne {2} ({3} s) · {4} % dans l'allure</value></data>
 </root>

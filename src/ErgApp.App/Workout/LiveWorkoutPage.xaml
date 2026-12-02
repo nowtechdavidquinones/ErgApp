@@ -64,6 +64,24 @@
                     <Border IsVisible="{Binding Live.IsOverRateCap}" BackgroundColor="{StaticResource WaitAmber}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,12">
                         <Label Text="{Binding Live.RateCapText}" TextColor="{StaticResource Thre3Black}" FontFamily="BarlowBold" FontSize="22" HorizontalTextAlignment="Center" />
                     </Border>
+                    <Border IsVisible="{Binding Live.HasPaceTarget}" BackgroundColor="{StaticResource ReadyGreen}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,10">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding Live.IsSlow}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{StaticResource WaitAmber}" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="Border" Binding="{Binding Live.IsFast}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{StaticResource RestBlue}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Label Text="{Binding Live.PaceTargetText}" TextColor="{StaticResource White}" FontFamily="BarlowBold" FontSize="22" HorizontalTextAlignment="Center">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding Live.IsSlow}" Value="True">
+                                    <Setter Property="TextColor" Value="{StaticResource Thre3Black}" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                    </Border>
+                    <Label Text="{Binding Live.PaceHint}" Style="{StaticResource Hint}" IsVisible="{Binding Live.HasPaceHint}" />
                     <Border IsVisible="{Binding Live.IsResting}" BackgroundColor="{StaticResource RestBlue}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,18">
                         <Label Text="{Binding Live.RestText}" TextColor="{StaticResource White}" FontFamily="BarlowBold" FontSize="34" HorizontalTextAlignment="Center" />
                     </Border>

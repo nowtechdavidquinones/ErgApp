@@ -446,6 +446,15 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("nvarchar(120)");
 
+                    b.Property<int?>("PaceKind")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PaceMarginMs")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PaceMs")
+                        .HasColumnType("int");
+
                     b.Property<long?>("RestAfter")
                         .HasColumnType("bigint");
 
@@ -1013,6 +1022,15 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.Property<string>("Note")
                         .HasMaxLength(120)
                         .HasColumnType("nvarchar(120)");
+
+                    b.Property<int?>("PaceKind")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PaceMarginMs")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PaceMs")
+                        .HasColumnType("int");
 
                     b.Property<long?>("RestAfter")
                         .HasColumnType("bigint");

@@ -24,8 +24,8 @@ public sealed class WodPlanMappingTests : IDisposable
         segments ??
         [
             new WodSegmentDto(null, "Correr", ResultTargets.Meters, 400),
-            new WodSegmentDto(ResultMachines.Row, null, ResultTargets.Meters, 500, RestAfterMs: 60_000, TargetStrokeRate: 26, Note: "Suave", StrokeRateCap: 30),
-            new WodSegmentDto(ResultMachines.Bike, null, ResultTargets.Calories, 20),
+            new WodSegmentDto(ResultMachines.Row, null, ResultTargets.Meters, 500, RestAfterMs: 60_000, TargetStrokeRate: 26, Note: "Suave", StrokeRateCap: 30, PaceKind: PaceKinds.FromBest2K, PaceMs: 4_000, PaceMarginMs: 2_000),
+            new WodSegmentDto(ResultMachines.Bike, null, ResultTargets.Calories, 20, PaceKind: PaceKinds.Fixed, PaceMs: 125_300, PaceMarginMs: 3_000),
         ],
         s_opens, s_opens.AddDays(1), WodKinds.Daily, WodAttemptRules.First);
 
@@ -44,6 +44,18 @@ public sealed class WodPlanMappingTests : IDisposable
         Assert.Equal((MachineType.RowErg, 26, 30, "Suave", TimeSpan.FromMinutes(1)), (row.Machine!.Value, row.TargetStrokeRate!.Value, row.StrokeRateCap!.Value, row.Notes!, row.RestAfter));
         Assert.True(plan.OneRound[0].Segment.IsManual);
         Assert.Equal(TransitionTiming.Included, plan.TransitionTiming);
+        Assert.Equal(PaceTarget.FromBest2K(TimeSpan.FromSeconds(4)), row.PaceTarget);
+        Assert.Equal(PaceTarget.Fixed(TimeSpan.FromSeconds(125.3), TimeSpan.FromSeconds(3)), plan.OneRound[2].Segment.PaceTarget);
+    }
+
+    [Fact]
+    public void ATargetPaceThisAppDoesNotKnow_IsLeftOut_AndTheWodStillRuns()
+    {
+        WodResponse response = Ladder([new WodSegmentDto(ResultMachines.Row, null, ResultTargets.Meters, 500, PaceKind: "zona-3", PaceMs: 120_000)]);
+
+        WorkoutPlan plan = WodPlanMapping.ToWod(response).Plan!;
+
+        Assert.Null(plan.OneRound[0].Segment.PaceTarget);
     }
 
     [Fact]

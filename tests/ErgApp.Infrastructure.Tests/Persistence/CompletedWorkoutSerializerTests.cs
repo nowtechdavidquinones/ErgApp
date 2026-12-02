@@ -1,3 +1,5 @@
+using ErgApp.Domain.Machines;
+using ErgApp.Domain.Measures;
 using ErgApp.Domain.Results;
 using ErgApp.Domain.Workouts;
 using ErgApp.Infrastructure.Persistence.Documents;
@@ -88,6 +90,23 @@ public sealed class CompletedWorkoutSerializerTests
         Assert.Equal(12, restored.Results[0].Measurement.Splits.Count);
         Assert.Null(restored.Results[0].Measurement.Splits[2].HeartRate);
         Assert.Equal(original.Results[0].Trace, restored.Results[0].Trace);
+        Assert.Equal(PaceTarget.Fixed(TimeSpan.FromSeconds(122.5), TimeSpan.FromSeconds(3)), restored.Plan.Segments[0].PaceTarget);
+        Assert.Equal(original.Results[0].PaceBand, restored.Results[0].PaceBand);
+    }
+
+    [Fact]
+    public void Deserialize_ATargetPaceFromThe2000m_KeepsItsSecondsAndMargin()
+    {
+        WorkoutSegment row = new(MachineType.RowErg, new DistanceTarget(Distance.FromMeters(1000))) { PaceTarget = PaceTarget.FromBest2K(TimeSpan.FromSeconds(-3), TimeSpan.FromSeconds(1)) };
+        WorkoutPlan plan = new(WorkoutPlanId.New(), "1000 a ritmo", [new WorkoutBlock([row], rounds: 1)], new ForTimeScoring(TransitionTiming.Included));
+        CompletedWorkout original = new(CompletedWorkoutId.New(), plan, [new SegmentResult(row, s_evening, new SegmentMeasurement(Distance.FromMeters(1000), TimeSpan.FromMinutes(3.5), 50, 28, 230, null))], s_evening);
+
+        CompletedWorkout restored = CompletedWorkoutSerializer.Deserialize(CompletedWorkoutSerializer.Serialize(original));
+        string stored = CompletedWorkoutSerializer.Serialize(StoredWorkouts.ForTime(s_evening));
+
+        Assert.Equal(row.PaceTarget, restored.Plan.Segments[0].PaceTarget);
+        Assert.Null(restored.Results[0].PaceBand);
+        Assert.DoesNotContain("pace", stored, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

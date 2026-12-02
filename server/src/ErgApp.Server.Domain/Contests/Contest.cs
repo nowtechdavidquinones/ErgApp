@@ -222,6 +222,15 @@ public sealed class ContestSegment : IPlannedSegment
     /// <summary>The highest average stroke rate allowed on the machine.</summary>
     public int? StrokeRateCap { get; private set; }
 
+    /// <summary>How the target pace is set, if there is one: a guide for the athlete, never a rule of the ranking.</summary>
+    public PaceKind? PaceKind { get; private set; }
+
+    /// <summary>The pace per 500 m (1000 m on the bike), or the milliseconds added to the athlete's 2000 m pace.</summary>
+    public int? PaceMs { get; private set; }
+
+    /// <summary>How far from the target pace still counts as on pace, either side.</summary>
+    public int? PaceMarginMs { get; private set; }
+
     internal static ContestSegment From(Guid contestId, int position, WodSegmentInput input) => new()
     {
         ContestId = contestId,
@@ -236,6 +245,9 @@ public sealed class ContestSegment : IPlannedSegment
         Movement = input.Machine is null ? input.Movement : null,
         LoadKilograms = input.Machine is null ? input.LoadKilograms : null,
         StrokeRateCap = input.Machine is null ? null : input.StrokeRateCap,
+        PaceKind = input.Machine is null || input.PaceMs is null ? null : input.PaceKind,
+        PaceMs = input.Machine is null || input.PaceKind is null ? null : input.PaceMs,
+        PaceMarginMs = input.Machine is null || input.PaceKind is null || input.PaceMs is null ? null : input.PaceMarginMs ?? 2_000,
     };
 }
 

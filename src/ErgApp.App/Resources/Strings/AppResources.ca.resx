@@ -901,4 +901,25 @@
   <data name="BackupNeverReported" xml:space="preserve"><value>Encara no ha arribat cap còpia.</value></data>
   <data name="BackupLastCopy" xml:space="preserve"><value>Última còpia bona: {0}. {1}</value></data>
   <data name="GlobalWodEditHint" xml:space="preserve"><value>Només el canvien els admins de plataforma. El fan atletes de tots els boxes que s'hi apunten, amb aquest mateix entrenament; només compten els resultats llegits del monitor.</value></data>
+  <data name="PaceNone" xml:space="preserve"><value>Sense ritme</value></data>
+  <data name="PaceFixed" xml:space="preserve"><value>Ritme fix</value></data>
+  <data name="PaceFromBest2K" xml:space="preserve"><value>Segons el meu 2000 m</value></data>
+  <data name="PaceTitle" xml:space="preserve"><value>Ritme objectiu (opcional): un avís si te'n surts; no canvia cap classificació</value></data>
+  <data name="PaceFixedPlaceholder" xml:space="preserve"><value>Ritme, m:ss.t (p. ex. 1:55.0)</value></data>
+  <data name="PaceOffsetPlaceholder" xml:space="preserve"><value>Segons sobre el teu 2000 m (p. ex. +5 o -3)</value></data>
+  <data name="PaceOffsetUnit" xml:space="preserve"><value>s</value></data>
+  <data name="PacePerDistance" xml:space="preserve"><value>/{0} m</value></data>
+  <data name="PaceMarginUnit" xml:space="preserve"><value>± s</value></data>
+  <data name="ProblemPaceMargin" xml:space="preserve"><value>El marge ha de ser de {0} a {1} segons sencers.</value></data>
+  <data name="ProblemPaceFixed" xml:space="preserve"><value>Escriu el ritme com a m:ss o m:ss.t, entre 0:50 i 9:59.</value></data>
+  <data name="ProblemPaceOffset" xml:space="preserve"><value>Escriu els segons sobre el teu 2000 m com un nombre enter de -{0} a +{0}.</value></data>
+  <data name="PaceRuleFixed" xml:space="preserve"><value>ritme {0} ±{1}</value></data>
+  <data name="PaceRuleFromBest2K" xml:space="preserve"><value>2000 m {0} s ±{1}</value></data>
+  <data name="PaceTargetLive" xml:space="preserve"><value>Objectiu {0} ±{1}</value></data>
+  <data name="PaceOnLive" xml:space="preserve"><value>{0} · al ritme</value></data>
+  <data name="PaceSlowLive" xml:space="preserve"><value>{0} · lent {1} s</value></data>
+  <data name="PaceFastLive" xml:space="preserve"><value>{0} · ràpid {1} s</value></data>
+  <data name="PaceNoBest2K" xml:space="preserve"><value>Sense un 2000 m en aquesta màquina no hi ha ritme objectiu: fes un 2000 m i es calcula sol.</value></data>
+  <data name="PaceReport" xml:space="preserve"><value>Objectiu {0} ±{1} · mitjà {2} ({3} s)</value></data>
+  <data name="PaceReportWithShare" xml:space="preserve"><value>Objectiu {0} ±{1} · mitjà {2} ({3} s) · {4} % al ritme</value></data>
 </root>

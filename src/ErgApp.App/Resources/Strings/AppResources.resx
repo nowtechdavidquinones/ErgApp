@@ -901,4 +901,25 @@
   <data name="BackupNeverReported" xml:space="preserve"><value>No copy has been reported yet.</value></data>
   <data name="BackupLastCopy" xml:space="preserve"><value>Last good copy: {0}. {1}</value></data>
   <data name="GlobalWodEditHint" xml:space="preserve"><value>Only platform admins change it. Athletes from every box who join do exactly this workout; only results read from the monitor count.</value></data>
+  <data name="PaceNone" xml:space="preserve"><value>No pace</value></data>
+  <data name="PaceFixed" xml:space="preserve"><value>Fixed pace</value></data>
+  <data name="PaceFromBest2K" xml:space="preserve"><value>From my 2000 m</value></data>
+  <data name="PaceTitle" xml:space="preserve"><value>Target pace (optional): a buzz if you drift off it; it never changes a ranking</value></data>
+  <data name="PaceFixedPlaceholder" xml:space="preserve"><value>Pace, m:ss.t (e.g. 1:55.0)</value></data>
+  <data name="PaceOffsetPlaceholder" xml:space="preserve"><value>Seconds on your 2000 m (e.g. +5 or -3)</value></data>
+  <data name="PaceOffsetUnit" xml:space="preserve"><value>s</value></data>
+  <data name="PacePerDistance" xml:space="preserve"><value>/{0} m</value></data>
+  <data name="PaceMarginUnit" xml:space="preserve"><value>± s</value></data>
+  <data name="ProblemPaceMargin" xml:space="preserve"><value>The margin has to be {0} to {1} whole seconds.</value></data>
+  <data name="ProblemPaceFixed" xml:space="preserve"><value>Write the pace as m:ss or m:ss.t, between 0:50 and 9:59.</value></data>
+  <data name="ProblemPaceOffset" xml:space="preserve"><value>Write the seconds on your 2000 m as a whole number from -{0} to +{0}.</value></data>
+  <data name="PaceRuleFixed" xml:space="preserve"><value>pace {0} ±{1}</value></data>
+  <data name="PaceRuleFromBest2K" xml:space="preserve"><value>2000 m {0} s ±{1}</value></data>
+  <data name="PaceTargetLive" xml:space="preserve"><value>Target {0} ±{1}</value></data>
+  <data name="PaceOnLive" xml:space="preserve"><value>{0} · on pace</value></data>
+  <data name="PaceSlowLive" xml:space="preserve"><value>{0} · slow {1} s</value></data>
+  <data name="PaceFastLive" xml:space="preserve"><value>{0} · fast {1} s</value></data>
+  <data name="PaceNoBest2K" xml:space="preserve"><value>No 2000 m on this machine yet, so no target pace: do a 2000 m and it works itself out.</value></data>
+  <data name="PaceReport" xml:space="preserve"><value>Target {0} ±{1} · average {2} ({3} s)</value></data>
+  <data name="PaceReportWithShare" xml:space="preserve"><value>Target {0} ±{1} · average {2} ({3} s) · {4}% on pace</value></data>
 </root>

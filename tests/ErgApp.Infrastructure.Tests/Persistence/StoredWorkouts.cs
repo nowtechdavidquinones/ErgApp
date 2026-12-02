@@ -39,7 +39,7 @@ internal static class StoredWorkouts
 
     public static CompletedWorkout LongBikeWithSplitsCadenceAndDetails(DateTimeOffset clockStartedAt)
     {
-        WorkoutSegment bike = new(MachineType.BikeErg, new TimeTarget(TimeSpan.FromHours(2))) { TargetStrokeRate = 85, StrokeRateCap = 95, Split = new TimeTarget(TimeSpan.FromMinutes(10)), Notes = "Zona 2, nariz" };
+        WorkoutSegment bike = new(MachineType.BikeErg, new TimeTarget(TimeSpan.FromHours(2))) { TargetStrokeRate = 85, StrokeRateCap = 95, Split = new TimeTarget(TimeSpan.FromMinutes(10)), Notes = "Zona 2, nariz", PaceTarget = PaceTarget.Fixed(TimeSpan.FromSeconds(122.5), TimeSpan.FromSeconds(3)) };
         WorkoutPlan plan = new(WorkoutPlanId.New(), "2 h bici", [new WorkoutBlock([bike], rounds: 1)], new ForTimeScoring(TransitionTiming.Included));
         SegmentMeasurement measurement = new SegmentMeasurement(Distance.FromMeters(60000), TimeSpan.FromHours(2), 1500, 86, 210, 140)
         {
@@ -47,7 +47,7 @@ internal static class StoredWorkouts
             Splits = [.. Enumerable.Range(1, 12).Select(number => new SplitMeasurement(number, Distance.FromMeters(5000), TimeSpan.FromMinutes(10), 86, 210 + number, 125, number == 3 ? null : 140))],
         };
         StrokeTrace trace = new(Enumerable.Range(0, 7200).Select(second => new TracePoint(TimeSpan.FromSeconds(second), second * 8, 200 + (second % 20), 86, second % 60 == 0 ? null : 140)));
-        return new CompletedWorkout(CompletedWorkoutId.New(), plan, [new SegmentResult(bike, clockStartedAt, measurement) { Trace = trace }], clockStartedAt);
+        return new CompletedWorkout(CompletedWorkoutId.New(), plan, [new SegmentResult(bike, clockStartedAt, measurement) { Trace = trace, PaceBand = new PaceBand(TimeSpan.FromSeconds(122.5), TimeSpan.FromSeconds(3)) }], clockStartedAt);
     }
 
     public static CompletedWorkout InterruptedAfterTwoSegments(DateTimeOffset clockStartedAt)

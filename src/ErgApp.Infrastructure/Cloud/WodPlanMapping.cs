@@ -108,7 +108,39 @@ internal static class WodPlanMapping
             segment.Notes,
             (segment.Activity as ManualActivity)?.Movement,
             segment.LoadKilograms,
-            segment.StrokeRateCap);
+            segment.StrokeRateCap,
+            segment.PaceTarget?.Kind switch
+            {
+                PaceTargetKind.Fixed => PaceKinds.Fixed,
+                PaceTargetKind.FromBest2K => PaceKinds.FromBest2K,
+                _ => null,
+            },
+            segment.PaceTarget is PaceTarget pace ? (int)Math.Round(pace.Value.TotalMilliseconds) : null,
+            segment.PaceTarget is PaceTarget margin ? (int)Math.Round(margin.Margin.TotalMilliseconds) : null);
+    }
+
+    /// <summary>A target pace as the server sends it; one this app does not understand is left out (it is only a guide).</summary>
+    private static PaceTarget? PaceOf(WodSegmentDto segment)
+    {
+        if (segment.PaceMs is not int value)
+        {
+            return null;
+        }
+
+        TimeSpan? margin = segment.PaceMarginMs is int marginMs ? TimeSpan.FromMilliseconds(marginMs) : null;
+        try
+        {
+            return segment.PaceKind switch
+            {
+                PaceKinds.Fixed => PaceTarget.Fixed(TimeSpan.FromMilliseconds(value), margin),
+                PaceKinds.FromBest2K => PaceTarget.FromBest2K(TimeSpan.FromMilliseconds(value), margin),
+                _ => null,
+            };
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return null;
+        }
     }
 
     private static WorkoutPlan? PlanOf(WodResponse wod)
@@ -168,6 +200,7 @@ internal static class WodPlanMapping
             StrokeRateCap = machine is null ? null : segment.StrokeRateCap,
             Notes = string.IsNullOrWhiteSpace(segment.Note) ? null : segment.Note,
             LoadKilograms = machine is null ? segment.LoadKg : null,
+            PaceTarget = machine is null ? null : PaceOf(segment),
         };
     }
 }
