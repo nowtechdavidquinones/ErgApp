@@ -181,10 +181,28 @@ public sealed class RunWorkoutTests
         Assert.Contains(new ErgLiveSample(MachineType.SkiErg, s_skiDevice.SerialNumber, skiSample), samples.Reports);
     }
 
+    [Fact]
+    public async Task ExecuteAsync_KeepsWhatEachMonitorSaid_InTheTraceOfItsSegment()
+    {
+        await using FakeErgConnection ski = new(MachineType.SkiErg, _clock, s_skiDevice.SerialNumber);
+        await using FakeErgConnection row = new(MachineType.RowErg, _clock, s_rowDevice.SerialNumber);
+        ski.WillSendSample(new ErgSample(TimeSpan.FromSeconds(12), Distance.FromMeters(48), 30, 210, 150));
+        ski.WillComplete(Measurement());
+        row.WillComplete(Measurement());
+        ConnectBoth(ski, row);
+
+        CompletedWorkout workout = await Execute(CancellationToken.None, new WorkoutObservers(LiveSamples: new RecordingProgress<ErgLiveSample>()));
+
+        TracePoint point = Assert.Single(workout.Results[0].Trace!.Points);
+        Assert.Equal((48, 210, 30, 150), (point.Meters, point.Watts, point.StrokeRate, point.HeartRate!.Value));
+        Assert.Null(workout.Results[1].Trace);
+        Assert.Equal(workout.Results[0].Trace, (await _repository.ListAsync(CancellationToken.None)).Single().Results[0].Trace);
+    }
+
     private Task<CompletedWorkout> Execute(CancellationToken cancellationToken, WorkoutObservers? observers = null)
     {
         WorkoutPreparer preparer = new(new ErgConnectionRetry(_connector, ErgConnectionRetryOptions.Default, _clock, NullLogger<ErgConnectionRetry>.Instance), NullLogger<WorkoutPreparer>.Instance);
-        RunWorkout runWorkout = new(preparer, new WorkoutRunner(_clock), _repository, new RunningWorkouts());
+        RunWorkout runWorkout = new(preparer, new WorkoutRunner(_clock), _repository, new RunningWorkouts(), _clock);
         Dictionary<MachineType, DiscoveredErg> selection = new()
         {
             [MachineType.SkiErg] = s_skiDevice,

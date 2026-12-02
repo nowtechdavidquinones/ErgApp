@@ -241,6 +241,7 @@ public sealed partial class FlaggedResultViewModel : ObservableObject
         "heart_rate" => AppResources.SuspicionHeartRate,
         "unsigned" => AppResources.SuspicionUnsigned,
         "bad_signature" => AppResources.SuspicionBadSignature,
+        "trace" => AppResources.SuspicionTrace,
         _ => code,
     };
 

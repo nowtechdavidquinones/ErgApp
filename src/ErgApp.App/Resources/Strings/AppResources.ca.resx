@@ -859,4 +859,5 @@
   <data name="AdminAgeGroups" xml:space="preserve"><value>Trams d'edat (edats on comença cadascun)</value></data>
   <data name="AdminAgeGroupsHint" xml:space="preserve"><value>Els de Concept2: 19, 30, 40, 50, 60, 70. Fins a 10 edats, de 10 a 99, en ordre.</value></data>
   <data name="AdminInvalidAgeGroups" xml:space="preserve"><value>Els trams d'edat han de ser fins a 10 edats, de 10 a 99, cadascuna més gran que l'anterior.</value></data>
+  <data name="SuspicionTrace" xml:space="preserve"><value>El que va dir el monitor segon a segon no quadra amb els totals</value></data>
 </root>

@@ -9,22 +9,38 @@ namespace ErgApp.Application.CompletedWorkouts;
 /// <param name="HeartRate">The average heart rate, when a strap sent it.</param>
 public sealed record WorkoutChartBar(TimeSpan Start, TimeSpan Length, int? Watts, int? HeartRate, bool IsOnMachine);
 
+/// <summary>A moment recorded on a machine, from the start of the workout: what the monitor said then.</summary>
+public sealed record WorkoutChartSample(TimeSpan At, int Watts, int? HeartRate);
+
 /// <summary>
 /// The shape of a finished workout for its chart: power and heart rate segment by segment, laid out in time so the
 /// rests show as gaps. A single long piece with splits is drawn split by split.
 /// </summary>
-public sealed record WorkoutChart(IReadOnlyList<WorkoutChartBar> Bars, TimeSpan Duration)
+/// <param name="Samples">The moments recorded second by second, when the phone kept them: the chart draws them as lines.</param>
+public sealed record WorkoutChart(IReadOnlyList<WorkoutChartBar> Bars, TimeSpan Duration, IReadOnlyList<WorkoutChartSample> Samples)
 {
-    public static WorkoutChart Empty { get; } = new([], TimeSpan.Zero);
+    /// <summary>Fewer than this and the lines say nothing: the bars alone are drawn.</summary>
+    public const int FewestSamplesForLines = 10;
+
+    public static WorkoutChart Empty { get; } = new([], TimeSpan.Zero, []);
+
+    public bool HasLines => Samples.Count >= FewestSamplesForLines;
 
     /// <summary>There is something to draw: a power or heart rate figure somewhere.</summary>
-    public bool HasData => Bars.Any(bar => bar.Watts > 0 || bar.HeartRate > 0);
+    public bool HasData => Bars.Any(bar => bar.Watts > 0 || bar.HeartRate > 0) || (HasLines && Samples.Any(sample => sample.Watts > 0 || sample.HeartRate > 0));
 
-    public int MaximumWatts => Bars.Max(bar => bar.Watts) ?? 0;
+    public int MaximumWatts => Math.Max(Bars.Max(bar => bar.Watts) ?? 0, HasLines ? Samples.Max(sample => sample.Watts) : 0);
 
-    public int MaximumHeartRate => Bars.Max(bar => bar.HeartRate) ?? 0;
+    public int MaximumHeartRate => Math.Max(Bars.Max(bar => bar.HeartRate) ?? 0, HasLines ? Samples.Max(sample => sample.HeartRate) ?? 0 : 0);
 
-    public int MinimumHeartRate => Bars.Where(bar => bar.HeartRate > 0).Min(bar => bar.HeartRate) ?? 0;
+    public int MinimumHeartRate
+    {
+        get
+        {
+            IEnumerable<int?> beats = Bars.Select(bar => bar.HeartRate).Concat(HasLines ? Samples.Select(sample => sample.HeartRate) : []);
+            return beats.Where(beat => beat > 0).Min() ?? 0;
+        }
+    }
 
     public static WorkoutChart Of(CompletedWorkout workout)
     {
@@ -59,7 +75,10 @@ public sealed record WorkoutChart(IReadOnlyList<WorkoutChartBar> Bars, TimeSpan 
             }
         }
 
+        List<WorkoutChartSample> samples = [.. workout.Results
+            .Where(result => result.Trace is not null)
+            .SelectMany(result => result.Trace!.Points.Select(point => new WorkoutChartSample(result.StartedAt - start + point.At, point.Watts, point.HeartRate)))];
         TimeSpan duration = bars.Max(bar => bar.Start + bar.Length);
-        return new WorkoutChart(bars, duration > TimeSpan.Zero ? duration : TimeSpan.FromSeconds(1));
+        return new WorkoutChart(bars, duration > TimeSpan.Zero ? duration : TimeSpan.FromSeconds(1), samples);
     }
 }

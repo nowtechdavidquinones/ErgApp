@@ -859,4 +859,5 @@
   <data name="AdminAgeGroups" xml:space="preserve"><value>Age groups (ages where each one starts)</value></data>
   <data name="AdminAgeGroupsHint" xml:space="preserve"><value>Concept2's: 19, 30, 40, 50, 60, 70. Up to 10 ages, from 10 to 99, in order.</value></data>
   <data name="AdminInvalidAgeGroups" xml:space="preserve"><value>The age groups must be up to 10 ages, from 10 to 99, each older than the one before.</value></data>
+  <data name="SuspicionTrace" xml:space="preserve"><value>What the monitor said second by second doesn't add up to the totals</value></data>
 </root>

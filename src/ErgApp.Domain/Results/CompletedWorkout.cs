@@ -77,7 +77,15 @@ public sealed class CompletedWorkout
     /// <summary>The same workout, kept out of the rankings or shown in them.</summary>
     public CompletedWorkout Hidden(bool hidden) => Copy(Wod, Contest, IsScaled, hidden);
 
-    private CompletedWorkout Copy(WodLink? wod, ContestLink? contest, bool scaled, bool hidden) => new(Id, Plan, Results, StartedAt, IsInterrupted)
+    /// <summary>The same workout with what the phone recorded inside each segment on a machine.</summary>
+    public CompletedWorkout Traced(Func<SegmentResult, StrokeTrace?> traceOf)
+    {
+        ArgumentNullException.ThrowIfNull(traceOf);
+        List<SegmentResult> traced = [.. Results.Select(result => traceOf(result) is StrokeTrace trace ? result with { Trace = trace } : result)];
+        return traced.SequenceEqual(Results) ? this : Copy(Wod, Contest, IsScaled, IsHidden, traced);
+    }
+
+    private CompletedWorkout Copy(WodLink? wod, ContestLink? contest, bool scaled, bool hidden, IEnumerable<SegmentResult>? results = null) => new(Id, Plan, results ?? Results, StartedAt, IsInterrupted)
     {
         IsManualEntry = IsManualEntry,
         PhotoFileName = PhotoFileName,
