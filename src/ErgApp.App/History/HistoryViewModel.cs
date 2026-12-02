@@ -30,7 +30,8 @@ public sealed partial class HistoryViewModel(
     BoxToday box,
     ResultSharing sharing,
     CloudHistory cloudHistory,
-    HistorySelection selection) : ObservableObject, IHistoryActions
+    HistorySelection selection,
+    IShare share) : ObservableObject, IHistoryActions
 {
     private readonly List<HistoryItemViewModel> _all = [];
 
@@ -180,6 +181,22 @@ public sealed partial class HistoryViewModel(
 
     [RelayCommand]
     private Task OpenBestsAsync() => navigator.GoToAsync(Routes.PersonalBests);
+
+    /// <summary>The whole history as a spreadsheet, a line per segment, through the share sheet.</summary>
+    [RelayCommand]
+    private async Task ExportCsvAsync(CancellationToken cancellationToken)
+    {
+        IReadOnlyList<CompletedWorkout> workouts = await repository.ListAsync(cancellationToken);
+        if (workouts.Count == 0)
+        {
+            Status = AppResources.HistoryEmptyExport;
+            return;
+        }
+
+        string path = Path.Combine(fileSystem.CacheDirectory, $"thre3ways-historial-{DateTime.Now:yyyyMMdd-HHmm}.csv");
+        await File.WriteAllBytesAsync(path, HistoryCsv.Of(workouts), cancellationToken);
+        await share.RequestAsync(new ShareFileRequest { Title = AppResources.HistoryExport, File = new ShareFile(path, "text/csv") });
+    }
 
     /// <summary>Signed in: the history can come from the server (a new phone).</summary>
     [ObservableProperty]

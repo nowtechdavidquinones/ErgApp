@@ -829,4 +829,30 @@
   <data name="AdminFlagManual" xml:space="preserve"><value>Apuntat a mà</value></data>
   <data name="AdminHideRankingsDefault" xml:space="preserve"><value>Classificacions amagades fins al tancament</value></data>
   <data name="AdminHideRankingsDefaultHint" xml:space="preserve"><value>Amb què comencen els WOD i reptes nous: cada atleta veu només la seva fila fins al tancament. Cadascun es pot canviar.</value></data>
+  <data name="ChartTitle" xml:space="preserve"><value>Potència i pols</value></data>
+  <data name="HistoryExport" xml:space="preserve"><value>Exportar (CSV)</value></data>
+  <data name="HistoryEmptyExport" xml:space="preserve"><value>Encara no hi ha res a l'historial per exportar.</value></data>
+  <data name="AdminExportCsv" xml:space="preserve"><value>Exportar a full de càlcul (CSV)</value></data>
+  <data name="CsvDate" xml:space="preserve"><value>Data</value></data>
+  <data name="CsvWorkout" xml:space="preserve"><value>Entrenament</value></data>
+  <data name="CsvFor" xml:space="preserve"><value>WOD o competició</value></data>
+  <data name="CsvScoring" xml:space="preserve"><value>Puntuació</value></data>
+  <data name="CsvTotalTime" xml:space="preserve"><value>Temps total</value></data>
+  <data name="CsvTotalMeters" xml:space="preserve"><value>Metres totals</value></data>
+  <data name="CsvTotalCalories" xml:space="preserve"><value>Calories totals</value></data>
+  <data name="CsvSegment" xml:space="preserve"><value>Tram</value></data>
+  <data name="CsvActivity" xml:space="preserve"><value>Màquina o moviment</value></data>
+  <data name="CsvTarget" xml:space="preserve"><value>Objectiu</value></data>
+  <data name="CsvTime" xml:space="preserve"><value>Temps</value></data>
+  <data name="CsvMeters" xml:space="preserve"><value>Metres</value></data>
+  <data name="CsvCalories" xml:space="preserve"><value>Calories</value></data>
+  <data name="CsvPace" xml:space="preserve"><value>Ritme mitjà</value></data>
+  <data name="CsvWatts" xml:space="preserve"><value>Watts</value></data>
+  <data name="CsvRate" xml:space="preserve"><value>Cadència</value></data>
+  <data name="CsvHeartRate" xml:space="preserve"><value>Pols</value></data>
+  <data name="CsvRepetitions" xml:space="preserve"><value>Repeticions</value></data>
+  <data name="CsvLoad" xml:space="preserve"><value>Pes (kg)</value></data>
+  <data name="CsvFlags" xml:space="preserve"><value>Notes</value></data>
+  <data name="CsvPartial" xml:space="preserve"><value>Tallat pel temps</value></data>
+  <data name="CsvAthlete" xml:space="preserve"><value>Atleta</value></data>
 </root>

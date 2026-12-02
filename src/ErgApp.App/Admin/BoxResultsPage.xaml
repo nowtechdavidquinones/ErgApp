@@ -12,6 +12,7 @@
             <Label Text="{x:Static strings:AppResources.AdminCoachKicker}" Style="{StaticResource Kicker}" />
             <Label Text="{x:Static strings:AppResources.AdminBoxResults}" Style="{StaticResource ScreenTitle}" />
             <Label Text="{x:Static strings:AppResources.AdminBoxResultsHint}" Style="{StaticResource Hint}" FontSize="13" />
+            <Button Text="{x:Static strings:AppResources.AdminExportCsv}" Style="{StaticResource SecondaryButton}" Command="{Binding ExportCsvCommand}" />
             <Label Text="{Binding Status}" Style="{StaticResource Hint}" />
             <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Results}">
                 <BindableLayout.ItemTemplate>
