@@ -46,6 +46,25 @@ public sealed class WodApiTests
     }
 
     [Fact]
+    public async Task ATargetPace_TravelsWithTheWod_AndAnImpossibleOneIsRefused()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        WodRequest ladder = Ladder(s_today);
+        WodRequest paced = ladder with { Segments = [ladder.Segments[0] with { PaceKind = PaceKinds.FromBest2K, PaceMs = 4_000 }, ladder.Segments[1] with { PaceKind = PaceKinds.Fixed, PaceMs = 112_500, PaceMarginMs = 3_000 }, ladder.Segments[2]] };
+
+        HttpResponseMessage impossible = await Client(server, box.Coach).PostAsJsonAsync($"/v1/boxes/{box.Id}/wods", ladder with { Segments = [ladder.Segments[0] with { PaceKind = "sprint", PaceMs = 100_000 }] }, ContractsJsonContext.Default.WodRequest);
+        WodResponse wod = await CreateAsync(server, box, paced);
+        WodResponse seen = Assert.Single((await Client(server, box.Athlete).GetFromJsonAsync($"/v1/boxes/{box.Id}/wods", ContractsJsonContext.Default.IReadOnlyListWodResponse))!);
+
+        Assert.Equal(ErrorCodes.InvalidWod, await ApiClient.CodeOfAsync(impossible));
+        Assert.Equal((PaceKinds.FromBest2K, 4_000, 2_000), (seen.Segments[0].PaceKind, seen.Segments[0].PaceMs, seen.Segments[0].PaceMarginMs));
+        Assert.Equal((PaceKinds.Fixed, 112_500, 3_000), (seen.Segments[1].PaceKind, seen.Segments[1].PaceMs, seen.Segments[1].PaceMarginMs));
+        Assert.Null(seen.Segments[2].PaceKind);
+        Assert.Equal(wod.Id, seen.Id);
+    }
+
+    [Fact]
     public async Task OnlyAResultThatFollowsThePlan_OnTheWodsDays_CountsForIt()
     {
         using ServerFactory server = new();

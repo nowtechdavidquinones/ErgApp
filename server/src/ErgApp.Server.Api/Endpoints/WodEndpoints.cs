@@ -107,7 +107,10 @@ internal static class WodEndpoints
             segment.Note,
             segment.Movement,
             segment.LoadKg,
-            segment.StrokeRateCap))],
+            segment.StrokeRateCap,
+            ToPaceKind(segment.PaceKind),
+            segment.PaceMs,
+            segment.PaceMarginMs))],
         request.Kind switch
         {
             null or "" or WodKinds.Daily => WodKind.Daily,
@@ -121,6 +124,21 @@ internal static class WodEndpoints
             _ => (WodAttempts)ResultMapping.Unknown,
         },
         request.HideRanking);
+
+    internal static PaceKind? ToPaceKind(string? kind) => kind switch
+    {
+        null or "" => null,
+        PaceKinds.Fixed => PaceKind.Fixed,
+        PaceKinds.FromBest2K => PaceKind.FromBest2K,
+        _ => (PaceKind)ResultMapping.Unknown,
+    };
+
+    internal static string? FromPaceKind(PaceKind? kind) => kind switch
+    {
+        PaceKind.Fixed => PaceKinds.Fixed,
+        PaceKind.FromBest2K => PaceKinds.FromBest2K,
+        _ => null,
+    };
 
     private static WodResponse ToResponse(Wod wod) => new(
         wod.Id,
@@ -141,7 +159,10 @@ internal static class WodEndpoints
             segment.Note,
             segment.Movement,
             segment.LoadKilograms,
-            segment.StrokeRateCap))],
+            segment.StrokeRateCap,
+            FromPaceKind(segment.PaceKind),
+            segment.PaceMs,
+            segment.PaceMarginMs))],
         wod.OpensAt,
         wod.ClosesAt,
         wod.Kind == WodKind.Extra ? WodKinds.Extra : WodKinds.Daily,

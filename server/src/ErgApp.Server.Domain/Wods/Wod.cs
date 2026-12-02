@@ -226,7 +226,8 @@ public sealed class Wod
                 _ => false,
             };
             if (string.IsNullOrWhiteSpace(segment.Activity) || segment.Activity.Trim().Length > ResultSegment.MaximumActivityLength
-                || !sensibleTarget || segment.TargetStrokeRate is not null || segment.StrokeRateCap is not null || !Movements.IsCode(segment.Movement)
+                || !sensibleTarget || segment.TargetStrokeRate is not null || segment.StrokeRateCap is not null || segment.PaceKind is not null || segment.PaceMs is not null
+                || segment.PaceMarginMs is not null || !Movements.IsCode(segment.Movement)
                 || segment.LoadKilograms is <= 0 or > Movements.MaximumLoadKilograms)
             {
                 yield return "activity";
@@ -269,6 +270,31 @@ public sealed class Wod
         {
             yield return "stroke_rate_cap";
         }
+
+        if (!SensiblePace(segment))
+        {
+            yield return "pace";
+        }
+    }
+
+    /// <summary>
+    /// No target pace, or a whole one: a pace of 0:50 to 9:59 in tenths, or up to a minute either side of the
+    /// athlete's 2000 m in whole seconds, with a margin of 1 to 10 whole seconds (2 when left out).
+    /// </summary>
+    private static bool SensiblePace(WodSegmentInput segment)
+    {
+        if (segment.PaceKind is null && segment.PaceMs is null && segment.PaceMarginMs is null)
+        {
+            return true;
+        }
+
+        bool margin = segment.PaceMarginMs is null or (>= 1_000 and <= 10_000) && (segment.PaceMarginMs ?? 0) % 1_000 == 0;
+        return margin && segment.PaceMs is int value && segment.PaceKind switch
+        {
+            PaceKind.Fixed => value is >= 50_000 and <= 599_000 && value % 100 == 0,
+            PaceKind.FromBest2K => value is >= -60_000 and <= 60_000 && value % 1_000 == 0,
+            _ => false,
+        };
     }
 }
 
@@ -294,4 +320,17 @@ public sealed record WodSegmentInput(
     string? Note = null,
     string? Movement = null,
     double? LoadKilograms = null,
-    int? StrokeRateCap = null);
+    int? StrokeRateCap = null,
+    PaceKind? PaceKind = null,
+    int? PaceMs = null,
+    int? PaceMarginMs = null);
+
+/// <summary>How a machine segment's target pace is set; only a guide, it never changes a ranking.</summary>
+public enum PaceKind
+{
+    /// <summary>A pace per 500 m (1000 m on the bike), the same for everyone.</summary>
+    Fixed = 1,
+
+    /// <summary>Each athlete's best 2000 m pace on that machine plus or minus some milliseconds.</summary>
+    FromBest2K = 2,
+}

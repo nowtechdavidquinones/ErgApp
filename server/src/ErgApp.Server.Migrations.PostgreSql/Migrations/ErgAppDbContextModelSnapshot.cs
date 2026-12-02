@@ -446,6 +446,15 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)");
 
+                    b.Property<int?>("PaceKind")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("PaceMarginMs")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("PaceMs")
+                        .HasColumnType("integer");
+
                     b.Property<long?>("RestAfter")
                         .HasColumnType("bigint");
 
@@ -1013,6 +1022,15 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                     b.Property<string>("Note")
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)");
+
+                    b.Property<int?>("PaceKind")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("PaceMarginMs")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("PaceMs")
+                        .HasColumnType("integer");
 
                     b.Property<long?>("RestAfter")
                         .HasColumnType("bigint");
