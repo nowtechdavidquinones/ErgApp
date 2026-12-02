@@ -16,6 +16,7 @@ public static class BluetoothServiceCollectionExtensions
         services.AddSingleton<IBluetoothLE>(_ => CrossBluetoothLE.Current);
         services.AddSingleton<IAdapter>(provider => provider.GetRequiredService<IBluetoothLE>().Adapter);
         services.AddSingleton<IBluetoothReadiness, BluetoothReadiness>();
+        services.AddSingleton<ErgSearch>();
         services.AddSingleton(Pm5ReconnectionOptions.Default);
         services.AddSingleton<Pm5ErgScanner>();
         services.AddSingleton<Pm5ErgConnector>();

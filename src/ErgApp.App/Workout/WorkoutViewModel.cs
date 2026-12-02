@@ -1,7 +1,3 @@
-using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Globalization;
-
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -17,7 +13,6 @@ using ErgApp.Application.HeartRate;
 using ErgApp.Application.SavedWorkouts;
 using ErgApp.Application.Workouts;
 using ErgApp.Domain.Machines;
-using ErgApp.Domain.Measures;
 using ErgApp.Domain.Results;
 using ErgApp.Domain.Workouts;
 
@@ -27,10 +22,6 @@ namespace ErgApp.App.Workout;
 
 public sealed partial class WorkoutViewModel : ObservableObject
 {
-    private static readonly TimeSpan s_scanDuration = TimeSpan.FromSeconds(15);
-
-    private readonly IErgScanner _scanner;
-    private readonly IBluetoothReadiness _bluetoothReadiness;
     private readonly TimeProvider _timeProvider;
     private readonly RunWorkout _runWorkout;
     private readonly INavigator _navigator;
@@ -41,21 +32,15 @@ public sealed partial class WorkoutViewModel : ObservableObject
     private readonly ILiveViewSettings _liveViewSettings;
     private readonly ILogger<WorkoutViewModel> _logger;
     private WorkoutStart? _start;
-    private readonly Dictionary<MachineType, DiscoveredErg> _chosenErgs = [];
     private readonly SortedSet<string> _reconnectingErgs = [];
     private readonly ResultSharing _sharing;
     private readonly ICompletedWorkoutRepository _history;
     private readonly IDialogs _dialogs;
-    private readonly HeartRateSource _heartRate;
-    private readonly IHeartRateSettings _heartRateSettings;
     private ManualSteps? _manualSteps;
-    private CompletedWorkout? _chosenGhost;
-    private GhostRun? _ghostOffer;
 
     public WorkoutViewModel(
-        IErgScanner scanner,
+        ErgSearch search,
         RunWorkout runWorkout,
-        IBluetoothReadiness bluetoothReadiness,
         TimeProvider timeProvider,
         INavigator navigator,
         IWorkoutFeedback feedback,
@@ -70,8 +55,6 @@ public sealed partial class WorkoutViewModel : ObservableObject
         IHeartRateSettings heartRateSettings,
         ILogger<WorkoutViewModel> logger)
     {
-        _heartRate = heartRate;
-        _heartRateSettings = heartRateSettings;
         _history = history;
         _dialogs = dialogs;
         _sharing = sharing;
@@ -80,15 +63,16 @@ public sealed partial class WorkoutViewModel : ObservableObject
         _keepAlive = keepAlive;
         _logger = logger;
         _startSettings = startSettings;
-        _scanner = scanner;
-        _bluetoothReadiness = bluetoothReadiness;
         _timeProvider = timeProvider;
         _runWorkout = runWorkout;
         _navigator = navigator;
         _feedback = feedback;
         Editor = new WorkoutEditorViewModel();
+        Extras = new RunExtrasViewModel(history, heartRate, heartRateSettings, timeProvider);
+        Machines = new MachineChoiceViewModel(search);
+        Machines.Changed += (_, _) => StartCommand.NotifyCanExecuteChanged();
         Editor.PlanChanged += OnPlanChanged;
-        Live.OffTarget += (_, _) => _feedback.OffTarget();
+        Live.Guides.OffTarget += (_, _) => _feedback.OffTarget();
         Status = AppResources.MachinesInitialStatus;
         LastResultText = string.Empty;
         ConnectionNotice = string.Empty;
@@ -97,6 +81,9 @@ public sealed partial class WorkoutViewModel : ObservableObject
     }
 
     public WorkoutEditorViewModel Editor { get; }
+
+    /// <summary>The earlier run to race against and the heart rate strap, chosen before the start.</summary>
+    public RunExtrasViewModel Extras { get; }
 
     /// <summary>The result just finished, as an image to WhatsApp, Instagram…</summary>
     [RelayCommand]
@@ -107,9 +94,8 @@ public sealed partial class WorkoutViewModel : ObservableObject
 
     public WorkoutSummaryViewModel Summary { get; } = new();
 
-    public ObservableCollection<DiscoveredErg> FoundErgs { get; } = [];
-
-    public ObservableCollection<MachineAssignmentViewModel> Assignments { get; } = [];
+    /// <summary>The PM5 each machine of the workout uses.</summary>
+    public MachineChoiceViewModel Machines { get; }
 
     /// <summary>The workout has something done on a machine, so there are PM5s to look for; a WOD of burpees and runs has none.</summary>
     public bool NeedsMachines => Editor.Plan?.UsesMachines ?? true;
@@ -194,47 +180,12 @@ public sealed partial class WorkoutViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(earlier);
         Repeat(earlier.Plan);
-        _chosenGhost = earlier;
+        Extras.RaceAgainst(earlier);
     }
-
-    /// <summary>An earlier run of this workout can be raced against: the best, or the one the athlete chose.</summary>
-    [ObservableProperty]
-    public partial bool HasGhostOffer { get; private set; }
-
-    [ObservableProperty]
-    public partial string GhostOfferText { get; private set; } = string.Empty;
-
-    /// <summary>The athlete wants to race against it.</summary>
-    [ObservableProperty]
-    public partial bool UsesGhost { get; set; }
-
-    /// <summary>The strap or watch the workout will take the heart rate from, when the monitor has none.</summary>
-    [ObservableProperty]
-    public partial string HeartRateStatus { get; private set; } = string.Empty;
 
     /// <summary>Before the start: the earlier run to race against, and the heart rate strap that will be used.</summary>
     [RelayCommand]
-    private async Task PrepareRunAsync(CancellationToken cancellationToken)
-    {
-        HeartRateStatus = _heartRateSettings.MonitorName is string monitor ? Localized.Format(AppResources.HeartRateWillUse, monitor) : string.Empty;
-        if (Editor.Plan is not WorkoutPlan plan)
-        {
-            HasGhostOffer = false;
-            return;
-        }
-
-        _ghostOffer = _chosenGhost is CompletedWorkout chosen
-            ? GhostRun.From(chosen)
-            : Wod is null && Contest is null ? GhostRun.BestFor(plan, await _history.ListAsync(cancellationToken)) : null;
-        HasGhostOffer = _ghostOffer is not null;
-        UsesGhost = _ghostOffer is not null && _chosenGhost is not null;
-        GhostOfferText = _ghostOffer is GhostRun ghost
-            ? Localized.Format(
-                _chosenGhost is null ? AppResources.GhostOfferBest : AppResources.GhostOfferChosen,
-                ghost.Workout.StartedAt.ToLocalTime().ToString("d MMM", CultureInfo.CurrentCulture),
-                ghost.Workout.Score.IsFinished ? WorkoutFormat.Time(ghost.Workout.Score.Time) : Localized.Format(AppResources.HeadlineSegments, ghost.Workout.Score.CompletedSegments))
-            : string.Empty;
-    }
+    private Task PrepareRunAsync(CancellationToken cancellationToken) => Extras.PrepareAsync(Editor.Plan, isShared: Wod is not null || Contest is not null, cancellationToken);
 
     /// <summary>The strap connects while the machines do; if it cannot, the athlete is told and the workout goes on.</summary>
     private async Task TellIfStrapMissingAsync(Task<bool> strap)
@@ -269,10 +220,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
 
     private void Show(string title)
     {
-        _chosenGhost = null;
-        _ghostOffer = null;
-        HasGhostOffer = false;
-        UsesGhost = false;
+        Extras.Forget();
         Wod = null;
         Contest = null;
         Scaled = false;
@@ -337,42 +285,14 @@ public sealed partial class WorkoutViewModel : ObservableObject
     [RelayCommand]
     private async Task ScanAsync()
     {
-        string? bluetoothProblem = await _bluetoothReadiness.FindProblemAsync();
-        if (bluetoothProblem is not null)
-        {
-            Status = bluetoothProblem;
-            return;
-        }
-
-        FoundErgs.Clear();
-        Status = AppResources.Searching;
-        using CancellationTokenSource scanTimeout = new(s_scanDuration);
-        try
-        {
-            await foreach (DiscoveredErg erg in _scanner.ScanAsync(scanTimeout.Token))
-            {
-                FoundErgs.Add(erg);
-            }
-        }
-        catch (OperationCanceledException) when (scanTimeout.IsCancellationRequested)
-        {
-        }
-        catch (Exception exception) when (exception is not OutOfMemoryException)
-        {
-            Status = Localized.Format(AppResources.SearchFailed, exception.Message);
-            return;
-        }
-
-        Status = FoundErgs.Count == 0
-            ? AppResources.NoPm5Found
-            : AppResources.ChoosePm5PerMachine;
+        Status = await Machines.SearchAsync(status => Status = status);
     }
 
     [RelayCommand(CanExecute = nameof(CanStart), IncludeCancelCommand = true)]
     private async Task StartAsync(CancellationToken cancellationToken)
     {
         WorkoutPlan plan = Editor.Plan!;
-        Dictionary<MachineType, DiscoveredErg> selectedErgs = Assignments.ToDictionary(assignment => assignment.Machine, assignment => assignment.SelectedErg!);
+        Dictionary<MachineType, DiscoveredErg> selectedErgs = Machines.Selected();
         Progress<WorkoutProgress> progress = new(ShowProgress);
         Progress<ErgConnectionChange> connectionChanges = new(ShowConnectionChange);
         Progress<ErgReadinessChange> readiness = new(change =>
@@ -409,10 +329,10 @@ public sealed partial class WorkoutViewModel : ObservableObject
         }
 
         PaceGuide pace = await new PaceGuides(_history).ForAsync(plan, CancellationToken.None);
-        Live.UsePaceGuide(pace);
-        Live.UseGhost(UsesGhost ? _ghostOffer : null);
-        Live.UseHeartRateMaximum(_heartRateSettings.EffectiveMaximum(DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime)));
-        Task<bool> strap = _heartRateSettings.MonitorId is string monitorId ? _heartRate.ConnectAsync(monitorId, cancellationToken) : Task.FromResult(true);
+        Live.Guides.UsePaceGuide(pace);
+        Live.Guides.UseGhost(Extras.Ghost);
+        Live.Guides.UseHeartRateMaximum(Extras.HeartRateMaximum());
+        Task<bool> strap = Extras.ConnectStrapAsync(cancellationToken);
         Live.Start(plan, countdown);
         Live.IsTableView = _liveViewSettings.PrefersTable;
         IsRunning = true;
@@ -477,7 +397,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
             await ticking;
             _manualSteps = null;
             IsRunning = false;
-            await _heartRate.DisconnectAsync();
+            await Extras.DisconnectStrapAsync();
             Live.Clear();
             ConnectionNotice = string.Empty;
             _feedback.KeepScreenOn(false);
@@ -587,45 +507,16 @@ public sealed partial class WorkoutViewModel : ObservableObject
 
     private bool CanStart()
     {
-        return !IsRunning && Editor.Plan is not null && Assignments.All(assignment => assignment.SelectedErg is not null);
+        return !IsRunning && Editor.Plan is not null && Machines.IsComplete;
     }
 
     private void OnPlanChanged(object? sender, EventArgs args)
     {
-        RefreshAssignments();
+        Machines.For(Editor.Plan?.RequiredMachines ?? []);
         OnPropertyChanged(nameof(NeedsMachines));
         OnPropertyChanged(nameof(IsWithoutMachines));
         GoToMachinesCommand.NotifyCanExecuteChanged();
         SaveCommand.NotifyCanExecuteChanged();
-        StartCommand.NotifyCanExecuteChanged();
-    }
-
-    private void RefreshAssignments()
-    {
-        foreach (MachineAssignmentViewModel assignment in Assignments)
-        {
-            assignment.PropertyChanged -= OnAssignmentChanged;
-        }
-
-        Assignments.Clear();
-        foreach (MachineType machine in Editor.Plan?.RequiredMachines ?? [])
-        {
-            MachineAssignmentViewModel assignment = new(machine, FoundErgs)
-            {
-                SelectedErg = _chosenErgs.GetValueOrDefault(machine),
-            };
-            assignment.PropertyChanged += OnAssignmentChanged;
-            Assignments.Add(assignment);
-        }
-    }
-
-    private void OnAssignmentChanged(object? sender, PropertyChangedEventArgs args)
-    {
-        if (sender is MachineAssignmentViewModel { SelectedErg: DiscoveredErg erg } assignment)
-        {
-            _chosenErgs[assignment.Machine] = erg;
-        }
-
         StartCommand.NotifyCanExecuteChanged();
     }
 

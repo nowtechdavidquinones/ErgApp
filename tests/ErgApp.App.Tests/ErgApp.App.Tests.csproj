@@ -1,0 +1,77 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The app's view models compiled on their own, without the MAUI workload: the few MAUI types they touch are
+    stand-ins in Stubs/, so they build and are tested on any machine and in CI like the rest of the code.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>ErgApp.App</RootNamespace>
+    <AppSources>$(MSBuildThisFileDirectory)../../src/ErgApp.App/</AppSources>
+    <!-- The app's own code follows the app's rules; here it is only compiled to be tested. -->
+    <NoWarn>$(NoWarn);CA1001;CA1515;CA1711;CA1716;CA1822;CA2007</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Maui.Graphics" Version="10.0.20" />
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.Testing" Version="10.11.1" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="10.11.1" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ErgApp.Infrastructure\ErgApp.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+    <Using Include="MauiStubs" />
+  </ItemGroup>
+
+  <!-- The view models and what they use, straight from the app. -->
+  <ItemGroup>
+    <Compile Include="$(AppSources)ErgTest/*ViewModel.cs" />
+    <Compile Include="$(AppSources)Composition/*.cs" />
+    <Compile Include="$(AppSources)Account/*.cs" Exclude="$(AppSources)Account/*Page.xaml.cs" />
+    <Compile Include="$(AppSources)Wods/*.cs" Exclude="$(AppSources)Wods/*Page.xaml.cs" />
+    <Compile Include="$(AppSources)Sharing/*.cs" />
+    <Compile Include="$(AppSources)Events/*.cs" Exclude="$(AppSources)Events/*Page.xaml.cs" />
+    <Compile Include="$(AppSources)Notices/*.cs" Exclude="$(AppSources)Notices/*Page.xaml.cs" />
+    <Compile Include="$(AppSources)Platform/*.cs" Exclude="$(AppSources)Platform/*Page.xaml.cs" />
+    <Compile Include="$(AppSources)Contests/*.cs" Exclude="$(AppSources)Contests/*Page.xaml.cs" />
+    <Compile Include="$(AppSources)Admin/*.cs" Exclude="$(AppSources)Admin/*Page.xaml.cs" />
+    <Compile Include="$(AppSources)Navigation/IDialogs.cs" />
+    <Compile Include="$(AppSources)Challenges/*.cs" Exclude="$(AppSources)Challenges/*Page.xaml.cs" />
+    <Compile Include="$(AppSources)Bluetooth/*.cs" />
+    <Compile Include="$(AppSources)Resources/Strings/Localized.cs" />
+    <Compile Include="$(AppSources)Workout/Editor/*.cs" />
+    <Compile Include="$(AppSources)MyWorkouts/*.cs" Exclude="$(AppSources)MyWorkouts/*Page.xaml.cs" />
+    <Compile Include="$(AppSources)Free/*ViewModel.cs" />
+    <Compile Include="$(AppSources)History/*.cs" Exclude="$(AppSources)History/*Page.xaml.cs" />
+    <Compile Include="$(AppSources)ManualEntry/*ViewModel.cs" />
+    <Compile Include="$(AppSources)Home/*.cs" Exclude="$(AppSources)Home/*Page.xaml.cs" />
+    <Compile Include="$(AppSources)Navigation/Routes.cs;$(AppSources)Navigation/INavigator.cs" />
+    <Compile Include="$(AppSources)Settings/*.cs" Exclude="$(AppSources)Settings/*Page.xaml.cs;$(AppSources)Settings/LanguageSettings.cs;$(AppSources)Diagnostics/**" />
+    <Compile Include="$(AppSources)Workout/*ViewModel.cs;$(AppSources)Workout/WorkoutFormat.cs;$(AppSources)Workout/MovementNames.cs;$(AppSources)Workout/WorkoutChartDrawing.cs;$(AppSources)Workout/SegmentResultRow.cs;$(AppSources)Workout/IWorkoutFeedback.cs;$(AppSources)Workout/DeviceWorkoutFeedback.cs;$(AppSources)Workout/WorkoutSound.cs;$(AppSources)Workout/LiveTick.cs;$(AppSources)Workout/IWorkoutKeepAlive.cs;$(AppSources)Workout/WorkoutKeepAlive.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="$(AppSources)Resources/Strings/*.resx" Link="Resources/Strings/%(Filename)%(Extension)" />
+    <EmbeddedResource Update="$(AppSources)Resources/Strings/AppResources.resx">
+      <StronglyTypedFileName>$(IntermediateOutputPath)AppResources.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>ErgApp.App.Resources.Strings</StronglyTypedNamespace>
+      <StronglyTypedClassName>AppResources</StronglyTypedClassName>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+  </ItemGroup>
+
+</Project>

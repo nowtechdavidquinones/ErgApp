@@ -11,7 +11,6 @@ using ErgApp.App.Workout;
 using ErgApp.Application.Ergs;
 using ErgApp.Application.FreeWorkouts;
 using ErgApp.Domain.Machines;
-using ErgApp.Domain.Measures;
 using ErgApp.Domain.Results;
 
 using Microsoft.Extensions.Logging;
@@ -22,10 +21,8 @@ namespace ErgApp.App.Free;
 public sealed partial class FreeWorkoutViewModel : ObservableObject, IDisposable
 {
     private const string NoFigure = "--";
-    private static readonly TimeSpan s_scanDuration = TimeSpan.FromSeconds(15);
 
-    private readonly IErgScanner _scanner;
-    private readonly IBluetoothReadiness _bluetoothReadiness;
+    private readonly ErgSearch _search;
     private readonly FreeWorkout _freeWorkout;
     private readonly INavigator _navigator;
     private readonly IWorkoutKeepAlive _keepAlive;
@@ -37,16 +34,14 @@ public sealed partial class FreeWorkoutViewModel : ObservableObject, IDisposable
     private bool _isHeld;
 
     public FreeWorkoutViewModel(
-        IErgScanner scanner,
-        IBluetoothReadiness bluetoothReadiness,
+        ErgSearch search,
         FreeWorkout freeWorkout,
         INavigator navigator,
         IWorkoutKeepAlive keepAlive,
         TimeProvider timeProvider,
         ILogger<FreeWorkoutViewModel> logger)
     {
-        _scanner = scanner;
-        _bluetoothReadiness = bluetoothReadiness;
+        _search = search;
         _freeWorkout = freeWorkout;
         _navigator = navigator;
         _keepAlive = keepAlive;
@@ -153,33 +148,8 @@ public sealed partial class FreeWorkoutViewModel : ObservableObject, IDisposable
     [RelayCommand(CanExecute = nameof(CanScan))]
     private async Task ScanAsync()
     {
-        string? bluetoothProblem = await _bluetoothReadiness.FindProblemAsync();
-        if (bluetoothProblem is not null)
-        {
-            Status = bluetoothProblem;
-            return;
-        }
-
-        FoundErgs.Clear();
-        Status = AppResources.Searching;
-        using CancellationTokenSource scanTimeout = new(s_scanDuration);
-        try
-        {
-            await foreach (DiscoveredErg erg in _scanner.ScanAsync(scanTimeout.Token))
-            {
-                FoundErgs.Add(erg);
-            }
-        }
-        catch (OperationCanceledException) when (scanTimeout.IsCancellationRequested)
-        {
-        }
-        catch (Exception exception) when (exception is not OutOfMemoryException)
-        {
-            Status = Localized.Format(AppResources.SearchFailed, exception.Message);
-            return;
-        }
-
-        Status = FoundErgs.Count == 0 ? AppResources.FreeNoneFound : AppResources.FreeChooseHint;
+        Status = await _search.SearchAsync(FoundErgs, status => Status = status)
+            ?? (FoundErgs.Count == 0 ? AppResources.FreeNoneFound : AppResources.FreeChooseHint);
     }
 
     [RelayCommand(CanExecute = nameof(CanScan))]

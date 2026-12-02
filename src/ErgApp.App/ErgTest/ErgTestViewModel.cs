@@ -13,19 +13,15 @@ namespace ErgApp.App.ErgTest;
 
 public sealed partial class ErgTestViewModel : ObservableObject
 {
-    private static readonly TimeSpan s_scanDuration = TimeSpan.FromSeconds(15);
-
-    private readonly IErgScanner _scanner;
-    private readonly IBluetoothReadiness _bluetoothReadiness;
+    private readonly ErgSearch _search;
     private readonly IErgConnector _connector;
 
     private readonly ILogger<ErgTestViewModel> _logger;
 
-    public ErgTestViewModel(IErgScanner scanner, IErgConnector connector, IBluetoothReadiness bluetoothReadiness, ILogger<ErgTestViewModel> logger)
+    public ErgTestViewModel(ErgSearch search, IErgConnector connector, ILogger<ErgTestViewModel> logger)
     {
         _logger = logger;
-        _scanner = scanner;
-        _bluetoothReadiness = bluetoothReadiness;
+        _search = search;
         _connector = connector;
         Status = AppResources.ErgTestInitialStatus;
     }
@@ -62,35 +58,8 @@ public sealed partial class ErgTestViewModel : ObservableObject
     [RelayCommand]
     private async Task ScanAsync()
     {
-        string? bluetoothProblem = await _bluetoothReadiness.FindProblemAsync();
-        if (bluetoothProblem is not null)
-        {
-            Status = bluetoothProblem;
-            return;
-        }
-
-        FoundErgs.Clear();
-        Status = AppResources.Searching;
-        using CancellationTokenSource scanTimeout = new(s_scanDuration);
-        try
-        {
-            await foreach (DiscoveredErg erg in _scanner.ScanAsync(scanTimeout.Token))
-            {
-                FoundErgs.Add(erg);
-            }
-        }
-        catch (OperationCanceledException) when (scanTimeout.IsCancellationRequested)
-        {
-        }
-        catch (Exception exception) when (exception is not OutOfMemoryException)
-        {
-            Status = Localized.Format(AppResources.SearchFailed, exception.Message);
-            return;
-        }
-
-        Status = FoundErgs.Count == 0
-            ? AppResources.NoPm5FoundSingle
-            : AppResources.TapPm5ToConnect;
+        Status = await _search.SearchAsync(FoundErgs, status => Status = status)
+            ?? (FoundErgs.Count == 0 ? AppResources.NoPm5FoundSingle : AppResources.TapPm5ToConnect);
     }
 
     private async Task ConnectAsync(DiscoveredErg erg)
