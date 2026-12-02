@@ -97,7 +97,10 @@ public sealed class UploadResult(IResultStore results, IWodStore wods, IContestS
             : Outcome.Fail<UploadedResult>(AccountError.ResultIdTaken);
     }
 
-    /// <summary>A result for a WOD is shared with the WOD's box, follows its plan and was started while the WOD was open.</summary>
+    /// <summary>
+    /// A result for a WOD is shared with the WOD's box, follows its plan and was started while the WOD was open; typed
+    /// in by hand, only for a single piece on one machine (and then it waits for a coach).
+    /// </summary>
     private async Task<(IReadOnlyList<string> Problems, Wod? Wod)> WodProblemsAsync(Guid wodId, Box? box, ResultInput input, CancellationToken cancellationToken)
     {
         Wod? wod = box is null ? null : await wods.FindAsync(wodId, cancellationToken);
@@ -110,6 +113,11 @@ public sealed class UploadResult(IResultStore results, IWodStore wods, IContestS
         if (!wod.IsFollowedBy(input))
         {
             problems.Add("wod_plan");
+        }
+
+        if (input.Origin != ResultOrigin.Monitor && !wod.TakesTypedResults)
+        {
+            problems.Add("wod_manual");
         }
 
         if (!wod.IsOpenAt(input.StartedAt))
