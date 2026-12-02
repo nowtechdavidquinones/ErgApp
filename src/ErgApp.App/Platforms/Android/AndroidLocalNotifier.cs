@@ -8,7 +8,18 @@ namespace ErgApp.App.Platforms.Android;
 /// <summary>The inbox's notices as Android notifications, on their own channel so the athlete can silence them in the phone's settings.</summary>
 public sealed class AndroidLocalNotifier : ILocalNotifier
 {
-    private const string ChannelId = "notices";
+    /// <summary>The server's pushes use the same channel, so one switch in the phone's settings silences both.</summary>
+    public const string ChannelId = "notices";
+
+    /// <summary>Made when the app starts, so a push that arrives with the app closed already finds its channel.</summary>
+    public static void EnsureChannel(Context context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        if (OperatingSystem.IsAndroidVersionAtLeast(26) && context.GetSystemService(Context.NotificationService) is NotificationManager manager)
+        {
+            manager.CreateNotificationChannel(new NotificationChannel(ChannelId, global::ErgApp.App.Resources.Strings.AppResources.NoticesTitle, NotificationImportance.Default));
+        }
+    }
 
     public async Task<bool> AskAsync()
     {

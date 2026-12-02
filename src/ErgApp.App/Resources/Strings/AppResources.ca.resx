@@ -726,7 +726,7 @@
   <data name="NoticesFromPhone" xml:space="preserve"><value>Sense connexió: són els últims avisos desats al mòbil.</value></data>
   <data name="NoticesSignedOut" xml:space="preserve"><value>Entra al compte del teu box per rebre avisos.</value></data>
   <data name="NoticesOnPhone" xml:space="preserve"><value>Mostrar-los al mòbil</value></data>
-  <data name="NoticesOnPhoneHint" xml:space="preserve"><value>Una notificació per cada avís nou en obrir l'app o mentre és oberta. Amb l'app tancada esperen que tornis.</value></data>
+  <data name="NoticesOnPhoneHint" xml:space="preserve"><value>Una notificació per cada avís nou. Si el servidor té les notificacions push activades, arriben també amb l'app tancada; si no, en obrir-la.</value></data>
   <data name="NoticeSomeone" xml:space="preserve"><value>Algú</value></data>
   <data name="NoticeWodTitle" xml:space="preserve"><value>Nou WOD</value></data>
   <data name="NoticeWodText" xml:space="preserve"><value>{0} ha publicat «{1}».</value></data>
@@ -900,4 +900,5 @@
   <data name="BackupInvalid" xml:space="preserve"><value>Revisa: {0}.</value></data>
   <data name="BackupNeverReported" xml:space="preserve"><value>Encara no ha arribat cap còpia.</value></data>
   <data name="BackupLastCopy" xml:space="preserve"><value>Última còpia bona: {0}. {1}</value></data>
+  <data name="GlobalWodEditHint" xml:space="preserve"><value>Només el canvien els admins de plataforma. El fan atletes de tots els boxes que s'hi apunten, amb aquest mateix entrenament; només compten els resultats llegits del monitor.</value></data>
 </root>

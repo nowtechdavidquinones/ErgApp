@@ -63,12 +63,14 @@ public sealed partial class ChallengesAdminViewModel : ObservableObject
     private Task NewAsync()
     {
         _selection.Challenge = null;
+        _selection.EditsGlobalChallenge = false;
         return _navigator.GoToAsync(Routes.ChallengeEdit);
     }
 
     private Task EditAsync(CloudChallenge challenge)
     {
         _selection.Challenge = challenge;
+        _selection.EditsGlobalChallenge = false;
         return _navigator.GoToAsync(Routes.ChallengeEdit);
     }
 }
@@ -150,6 +152,10 @@ public sealed partial class ChallengeEditViewModel : ObservableObject
     [ObservableProperty]
     public partial bool CanDelete { get; private set; }
 
+    /// <summary>A challenge of the platform for every box, or one of the box.</summary>
+    [ObservableProperty]
+    public partial string Kicker { get; private set; } = AppResources.AdminCoachKicker;
+
     [ObservableProperty]
     public partial string Status { get; private set; }
 
@@ -158,6 +164,7 @@ public sealed partial class ChallengeEditViewModel : ObservableObject
     {
         _challenge = _selection.Challenge;
         CanDelete = _challenge is not null;
+        Kicker = _selection.EditsGlobalChallenge ? AppResources.GlobalEventsKicker : AppResources.AdminCoachKicker;
         if (_challenge is null)
         {
             Pick(Metrics, Metrics[0]);

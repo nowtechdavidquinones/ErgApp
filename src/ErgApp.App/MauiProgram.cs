@@ -100,11 +100,15 @@ public static class MauiProgram
         builder.Services.AddTransient<BoxResultsPage>();
         builder.Services.AddTransient<MembersViewModel>();
         builder.Services.AddTransient<MembersPage>();
-        builder.Services.AddSingleton<INoticeSettings, NoticeSettings>();
+        builder.Services.AddSingleton<NoticeSettings>();
+        builder.Services.AddSingleton<INoticeSettings>(provider => provider.GetRequiredService<NoticeSettings>());
+        builder.Services.AddSingleton<ErgApp.Application.Cloud.IPushPreferences>(provider => provider.GetRequiredService<NoticeSettings>());
 #if ANDROID
         builder.Services.AddSingleton<ILocalNotifier, Platforms.Android.AndroidLocalNotifier>();
+        builder.Services.AddSingleton<ErgApp.Application.Cloud.IPushTokens, Platforms.Android.FirebasePushTokens>();
 #else
         builder.Services.AddSingleton<ILocalNotifier, NoLocalNotifier>();
+        builder.Services.AddSingleton<ErgApp.Application.Cloud.IPushTokens, ErgApp.Application.Cloud.NoPushTokens>();
 #endif
         builder.Services.AddSingleton<NoticeWatcher>();
         builder.Services.AddTransient<NoticesViewModel>();

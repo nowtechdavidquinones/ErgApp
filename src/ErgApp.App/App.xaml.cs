@@ -10,27 +10,31 @@ public partial class App : Microsoft.Maui.Controls.Application
 {
 	private readonly IResultUploadTrigger _uploads;
 	private readonly NoticeWatcher _notices;
+	private readonly ErgApp.Application.Cloud.PushRegistration _push;
 
-	public App(IThemeSettings themeSettings, ILanguageSettings languageSettings, IResultUploadTrigger uploads, NoticeWatcher notices)
+	public App(IThemeSettings themeSettings, ILanguageSettings languageSettings, IResultUploadTrigger uploads, NoticeWatcher notices, ErgApp.Application.Cloud.PushRegistration push)
 	{
 		_uploads = uploads;
 		_notices = notices;
+		_push = push;
 		languageSettings.ApplySaved();
 		InitializeComponent();
 		UserAppTheme = themeSettings.Current;
 	}
 
-	/// <summary>Opening the app, or coming back to it, sends whatever results are waiting and looks at the inbox.</summary>
+	/// <summary>Opening the app, or coming back to it, sends whatever results are waiting, looks at the inbox and tells the server where pushes go.</summary>
 	protected override void OnStart()
 	{
 		_uploads.Kick();
 		_notices.Kick();
+		_push.Kick();
 	}
 
 	protected override void OnResume()
 	{
 		_uploads.Kick();
 		_notices.Kick();
+		_push.Kick();
 	}
 
 	protected override Window CreateWindow(IActivationState? activationState)

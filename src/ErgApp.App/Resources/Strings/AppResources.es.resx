@@ -726,7 +726,7 @@
   <data name="NoticesFromPhone" xml:space="preserve"><value>Sin conexión: son los últimos avisos guardados en el móvil.</value></data>
   <data name="NoticesSignedOut" xml:space="preserve"><value>Entra en la cuenta de tu box para recibir avisos.</value></data>
   <data name="NoticesOnPhone" xml:space="preserve"><value>Mostrarlos en el móvil</value></data>
-  <data name="NoticesOnPhoneHint" xml:space="preserve"><value>Una notificación por cada aviso nuevo al abrir la app o mientras está abierta. Con la app cerrada esperan a que vuelvas.</value></data>
+  <data name="NoticesOnPhoneHint" xml:space="preserve"><value>Una notificación por cada aviso nuevo. Si el servidor tiene las notificaciones push activadas, llegan también con la app cerrada; si no, al abrirla.</value></data>
   <data name="NoticeSomeone" xml:space="preserve"><value>Alguien</value></data>
   <data name="NoticeWodTitle" xml:space="preserve"><value>Nuevo WOD</value></data>
   <data name="NoticeWodText" xml:space="preserve"><value>{0} ha publicado «{1}».</value></data>
@@ -900,4 +900,5 @@
   <data name="BackupInvalid" xml:space="preserve"><value>Revisa: {0}.</value></data>
   <data name="BackupNeverReported" xml:space="preserve"><value>Todavía no ha llegado ninguna copia.</value></data>
   <data name="BackupLastCopy" xml:space="preserve"><value>Última copia buena: {0}. {1}</value></data>
+  <data name="GlobalWodEditHint" xml:space="preserve"><value>Solo lo cambian los admins de plataforma. Lo hacen atletas de todos los boxes que se apuntan, con este mismo entreno; solo cuentan los resultados leídos del monitor.</value></data>
 </root>

@@ -3,8 +3,10 @@ using ErgApp.Contracts.V1.Athletes;
 using ErgApp.Server.Api.Security;
 using ErgApp.Server.Application.Accounts;
 using ErgApp.Server.Application.Athletes;
+using ErgApp.Server.Application.Push;
 using ErgApp.Server.Domain.Accounts;
 using ErgApp.Server.Domain.Athletes;
+using ErgApp.Server.Domain.Inbox;
 
 namespace ErgApp.Server.Api.Endpoints;
 
@@ -133,6 +135,12 @@ internal static class AccountEndpoints
             return outcome.Succeeded ? Results.Ok(AthleteMapping.ToDto(outcome.Value!)) : Problems.For(outcome.Error!.Value, outcome.Details);
         });
 
+        me.MapPut("/push", async (PushDeviceRequest? request, HttpContext context, MyPushDevice push, CancellationToken cancellationToken) =>
+            Done(await push.RegisterAsync(context.Caller(), request?.Token, ToPushPlatform(request?.Platform), request?.Language, cancellationToken)));
+
+        me.MapPost("/push/delete", async (HttpContext context, MyPushDevice push, CancellationToken cancellationToken) =>
+            Done(await push.ForgetAsync(context.Caller(), cancellationToken)));
+
         me.MapPut("/password", async (ChangePasswordRequest request, HttpContext context, ChangePassword change, CancellationToken cancellationToken) =>
                 Tokens(await change.ExecuteAsync(context.Caller(), request.CurrentPassword, request.NewPassword, cancellationToken)))
             .RequireRateLimiting(CredentialsLimit);
@@ -152,4 +160,11 @@ internal static class AccountEndpoints
     }
 
     internal static IResult Done(Outcome<bool> outcome) => outcome.Succeeded ? Results.NoContent() : Problems.For(outcome.Error!.Value);
+
+    private static PushPlatform? ToPushPlatform(string? platform) => platform switch
+    {
+        PushPlatforms.Android => PushPlatform.Android,
+        PushPlatforms.Ios => PushPlatform.Ios,
+        _ => null,
+    };
 }

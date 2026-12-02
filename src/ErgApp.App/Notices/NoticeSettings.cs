@@ -9,10 +9,19 @@ public interface INoticeSettings
     DateTimeOffset? LastToldAt { get; set; }
 }
 
-public sealed class NoticeSettings(IPreferences preferences) : INoticeSettings
+public sealed class NoticeSettings(IPreferences preferences) : INoticeSettings, ErgApp.Application.Cloud.IPushPreferences
 {
     private const string ShowKey = "notices-on-phone";
     private const string LastToldKey = "notices-last-told";
+    private const string PushKey = "notices-push-active";
+
+    public bool Wanted => ShowOnPhone;
+
+    public bool Active
+    {
+        get => preferences.Get(PushKey, false);
+        set => preferences.Set(PushKey, value);
+    }
 
     public bool ShowOnPhone
     {

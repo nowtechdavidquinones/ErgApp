@@ -66,6 +66,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<ContestRanking>();
         services.AddScoped<NoticePoster>();
         services.AddScoped<MyNotices>();
+        services.AddScoped<Push.MyPushDevice>();
+        services.AddScoped<Push.PushDispatcher>();
 
         services.AddOptions<NotificationOptions>().Bind(configuration.GetSection(NotificationOptions.Section))
             .Validate(options => options.PollInterval >= TimeSpan.FromSeconds(1) && options.MaximumAttempts is >= 1 and <= 20 && options.BatchSize is >= 1 and <= 200

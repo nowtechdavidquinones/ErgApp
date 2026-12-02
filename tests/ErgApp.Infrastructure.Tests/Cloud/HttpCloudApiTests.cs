@@ -86,6 +86,22 @@ public sealed class HttpCloudApiTests
     }
 
     [Fact]
+    public async Task ThePhonesPushToken_GoesToItsSession_AndCanBeTakenAway()
+    {
+        using ScriptedHandler handler = new(HttpStatusCode.NoContent, string.Empty);
+        using HttpClient http = new(handler);
+        HttpCloudApi api = new(http);
+
+        await api.RegisterPushAsync(s_server, "a", "fcm-1:APA91b", "android", "ca", CancellationToken.None);
+        (HttpMethod method, string path, string body) registered = (handler.Request!.Method, handler.Request.RequestUri!.AbsolutePath, handler.Body);
+        await api.ForgetPushAsync(s_server, "a", CancellationToken.None);
+
+        Assert.Equal((HttpMethod.Put, "/api/v1/me/push"), (registered.method, registered.path));
+        Assert.Equal("""{"token":"fcm-1:APA91b","platform":"android","language":"ca"}""", registered.body);
+        Assert.Equal((HttpMethod.Post, "/api/v1/me/push/delete"), (handler.Request!.Method, handler.Request.RequestUri!.AbsolutePath));
+    }
+
+    [Fact]
     public async Task SuspendingAndReactivating_GoToTheirOwnPaths()
     {
         Guid box = Guid.NewGuid();

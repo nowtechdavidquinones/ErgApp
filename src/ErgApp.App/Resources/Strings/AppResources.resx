@@ -726,7 +726,7 @@
   <data name="NoticesFromPhone" xml:space="preserve"><value>No connection: these are the last notices saved on the phone.</value></data>
   <data name="NoticesSignedOut" xml:space="preserve"><value>Sign in to your box's account to get notices.</value></data>
   <data name="NoticesOnPhone" xml:space="preserve"><value>Show them on the phone</value></data>
-  <data name="NoticesOnPhoneHint" xml:space="preserve"><value>A notification for each new notice when you open the app or while it's open. Without the app open they wait until you come back.</value></data>
+  <data name="NoticesOnPhoneHint" xml:space="preserve"><value>A notification for each new notice. When the server has push notifications on, they arrive even with the app closed; otherwise, when you open it.</value></data>
   <data name="NoticeSomeone" xml:space="preserve"><value>Someone</value></data>
   <data name="NoticeWodTitle" xml:space="preserve"><value>New WOD</value></data>
   <data name="NoticeWodText" xml:space="preserve"><value>{0} published «{1}».</value></data>
@@ -900,4 +900,5 @@
   <data name="BackupInvalid" xml:space="preserve"><value>Check: {0}.</value></data>
   <data name="BackupNeverReported" xml:space="preserve"><value>No copy has been reported yet.</value></data>
   <data name="BackupLastCopy" xml:space="preserve"><value>Last good copy: {0}. {1}</value></data>
+  <data name="GlobalWodEditHint" xml:space="preserve"><value>Only platform admins change it. Athletes from every box who join do exactly this workout; only results read from the monitor count.</value></data>
 </root>

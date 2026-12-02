@@ -7,7 +7,8 @@ namespace ErgApp.App.Notices;
 /// <summary>
 /// Looks at the inbox while the app is open: when it opens or comes back, when the account changes and every quarter of
 /// an hour. It keeps the number of unread notices for the bell and, if the athlete wants, shows a notification on the
-/// phone for each new one. Without a push service nothing arrives while the app is closed; it is all told on return.
+/// phone for each new one. When pushes reach the phone they already told it, so it only keeps count; without them
+/// nothing arrives while the app is closed and it is all told on return.
 /// One look at a time; asking during one asks for another afterwards.
 /// </summary>
 public sealed partial class NoticeWatcher : IDisposable
@@ -17,13 +18,15 @@ public sealed partial class NoticeWatcher : IDisposable
     private readonly Inbox _inbox;
     private readonly INoticeSettings _settings;
     private readonly ILocalNotifier _notifier;
+    private readonly PushRegistration _push;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<NoticeWatcher> _logger;
     private readonly ITimer _timer;
     private int _state; // 0 idle, 1 running, 2 running and asked again
 
-    public NoticeWatcher(Inbox inbox, CloudConnection cloud, INoticeSettings settings, ILocalNotifier notifier, TimeProvider timeProvider, ILogger<NoticeWatcher> logger)
+    public NoticeWatcher(Inbox inbox, CloudConnection cloud, INoticeSettings settings, ILocalNotifier notifier, PushRegistration push, TimeProvider timeProvider, ILogger<NoticeWatcher> logger)
     {
+        _push = push;
         ArgumentNullException.ThrowIfNull(cloud);
         ArgumentNullException.ThrowIfNull(timeProvider);
         _inbox = inbox;
@@ -75,7 +78,7 @@ public sealed partial class NoticeWatcher : IDisposable
 
         Publish(now.Page.Unread);
         DateTimeOffset? told = _settings.LastToldAt;
-        if (told is DateTimeOffset since && _settings.ShowOnPhone)
+        if (told is DateTimeOffset since && _settings.ShowOnPhone && !_push.IsActive)
         {
             foreach (CloudNotice notice in Inbox.NewSince(now.Page, since))
             {
