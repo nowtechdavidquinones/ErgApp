@@ -5,4 +5,5 @@ public enum TargetKind
     Meters,
     Time,
     Calories,
+    Repetitions,
 }

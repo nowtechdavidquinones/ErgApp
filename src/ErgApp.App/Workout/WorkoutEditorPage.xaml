@@ -188,6 +188,7 @@
                                                 </DataTemplate>
                                             </BindableLayout.ItemTemplate>
                                         </FlexLayout>
+                                        <Picker Title="{x:Static strings:AppResources.MovementLabel}" ItemsSource="{Binding Composer.MovementChoices}" ItemDisplayBinding="{Binding Name, x:DataType=workout:MovementChoice}" SelectedItem="{Binding Composer.SelectedMovement}" IsVisible="{Binding Composer.IsOtherActivity}" />
                                         <Entry Text="{Binding Composer.OtherName}" Placeholder="{x:Static strings:AppResources.OtherActivityPlaceholder}" IsVisible="{Binding Composer.IsOtherActivity}" />
 
                                         <Label Text="{x:Static strings:AppResources.Target}" Style="{StaticResource SectionTitle}" />
@@ -209,6 +210,10 @@
                                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                             <Entry Grid.Column="0" Text="{Binding Composer.AmountText}" Keyboard="{Binding Composer.AmountKeyboard}" Placeholder="{Binding Composer.AmountPlaceholder}" FontFamily="BarlowCondensedExtraBold" FontSize="26" />
                                             <Label Grid.Column="1" Text="{Binding Composer.AmountUnit}" VerticalOptions="Center" Style="{StaticResource Hint}" />
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding Composer.ShowsLoad}">
+                                            <Entry Grid.Column="0" Text="{Binding Composer.LoadText}" Keyboard="Numeric" Placeholder="{x:Static strings:AppResources.LoadPlaceholder}" />
+                                            <Label Grid.Column="1" Text="kg" VerticalOptions="Center" Style="{StaticResource Hint}" />
                                         </Grid>
                                         <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding Composer.IsMachineActivity}">
                                             <Entry Grid.Column="0" Text="{Binding Composer.RestText}" Keyboard="Text" Placeholder="{x:Static strings:AppResources.RestPlaceholder}" />

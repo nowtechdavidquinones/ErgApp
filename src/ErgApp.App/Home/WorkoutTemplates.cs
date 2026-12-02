@@ -50,5 +50,5 @@ public static class WorkoutTemplates
 
     private static WorkoutSegment SkiCalories(int calories) => new(MachineType.SkiErg, new CaloriesTarget(calories));
 
-    private static WorkoutSegment Run(int meters) => new(new ManualActivity(AppResources.ActivityRun), new DistanceTarget(Distance.FromMeters(meters)));
+    private static WorkoutSegment Run(int meters) => new(new ManualActivity(AppResources.ActivityRun, Movements.Run), new DistanceTarget(Distance.FromMeters(meters)));
 }

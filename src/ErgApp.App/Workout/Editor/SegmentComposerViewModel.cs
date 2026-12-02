@@ -29,8 +29,12 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
             new(() => AppResources.TargetMeters, (int)TargetKind.Meters, ChooseTarget),
             new(() => AppResources.TargetTime, (int)TargetKind.Time, ChooseTarget),
             new(() => AppResources.TargetCalories, (int)TargetKind.Calories, ChooseTarget),
+            new(() => AppResources.TargetRepetitions, (int)TargetKind.Repetitions, ChooseTarget),
         ];
+        MovementChoices = MovementNames.Choices();
+        SelectedMovement = MovementChoices[0];
         OtherName = string.Empty;
+        LoadText = string.Empty;
         AmountText = string.Empty;
         RestText = string.Empty;
         TargetRateText = string.Empty;
@@ -44,9 +48,22 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
 
     public IReadOnlyList<OptionViewModel> Targets { get; }
 
+    /// <summary>The catalogue (snatch, toes-to-bar, wall ball…), so a box's WOD reads the same in any language.</summary>
+    public IReadOnlyList<MovementChoice> MovementChoices { get; }
+
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsOtherActivity), nameof(IsMachineActivity))]
+    [NotifyPropertyChangedFor(nameof(IsOtherActivity), nameof(IsMachineActivity), nameof(ShowsLoad))]
     public partial ActivityKind Activity { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsLoad))]
+    public partial MovementChoice? SelectedMovement { get; set; }
+
+    /// <summary>Optional load in kilos for a movement that takes one (or one typed by hand).</summary>
+    [ObservableProperty]
+    public partial string LoadText { get; set; }
+
+    public bool ShowsLoad => IsOtherActivity && (SelectedMovement?.Code is not string code || Movements.Find(code)?.TakesLoad == true);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AmountPlaceholder), nameof(AmountUnit), nameof(AmountKeyboard), nameof(SplitPlaceholder), nameof(SplitKeyboard))]
@@ -89,6 +106,7 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
     {
         TargetKind.Time => AppResources.AmountTimePlaceholder,
         TargetKind.Calories => AppResources.TargetCalories,
+        TargetKind.Repetitions => AppResources.TargetRepetitions,
         _ => AppResources.TargetMeters,
     };
 
@@ -96,6 +114,7 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
     {
         TargetKind.Time => AppResources.MinutesShort,
         TargetKind.Calories => "cal",
+        TargetKind.Repetitions => "reps",
         _ => "m",
     };
 
@@ -121,15 +140,20 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
             ErgActivity { Machine: MachineType.RowErg } => ActivityKind.Row,
             ErgActivity { Machine: MachineType.SkiErg } => ActivityKind.Ski,
             ErgActivity { Machine: MachineType.BikeErg } => ActivityKind.Bike,
-            ManualActivity manual when manual.Name == AppResources.ActivityRun => ActivityKind.Run,
+            ManualActivity { Movement: Movements.Run } => ActivityKind.Run,
+            ManualActivity { Movement: null } manual when manual.Name == AppResources.ActivityRun => ActivityKind.Run,
             _ => ActivityKind.Other,
         };
         ChooseActivity(Activities[(int)activity]);
-        OtherName = activity == ActivityKind.Other && segment.Activity is ManualActivity other ? other.Name : string.Empty;
+        ManualActivity? other = activity == ActivityKind.Other ? segment.Activity as ManualActivity : null;
+        SelectedMovement = MovementChoices.FirstOrDefault(choice => choice.Code is not null && choice.Code == other?.Movement) ?? MovementChoices[0];
+        OtherName = other?.Name ?? string.Empty;
+        LoadText = segment.LoadKilograms?.ToString("0.#", CultureInfo.CurrentCulture) ?? string.Empty;
         TargetKind target = segment.Target switch
         {
             TimeTarget => TargetKind.Time,
             CaloriesTarget => TargetKind.Calories,
+            RepsTarget => TargetKind.Repetitions,
             _ => TargetKind.Meters,
         };
         ChooseTarget(Targets[(int)target]);
@@ -156,14 +180,21 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
             return false;
         }
 
-        if (!TryReadTargetRate(activity, out int? targetRate, out problem) || !TryReadSplit(activity, target, out SegmentTarget? split, out problem))
+        if (!TryReadTargetRate(activity, out int? targetRate, out problem)
+            || !TryReadSplit(activity, target, out SegmentTarget? split, out problem)
+            || !TryReadLoad(out double? load, out problem))
         {
             return false;
         }
 
         try
         {
-            segment = new WorkoutSegment(activity, target, rest) { TargetStrokeRate = targetRate, Split = split, Notes = NotesText };
+            segment = new WorkoutSegment(activity, target, rest) { TargetStrokeRate = targetRate, Split = split, Notes = NotesText, LoadKilograms = load };
+        }
+        catch (ArgumentOutOfRangeException exception) when (exception.ParamName == nameof(WorkoutSegment.LoadKilograms))
+        {
+            problem = Localized.Format(AppResources.ProblemLoad, WorkoutSegment.MaximumLoadKilograms);
+            return false;
         }
         catch (ArgumentOutOfRangeException exception) when (exception.ParamName == nameof(WorkoutSegment.Notes))
         {
@@ -197,6 +228,26 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
         }
 
         targetRate = rate;
+        return true;
+    }
+
+    private bool TryReadLoad(out double? load, [NotNullWhen(false)] out string? problem)
+    {
+        load = null;
+        problem = null;
+        string text = LoadText.Trim().Replace(',', '.');
+        if (!ShowsLoad || text.Length == 0)
+        {
+            return true;
+        }
+
+        if (!double.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double kilos) || kilos <= 0 || kilos > WorkoutSegment.MaximumLoadKilograms)
+        {
+            problem = Localized.Format(AppResources.ProblemLoad, WorkoutSegment.MaximumLoadKilograms);
+            return false;
+        }
+
+        load = kilos;
         return true;
     }
 
@@ -260,9 +311,40 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
         Activity = (ActivityKind)option.Value;
         bool isMachine = Activity is ActivityKind.Row or ActivityKind.Ski or ActivityKind.Bike;
         Targets[(int)TargetKind.Calories].IsAvailable = isMachine;
-        if (!isMachine && Target == TargetKind.Calories)
+        Targets[(int)TargetKind.Repetitions].IsAvailable = !isMachine;
+        if ((!isMachine && Target == TargetKind.Calories) || (isMachine && Target == TargetKind.Repetitions))
         {
             ChooseTarget(Targets[(int)TargetKind.Meters]);
+        }
+    }
+
+    /// <summary>A movement from the list names the station (unless the coach typed a name of their own) and counts it its usual way.</summary>
+    partial void OnSelectedMovementChanged(MovementChoice? oldValue, MovementChoice? newValue)
+    {
+        if (newValue?.Code is not string code || Movements.Find(code) is not Movement movement)
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(OtherName) || OtherName == oldValue?.Name)
+        {
+            OtherName = newValue.Name;
+        }
+
+        TargetKind usual = movement.Measure switch
+        {
+            MovementMeasure.Repetitions => TargetKind.Repetitions,
+            MovementMeasure.Time => TargetKind.Time,
+            _ => TargetKind.Meters,
+        };
+        if (Target != usual && Targets[(int)usual].IsAvailable)
+        {
+            ChooseTarget(Targets[(int)usual]);
+        }
+
+        if (!movement.TakesLoad)
+        {
+            LoadText = string.Empty;
         }
     }
 
@@ -285,6 +367,7 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
         {
             TargetKind.Time => "2:00",
             TargetKind.Calories => "20",
+            TargetKind.Repetitions => "10",
             _ => "500",
         };
     }
@@ -297,8 +380,10 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
             ActivityKind.Row => new ErgActivity(MachineType.RowErg),
             ActivityKind.Ski => new ErgActivity(MachineType.SkiErg),
             ActivityKind.Bike => new ErgActivity(MachineType.BikeErg),
-            ActivityKind.Run => new ManualActivity(AppResources.ActivityRun),
-            _ => string.IsNullOrWhiteSpace(OtherName) ? null : new ManualActivity(OtherName.Trim()),
+            ActivityKind.Run => new ManualActivity(AppResources.ActivityRun, Movements.Run),
+            _ when !string.IsNullOrWhiteSpace(OtherName) => new ManualActivity(OtherName.Trim(), SelectedMovement?.Code),
+            _ when SelectedMovement is { Code: not null } movement => new ManualActivity(movement.Name, movement.Code),
+            _ => null,
         };
 
         if (activity is null)
@@ -326,11 +411,15 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
             case TargetKind.Meters when TryReadPositive(amount, out int meters):
                 target = new DistanceTarget(Distance.FromMeters(meters));
                 return true;
+            case TargetKind.Repetitions when TryReadPositive(amount, out int repetitions) && repetitions <= RepsTarget.Maximum:
+                target = new RepsTarget(repetitions);
+                return true;
             default:
                 problem = Target switch
                 {
                     TargetKind.Time => AppResources.ProblemTime,
                     TargetKind.Calories => AppResources.ProblemCalories,
+                    TargetKind.Repetitions => Localized.Format(AppResources.ProblemRepetitions, RepsTarget.Maximum),
                     _ => AppResources.ProblemMeters,
                 };
                 return false;
@@ -369,6 +458,7 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
         {
             DistanceTarget distance => distance.Distance.Meters.ToString(CultureInfo.CurrentCulture),
             CaloriesTarget calories => calories.Calories.ToString(CultureInfo.CurrentCulture),
+            RepsTarget repetitions => repetitions.Repetitions.ToString(CultureInfo.CurrentCulture),
             TimeTarget time => WorkoutFormat.Clock(time.Duration),
             _ => string.Empty,
         };
