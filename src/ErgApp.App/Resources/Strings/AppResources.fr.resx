@@ -690,6 +690,45 @@
   <data name="HistoryImported" xml:space="preserve"><value>{0} séances téléchargées.</value></data>
   <data name="HistoryImportedNone" xml:space="preserve"><value>Tu as déjà toutes tes séances.</value></data>
   <data name="HomeSwitchBox" xml:space="preserve"><value>Changer de box</value></data>
+  <data name="AccountHaveCode" xml:space="preserve"><value>Ta box t'a donné un code ?</value></data>
+  <data name="AccountSignUpWithCode" xml:space="preserve"><value>Créer un compte avec le code</value></data>
+  <data name="AccountSignUpHint" xml:space="preserve"><value>Avec le serveur, ton e-mail et le code de la box. Tu entreras quand la box t'acceptera.</value></data>
+  <data name="AccountJoinCode" xml:space="preserve"><value>Code de la box</value></data>
+  <data name="AccountSignUp" xml:space="preserve"><value>Créer le compte</value></data>
+  <data name="AccountJoinSent" xml:space="preserve"><value>Compte créé. La box doit t'accepter ; en attendant, tu peux t'entraîner comme d'habitude.</value></data>
+  <data name="AccountJoinTitle" xml:space="preserve"><value>Rejoindre une autre box avec un code</value></data>
+  <data name="AccountJoinMessage" xml:space="preserve"><value>Le code partagé par la box.</value></data>
+  <data name="AccountJoinAction" xml:space="preserve"><value>Rejoindre</value></data>
+  <data name="AccountJoinPending" xml:space="preserve"><value>Demande envoyée à {0} : un gérant doit t'accepter.</value></data>
+  <data name="AccountJoinAlready" xml:space="preserve"><value>Tu es déjà dans {0}.</value></data>
+  <data name="AccountBoxPending" xml:space="preserve"><value>{0} · en attente d'acceptation</value></data>
+  <data name="AccountProblemJoinCode" xml:space="preserve"><value>Ce code n'est pas valide ou la box l'a fermé.</value></data>
+  <data name="AccountProblemEmailTaken" xml:space="preserve"><value>Un compte existe déjà avec cet e-mail : connecte-toi et rejoins depuis Compte avec le code.</value></data>
+  <data name="AccountProblemEmail" xml:space="preserve"><value>Vérifie l'e-mail.</value></data>
+  <data name="AccountProblemName" xml:space="preserve"><value>Écris ton nom (80 caractères maximum).</value></data>
+  <data name="HomeWodsPending" xml:space="preserve"><value>En attente de l'acceptation de {0}.</value></data>
+  <data name="MembersJoinTitle" xml:space="preserve"><value>CODE POUR REJOINDRE</value></data>
+  <data name="MembersJoinHint" xml:space="preserve"><value>Partage-le avec tes athlètes : ils créent leur compte dans l'appli et apparaissent ici pour que tu les acceptes.</value></data>
+  <data name="MembersJoinClosed" xml:space="preserve"><value>Fermé : personne ne peut rejoindre avec un code.</value></data>
+  <data name="MembersJoinOpen" xml:space="preserve"><value>Créer un code</value></data>
+  <data name="MembersJoinNew" xml:space="preserve"><value>Nouveau code</value></data>
+  <data name="MembersJoinClose" xml:space="preserve"><value>Fermer</value></data>
+  <data name="MembersJoinNewQuestion" xml:space="preserve"><value>Le code actuel ne fonctionnera plus. En créer un nouveau ?</value></data>
+  <data name="MembersJoinCloseQuestion" xml:space="preserve"><value>Personne ne pourra rejoindre avec un code avant que tu en crées un autre. Le fermer ?</value></data>
+  <data name="MembersJoinShareText" xml:space="preserve"><value>Rejoins {0} sur Splitbox : dans l'appli, Réglages › Compte › « Créer un compte avec le code ». Serveur : {1} · Code : {2}</value></data>
+  <data name="MembersCodeCopied" xml:space="preserve"><value>Code copié.</value></data>
+  <data name="MembersRequests" xml:space="preserve"><value>DEMANDES ({0})</value></data>
+  <data name="MembersAccept" xml:space="preserve"><value>Accepter</value></data>
+  <data name="MembersReject" xml:space="preserve"><value>Refuser</value></data>
+  <data name="MembersRejectQuestion" xml:space="preserve"><value>Refuser sa demande pour rejoindre la box ?</value></data>
+  <data name="MembersAddToggle" xml:space="preserve"><value>Ajouter quelqu'un à la main</value></data>
+  <data name="MembersSearch" xml:space="preserve"><value>Rechercher par nom ou e-mail</value></data>
+  <data name="MembersAll" xml:space="preserve"><value>Tous</value></data>
+  <data name="MembersCoaches" xml:space="preserve"><value>Coachs</value></data>
+  <data name="MembersManagers" xml:space="preserve"><value>Gérants</value></data>
+  <data name="MembersSuspended" xml:space="preserve"><value>Suspendus</value></data>
+  <data name="MembersCount" xml:space="preserve"><value>{0} membres</value></data>
+  <data name="MembersCountFiltered" xml:space="preserve"><value>{0} sur {1} membres</value></data>
   <data name="AccountActiveBox" xml:space="preserve"><value>Box active</value></data>
   <data name="AccountActiveBoxHint" xml:space="preserve"><value>Tes résultats sont partagés avec cette box.</value></data>
   <data name="HistoryAllTime" xml:space="preserve"><value>Tout</value></data>

@@ -285,7 +285,7 @@ public sealed partial class HomeViewModel : ObservableObject
     private async Task SwitchBoxAsync(CancellationToken cancellationToken)
     {
         CloudSession? session = await _cloud.CurrentAsync(cancellationToken);
-        List<CloudBox> boxes = [.. session?.Account?.Boxes.Where(box => !box.IsSuspended) ?? []];
+        List<CloudBox> boxes = [.. session?.Account?.Boxes.Where(box => box.IsActive) ?? []];
         string? chosen = await _dialogs.ChooseAsync(AppResources.HomeSwitchBox, AppResources.Cancel, [.. boxes.Select(box => box.Name)]);
         if (boxes.FirstOrDefault(box => box.Name == chosen) is not CloudBox box || box.BoxId == session?.ActiveBox?.BoxId)
         {
@@ -318,13 +318,15 @@ public sealed partial class HomeViewModel : ObservableObject
         }
 
         IsSignedOut = today.BoxId is null && today.Problem is CloudProblem.NotSignedIn or CloudProblem.SessionEnded or CloudProblem.Blocked;
-        CanSwitchBox = (await _cloud.CurrentAsync(cancellationToken))?.Account?.Boxes.Count(box => !box.IsSuspended) > 1;
+        CloudSession? session = await _cloud.CurrentAsync(cancellationToken);
+        CanSwitchBox = session?.Account?.Boxes.Count(box => box.IsActive) > 1;
+        string? waitingFor = session?.Account?.Boxes.FirstOrDefault(box => box.IsPending)?.Name;
         WodsTitle = today.BoxName is not string box ? AppResources.HomeWodTitle
             : CanSwitchBox ? $"{Localized.Format(AppResources.HomeWodsOfBox, box)} ▾"
             : Localized.Format(AppResources.HomeWodsOfBox, box);
         WodsStatus = IsSignedOut
             ? AppResources.HomeWodsSignIn
-            : today.BoxId is null ? AppResources.HomeWodsNoBox
+            : today.BoxId is null ? (waitingFor is string pending ? Localized.Format(AppResources.HomeWodsPending, pending) : AppResources.HomeWodsNoBox)
             : today.FromPhone ? (Wods.Count == 0 ? AppResources.HomeWodsOfflineNone : AppResources.HomeWodsOffline)
             : Wods.Count == 0 ? AppResources.HomeWodsNone
             : string.Empty;
