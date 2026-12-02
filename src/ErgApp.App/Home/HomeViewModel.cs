@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 
 using ErgApp.App.Resources.Strings;
 using ErgApp.App.History;
+using ErgApp.App.Account;
 using ErgApp.App.Navigation;
 using ErgApp.App.Notices;
 using ErgApp.App.Workout;
@@ -35,6 +36,8 @@ public sealed partial class HomeViewModel : ObservableObject
     private readonly FriendContests _contests;
     private readonly ContestSelection _contestSelection;
     private readonly IDialogs _dialogs;
+    private readonly CloudConnection _cloud;
+    private readonly IResultUploadTrigger _uploads;
 
     public HomeViewModel(
         ICompletedWorkoutRepository repository,
@@ -49,9 +52,13 @@ public sealed partial class HomeViewModel : ObservableObject
         FriendContests contests,
         ContestSelection contestSelection,
         IDialogs dialogs,
-        NoticeWatcher notices)
+        NoticeWatcher notices,
+        CloudConnection cloud,
+        IResultUploadTrigger uploads)
     {
         ArgumentNullException.ThrowIfNull(notices);
+        _cloud = cloud;
+        _uploads = uploads;
         _notices = notices;
         notices.UnreadChanged += (_, _) => MainThread.BeginInvokeOnMainThread(ShowUnread);
         BellText = "🔔";
@@ -269,6 +276,28 @@ public sealed partial class HomeViewModel : ObservableObject
         return _navigator.GoToAsync(Routes.Challenge);
     }
 
+    /// <summary>In more than one box: the title of today's WODs opens the list to change the box seen and shared with.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SwitchBoxCommand))]
+    public partial bool CanSwitchBox { get; private set; }
+
+    [RelayCommand(CanExecute = nameof(CanSwitchBox))]
+    private async Task SwitchBoxAsync(CancellationToken cancellationToken)
+    {
+        CloudSession? session = await _cloud.CurrentAsync(cancellationToken);
+        List<CloudBox> boxes = [.. session?.Account?.Boxes.Where(box => !box.IsSuspended) ?? []];
+        string? chosen = await _dialogs.ChooseAsync(AppResources.HomeSwitchBox, AppResources.Cancel, [.. boxes.Select(box => box.Name)]);
+        if (boxes.FirstOrDefault(box => box.Name == chosen) is not CloudBox box || box.BoxId == session?.ActiveBox?.BoxId)
+        {
+            return;
+        }
+
+        await _cloud.ChooseBoxAsync(box.BoxId, cancellationToken);
+        _uploads.Kick();
+        await LoadWodsAsync(cancellationToken);
+        await LoadChallengesAsync(cancellationToken);
+    }
+
     private async Task LoadWodsAsync(CancellationToken cancellationToken)
     {
         WodsToday today;
@@ -289,7 +318,10 @@ public sealed partial class HomeViewModel : ObservableObject
         }
 
         IsSignedOut = today.BoxId is null && today.Problem is CloudProblem.NotSignedIn or CloudProblem.SessionEnded or CloudProblem.Blocked;
-        WodsTitle = today.BoxName is string box ? Localized.Format(AppResources.HomeWodsOfBox, box) : AppResources.HomeWodTitle;
+        CanSwitchBox = (await _cloud.CurrentAsync(cancellationToken))?.Account?.Boxes.Count(box => !box.IsSuspended) > 1;
+        WodsTitle = today.BoxName is not string box ? AppResources.HomeWodTitle
+            : CanSwitchBox ? $"{Localized.Format(AppResources.HomeWodsOfBox, box)} ▾"
+            : Localized.Format(AppResources.HomeWodsOfBox, box);
         WodsStatus = IsSignedOut
             ? AppResources.HomeWodsSignIn
             : today.BoxId is null ? AppResources.HomeWodsNoBox

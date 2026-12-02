@@ -36,6 +36,13 @@ public static class MauiProgram
                 fonts.AddFont("Barlow-SemiBold.ttf", "BarlowSemiBold");
                 fonts.AddFont("BarlowCondensed-ExtraBold.ttf", "BarlowCondensedExtraBold");
                 fonts.AddFont("BarlowCondensed-BlackItalic.ttf", "BarlowCondensedBlackItalic");
+            })
+            .ConfigureMauiHandlers(handlers =>
+            {
+#if ANDROID
+                // Tapping the tab you are in takes you back to its first screen, as on iPhone.
+                handlers.AddHandler<Shell, Platforms.Android.TabReselectShellRenderer>();
+#endif
             });
 
         DiagnosticLog diagnosticLog = StartDiagnosticLog();
@@ -73,6 +80,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IDialogs, ShellDialogs>();
         builder.Services.AddTransient<MyWorkouts.PlanCopies>();
         builder.Services.AddSingleton<ManagementAccess>();
+        builder.Services.AddSingleton<AccountSwitchWatcher>();
         builder.Services.AddSingleton<AdminSelection>();
         builder.Services.AddSingleton<HistorySelection>();
         builder.Services.AddTransient<SameWorkoutViewModel>();
