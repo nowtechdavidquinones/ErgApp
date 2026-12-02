@@ -36,6 +36,13 @@ public static class MauiProgram
                 fonts.AddFont("Barlow-SemiBold.ttf", "BarlowSemiBold");
                 fonts.AddFont("BarlowCondensed-ExtraBold.ttf", "BarlowCondensedExtraBold");
                 fonts.AddFont("BarlowCondensed-BlackItalic.ttf", "BarlowCondensedBlackItalic");
+            })
+            .ConfigureMauiHandlers(handlers =>
+            {
+#if ANDROID
+                // Tapping the tab you are in takes you back to its first screen, as on iPhone.
+                handlers.AddHandler<Shell, Platforms.Android.TabReselectShellRenderer>();
+#endif
             });
 
         DiagnosticLog diagnosticLog = StartDiagnosticLog();
