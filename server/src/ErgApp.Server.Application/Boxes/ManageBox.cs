@@ -28,7 +28,7 @@ public sealed class ManageBox(
 
         Box box = mine.Value!.Box;
         IReadOnlyList<BoxMember> members = await store.MembersOfAsync(boxId, cancellationToken);
-        return Outcome.Success(new BoxView(box.Id, box.Name, mine.Value.Membership.Permissions, members.Count, box.CreatedAt, box.TimeZone));
+        return Outcome.Success(new BoxView(box.Id, box.Name, mine.Value.Membership.Permissions, members.Count, box.CreatedAt, box.TimeZone, box.HidesRankingsByDefault));
     }
 
     public async Task<Outcome<IReadOnlyList<MemberView>>> MembersAsync(Caller caller, Guid boxId, CancellationToken cancellationToken)
@@ -88,6 +88,21 @@ public sealed class ManageBox(
 
         mine.Value!.Box.ChangeTimeZone(timeZone!);
         Audit(caller, boxId, "time_zone_changed", timeZone);
+        await store.SaveChangesAsync(cancellationToken);
+        return Outcome.Success(true);
+    }
+
+    /// <summary>Whether new WODs and challenges start with their ranking hidden from athletes until they close.</summary>
+    public async Task<Outcome<bool>> ChangeRankingDefaultAsync(Caller caller, Guid boxId, bool hidden, CancellationToken cancellationToken)
+    {
+        Outcome<BoxCaller> mine = await access.RequireAsync(caller, boxId, BoxPermissions.Manage, cancellationToken);
+        if (!mine.Succeeded)
+        {
+            return Outcome.Fail<bool>(mine.Error!.Value);
+        }
+
+        mine.Value!.Box.HideRankingsByDefault(hidden);
+        Audit(caller, boxId, "ranking_default_changed", hidden ? "hidden" : "shown");
         await store.SaveChangesAsync(cancellationToken);
         return Outcome.Success(true);
     }

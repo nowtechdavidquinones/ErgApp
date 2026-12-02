@@ -95,12 +95,35 @@ public sealed class WorkoutResult
     public bool IsSigned { get; private set; }
 
     /// <summary>Flagged and not looked at yet by one of its box's coaches.</summary>
-    public bool NeedsCoachLook => Suspicions is not null && ReviewedAt is null && Review != ResultReview.Disqualified;
+    public bool NeedsCoachLook => Suspicions is not null && ReviewedAt is null && Review != ResultReview.Disqualified && ArchivedAt is null;
+
+    /// <summary>
+    /// A segment went above the stroke rate cap of the WOD or contest it was done for: it stays out of that ranking,
+    /// but it still adds to the box's accumulated challenges (the meters were rowed).
+    /// </summary>
+    public bool BrokeRateCap { get; private set; }
+
+    /// <summary>
+    /// A coach took it out of everything in the box (it is not edited: the athlete types in the right one by hand), and
+    /// can put it back.
+    /// </summary>
+    public DateTimeOffset? ArchivedAt { get; private set; }
+
+    public Guid? ArchivedBy { get; private set; }
+
+    public bool IsArchived => ArchivedAt is not null;
+
+    /// <summary>Whose it was before a coach gave it to the athlete who actually did it (a shared phone in class).</summary>
+    public Guid? TransferredFrom { get; private set; }
+
+    public Guid? TransferredBy { get; private set; }
+
+    public DateTimeOffset? TransferredAt { get; private set; }
 
     public IReadOnlyList<ResultSegment> Segments => _segments;
 
     /// <summary>Counts in its box: read from the monitor, or typed in by hand and approved by a coach.</summary>
-    public bool CountsInBox => BoxId is not null && Review is ResultReview.NotNeeded or ResultReview.Approved;
+    public bool CountsInBox => BoxId is not null && ArchivedAt is null && Review is ResultReview.NotNeeded or ResultReview.Approved;
 
     /// <summary>What is wrong with a result, as short codes the app can show; empty when it can be recorded.</summary>
     public static IReadOnlyList<string> Problems(ResultInput input, DateTimeOffset now)
@@ -159,7 +182,7 @@ public sealed class WorkoutResult
         return [.. problems.Distinct()];
     }
 
-    public static WorkoutResult Record(Guid id, Guid userId, Guid? boxId, ResultInput input, DateTimeOffset now, Guid? wodId = null, Guid? contestId = null, ResultSigning signing = ResultSigning.None)
+    public static WorkoutResult Record(Guid id, Guid userId, Guid? boxId, ResultInput input, DateTimeOffset now, Guid? wodId = null, Guid? contestId = null, ResultSigning signing = ResultSigning.None, bool brokeRateCap = false)
     {
         IReadOnlyList<string> problems = Problems(input, now);
         if (id == Guid.Empty || problems.Count > 0)
@@ -193,6 +216,7 @@ public sealed class WorkoutResult
         result.Score();
         result.Review = result.ReviewFor(boxId);
         result.IsSigned = signing == ResultSigning.Valid;
+        result.BrokeRateCap = brokeRateCap && (wodId is not null || contestId is not null);
         IEnumerable<string> suspicions = ResultIntegrity.SuspicionsOf(input).Concat(signing switch
         {
             ResultSigning.Missing => [ResultIntegrity.NotSigned],
@@ -268,6 +292,38 @@ public sealed class WorkoutResult
         ReviewedBy = coachId;
         ReviewedAt = now;
         ReviewNote = cleaned ?? (valid ? null : ReviewNote);
+        return true;
+    }
+
+    /// <summary>A coach of its box takes it out of everything in the box, or puts it back. Never their own; false when nothing changes.</summary>
+    public bool Archive(bool archived, Guid coachId, DateTimeOffset now)
+    {
+        if (coachId == UserId || BoxId is null || archived == IsArchived)
+        {
+            return false;
+        }
+
+        ArchivedAt = archived ? now : null;
+        ArchivedBy = archived ? coachId : null;
+        return true;
+    }
+
+    /// <summary>
+    /// A coach of its box gives it to the athlete who actually did it (it was recorded on someone else's phone).
+    /// Never their own, never to its current owner, and never one done for a contest between friends (its members
+    /// are not the box's). False when that does not apply.
+    /// </summary>
+    public bool TransferTo(Guid athleteId, Guid coachId, DateTimeOffset now)
+    {
+        if (athleteId == Guid.Empty || athleteId == UserId || coachId == UserId || BoxId is null || ContestId is not null)
+        {
+            return false;
+        }
+
+        TransferredFrom = UserId;
+        TransferredBy = coachId;
+        TransferredAt = now;
+        UserId = athleteId;
         return true;
     }
 

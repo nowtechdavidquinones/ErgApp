@@ -176,6 +176,9 @@ public sealed class Wod
     /// <summary>A result follows this WOD: same scoring, and each segment on the same machine with the same target.</summary>
     public bool IsFollowedBy(ResultInput result) => PlanFollowing.IsFollowedBy(Scoring, TransitionsIncluded, _segments, result);
 
+    /// <summary>Done above the stroke rate cap of one of its segments: out of the WOD's ranking.</summary>
+    public bool IsBrokenBy(ResultInput result) => PlanFollowing.BreaksRateCap(_segments, result);
+
     /// <summary>
     /// Once somebody has done it, the window can only stay open longer: it opens at the same moment and closes at the
     /// same moment or later, so nobody who already did it or was counting on doing it loses out.
@@ -223,7 +226,7 @@ public sealed class Wod
                 _ => false,
             };
             if (string.IsNullOrWhiteSpace(segment.Activity) || segment.Activity.Trim().Length > ResultSegment.MaximumActivityLength
-                || !sensibleTarget || segment.TargetStrokeRate is not null || !Movements.IsCode(segment.Movement)
+                || !sensibleTarget || segment.TargetStrokeRate is not null || segment.StrokeRateCap is not null || !Movements.IsCode(segment.Movement)
                 || segment.LoadKilograms is <= 0 or > Movements.MaximumLoadKilograms)
             {
                 yield return "activity";
@@ -256,9 +259,15 @@ public sealed class Wod
             yield return "target";
         }
 
-        if (segment.TargetStrokeRate is int rate && (rate < 10 || rate > (machine switch { ErgMachine.Bike => 150, ErgMachine.Ski => 100, _ => 60 })))
+        int highestRate = machine switch { ErgMachine.Bike => 150, ErgMachine.Ski => 100, _ => 60 };
+        if (segment.TargetStrokeRate is int rate && (rate < 10 || rate > highestRate))
         {
             yield return "stroke_rate";
+        }
+
+        if (segment.StrokeRateCap is int cap && (cap < 10 || cap > highestRate || (segment.TargetStrokeRate is int aimed && aimed > cap)))
+        {
+            yield return "stroke_rate_cap";
         }
     }
 }
@@ -284,4 +293,5 @@ public sealed record WodSegmentInput(
     int? TargetStrokeRate = null,
     string? Note = null,
     string? Movement = null,
-    double? LoadKilograms = null);
+    double? LoadKilograms = null,
+    int? StrokeRateCap = null);

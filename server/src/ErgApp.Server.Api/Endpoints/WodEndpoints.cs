@@ -105,7 +105,8 @@ internal static class WodEndpoints
             segment.TargetStrokeRate,
             segment.Note,
             segment.Movement,
-            segment.LoadKg))],
+            segment.LoadKg,
+            segment.StrokeRateCap))],
         request.Kind switch
         {
             null or "" or WodKinds.Daily => WodKind.Daily,
@@ -138,7 +139,8 @@ internal static class WodEndpoints
             segment.TargetStrokeRate,
             segment.Note,
             segment.Movement,
-            segment.LoadKilograms))],
+            segment.LoadKilograms,
+            segment.StrokeRateCap))],
         wod.OpensAt,
         wod.ClosesAt,
         wod.Kind == WodKind.Extra ? WodKinds.Extra : WodKinds.Daily,

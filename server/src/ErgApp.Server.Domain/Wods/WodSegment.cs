@@ -37,6 +37,9 @@ public sealed class WodSegment : IPlannedSegment
     /// <summary>The load of an activity off the machines, in kilograms.</summary>
     public double? LoadKilograms { get; private set; }
 
+    /// <summary>The highest average stroke rate allowed on the machine.</summary>
+    public int? StrokeRateCap { get; private set; }
+
     internal static WodSegment From(Guid wodId, int position, WodSegmentInput input) => new()
     {
         WodId = wodId,
@@ -50,5 +53,6 @@ public sealed class WodSegment : IPlannedSegment
         Note = string.IsNullOrWhiteSpace(input.Note) ? null : input.Note.Trim(),
         Movement = input.Machine is null ? input.Movement : null,
         LoadKilograms = input.Machine is null ? input.LoadKilograms : null,
+        StrokeRateCap = input.Machine is null ? null : input.StrokeRateCap,
     };
 }

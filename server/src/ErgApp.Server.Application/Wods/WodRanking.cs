@@ -13,7 +13,7 @@ namespace ErgApp.Server.Application.Wods;
 /// from the monitor, or typed in by hand and approved by a coach) — their best, or their first when the WOD allows only
 /// one attempt — Rx before scaled and best first, with the filters of the Concept2 rankings. A result its owner hid
 /// stays out (when only the first attempt counts and it is hidden, its owner is out, so hiding never buys a second
-/// try). While the WOD hides its ranking until it closes, an athlete sees only their own row, without a position;
+/// try); so does one done above a stroke rate cap. While the WOD hides its ranking until it closes, an athlete sees only their own row, without a position;
 /// its coaches see everything.
 /// </summary>
 public sealed class WodRanking(IWodStore wods, IResultStore resultStore, BoxAccess access, BoxAthletes athletes, TimeProvider timeProvider)
@@ -44,7 +44,7 @@ public sealed class WodRanking(IWodStore wods, IResultStore resultStore, BoxAcce
             .Where(result => result.BoxId == boxId && result.CountsInBox && people.ContainsKey(result.UserId))
             .GroupBy(result => result.UserId)
             .Select(results => (Athlete: people[results.Key], Best: Counting(wod, results, filter)))
-            .Where(row => row.Best is { IsHidden: false } counted && filter.FitsDivision(counted.IsScaled) && filter.Fits(row.Athlete, counted.Origin))
+            .Where(row => row.Best is { IsHidden: false, BrokeRateCap: false } counted && filter.FitsDivision(counted.IsScaled) && filter.Fits(row.Athlete, counted.Origin))
             .Select(row => (row.Athlete, row.Best!))
             .OrderBy(row => row.Item2.IsScaled)
             .ThenBy(row => row.Item2, ResultScore.BestFirst)
@@ -80,7 +80,7 @@ public sealed class WodRanking(IWodStore wods, IResultStore resultStore, BoxAcce
     /// </summary>
     private static WorkoutResult? Counting(Wod wod, IEnumerable<WorkoutResult> results, RankingFilter filter) => wod.Attempts == WodAttempts.First
         ? results.OrderBy(result => result.StartedAt).First()
-        : results.Where(result => !result.IsHidden && filter.FitsDivision(result.IsScaled))
+        : results.Where(result => !result.IsHidden && !result.BrokeRateCap && filter.FitsDivision(result.IsScaled))
             .OrderBy(result => result.IsScaled).ThenBy(result => result, ResultScore.BestFirst).ThenBy(result => result.StartedAt)
             .FirstOrDefault();
 }

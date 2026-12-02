@@ -28,11 +28,11 @@ public sealed class ContestRanking(IContestStore contests, IResultStore resultSt
         HashSet<Guid> people = [.. contest.Members.Select(person => person.UserId)];
         IReadOnlyDictionary<Guid, string> names = await contests.NamesOfAsync(people, cancellationToken);
         List<IGrouping<Guid, WorkoutResult>> done = [.. (await contests.ResultsOfAsync(contestId, cancellationToken))
-            .Where(result => result.Origin == ResultOrigin.Monitor && people.Contains(result.UserId))
+            .Where(result => result.Origin == ResultOrigin.Monitor && !result.IsArchived && people.Contains(result.UserId))
             .GroupBy(result => result.UserId)];
         List<(Guid UserId, WorkoutResult Result)> best = [.. done
             .Select(results => (UserId: results.Key, Result: Counting(contest, results)))
-            .Where(row => row.Result is { IsHidden: false })
+            .Where(row => row.Result is { IsHidden: false, BrokeRateCap: false })
             .Select(row => (row.UserId, row.Result!))
             .OrderBy(row => row.Item2, ResultScore.BestFirst)
             .ThenBy(row => names.GetValueOrDefault(row.UserId, string.Empty), StringComparer.CurrentCultureIgnoreCase)];
@@ -49,7 +49,7 @@ public sealed class ContestRanking(IContestStore contests, IResultStore resultSt
     /// <summary>The result the contest's rule for attempts counts: the first one, hidden or not, or the best one shown.</summary>
     private static WorkoutResult? Counting(Contest contest, IEnumerable<WorkoutResult> results) => contest.Attempts == WodAttempts.First
         ? results.OrderBy(result => result.StartedAt).First()
-        : results.Where(result => !result.IsHidden).OrderBy(result => result, ResultScore.BestFirst).ThenBy(result => result.StartedAt).FirstOrDefault();
+        : results.Where(result => !result.IsHidden && !result.BrokeRateCap).OrderBy(result => result, ResultScore.BestFirst).ThenBy(result => result.StartedAt).FirstOrDefault();
 }
 
 public sealed record ContestRankingRow(int Position, Guid UserId, string DisplayName, WorkoutResult Result);

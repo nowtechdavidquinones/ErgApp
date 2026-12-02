@@ -82,7 +82,9 @@ internal static class ResultMapping
         result.IsScaled,
         result.IsHidden,
         result.Suspicions?.Split(',', StringSplitOptions.RemoveEmptyEntries),
-        result.IsSigned);
+        result.IsSigned,
+        result.BrokeRateCap,
+        result.IsArchived);
 
     public static ErgMachine? ToMachine(string? machine) => machine switch
     {

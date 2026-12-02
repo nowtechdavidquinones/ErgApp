@@ -75,7 +75,9 @@ public sealed record ResultSummaryResponse(
     bool Scaled = false,
     bool Hidden = false,
     IReadOnlyList<string>? Suspicions = null,
-    bool HasSignature = false);
+    bool HasSignature = false,
+    bool BrokeRateCap = false,
+    bool Archived = false);
 
 /// <summary>A result with its segments and, when it was typed in by hand, the coach's decision.</summary>
 public sealed record ResultResponse(
@@ -107,6 +109,12 @@ public sealed record DeviceKeyRequest(string PublicKey);
 
 /// <summary>Keep my result out of every ranking (the box's, a challenge's, a contest's) or show it again.</summary>
 public sealed record HideResultRequest(bool Hidden);
+
+/// <summary>A coach takes a result of the box out of everything in it, or puts it back.</summary>
+public sealed record ArchiveResultRequest(bool Archived);
+
+/// <summary>A coach gives a result of the box to the member who actually did it.</summary>
+public sealed record TransferResultRequest(Guid UserId);
 
 public static class ResultMachines
 {

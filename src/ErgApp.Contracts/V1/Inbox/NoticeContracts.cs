@@ -26,4 +26,7 @@ public static class NoticeKinds
     public const string Liked = "liked";
     public const string ContestJoined = "contest_joined";
     public const string ResultReviewed = "result_reviewed";
+    public const string ResultArchived = "result_archived";
+    public const string ResultReceived = "result_received";
+    public const string ResultGivenAway = "result_given_away";
 }
