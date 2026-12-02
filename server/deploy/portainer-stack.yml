@@ -17,6 +17,12 @@
 #   BOOTSTRAP_BOX_NAME, BOOTSTRAP_ADMIN_EMAIL, BOOTSTRAP_ADMIN_NAME,
 #   BOOTSTRAP_PLATFORM_ADMIN_EMAIL, BOOTSTRAP_PLATFORM_ADMIN_NAME
 #   Email (optional): EMAIL_ENABLED=true, EMAIL_HOST, EMAIL_PORT, EMAIL_SECURITY, EMAIL_USERNAME, EMAIL_PASSWORD, EMAIL_FROM
+#   Copies of the database (see the server's README, «Copias de seguridad»):
+#   THRE3WAYS_BACKUP_IMAGE  registry.tudominio.com/thre3ways/backup:latest   (CI pushes it next to the server's)
+#   BACKUP_PASSPHRASE       at least 16 characters; every copy is encrypted with it. Without it no copy can be read.
+#   BACKUP_REMOTE           optional, e.g. nube:thre3ways-copias; empty = copies only on this machine
+#   RCLONE_CONFIG_BASE64    the rclone configuration of that remote, in base64 (made with `rclone config` on a PC)
+#   BACKUP_TIME (03:30), BACKUP_TZ (Europe/Madrid), BACKUP_KEEP_LOCAL (7 copies), BACKUP_KEEP_DAYS (30 in the cloud)
 
 services:
   # Runs once per start and stops: makes the database password the first time, and the folder for the server's key.
@@ -98,6 +104,35 @@ services:
       - database
       - tunnel
 
+  # Every day, an encrypted copy of the database in its own volume and, when BACKUP_REMOTE is set, in the cloud.
+  # It reaches the database and the internet; nothing reaches it.
+  backup:
+    image: ${THRE3WAYS_BACKUP_IMAGE:?Set THRE3WAYS_BACKUP_IMAGE}
+    restart: unless-stopped
+    depends_on:
+      secrets:
+        condition: service_completed_successfully
+      database:
+        condition: service_healthy
+    environment:
+      TZ: ${BACKUP_TZ:-Europe/Madrid}
+      PGHOST: database
+      PGDATABASE: thre3ways
+      PGUSER: thre3ways
+      PGPASSWORD_FILE: /run/thre3ways/db-password
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:?Set BACKUP_PASSPHRASE (16 characters or more)}
+      BACKUP_REMOTE: ${BACKUP_REMOTE:-}
+      RCLONE_CONFIG_BASE64: ${RCLONE_CONFIG_BASE64:-}
+      BACKUP_TIME: ${BACKUP_TIME:-03:30}
+      BACKUP_KEEP_LOCAL: ${BACKUP_KEEP_LOCAL:-7}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
+    volumes:
+      - secrets:/run/thre3ways:ro
+      - backups:/backups
+    networks:
+      - database
+      - backup
+
   cloudflared:
     image: cloudflare/cloudflared:latest
     restart: unless-stopped
@@ -116,6 +151,8 @@ networks:
   # Only cloudflared and the server. It can reach the internet (the tunnel to Cloudflare, the server's email), but no
   # other container can reach it: it is not shared with any other stack.
   tunnel:
+  # Only the copies' way out to the cloud.
+  backup:
 
 volumes:
   database:
@@ -123,3 +160,5 @@ volumes:
   secrets:
   # The server's token signing key. Losing it only signs everybody out.
   keys:
+  # The last copies of the database, encrypted.
+  backups:
