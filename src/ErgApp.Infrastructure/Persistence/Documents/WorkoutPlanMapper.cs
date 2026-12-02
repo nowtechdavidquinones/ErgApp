@@ -36,7 +36,10 @@ internal static class WorkoutPlanMapper
             (segment.Split as DistanceTarget)?.Distance.Meters,
             (segment.Split as TimeTarget)?.Duration,
             (segment.Split as CaloriesTarget)?.Calories,
-            segment.Notes);
+            segment.Notes,
+            (segment.Target as RepsTarget)?.Repetitions,
+            (segment.Activity as ManualActivity)?.Movement,
+            segment.LoadKilograms);
     }
 
     public static WorkoutPlan ToPlan(WorkoutPlanDocument document)
@@ -61,15 +64,16 @@ internal static class WorkoutPlanMapper
         SegmentActivity activity = (document.Machine, document.ManualActivity) switch
         {
             ({ } machine, null) => new ErgActivity(machine),
-            (null, { } name) => new ManualActivity(name),
+            (null, { } name) => new ManualActivity(name, Movements.Find(document.Movement)?.Code),
             _ => throw new InvalidWorkoutDocumentException("A stored segment must be done either on a machine or manually."),
         };
 
-        SegmentTarget target = (document.Meters, document.Duration, document.Calories) switch
+        SegmentTarget target = (document.Meters, document.Duration, document.Calories, document.Repetitions) switch
         {
-            ({ } meters, null, null) => new DistanceTarget(Distance.FromMeters(meters)),
-            (null, { } duration, null) => new TimeTarget(duration),
-            (null, null, { } calories) => new CaloriesTarget(calories),
+            ({ } meters, null, null, null) => new DistanceTarget(Distance.FromMeters(meters)),
+            (null, { } duration, null, null) => new TimeTarget(duration),
+            (null, null, { } calories, null) => new CaloriesTarget(calories),
+            (null, null, null, { } repetitions) => new RepsTarget(repetitions),
             _ => throw new InvalidWorkoutDocumentException("A stored segment must have exactly one target."),
         };
 
@@ -81,6 +85,6 @@ internal static class WorkoutPlanMapper
             _ => null,
         };
 
-        return new WorkoutSegment(activity, target, document.RestAfter ?? TimeSpan.Zero) { TargetStrokeRate = document.TargetStrokeRate, Split = split, Notes = document.Notes };
+        return new WorkoutSegment(activity, target, document.RestAfter ?? TimeSpan.Zero) { TargetStrokeRate = document.TargetStrokeRate, Split = split, Notes = document.Notes, LoadKilograms = document.LoadKilograms };
     }
 }

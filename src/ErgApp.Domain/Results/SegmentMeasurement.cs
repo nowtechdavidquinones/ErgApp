@@ -43,6 +43,9 @@ public sealed record SegmentMeasurement
 
     public SegmentDetails Details { get; init; } = SegmentDetails.None;
 
+    /// <summary>For a station off the machines: the repetitions done, when the athlete said so (the last station at the cap).</summary>
+    public int? Repetitions { get; init; }
+
     /// <summary>The splits the monitor reported, in order; empty when the piece had none.</summary>
     public IReadOnlyList<SplitMeasurement> Splits { get; init; } = [];
 
@@ -56,6 +59,7 @@ public sealed record SegmentMeasurement
             && AverageWatts == other.AverageWatts
             && AverageHeartRate == other.AverageHeartRate
             && Details == other.Details
+            && Repetitions == other.Repetitions
             && Splits.SequenceEqual(other.Splits);
 
     public override int GetHashCode() => HashCode.Combine(Distance, ElapsedTime, Calories, AverageStrokeRate, AverageWatts, AverageHeartRate, Details, Splits.Count);
@@ -63,8 +67,8 @@ public sealed record SegmentMeasurement
     /// <summary>Meters per stroke, when the monitor counted the strokes.</summary>
     public double? DistancePerStroke => Details.StrokeCount is int strokes && Distance.Meters > 0 ? (double)Distance.Meters / strokes : null;
 
-    public static SegmentMeasurement ForManualActivity(TimeSpan elapsedTime)
+    public static SegmentMeasurement ForManualActivity(TimeSpan elapsedTime, int? repetitions = null)
     {
-        return new SegmentMeasurement(Distance.Zero, elapsedTime, calories: 0, averageStrokeRate: 0, averageWatts: 0, averageHeartRate: null);
+        return new SegmentMeasurement(Distance.Zero, elapsedTime, calories: 0, averageStrokeRate: 0, averageWatts: 0, averageHeartRate: null) { Repetitions = repetitions };
     }
 }

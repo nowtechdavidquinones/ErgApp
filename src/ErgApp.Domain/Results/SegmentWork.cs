@@ -10,8 +10,11 @@ public readonly record struct SegmentWork(int Amount, WorkUnit Unit)
     {
         ArgumentNullException.ThrowIfNull(result);
 
-        return result.Segment.Target is CaloriesTarget
-            ? new SegmentWork(result.Measurement.Calories, WorkUnit.Calories)
-            : new SegmentWork(result.Measurement.Distance.Meters, WorkUnit.Meters);
+        return result.Segment.Target switch
+        {
+            CaloriesTarget => new SegmentWork(result.Measurement.Calories, WorkUnit.Calories),
+            RepsTarget => new SegmentWork(result.Measurement.Repetitions ?? 0, WorkUnit.Repetitions),
+            _ => new SegmentWork(result.Measurement.Distance.Meters, WorkUnit.Meters),
+        };
     }
 }

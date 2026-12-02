@@ -34,7 +34,7 @@ public sealed class RunWorkout(WorkoutPreparer preparer, WorkoutRunner runner, I
                 {
                     await repository.SaveAsync(For(soFar, doneFor, scaled), CancellationToken.None);
                     kept = soFar.Id;
-                });
+                }, observers.Manual);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested && kept is CompletedWorkoutId discarded)
             {

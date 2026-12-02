@@ -13,4 +13,7 @@ internal sealed record WorkoutSegmentDocument(
     int? SplitMeters = null,
     TimeSpan? SplitDuration = null,
     int? SplitCalories = null,
-    string? Notes = null);
+    string? Notes = null,
+    int? Repetitions = null,
+    string? Movement = null,
+    double? LoadKilograms = null);

@@ -38,7 +38,6 @@ public sealed class WorkoutPlan
         Blocks = orderedBlocks;
         Scoring = scoring;
         OneRound = Expand(orderedBlocks);
-        EnsureEveryManualSegmentCanFinish();
     }
 
     public WorkoutPlanId Id { get; }
@@ -60,6 +59,23 @@ public sealed class WorkoutPlan
     public bool IsIntervals => Scoring is IntervalsScoring;
 
     public IReadOnlyList<MachineType> RequiredMachines => [.. OneRound.Select(planned => planned.Segment.Machine).OfType<MachineType>().Distinct()];
+
+    /// <summary>A workout with no machine at all (snatches and toes-to-bar): no monitor to connect, the athlete marks each station.</summary>
+    public bool UsesMachines => OneRound.Any(planned => planned.Segment.Machine is not null);
+
+    /// <summary>
+    /// Whether the athlete has to say when the station at that position is done: a station off the machines followed by
+    /// another one, or the last one. One followed by a machine ends by itself when the athlete starts on the machine.
+    /// </summary>
+    public bool EndsByHand(int position)
+    {
+        if (SegmentAt(position) is not { Segment.IsManual: true })
+        {
+            return false;
+        }
+
+        return SegmentAt(position + 1) is not PlannedSegment next || next.Segment.IsManual;
+    }
 
     public IEnumerable<PlannedSegment> Sequence()
     {
@@ -97,32 +113,5 @@ public sealed class WorkoutPlan
         }
 
         return expanded.ToImmutable();
-    }
-
-    private void EnsureEveryManualSegmentCanFinish()
-    {
-        if (OneRound.All(planned => planned.Segment.IsManual))
-        {
-            throw new ArgumentException("A workout plan needs at least one machine segment.", "blocks");
-        }
-
-        for (int index = 0; index < OneRound.Count; index++)
-        {
-            if (!OneRound[index].Segment.IsManual)
-            {
-                continue;
-            }
-
-            PlannedSegment? next = index + 1 < OneRound.Count ? OneRound[index + 1] : IsAmrap ? OneRound[0] : null;
-            if (next is null)
-            {
-                throw new ArgumentException("A for-time workout cannot end with a manual segment, because nothing would end it.", "blocks");
-            }
-
-            if (next.Segment.IsManual)
-            {
-                throw new ArgumentException("A manual segment must be followed by a machine segment, which is what ends it.", "blocks");
-            }
-        }
     }
 }

@@ -17,9 +17,10 @@ public sealed class WorkoutRunner(TimeProvider timeProvider, ILogger<WorkoutRunn
         IProgress<WorkoutProgress>? progress,
         CancellationToken cancellationToken,
         WorkoutStart? start = null,
-        Func<CompletedWorkout, Task>? keepSoFar = null)
+        Func<CompletedWorkout, Task>? keepSoFar = null,
+        ManualSteps? manual = null)
     {
-        WorkoutRun run = new(plan, new WorkoutErgs(plan, connections), timeProvider, progress, _logger, start, keepSoFar);
+        WorkoutRun run = new(plan, new WorkoutErgs(plan, connections), timeProvider, progress, _logger, start, keepSoFar, manual);
         try
         {
             await run.ExecuteAsync(cancellationToken);
