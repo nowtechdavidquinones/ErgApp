@@ -75,7 +75,7 @@ public sealed record ResultSummaryResponse(
     bool Scaled = false,
     bool Hidden = false,
     IReadOnlyList<string>? Suspicions = null,
-    bool Signed = false);
+    bool HasSignature = false);
 
 /// <summary>A result with its segments and, when it was typed in by hand, the coach's decision.</summary>
 public sealed record ResultResponse(

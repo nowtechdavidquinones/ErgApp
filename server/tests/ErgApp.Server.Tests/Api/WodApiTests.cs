@@ -450,7 +450,7 @@ public sealed class WodApiTests
         Assert.Equal(ErrorCodes.InvalidDeviceKey, await ApiClient.CodeOfAsync(notAKey));
         Assert.Equal(HttpStatusCode.NoContent, registered.StatusCode);
         Assert.Equal(ErrorCodes.DeviceKeyTaken, await ApiClient.CodeOfAsync(swapped));
-        Assert.Equal((true, (IReadOnlyList<string>?)null), (signed.Summary.Signed, signed.Summary.Suspicions));
+        Assert.Equal((true, (IReadOnlyList<string>?)null), (signed.Summary.HasSignature, signed.Summary.Suspicions));
         Assert.Equal([ResultSuspicions.NotSigned], unsigned.Summary.Suspicions!);
         Assert.Equal([ResultSuspicions.BadSignature], changed.Summary.Suspicions!);
         Assert.Equal([ResultSuspicions.BadSignature], otherKey.Summary.Suspicions!);
