@@ -18,7 +18,10 @@ public sealed partial class HttpCloudApi
     public Task<CloudBoxInfo> BoxAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken)
         => SendAsync<object, BoxResponse, CloudBoxInfo>(
             server, HttpMethod.Get, $"v1/boxes/{boxId}", accessToken, null, null, ContractsJsonContext.Default.BoxResponse,
-            box => new CloudBoxInfo(box.Id, box.Name, box.CanManage, box.IsCoach, box.MemberCount, box.TimeZone, box.HidesRankingsByDefault), cancellationToken);
+            box => new CloudBoxInfo(box.Id, box.Name, box.CanManage, box.IsCoach, box.MemberCount, box.TimeZone, box.HidesRankingsByDefault, box.AgeLimits), cancellationToken);
+
+    public Task ChangeAgeGroupsAsync(Uri server, string accessToken, Guid boxId, IReadOnlyList<int> limits, CancellationToken cancellationToken)
+        => SendBodyAsync(server, HttpMethod.Put, $"v1/boxes/{boxId}/age-groups", accessToken, JsonContent.Create(new AgeGroupsRequest(limits), ContractsJsonContext.Default.AgeGroupsRequest), cancellationToken);
 
     public Task ChangeRankingDefaultAsync(Uri server, string accessToken, Guid boxId, bool hidden, CancellationToken cancellationToken)
         => SendBodyAsync(server, HttpMethod.Put, $"v1/boxes/{boxId}/ranking-default", accessToken, JsonContent.Create(new RankingDefaultRequest(hidden), ContractsJsonContext.Default.RankingDefaultRequest), cancellationToken);

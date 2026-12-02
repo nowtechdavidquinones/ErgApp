@@ -91,6 +91,21 @@
                                         </DataTemplate>
                                     </BindableLayout.ItemTemplate>
                                 </HorizontalStackLayout>
+                                <HorizontalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Ages.Options}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="editor:OptionViewModel">
+                                            <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
+                                                <Button.Triggers>
+                                                    <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+                                                        <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                                        <Setter Property="TextColor" Value="{StaticResource White}" />
+                                                    </DataTrigger>
+                                                </Button.Triggers>
+                                            </Button>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </HorizontalStackLayout>
                                 <HorizontalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Divisions}">
                                     <BindableLayout.ItemTemplate>
                                         <DataTemplate x:DataType="editor:OptionViewModel">

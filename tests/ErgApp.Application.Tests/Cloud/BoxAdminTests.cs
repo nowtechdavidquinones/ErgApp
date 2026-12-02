@@ -134,6 +134,8 @@ public sealed class BoxAdminTests : IDisposable
 
         public Task ChangeRankingDefaultAsync(Uri server, string accessToken, Guid boxId, bool hidden, CancellationToken cancellationToken) => throw new NotSupportedException();
 
+        public Task ChangeAgeGroupsAsync(Uri server, string accessToken, Guid boxId, IReadOnlyList<int> limits, CancellationToken cancellationToken) => throw new NotSupportedException();
+
         public Task<CloudBoxResultsPage> BoxResultsAsync(Uri server, string accessToken, Guid boxId, DateTimeOffset? before, CancellationToken cancellationToken) => throw new NotSupportedException();
 
         public Task ArchiveResultAsync(Uri server, string accessToken, Guid boxId, Guid resultId, bool archived, CancellationToken cancellationToken) => throw new NotSupportedException();

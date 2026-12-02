@@ -47,6 +47,10 @@ public sealed partial class BoxAdminViewModel : ObservableObject
     [ObservableProperty]
     public partial string PendingText { get; private set; }
 
+    /// <summary>The ages where each of the box's age groups starts, as typed: «19, 30, 40, 50, 60, 70».</summary>
+    [ObservableProperty]
+    public partial string AgeLimitsText { get; set; } = string.Empty;
+
     /// <summary>New WODs and challenges start with their ranking hidden from athletes until they close.</summary>
     [ObservableProperty]
     public partial bool HideRankingsByDefault { get; set; }
@@ -75,6 +79,7 @@ public sealed partial class BoxAdminViewModel : ObservableObject
             NameText = details.Name;
             TimeZoneText = details.TimeZone;
             HideRankingsByDefault = _selection.HidesRankingsByDefault = details.HidesRankingsByDefault;
+            AgeLimitsText = string.Join(", ", details.AgeLimits ?? []);
         }
 
         if (box.IsCoach)
@@ -118,6 +123,19 @@ public sealed partial class BoxAdminViewModel : ObservableObject
             return;
         }
 
+        if (!TryReadAgeLimits(out IReadOnlyList<int> limits))
+        {
+            Status = AppResources.AdminInvalidAgeGroups;
+            return;
+        }
+
+        CloudReply<bool> ages = await _admin.RunAsync((api, server, token, call) => api.ChangeAgeGroupsAsync(server, token, _boxId, limits, call), cancellationToken);
+        if (!ages.Succeeded)
+        {
+            Status = ages.Code == "invalid_age_groups" ? AppResources.AdminInvalidAgeGroups : AdminText.Of(ages);
+            return;
+        }
+
         bool hidden = HideRankingsByDefault;
         CloudReply<bool> rankings = await _admin.RunAsync((api, server, token, call) => api.ChangeRankingDefaultAsync(server, token, _boxId, hidden, call), cancellationToken);
         if (rankings.Succeeded)
@@ -127,5 +145,23 @@ public sealed partial class BoxAdminViewModel : ObservableObject
 
         Status = rankings.Succeeded ? AppResources.AdminSaved : AdminText.Of(rankings);
         BoxName = NameText.Trim();
+    }
+
+    private bool TryReadAgeLimits(out IReadOnlyList<int> limits)
+    {
+        List<int> read = [];
+        foreach (string part in AgeLimitsText.Split([',', ';', ' '], StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (!int.TryParse(part, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int age))
+            {
+                limits = [];
+                return false;
+            }
+
+            read.Add(age);
+        }
+
+        limits = read.Count == 0 ? [19, 30, 40, 50, 60, 70] : read;
+        return true;
     }
 }

@@ -66,7 +66,8 @@ public sealed record CloudRankingRow(
 /// The ranking, Rx first and best first, and the caller's own row when they are in it. While <see cref="Hidden"/>
 /// the rows are only the caller's own, with position 0.
 /// </summary>
-public sealed record CloudWodStanding(IReadOnlyList<CloudRankingRow> Rows, CloudRankingRow? Mine, bool Hidden = false);
+/// <param name="AgeGroups">The box's age groups' codes, youngest first, for the filter.</param>
+public sealed record CloudWodStanding(IReadOnlyList<CloudRankingRow> Rows, CloudRankingRow? Mine, bool Hidden = false, IReadOnlyList<string>? AgeGroups = null);
 
 /// <summary>The box's WODs on the server.</summary>
 public interface ICloudWods
