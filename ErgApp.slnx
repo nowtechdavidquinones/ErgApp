@@ -8,6 +8,7 @@
     <Project Path="src/ErgApp.Infrastructure/ErgApp.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/ErgApp.App.Tests/ErgApp.App.Tests.csproj" />
     <Project Path="tests/ErgApp.Application.Tests/ErgApp.Application.Tests.csproj" />
     <Project Path="tests/ErgApp.Concept2.Tests/ErgApp.Concept2.Tests.csproj" />
     <Project Path="tests/ErgApp.Domain.Tests/ErgApp.Domain.Tests.csproj" />

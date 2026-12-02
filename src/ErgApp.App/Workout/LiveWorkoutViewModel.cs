@@ -302,9 +302,9 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         }
 
         HasStroke = true;
-        StrokeLength = stroke.DriveLengthMeters > 0 ? string.Format(CultureInfo.CurrentCulture, AppResources.StrokeLengthValue, stroke.DriveLengthMeters.ToString("0.00", CultureInfo.CurrentCulture)) : NoFigure;
+        StrokeLength = stroke.DriveLengthMeters > 0 ? Localized.Format(AppResources.StrokeLengthValue, stroke.DriveLengthMeters.ToString("0.00", CultureInfo.CurrentCulture)) : NoFigure;
         StrokeForce = stroke.AverageForceNewtons > 0
-            ? string.Format(CultureInfo.CurrentCulture, AppResources.StrokeForceValue, Math.Round(stroke.AverageForceKilos).ToString(CultureInfo.CurrentCulture), Math.Round(stroke.PeakForceKilos).ToString(CultureInfo.CurrentCulture))
+            ? Localized.Format(AppResources.StrokeForceValue, Math.Round(stroke.AverageForceKilos).ToString(CultureInfo.CurrentCulture), Math.Round(stroke.PeakForceKilos).ToString(CultureInfo.CurrentCulture))
             : NoFigure;
     }
 
