@@ -19,6 +19,9 @@ public static class BluetoothServiceCollectionExtensions
         services.AddSingleton(Pm5ReconnectionOptions.Default);
         services.AddSingleton<Pm5ErgScanner>();
         services.AddSingleton<Pm5ErgConnector>();
+        services.AddSingleton<ErgApp.Application.HeartRate.IHeartRateMonitors, BleHeartRateMonitors>();
+        services.AddSingleton<ErgApp.Application.HeartRate.HeartRateSource>();
+        services.AddSingleton<IHeartRateSettings, HeartRateSettings>();
         services.AddSingleton<SimulatedErgScanner>();
         services.AddSingleton<SimulatedErgConnector>();
         services.AddSingleton<ISimulationSettings, SimulationSettings>();

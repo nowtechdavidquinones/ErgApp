@@ -40,6 +40,7 @@
                                         </DataTrigger>
                                     </ProgressBar.Triggers>
                                 </ProgressBar>
+                                <Button Text="{x:Static strings:AppResources.GhostRaceThis}" Style="{StaticResource SecondaryButton}" Command="{Binding RaceCommand}" IsVisible="{Binding CanRace}" />
                             </VerticalStackLayout>
                         </Border>
                     </DataTemplate>

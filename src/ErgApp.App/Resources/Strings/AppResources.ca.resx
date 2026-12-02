@@ -922,4 +922,33 @@
   <data name="PaceNoBest2K" xml:space="preserve"><value>Sense un 2000 m en aquesta màquina no hi ha ritme objectiu: fes un 2000 m i es calcula sol.</value></data>
   <data name="PaceReport" xml:space="preserve"><value>Objectiu {0} ±{1} · mitjà {2} ({3} s)</value></data>
   <data name="PaceReportWithShare" xml:space="preserve"><value>Objectiu {0} ±{1} · mitjà {2} ({3} s) · {4} % al ritme</value></data>
+  <data name="HeartRateZoneLive" xml:space="preserve"><value>Z{0} · {1} %</value></data>
+  <data name="GhostWaiting" xml:space="preserve"><value>Fantasma: a punt, esperant que comencis</value></data>
+  <data name="GhostAhead" xml:space="preserve"><value>Fantasma: li treus {0}</value></data>
+  <data name="GhostBehind" xml:space="preserve"><value>Fantasma: et treu {0}</value></data>
+  <data name="GhostTitle" xml:space="preserve"><value>Contra el fantasma</value></data>
+  <data name="GhostOfferBest" xml:space="preserve"><value>La teva millor vegada: {0} · {1}</value></data>
+  <data name="GhostOfferChosen" xml:space="preserve"><value>La vegada del {0} · {1}</value></data>
+  <data name="GhostRaceThis" xml:space="preserve"><value>Competir contra aquesta</value></data>
+  <data name="HeartRateWillUse" xml:space="preserve"><value>Pols: es farà servir {0} si el monitor no el dona.</value></data>
+  <data name="HeartRateNotConnected" xml:space="preserve"><value>El pulsòmetre encara no és a l'abast: el continua buscant i es connecta sol tan bon punt sigui a prop.</value></data>
+  <data name="HeartRateTitle" xml:space="preserve"><value>POLS</value></data>
+  <data name="HeartRateMax" xml:space="preserve"><value>Pols màxim</value></data>
+  <data name="HeartRateMaxHint" xml:space="preserve"><value>Per a les zones de pols, de {0} a {1}. Buit: 220 menys la teva edat (posa el teu any al perfil).</value></data>
+  <data name="HeartRateMaxEstimated" xml:space="preserve"><value>Buit: es fa servir {0}, calculat amb la teva edat. Si saps el teu, escriu-lo.</value></data>
+  <data name="HeartRateMonitor" xml:space="preserve"><value>Banda o rellotge</value></data>
+  <data name="HeartRateMonitorHint" xml:space="preserve"><value>Una banda de pit o un rellotge que transmeti el pols (a Garmin: «Transmetre freqüència cardíaca»). Es fa servir quan el PM5 no dona el pols.</value></data>
+  <data name="HeartRateFind" xml:space="preserve"><value>Cercar</value></data>
+  <data name="HeartRateForget" xml:space="preserve"><value>Oblidar</value></data>
+  <data name="HeartRateSearching" xml:space="preserve"><value>Cercant bandes i rellotges…</value></data>
+  <data name="HeartRateNoneFound" xml:space="preserve"><value>No se n'ha trobat cap: posa el rellotge a transmetre el pols o humiteja la banda i torna a cercar.</value></data>
+  <data name="HeartRateChooseOne" xml:space="preserve"><value>Toca el teu:</value></data>
+  <data name="HeartRateSearchFailed" xml:space="preserve"><value>No s'ha pogut cercar: revisa que el Bluetooth estigui encès.</value></data>
+  <data name="HeartRateChosen" xml:space="preserve"><value>Triat: {0}. Es connecta en començar cada entrenament, i es torna a connectar sol si s'allunya (una cursa fora).</value></data>
+  <data name="StrokeLengthLabel" xml:space="preserve"><value>Llargada de palada</value></data>
+  <data name="StrokeLengthValue" xml:space="preserve"><value>{0} m</value></data>
+  <data name="StrokeForceLabel" xml:space="preserve"><value>Força mitjana / pic</value></data>
+  <data name="StrokeForceValue" xml:space="preserve"><value>{0} / {1} kg</value></data>
+  <data name="GhostGap" xml:space="preserve"><value>{0} m</value></data>
+  <data name="GhostGapWithTime" xml:space="preserve"><value>{0} m · {1} s</value></data>
 </root>

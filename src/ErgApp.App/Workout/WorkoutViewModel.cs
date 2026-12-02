@@ -13,6 +13,7 @@ using ErgApp.App.Sharing;
 using ErgApp.Application.Cloud;
 using ErgApp.Application.CompletedWorkouts;
 using ErgApp.Application.Ergs;
+using ErgApp.Application.HeartRate;
 using ErgApp.Application.SavedWorkouts;
 using ErgApp.Application.Workouts;
 using ErgApp.Domain.Machines;
@@ -45,7 +46,11 @@ public sealed partial class WorkoutViewModel : ObservableObject
     private readonly ResultSharing _sharing;
     private readonly ICompletedWorkoutRepository _history;
     private readonly IDialogs _dialogs;
+    private readonly HeartRateSource _heartRate;
+    private readonly IHeartRateSettings _heartRateSettings;
     private ManualSteps? _manualSteps;
+    private CompletedWorkout? _chosenGhost;
+    private GhostRun? _ghostOffer;
 
     public WorkoutViewModel(
         IErgScanner scanner,
@@ -61,8 +66,12 @@ public sealed partial class WorkoutViewModel : ObservableObject
         ResultSharing sharing,
         ICompletedWorkoutRepository history,
         IDialogs dialogs,
+        HeartRateSource heartRate,
+        IHeartRateSettings heartRateSettings,
         ILogger<WorkoutViewModel> logger)
     {
+        _heartRate = heartRate;
+        _heartRateSettings = heartRateSettings;
         _history = history;
         _dialogs = dialogs;
         _sharing = sharing;
@@ -79,7 +88,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         _feedback = feedback;
         Editor = new WorkoutEditorViewModel();
         Editor.PlanChanged += OnPlanChanged;
-        Live.OffPace += (_, _) => _feedback.OffPace();
+        Live.OffTarget += (_, _) => _feedback.OffTarget();
         Status = AppResources.MachinesInitialStatus;
         LastResultText = string.Empty;
         ConnectionNotice = string.Empty;
@@ -180,6 +189,62 @@ public sealed partial class WorkoutViewModel : ObservableObject
         Show(plan.Name);
     }
 
+    /// <summary>An old workout done again, racing against that very run of it (ErgZone's ReRow).</summary>
+    public void RaceAgainst(CompletedWorkout earlier)
+    {
+        ArgumentNullException.ThrowIfNull(earlier);
+        Repeat(earlier.Plan);
+        _chosenGhost = earlier;
+    }
+
+    /// <summary>An earlier run of this workout can be raced against: the best, or the one the athlete chose.</summary>
+    [ObservableProperty]
+    public partial bool HasGhostOffer { get; private set; }
+
+    [ObservableProperty]
+    public partial string GhostOfferText { get; private set; } = string.Empty;
+
+    /// <summary>The athlete wants to race against it.</summary>
+    [ObservableProperty]
+    public partial bool UsesGhost { get; set; }
+
+    /// <summary>The strap or watch the workout will take the heart rate from, when the monitor has none.</summary>
+    [ObservableProperty]
+    public partial string HeartRateStatus { get; private set; } = string.Empty;
+
+    /// <summary>Before the start: the earlier run to race against, and the heart rate strap that will be used.</summary>
+    [RelayCommand]
+    private async Task PrepareRunAsync(CancellationToken cancellationToken)
+    {
+        HeartRateStatus = _heartRateSettings.MonitorName is string monitor ? Localized.Format(AppResources.HeartRateWillUse, monitor) : string.Empty;
+        if (Editor.Plan is not WorkoutPlan plan)
+        {
+            HasGhostOffer = false;
+            return;
+        }
+
+        _ghostOffer = _chosenGhost is CompletedWorkout chosen
+            ? GhostRun.From(chosen)
+            : Wod is null && Contest is null ? GhostRun.BestFor(plan, await _history.ListAsync(cancellationToken)) : null;
+        HasGhostOffer = _ghostOffer is not null;
+        UsesGhost = _ghostOffer is not null && _chosenGhost is not null;
+        GhostOfferText = _ghostOffer is GhostRun ghost
+            ? Localized.Format(
+                _chosenGhost is null ? AppResources.GhostOfferBest : AppResources.GhostOfferChosen,
+                ghost.Workout.StartedAt.ToLocalTime().ToString("d MMM", CultureInfo.CurrentCulture),
+                ghost.Workout.Score.IsFinished ? WorkoutFormat.Time(ghost.Workout.Score.Time) : Localized.Format(AppResources.HeadlineSegments, ghost.Workout.Score.CompletedSegments))
+            : string.Empty;
+    }
+
+    /// <summary>The strap connects while the machines do; if it cannot, the athlete is told and the workout goes on.</summary>
+    private async Task TellIfStrapMissingAsync(Task<bool> strap)
+    {
+        if (!await strap && IsRunning)
+        {
+            ConnectionNotice = string.Join(Environment.NewLine, new[] { ConnectionNotice, AppResources.HeartRateNotConnected }.Where(line => line.Length > 0));
+        }
+    }
+
     /// <summary>A blank workout in the editor.</summary>
     public void NewWorkout()
     {
@@ -204,6 +269,10 @@ public sealed partial class WorkoutViewModel : ObservableObject
 
     private void Show(string title)
     {
+        _chosenGhost = null;
+        _ghostOffer = null;
+        HasGhostOffer = false;
+        UsesGhost = false;
         Wod = null;
         Contest = null;
         Scaled = false;
@@ -341,6 +410,9 @@ public sealed partial class WorkoutViewModel : ObservableObject
 
         PaceGuide pace = await new PaceGuides(_history).ForAsync(plan, CancellationToken.None);
         Live.UsePaceGuide(pace);
+        Live.UseGhost(UsesGhost ? _ghostOffer : null);
+        Live.UseHeartRateMaximum(_heartRateSettings.EffectiveMaximum(DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime)));
+        Task<bool> strap = _heartRateSettings.MonitorId is string monitorId ? _heartRate.ConnectAsync(monitorId, cancellationToken) : Task.FromResult(true);
         Live.Start(plan, countdown);
         Live.IsTableView = _liveViewSettings.PrefersTable;
         IsRunning = true;
@@ -350,6 +422,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         Task ticking = TickAsync(clock.Token);
         LastResultText = string.Empty;
         ConnectionNotice = plan.UsesMachines ? AppResources.WakeMonitorHint : string.Empty;
+        _ = TellIfStrapMissingAsync(strap);
         _reconnectingErgs.Clear();
         Status = plan.UsesMachines ? AppResources.ConnectingMachines : string.Empty;
         LogWorkoutStarting(_logger, plan.Segments.Count);
@@ -404,6 +477,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
             await ticking;
             _manualSteps = null;
             IsRunning = false;
+            await _heartRate.DisconnectAsync();
             Live.Clear();
             ConnectionNotice = string.Empty;
             _feedback.KeepScreenOn(false);

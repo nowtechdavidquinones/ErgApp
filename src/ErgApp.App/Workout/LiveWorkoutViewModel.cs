@@ -34,6 +34,9 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
     private static readonly TimeSpan s_noteTime = TimeSpan.FromSeconds(10);
     private PaceGuide _paceGuide = PaceGuide.None;
     private PaceWatch? _paceWatch;
+    private RateWatch? _rateWatch;
+    private GhostRun? _ghost;
+    private int? _maximumHeartRate;
 
     public LiveWorkoutViewModel()
     {
@@ -142,8 +145,36 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
 
     public bool HasPaceHint => PaceHint.Length > 0;
 
-    /// <summary>The athlete has been off the target pace for a few seconds: a buzz tells them without looking.</summary>
-    public event EventHandler<PaceVerdict>? OffPace;
+    /// <summary>The athlete has been off the target pace or cadence for a few seconds: a buzz tells them without looking.</summary>
+    public event EventHandler? OffTarget;
+
+    /// <summary>The cadence is more than two strokes off the segment's target.</summary>
+    [ObservableProperty]
+    public partial bool IsRateOff { get; private set; }
+
+    /// <summary>The zone of the heart rate now against the athlete's maximum («Z4 · 86 %»); empty without both.</summary>
+    [ObservableProperty]
+    public partial string HeartRateZoneText { get; private set; } = string.Empty;
+
+    /// <summary>An earlier run of this workout raced live, in this segment.</summary>
+    [ObservableProperty]
+    public partial bool HasGhost { get; private set; }
+
+    /// <summary>Metres ahead of the earlier run (+) or behind it (−).</summary>
+    [ObservableProperty]
+    public partial string GhostText { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool IsAheadOfGhost { get; private set; }
+
+    [ObservableProperty]
+    public partial bool IsBehindGhost { get; private set; }
+
+    /// <summary>The earlier run to race against in this workout, if the athlete chose one.</summary>
+    public void UseGhost(GhostRun? ghost) => _ghost = ghost;
+
+    /// <summary>The athlete's maximum heart rate, for the zones; none hides them.</summary>
+    public void UseHeartRateMaximum(int? maximum) => _maximumHeartRate = maximum;
 
     /// <summary>The target paces of the workout about to start, worked out for this athlete.</summary>
     public void UsePaceGuide(PaceGuide guide)
@@ -223,6 +254,17 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
 
     [ObservableProperty]
     public partial string StrokeCount { get; private set; }
+
+    /// <summary>How long the last drive was, when the monitor sends its stroke data (rower and ski).</summary>
+    [ObservableProperty]
+    public partial string StrokeLength { get; private set; }
+
+    /// <summary>How hard the last drive pulled, on average and at its peak, in kilos of force.</summary>
+    [ObservableProperty]
+    public partial string StrokeForce { get; private set; }
+
+    [ObservableProperty]
+    public partial bool HasStroke { get; private set; }
 
     /// <summary>The coach's note for the segment just started; it goes away by itself after 10 seconds.</summary>
     [ObservableProperty]
@@ -308,9 +350,13 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         StrokeRate = sample.StrokeRate.ToString(CultureInfo.CurrentCulture);
         IsOverRateCap = _current!.Segment.IsBrokenBy(sample.StrokeRate);
         WatchPace(sample, reference);
+        WatchRate(sample);
+        ShowZone(sample.HeartRate);
+        ShowGhost(sample);
         HeartRate = sample.HeartRate?.ToString(CultureInfo.CurrentCulture) ?? NoFigure;
         StrokeCount = sample.StrokeCount?.ToString(CultureInfo.CurrentCulture) ?? NoFigure;
         DragFactor = sample.DragFactor?.ToString(CultureInfo.CurrentCulture) ?? NoFigure;
+        ShowStroke(sample.Stroke);
         Projection = _current!.Segment.Target switch
         {
             DistanceTarget when sample.ProjectedTime is TimeSpan projectedTime => WorkoutFormat.Clock(projectedTime),
@@ -323,6 +369,21 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
             _hasMovedThisSegment = true;
             ShowReadiness();
         }
+    }
+
+    /// <summary>The drive length and force of the last stroke; the cards appear the first time the monitor sends them.</summary>
+    private void ShowStroke(StrokeMetrics? stroke)
+    {
+        if (stroke is null)
+        {
+            return;
+        }
+
+        HasStroke = true;
+        StrokeLength = stroke.DriveLengthMeters > 0 ? string.Format(CultureInfo.CurrentCulture, AppResources.StrokeLengthValue, stroke.DriveLengthMeters.ToString("0.00", CultureInfo.CurrentCulture)) : NoFigure;
+        StrokeForce = stroke.AverageForceNewtons > 0
+            ? string.Format(CultureInfo.CurrentCulture, AppResources.StrokeForceValue, Math.Round(stroke.AverageForceKilos).ToString(CultureInfo.CurrentCulture), Math.Round(stroke.PeakForceKilos).ToString(CultureInfo.CurrentCulture))
+            : NoFigure;
     }
 
     /// <summary>The pace right now (or the average until the monitor gives one) against the target, once the athlete is moving.</summary>
@@ -348,8 +409,49 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         PaceTargetText = PaceTargetLine(watch.Band, now);
         if (tell)
         {
-            OffPace?.Invoke(this, verdict);
+            OffTarget?.Invoke(this, EventArgs.Empty);
         }
+    }
+
+    private void WatchRate(ErgSample sample)
+    {
+        if (_rateWatch is not RateWatch watch)
+        {
+            IsRateOff = false;
+            return;
+        }
+
+        (bool off, bool tell) = watch.Observe(sample.ElapsedTime, sample.StrokeRate);
+        IsRateOff = off;
+        if (tell)
+        {
+            OffTarget?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    private void ShowZone(int? heartRate)
+    {
+        HeartRateZoneText = heartRate is int beats && _maximumHeartRate is int maximum
+            ? Localized.Format(AppResources.HeartRateZoneLive, HeartRateZones.ZoneOf(beats, maximum), (int)Math.Round(100.0 * beats / maximum))
+            : string.Empty;
+    }
+
+    private void ShowGhost(ErgSample sample)
+    {
+        if (_ghost?.MetersAt(_current!.Position, sample.ElapsedTime) is not double ghostMeters || sample.ElapsedTime <= TimeSpan.Zero)
+        {
+            GhostText = HasGhost ? AppResources.GhostWaiting : string.Empty;
+            IsAheadOfGhost = IsBehindGhost = false;
+            return;
+        }
+
+        int gap = (int)Math.Round(sample.Distance.Meters - ghostMeters);
+        IsAheadOfGhost = gap >= 0;
+        IsBehindGhost = gap < 0;
+        string apart = _ghost.TimeAt(_current!.Position, sample.Distance.Meters) is TimeSpan ghostThere
+            ? Localized.Format(AppResources.GhostGapWithTime, Math.Abs(gap), Math.Abs((ghostThere - sample.ElapsedTime).TotalSeconds).ToString("0.0", CultureInfo.CurrentCulture))
+            : Localized.Format(AppResources.GhostGap, Math.Abs(gap));
+        GhostText = Localized.Format(gap >= 0 ? AppResources.GhostAhead : AppResources.GhostBehind, apart);
     }
 
     private static string PaceTargetLine(PaceBand band, TimeSpan? now)
@@ -666,6 +768,12 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
 
     private void ShowPaceTarget(WorkoutSegment? segment)
     {
+        _rateWatch = segment?.Machine is not null && segment.TargetStrokeRate is int rate ? new RateWatch(rate) : null;
+        IsRateOff = false;
+        HeartRateZoneText = string.Empty;
+        HasGhost = segment?.Machine is not null && _current is PlannedSegment current && _ghost?.MetersAt(current.Position, TimeSpan.Zero) is not null;
+        GhostText = HasGhost ? AppResources.GhostWaiting : string.Empty;
+        IsAheadOfGhost = IsBehindGhost = false;
         PaceBand? band = segment?.Machine is null ? null : _paceGuide.BandFor(segment);
         if (_paceWatch?.Band != band || band is null)
         {
@@ -690,6 +798,9 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         StrokeRate = NoFigure;
         HeartRate = NoFigure;
         StrokeCount = NoFigure;
+        StrokeLength = NoFigure;
+        StrokeForce = NoFigure;
+        HasStroke = false;
         DragFactor = NoFigure;
         Projection = NoFigure;
     }

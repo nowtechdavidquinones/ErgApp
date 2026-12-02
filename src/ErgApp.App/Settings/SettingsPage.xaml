@@ -71,6 +71,32 @@
                 </VerticalStackLayout>
             </Border>
 
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{x:Static strings:AppResources.HeartRateTitle}" Style="{StaticResource Kicker}" />
+                    <Grid ColumnDefinitions="*,90" ColumnSpacing="8">
+                        <Label Grid.Column="0" Text="{x:Static strings:AppResources.HeartRateMax}" FontFamily="BarlowSemiBold" FontSize="17" VerticalOptions="Center" />
+                        <Entry Grid.Column="1" Text="{Binding MaxHeartRateText}" Keyboard="Numeric" HorizontalTextAlignment="Center" />
+                    </Grid>
+                    <Label Text="{Binding MaxHeartRateHint}" Style="{StaticResource Hint}" />
+                    <Label Text="{x:Static strings:AppResources.HeartRateMonitor}" FontFamily="BarlowSemiBold" FontSize="17" Margin="0,8,0,0" />
+                    <Label Text="{Binding MonitorName}" Style="{StaticResource Figure}" FontSize="20" IsVisible="{Binding HasMonitor}" />
+                    <Label Text="{x:Static strings:AppResources.HeartRateMonitorHint}" Style="{StaticResource Hint}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button Grid.Column="0" Text="{x:Static strings:AppResources.HeartRateFind}" Style="{StaticResource SecondaryButton}" Command="{Binding FindMonitorsCommand}" />
+                        <Button Grid.Column="1" Text="{x:Static strings:AppResources.HeartRateForget}" Style="{StaticResource SecondaryButton}" Command="{Binding ForgetMonitorCommand}" IsVisible="{Binding HasMonitor}" />
+                    </Grid>
+                    <Label Text="{Binding MonitorStatus}" Style="{StaticResource Hint}" />
+                    <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding FoundMonitors}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="settings:MonitorOptionViewModel">
+                                <Button Text="{Binding Name}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
             <Border Style="{StaticResource Card}" IsVisible="{Binding ShowsBattery}">
                 <VerticalStackLayout Spacing="8">
                     <Label Text="{x:Static strings:AppResources.BatteryTitle}" Style="{StaticResource Kicker}" />
