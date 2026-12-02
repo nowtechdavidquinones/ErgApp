@@ -14,7 +14,7 @@
         <CollectionView ItemsSource="{Binding Items}" SelectionMode="None">
             <CollectionView.Header>
                 <VerticalStackLayout Spacing="14" Padding="0,24,0,14">
-                <Image Source="{AppThemeBinding Light=thre3ways_symbol_dark.png, Dark=thre3ways_symbol.png}" HeightRequest="28" HorizontalOptions="Start" />
+                <Image Source="{AppThemeBinding Light=splitbox_symbol_dark.png, Dark=splitbox_symbol.png}" HeightRequest="28" HorizontalOptions="Start" />
                 <Label Text="{x:Static strings:AppResources.HistoryTitle}" Style="{StaticResource ScreenTitle}" />
                 <Label Text="{Binding Status}" Style="{StaticResource Hint}" />
                 <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="8">
