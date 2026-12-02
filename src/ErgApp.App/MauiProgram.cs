@@ -70,6 +70,8 @@ public static class MauiProgram
         builder.Services.AddTransient<ContestEditViewModel>();
         builder.Services.AddTransient<ContestEditPage>();
         builder.Services.AddSingleton<IDialogs, ShellDialogs>();
+        builder.Services.AddTransient<MyWorkouts.PlanCopies>();
+        builder.Services.AddSingleton<ManagementAccess>();
         builder.Services.AddSingleton<AdminSelection>();
         builder.Services.AddSingleton<HistorySelection>();
         builder.Services.AddTransient<SameWorkoutViewModel>();
@@ -131,6 +133,7 @@ public static class MauiProgram
         builder.Services.AddTransient<MyWorkoutsPage>();
         builder.Services.AddTransient<HomeViewModel>();
         builder.Services.AddTransient<HomePage>();
+        builder.Services.AddTransient<HistoryCalendarViewModel>();
         builder.Services.AddTransient<HistoryViewModel>();
         builder.Services.AddTransient<HistoryPage>();
         builder.Services.AddSingleton(Preferences.Default);

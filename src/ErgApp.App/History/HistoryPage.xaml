@@ -25,25 +25,43 @@
                 </Grid>
                 <VerticalStackLayout Spacing="8">
                     <Border Style="{StaticResource Card}" Padding="12,10">
-                        <VerticalStackLayout Spacing="6">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <Label Grid.Column="0" Text="{Binding MonthText}" Style="{StaticResource SectionTitle}" />
-                                <Label Grid.Column="1" Text="{Binding StreakText}" Style="{StaticResource Hint}" FontSize="13" />
+                        <VerticalStackLayout Spacing="8">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                <Button Grid.Column="0" Text="‹" Style="{StaticResource IconButton}" Command="{Binding Calendar.PreviousMonthCommand}" SemanticProperties.Description="{x:Static strings:AppResources.HistoryPreviousMonth}" />
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="0">
+                                    <Label Text="{Binding Calendar.MonthText}" Style="{StaticResource SectionTitle}" HorizontalTextAlignment="Center" />
+                                    <Label Text="{Binding Calendar.StatsText}" Style="{StaticResource Hint}" FontSize="13" HorizontalTextAlignment="Center" />
+                                </VerticalStackLayout>
+                                <Button Grid.Column="2" Text="›" Style="{StaticResource IconButton}" Command="{Binding Calendar.NextMonthCommand}" SemanticProperties.Description="{x:Static strings:AppResources.HistoryNextMonth}" />
                             </Grid>
-                            <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Calendar}">
+                            <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Calendar.WeekDays}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <Label FlexLayout.Basis="14.28%" Text="{Binding .}" Style="{StaticResource Hint}" FontSize="12" HorizontalTextAlignment="Center" />
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </FlexLayout>
+                            <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Calendar.Days}">
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate x:DataType="history:CalendarDayViewModel">
-                                        <Border FlexLayout.Basis="14.28%" HeightRequest="26" StrokeThickness="0" BackgroundColor="Transparent" Padding="2">
+                                        <Border FlexLayout.Basis="14.28%" HeightRequest="38" StrokeThickness="0" BackgroundColor="Transparent" Padding="2">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding ChooseCommand}" />
+                                            </Border.GestureRecognizers>
                                             <Border StrokeThickness="0" BackgroundColor="Transparent">
                                                 <Border.StrokeShape>
-                                                    <RoundRectangle CornerRadius="6" />
+                                                    <RoundRectangle CornerRadius="8" />
                                                 </Border.StrokeShape>
                                                 <Border.Triggers>
                                                     <DataTrigger TargetType="Border" Binding="{Binding IsActive}" Value="True">
                                                         <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
                                                     </DataTrigger>
+                                                    <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Thre3Black}, Dark={StaticResource White}}" />
+                                                        <Setter Property="StrokeThickness" Value="3" />
+                                                    </DataTrigger>
                                                 </Border.Triggers>
-                                                <Label Text="{Binding Number}" FontSize="12" HorizontalTextAlignment="Center" VerticalTextAlignment="Center">
+                                                <Label Text="{Binding Number}" FontSize="13" HorizontalTextAlignment="Center" VerticalTextAlignment="Center">
                                                     <Label.Triggers>
                                                         <DataTrigger TargetType="Label" Binding="{Binding IsToday}" Value="True">
                                                             <Setter Property="FontFamily" Value="BarlowSemiBold" />
@@ -51,6 +69,7 @@
                                                         </DataTrigger>
                                                         <DataTrigger TargetType="Label" Binding="{Binding IsActive}" Value="True">
                                                             <Setter Property="TextColor" Value="{StaticResource White}" />
+                                                            <Setter Property="FontFamily" Value="BarlowSemiBold" />
                                                         </DataTrigger>
                                                     </Label.Triggers>
                                                 </Label>
@@ -59,6 +78,10 @@
                                     </DataTemplate>
                                 </BindableLayout.ItemTemplate>
                             </FlexLayout>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding Calendar.HasChosenDay}">
+                                <Label Grid.Column="0" Text="{Binding Calendar.ChosenText}" FontFamily="BarlowSemiBold" FontSize="16" VerticalOptions="Center" />
+                                <Button Grid.Column="1" Text="{x:Static strings:AppResources.HistoryDayClear}" Style="{StaticResource OptionButton}" Margin="0" Command="{Binding Calendar.ClearDayCommand}" />
+                            </Grid>
                         </VerticalStackLayout>
                     </Border>
                     <Entry Text="{Binding SearchText}" Placeholder="{x:Static strings:AppResources.MyWorkoutsSearch}" ClearButtonVisibility="WhileEditing" />
@@ -131,7 +154,7 @@
                                     <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="8" Margin="0,8,0,0" IsVisible="{Binding HasActions}">
                                         <Button Grid.Column="0" Text="{x:Static strings:AppResources.HistoryRepeat}" Style="{StaticResource SecondaryButton}" Command="{Binding RepeatCommand}" />
                                         <Button Grid.Column="1" Text="{x:Static strings:AppResources.HistorySaveAsMine}" Style="{StaticResource SecondaryButton}" Command="{Binding SaveAsMineCommand}" />
-                                        <Button Grid.Row="1" Grid.Column="0" Text="{x:Static strings:AppResources.ShareResult}" Style="{StaticResource SecondaryButton}" Command="{Binding ShareCommand}" />
+                                        <Button Grid.Row="1" Grid.Column="0" Text="{x:Static strings:AppResources.Share}" Style="{StaticResource SecondaryButton}" Command="{Binding ShareCommand}" />
                                         <Button Grid.Row="1" Grid.Column="1" Text="{x:Static strings:AppResources.SameWorkoutOpen}" Style="{StaticResource SecondaryButton}" Command="{Binding SameWorkoutCommand}" />
                                     </Grid>
                                     <Button Text="{Binding HideText}" Style="{StaticResource SecondaryButton}" Command="{Binding HideCommand}" IsVisible="{Binding CanHide}" Margin="0,4,0,0" />

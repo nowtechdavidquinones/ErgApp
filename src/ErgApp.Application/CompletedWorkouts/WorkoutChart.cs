@@ -12,6 +12,34 @@ public sealed record WorkoutChartBar(TimeSpan Start, TimeSpan Length, int? Watts
 /// <summary>A moment recorded on a machine, from the start of the workout: what the monitor said then.</summary>
 public sealed record WorkoutChartSample(TimeSpan At, int Watts, int? HeartRate);
 
+/// <summary>An axis in round figures: from <paramref name="Low"/> to <paramref name="High"/>, a line every <paramref name="Step"/>.</summary>
+public sealed record ChartScale(int Low, int High, int Step)
+{
+    private static readonly int[] s_steps = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
+
+    /// <summary>Lines on the axis, at most this many gaps between them.</summary>
+    private const int MostGaps = 4;
+
+    /// <summary>The round figures where the lines go, low to high.</summary>
+    public IEnumerable<int> Ticks => Enumerable.Range(0, ((High - Low) / Step) + 1).Select(index => Low + (index * Step));
+
+    /// <summary>How far up the axis a value sits: 0 at the bottom, 1 at the top, never outside.</summary>
+    public double Fraction(double value) => Math.Clamp((value - Low) / (High - Low), 0, 1);
+
+    /// <summary>The round scale that holds everything from <paramref name="lowest"/> to <paramref name="highest"/>.</summary>
+    public static ChartScale Around(int lowest, int highest)
+    {
+        lowest = Math.Max(lowest, 0);
+        highest = Math.Max(highest, lowest + 1);
+        int step = s_steps.FirstOrDefault(step => (Up(highest, step) - Down(lowest, step)) / step <= MostGaps, s_steps[^1]);
+        return new ChartScale(Down(lowest, step), Up(highest, step), step);
+    }
+
+    private static int Down(int value, int step) => value / step * step;
+
+    private static int Up(int value, int step) => Math.Max((value + step - 1) / step * step, Down(value, step) + step);
+}
+
 /// <summary>
 /// The shape of a finished workout for its chart: power and heart rate segment by segment, laid out in time so the
 /// rests show as gaps. A single long piece with splits is drawn split by split.
@@ -26,8 +54,49 @@ public sealed record WorkoutChart(IReadOnlyList<WorkoutChartBar> Bars, TimeSpan 
 
     public bool HasLines => Samples.Count >= FewestSamplesForLines;
 
-    /// <summary>There is something to draw: a power or heart rate figure somewhere.</summary>
-    public bool HasData => Bars.Any(bar => bar.Watts > 0 || bar.HeartRate > 0) || (HasLines && Samples.Any(sample => sample.Watts > 0 || sample.HeartRate > 0));
+    /// <summary>
+    /// There is something worth drawing: the trace second by second, or at least two segments or splits with power or
+    /// heart rate to compare. A single figure is already in the summary; as a chart it would be one flat block.
+    /// </summary>
+    public bool HasData => HasLines
+        ? Samples.Any(sample => sample.Watts > 0 || sample.HeartRate > 0)
+        : Bars.Count(bar => bar.Watts > 0 || bar.HeartRate > 0) >= 2;
+
+    /// <summary>The power over the whole time on the machines, each segment weighed by how long it lasted.</summary>
+    public int AverageWatts
+    {
+        get
+        {
+            WorkoutChartBar[] powered = [.. Bars.Where(bar => bar.Watts > 0 && bar.Length > TimeSpan.Zero)];
+            double seconds = powered.Sum(bar => bar.Length.TotalSeconds);
+            return seconds > 0 ? (int)Math.Round(powered.Sum(bar => bar.Watts!.Value * bar.Length.TotalSeconds) / seconds) : 0;
+        }
+    }
+
+    /// <summary>
+    /// The watts the chart spans, in round figures: from just under the easy part of the effort to just over the
+    /// hardest, so a steady piece shows how it moved instead of filling the chart. The first strokes and the odd slow
+    /// one (the lowest tenth of the trace) stay under the axis.
+    /// </summary>
+    public ChartScale WattsScale
+    {
+        get
+        {
+            List<int> watts = [.. Bars.Where(bar => bar.Watts > 0).Select(bar => bar.Watts!.Value)];
+            if (HasLines)
+            {
+                int[] traced = [.. Samples.Where(sample => sample.Watts > 0).Select(sample => sample.Watts).Order()];
+                if (traced.Length > 0)
+                {
+                    watts.Add(traced[traced.Length / 10]);
+                }
+            }
+
+            int lowest = watts.Count > 0 ? watts.Min() : 0;
+            int highest = Math.Max(MaximumWatts, lowest);
+            return ChartScale.Around((int)(lowest * 0.9), (int)Math.Ceiling(highest * 1.02));
+        }
+    }
 
     public int MaximumWatts => Math.Max(Bars.Max(bar => bar.Watts) ?? 0, HasLines ? Samples.Max(sample => sample.Watts) : 0);
 

@@ -88,6 +88,7 @@
         <Setter Property="Padding" Value="16,12" />
         <Setter Property="MinimumHeightRequest" Value="48" />
         <Setter Property="MinimumWidthRequest" Value="48" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
         <Setter Property="VisualStateManager.VisualStateGroups">
             <VisualStateGroupList>
                 <VisualStateGroup x:Name="CommonStates">
@@ -107,6 +108,7 @@
     <Style TargetType="Button" x:Key="ActionButton">
         <Setter Property="TextColor" Value="{StaticResource White}" />
         <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
     </Style>
 
     <Style TargetType="Button" x:Key="SecondaryButton">
@@ -114,10 +116,12 @@
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LightCard}, Dark={StaticResource DarkCard}}" />
         <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource LightCardBorder}, Dark={StaticResource DarkCardBorder}}" />
         <Setter Property="BorderWidth" Value="1" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
     </Style>
 
     <Style TargetType="Button" x:Key="IconButton" BasedOn="{StaticResource SecondaryButton}">
         <Setter Property="Padding" Value="0" />
+        <Setter Property="LineBreakMode" Value="NoWrap" />
         <Setter Property="WidthRequest" Value="40" />
         <Setter Property="HeightRequest" Value="40" />
         <Setter Property="MinimumHeightRequest" Value="40" />
@@ -125,6 +129,11 @@
         <Setter Property="FontFamily" Value="BarlowSemiBold" />
         <Setter Property="FontSize" Value="18" />
         <Setter Property="CornerRadius" Value="10" />
+        <Style.Triggers>
+            <Trigger TargetType="Button" Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.3" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
 
     <Style TargetType="Button" x:Key="OptionButton" BasedOn="{StaticResource SecondaryButton}">

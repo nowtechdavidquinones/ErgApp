@@ -35,8 +35,6 @@ public static class Routes
 
     public const string Platform = "platform";
 
-    public const string BoxAdmin = "boxadmin";
-
     public const string WodPlanner = "wodplanner";
 
     public const string WodEdit = "wodedit";

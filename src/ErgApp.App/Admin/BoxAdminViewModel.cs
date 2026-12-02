@@ -9,7 +9,10 @@ using BoxAdminService = ErgApp.Application.Cloud.BoxAdmin;
 
 namespace ErgApp.App.Admin;
 
-/// <summary>The box's control room: what its coaches and managers can do from the phone, by role.</summary>
+/// <summary>
+/// The management tab: what the box's coaches and managers can do from the phone, by role, and the way in to the
+/// platform for its admins. The tab only shows for them; the server checks every action anyway.
+/// </summary>
 public sealed partial class BoxAdminViewModel : ObservableObject
 {
     private readonly BoxAdminService _admin;
@@ -31,6 +34,13 @@ public sealed partial class BoxAdminViewModel : ObservableObject
 
     [ObservableProperty]
     public partial string RoleText { get; private set; }
+
+    /// <summary>The account coaches or manages a box: its cards show.</summary>
+    [ObservableProperty]
+    public partial bool HasBox { get; private set; }
+
+    [ObservableProperty]
+    public partial bool RunsPlatform { get; private set; }
 
     [ObservableProperty]
     public partial bool IsCoach { get; private set; }
@@ -61,10 +71,13 @@ public sealed partial class BoxAdminViewModel : ObservableObject
     [RelayCommand]
     private async Task LoadAsync(CancellationToken cancellationToken)
     {
+        RunsPlatform = (await _admin.AccessAsync(cancellationToken)).RunsPlatform;
         CloudBox? box = await _admin.MyBoxAsync(cancellationToken);
+        HasBox = box is not null;
         if (box is null)
         {
-            Status = AppResources.AdminNoRole;
+            IsCoach = CanManage = false;
+            Status = RunsPlatform ? string.Empty : AppResources.AdminNoRole;
             return;
         }
 
@@ -105,6 +118,9 @@ public sealed partial class BoxAdminViewModel : ObservableObject
 
     [RelayCommand]
     private Task ResultsAsync() => _navigator.GoToAsync(Routes.BoxResults);
+
+    [RelayCommand]
+    private Task PlatformAsync() => _navigator.GoToAsync(Routes.Platform);
 
     [RelayCommand]
     private async Task SaveBoxAsync(CancellationToken cancellationToken)

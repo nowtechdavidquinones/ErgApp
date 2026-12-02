@@ -4,6 +4,7 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
+    xmlns:admin="clr-namespace:ErgApp.App.Admin"
     xmlns:history="clr-namespace:ErgApp.App.History"
     xmlns:home="clr-namespace:ErgApp.App.Home"
     xmlns:mine="clr-namespace:ErgApp.App.MyWorkouts"
@@ -26,6 +27,13 @@
             Icon="tab_history.png"
             ContentTemplate="{DataTemplate history:HistoryPage}"
             Route="history" />
+        <ShellContent
+            x:Name="ManageTab"
+            Title="{x:Static strings:AppResources.TabManage}"
+            Icon="tab_manage.png"
+            ContentTemplate="{DataTemplate admin:BoxAdminPage}"
+            IsVisible="False"
+            Route="manage" />
         <ShellContent
             Title="{x:Static strings:AppResources.TabSettings}"
             Icon="tab_settings.png"

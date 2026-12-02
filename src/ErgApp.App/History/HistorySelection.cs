@@ -7,6 +7,3 @@ public sealed class HistorySelection
 {
     public CompletedWorkout? Current { get; set; }
 }
-
-/// <summary>A day in the month's calendar: blank before the 1st, filled when there was a workout.</summary>
-public sealed record CalendarDayViewModel(string Number, bool IsActive, bool IsToday);

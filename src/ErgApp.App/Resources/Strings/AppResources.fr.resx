@@ -6,6 +6,10 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="TabHome" xml:space="preserve"><value>Accueil</value></data>
   <data name="TabHistory" xml:space="preserve"><value>Historique</value></data>
+  <data name="TabManage" xml:space="preserve"><value>Gestion</value></data>
+  <data name="SettingsTraining" xml:space="preserve"><value>ENTRAÎNEMENT</value></data>
+  <data name="SettingsApp" xml:space="preserve"><value>APPLI</value></data>
+  <data name="SettingsAdvanced" xml:space="preserve"><value>AVANCÉ</value></data>
   <data name="TabSettings" xml:space="preserve"><value>Réglages</value></data>
   <data name="GreetingMorning" xml:space="preserve"><value>Bonjour</value></data>
   <data name="GreetingAfternoon" xml:space="preserve"><value>Bon après-midi</value></data>
@@ -240,7 +244,7 @@
   <data name="BatteryHint" xml:space="preserve"><value>Choisis l'app et « Ne pas optimiser » pour qu'elle ne soit pas coupée pendant les longues séances.</value></data>
   <data name="ManualResultTitle" xml:space="preserve"><value>Résultat à la main</value></data>
   <data name="ManualResultName" xml:space="preserve"><value>Résultat à la main</value></data>
-  <data name="ManualResultAdd" xml:space="preserve"><value>Ajouter un résultat à la main</value></data>
+  <data name="ManualResultAdd" xml:space="preserve"><value>Ajouter à la main</value></data>
   <data name="ManualResultBadge" xml:space="preserve"><value>À la main</value></data>
   <data name="ManualResultHint" xml:space="preserve"><value>Recopie les données de l'écran du PM5 et ajoute une photo.</value></data>
   <data name="ManualTimePlaceholder" xml:space="preserve"><value>Temps, m:ss.f</value></data>
@@ -378,7 +382,6 @@
   <data name="WodClosesToday" xml:space="preserve"><value>Jusqu'à aujourd'hui {0}</value></data>
   <data name="WodClosesOn" xml:space="preserve"><value>Jusqu'au {0} à {1}</value></data>
   <data name="WodClosed" xml:space="preserve"><value>Fermé</value></data>
-  <data name="WodSavedAsMine" xml:space="preserve"><value>Enregistré dans Mes séances.</value></data>
   <data name="WodSaveAsMine" xml:space="preserve"><value>Enregistrer comme ma séance</value></data>
   <data name="WodReadOnly" xml:space="preserve"><value>Lecture seule</value></data>
   <data name="WodReadOnlyHint" xml:space="preserve"><value>Pour le modifier, enregistre-le comme ta séance (il ne comptera pas pour le WOD).</value></data>
@@ -413,6 +416,8 @@
   <data name="HistoryForWod" xml:space="preserve"><value>WOD · {0}</value></data>
   <data name="HistoryRepeat" xml:space="preserve"><value>Refaire</value></data>
   <data name="HistorySaveAsMine" xml:space="preserve"><value>Garder comme ma séance</value></data>
+  <data name="SaveAsMineTitle" xml:space="preserve"><value>Garder comme ma séance</value></data>
+  <data name="SaveAsMineMessage" xml:space="preserve"><value>Donnez-lui un nom pour la retrouver dans Mes séances.</value></data>
   <data name="HistorySavedAsMine" xml:space="preserve"><value>« {0} » enregistrée dans Mes séances.</value></data>
   <data name="HomeChallenges" xml:space="preserve"><value>DÉFIS</value></data>
   <data name="ChallengeKicker" xml:space="preserve"><value>DÉFI DE LA BOX</value></data>
@@ -440,8 +445,6 @@
   <data name="ProfileSaved" xml:space="preserve"><value>Profil enregistré.</value></data>
   <data name="ProfileBadYear" xml:space="preserve"><value>Écris l'année sur quatre chiffres, p. ex. 1990.</value></data>
   <data name="ProfileRejected" xml:space="preserve"><value>Vérifie l'année de naissance.</value></data>
-  <data name="AdminOpen" xml:space="preserve"><value>Gérer la box</value></data>
-  <data name="AdminTitle" xml:space="preserve"><value>Gérer la box</value></data>
   <data name="AdminNoRole" xml:space="preserve"><value>Tu n'es coach ni gérant d'aucune box.</value></data>
   <data name="AdminRoleAthlete" xml:space="preserve"><value>Athlète</value></data>
   <data name="AdminRoleCoach" xml:space="preserve"><value>Coach</value></data>
@@ -602,6 +605,7 @@
   <data name="ContestSaveAndShare" xml:space="preserve"><value>Créer</value></data>
   <data name="HistoryForContest" xml:space="preserve"><value>COMPÉTITION · {0}</value></data>
   <data name="LikeButton" xml:space="preserve"><value>J'aime</value></data>
+  <data name="Share" xml:space="preserve"><value>Partager</value></data>
   <data name="ShareResult" xml:space="preserve"><value>Partager le résultat</value></data>
   <data name="ShareKicker" xml:space="preserve"><value>Entraînement</value></data>
   <data name="ShareManual" xml:space="preserve"><value>Saisi à la main</value></data>
@@ -667,7 +671,7 @@
   <data name="PersonalBestsTitle" xml:space="preserve"><value>Records personnels</value></data>
   <data name="PersonalBestsEmpty" xml:space="preserve"><value>Aucun record pour l'instant. Fais un test standard, comme un 500 m ou un 2000 m.</value></data>
   <data name="PersonalBestNew" xml:space="preserve"><value>NOUVEAU RECORD PERSONNEL !</value></data>
-  <data name="HistoryImport" xml:space="preserve"><value>Télécharger mes séances</value></data>
+  <data name="HistoryImport" xml:space="preserve"><value>Télécharger les séances</value></data>
   <data name="HistoryImporting" xml:space="preserve"><value>Téléchargement des séances…</value></data>
   <data name="HistoryImported" xml:space="preserve"><value>{0} séances téléchargées.</value></data>
   <data name="HistoryImportedNone" xml:space="preserve"><value>Tu as déjà toutes tes séances.</value></data>
@@ -677,9 +681,14 @@
   <data name="HistoryWeek" xml:space="preserve"><value>Semaine</value></data>
   <data name="HistoryMonth" xml:space="preserve"><value>Mois</value></data>
   <data name="HistoryYear" xml:space="preserve"><value>Année</value></data>
-  <data name="HistoryFiltered" xml:space="preserve"><value>{0} sur {1} entraînements</value></data>
+  <data name="HistoryFiltered" xml:space="preserve"><value>{0} séances sur {1}</value></data>
+  <data name="HistoryMonthDays" xml:space="preserve"><value>{0} jours d'entraînement</value></data>
+  <data name="HistoryDayFilter" xml:space="preserve"><value>Séances du {0}</value></data>
+  <data name="HistoryDayClear" xml:space="preserve"><value>Tout afficher</value></data>
+  <data name="HistoryPreviousMonth" xml:space="preserve"><value>Mois précédent</value></data>
+  <data name="HistoryNextMonth" xml:space="preserve"><value>Mois suivant</value></data>
   <data name="HistoryMonthStats" xml:space="preserve"><value>{0} jours ce mois · série {1}</value></data>
-  <data name="SameWorkoutOpen" xml:space="preserve"><value>Toutes les fois</value></data>
+  <data name="SameWorkoutOpen" xml:space="preserve"><value>Comparer</value></data>
   <data name="SameWorkoutKicker" xml:space="preserve"><value>HISTORIQUE</value></data>
   <data name="SameWorkoutSummary" xml:space="preserve"><value>{0} fois · meilleur {1}</value></data>
   <data name="SameWorkoutHint" xml:space="preserve"><value>Ton meilleur résultat est en vert.</value></data>
@@ -806,6 +815,7 @@
   <data name="AdminFlagManual" xml:space="preserve"><value>Saisi à la main</value></data>
   <data name="AdminHideRankingsDefault" xml:space="preserve"><value>Classements masqués jusqu'à la clôture</value></data>
   <data name="AdminHideRankingsDefaultHint" xml:space="preserve"><value>Valeur par défaut pour les nouveaux WOD et défis.</value></data>
+  <data name="ChartWatts" xml:space="preserve"><value>Max {0} W · moy. {1} W</value></data>
   <data name="ChartTitle" xml:space="preserve"><value>Puissance et fréquence cardiaque</value></data>
   <data name="HistoryExport" xml:space="preserve"><value>Exporter (CSV)</value></data>
   <data name="HistoryEmptyExport" xml:space="preserve"><value>Rien à exporter dans l'historique pour l'instant.</value></data>
