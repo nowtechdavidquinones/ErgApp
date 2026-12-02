@@ -9,6 +9,7 @@ namespace ErgApp.Application.Tests.CompletedWorkouts;
 public sealed class WorkoutChartTests
 {
     private static readonly DateTimeOffset s_start = new(2026, 12, 1, 18, 0, 0, TimeSpan.Zero);
+    private static readonly int[] s_splitWatts = [230, 240, 245, 260];
 
     [Fact]
     public void Segments_AreLaidOutInTime_WithTheRestsAsGaps_AndTheStationsOffTheMachinesWithoutWatts()
@@ -67,6 +68,45 @@ public sealed class WorkoutChartTests
         Assert.Equal(TimeSpan.FromSeconds(160), chart.Samples[100].At);
         Assert.Equal(259, chart.MaximumWatts);
     }
+
+    [Fact]
+    public void ASinglePieceWithoutSplitsOrTrace_HasNothingToCompare_SoNoChart()
+    {
+        WorkoutSegment piece = new(MachineType.RowErg, new DistanceTarget(Distance.FromMeters(2000)));
+        WorkoutPlan plan = new(WorkoutPlanId.New(), "2k", [new WorkoutBlock([piece], rounds: 1)], new ForTimeScoring(TransitionTiming.Included));
+
+        WorkoutChart chart = WorkoutChart.Of(new CompletedWorkout(CompletedWorkoutId.New(), plan,
+            [new SegmentResult(piece, s_start, new SegmentMeasurement(Distance.FromMeters(2000), TimeSpan.FromSeconds(420), 120, 28, 240, 160))], s_start));
+
+        Assert.False(chart.HasData);
+    }
+
+    [Fact]
+    public void TheWattsAxis_StartsUnderTheEffort_NotAtZero_SoASteadyPieceIsNotAFullBlock()
+    {
+        WorkoutSegment piece = new(MachineType.RowErg, new DistanceTarget(Distance.FromMeters(2000))) { Split = new DistanceTarget(Distance.FromMeters(500)) };
+        WorkoutPlan plan = new(WorkoutPlanId.New(), "2k", [new WorkoutBlock([piece], rounds: 1)], new ForTimeScoring(TransitionTiming.Included));
+        SegmentMeasurement measured = new SegmentMeasurement(Distance.FromMeters(2000), TimeSpan.FromSeconds(420), 120, 28, 240, 160)
+        {
+            Splits = [.. s_splitWatts.Select((watts, index) => new SplitMeasurement(index + 1, Distance.FromMeters(500), TimeSpan.FromSeconds(index == 3 ? 120 : 100), 28, watts, 30, 150))],
+        };
+
+        WorkoutChart chart = WorkoutChart.Of(new CompletedWorkout(CompletedWorkoutId.New(), plan, [new SegmentResult(piece, s_start, measured)], s_start));
+
+        Assert.True(chart.HasData);
+        Assert.Equal(new ChartScale(200, 280, 20), chart.WattsScale);
+        Assert.Equal([200, 220, 240, 260, 280], chart.WattsScale.Ticks);
+        Assert.Equal(245, chart.AverageWatts);
+        Assert.Equal(0.5, chart.WattsScale.Fraction(240));
+        Assert.Equal(0, chart.WattsScale.Fraction(100));
+    }
+
+    [Theory]
+    [InlineData(250, 250, 250, 255, 5)]
+    [InlineData(0, 3, 0, 5, 5)]
+    [InlineData(90, 610, 0, 800, 200)]
+    public void AScale_IsRound_AndHoldsBothEnds(int lowest, int highest, int low, int high, int step)
+        => Assert.Equal(new ChartScale(low, high, step), ChartScale.Around(lowest, highest));
 
     [Fact]
     public void AResultTypedInByHand_WithoutWattsOrPulse_HasNothingToDraw()
