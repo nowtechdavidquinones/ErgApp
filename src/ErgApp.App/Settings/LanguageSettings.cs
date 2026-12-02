@@ -35,9 +35,9 @@ public sealed class LanguageSettings(IPreferences preferences) : ILanguageSettin
         }
 
         Apply(supported);
-        if (Microsoft.Maui.Controls.Application.Current?.Windows is [Window window, ..])
+        if (Microsoft.Maui.Controls.Application.Current is App { Windows: [Window window, ..] } app)
         {
-            window.Page = new AppShell();
+            window.Page = app.CreateShell();
         }
     }
 

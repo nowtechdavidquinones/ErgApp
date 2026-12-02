@@ -6,12 +6,17 @@
              xmlns:editor="clr-namespace:ErgApp.App.Workout.Editor"
              x:Class="ErgApp.App.Admin.BoxAdminPage"
              x:DataType="admin:BoxAdminViewModel"
-             Title="{x:Static strings:AppResources.AdminTitle}">
+             Shell.NavBarIsVisible="False"
+             Title="{x:Static strings:AppResources.TabManage}">
 
     <ScrollView>
-        <VerticalStackLayout Padding="20,16,20,28" Spacing="14">
-            <Label Text="{Binding RoleText}" Style="{StaticResource Kicker}" />
-            <Label Text="{Binding BoxName}" Style="{StaticResource ScreenTitle}" />
+        <VerticalStackLayout Padding="20,24,20,32" Spacing="14">
+            <Image Source="{AppThemeBinding Light=thre3ways_symbol_dark.png, Dark=thre3ways_symbol.png}" HeightRequest="28" HorizontalOptions="Start" />
+            <Label Text="{x:Static strings:AppResources.TabManage}" Style="{StaticResource ScreenTitle}" />
+            <VerticalStackLayout Spacing="2" IsVisible="{Binding HasBox}">
+                <Label Text="{Binding RoleText}" Style="{StaticResource Kicker}" />
+                <Label Text="{Binding BoxName}" FontFamily="BarlowSemiBold" FontSize="20" />
+            </VerticalStackLayout>
 
             <Border Style="{StaticResource Card}" IsVisible="{Binding IsCoach}">
                 <VerticalStackLayout Spacing="10">
@@ -43,6 +48,13 @@
                         <Switch Grid.Column="1" IsToggled="{Binding HideRankingsByDefault}" VerticalOptions="Center" />
                     </Grid>
                     <Button Text="{x:Static strings:AppResources.Save}" Style="{StaticResource SecondaryButton}" Command="{Binding SaveBoxCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}" IsVisible="{Binding RunsPlatform}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="{x:Static strings:AppResources.PlatformKicker}" Style="{StaticResource SectionTitle}" />
+                    <Button Text="{x:Static strings:AppResources.PlatformTitle}" Style="{StaticResource SecondaryButton}" Command="{Binding PlatformCommand}" />
                 </VerticalStackLayout>
             </Border>
 

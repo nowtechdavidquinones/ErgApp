@@ -75,9 +75,7 @@
                             </DataTemplate>
                         </BindableLayout.ItemTemplate>
                     </VerticalStackLayout>
-                    <Button Text="{x:Static strings:AppResources.AdminOpen}" Style="{StaticResource ActionButton}" Command="{Binding RunBoxCommand}" IsVisible="{Binding CanRunBox}" Margin="0,8,0,0" />
-                    <Button Text="{x:Static strings:AppResources.PlatformTitle}" Style="{StaticResource SecondaryButton}" Command="{Binding RunPlatformCommand}" IsVisible="{Binding CanRunPlatform}" />
-                    <Button Text="{x:Static strings:AppResources.SecurityTitle}" Style="{StaticResource SecondaryButton}" Command="{Binding OpenSecurityCommand}" />
+                    <Button Text="{x:Static strings:AppResources.SecurityTitle}" Style="{StaticResource SecondaryButton}" Command="{Binding OpenSecurityCommand}" Margin="0,8,0,0" />
                     <VerticalStackLayout Spacing="6" IsVisible="{Binding HasBoxChoice}" Margin="0,6,0,0">
                         <Label Text="{x:Static strings:AppResources.AccountActiveBox}" Style="{StaticResource Hint}" />
                         <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding BoxChoices}">

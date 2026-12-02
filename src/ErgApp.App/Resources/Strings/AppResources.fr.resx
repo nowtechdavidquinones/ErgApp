@@ -445,8 +445,6 @@
   <data name="ProfileSaved" xml:space="preserve"><value>Profil enregistré.</value></data>
   <data name="ProfileBadYear" xml:space="preserve"><value>Écris l'année sur quatre chiffres, p. ex. 1990.</value></data>
   <data name="ProfileRejected" xml:space="preserve"><value>Vérifie l'année de naissance.</value></data>
-  <data name="AdminOpen" xml:space="preserve"><value>Gérer la box</value></data>
-  <data name="AdminTitle" xml:space="preserve"><value>Gérer la box</value></data>
   <data name="AdminNoRole" xml:space="preserve"><value>Tu n'es coach ni gérant d'aucune box.</value></data>
   <data name="AdminRoleAthlete" xml:space="preserve"><value>Athlète</value></data>
   <data name="AdminRoleCoach" xml:space="preserve"><value>Coach</value></data>

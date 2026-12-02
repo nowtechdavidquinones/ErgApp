@@ -13,6 +13,22 @@ public sealed record CloudAccount(Guid UserId, string Email, string DisplayName,
 }
 
 /// <summary>
+/// What an account can run from the phone besides training: a box, as its coach or manager while not suspended there,
+/// and the platform. It only decides what the app shows; the server checks every action.
+/// </summary>
+public sealed record StaffAccess(bool RunsBox, bool RunsPlatform)
+{
+    public static StaffAccess None { get; } = new(false, false);
+
+    public bool Any => RunsBox || RunsPlatform;
+
+    public static StaffAccess Of(CloudSession? session)
+        => session is { MustChangePassword: false, Account: { } account }
+            ? new StaffAccess(account.Boxes.Any(box => !box.IsSuspended && (box.IsCoach || box.CanManage)), account.IsPlatformAdmin)
+            : None;
+}
+
+/// <summary>
 /// The phone's session with a Thre3ways server, kept in the phone's secure storage. The account is the last one the
 /// server confirmed, so the app can show it offline; it is empty until the first password is changed.
 /// </summary>

@@ -71,6 +71,7 @@ public static class MauiProgram
         builder.Services.AddTransient<ContestEditPage>();
         builder.Services.AddSingleton<IDialogs, ShellDialogs>();
         builder.Services.AddTransient<MyWorkouts.PlanCopies>();
+        builder.Services.AddSingleton<ManagementAccess>();
         builder.Services.AddSingleton<AdminSelection>();
         builder.Services.AddSingleton<HistorySelection>();
         builder.Services.AddTransient<SameWorkoutViewModel>();

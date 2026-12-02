@@ -133,6 +133,10 @@ public sealed class BoxAdmin(CloudConnection cloud, ICloudBoxAdmin api)
             : session?.Account?.Boxes.FirstOrDefault(box => !box.IsSuspended && (box.IsCoach || box.CanManage));
     }
 
+    /// <summary>Whether this account runs a box or the platform: the management tab is there only then.</summary>
+    public async Task<StaffAccess> AccessAsync(CancellationToken cancellationToken)
+        => StaffAccess.Of(await cloud.ReadySessionAsync(cancellationToken));
+
     /// <summary>The signed-in account: a coach never reviews their own result, and the lists mark it.</summary>
     public async Task<Guid?> MeAsync(CancellationToken cancellationToken)
         => (await cloud.ReadySessionAsync(cancellationToken))?.Account?.UserId;

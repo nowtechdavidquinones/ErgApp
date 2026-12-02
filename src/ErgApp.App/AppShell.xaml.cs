@@ -29,7 +29,6 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(Routes.Contest, typeof(Contests.ContestPage));
         Routing.RegisterRoute(Routes.ContestEdit, typeof(Contests.ContestEditPage));
         Routing.RegisterRoute(Routes.Platform, typeof(Platform.PlatformPage));
-        Routing.RegisterRoute(Routes.BoxAdmin, typeof(Admin.BoxAdminPage));
         Routing.RegisterRoute(Routes.WodPlanner, typeof(Admin.WodPlannerPage));
         Routing.RegisterRoute(Routes.WodEdit, typeof(Admin.WodEditPage));
         Routing.RegisterRoute(Routes.ChallengesAdmin, typeof(Admin.ChallengesAdminPage));
@@ -41,8 +40,10 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(Routes.Members, typeof(Admin.MembersPage));
     }
 
-    public AppShell()
+    /// <summary>The management tab is there for the box's coaches and managers and for platform admins, and follows the session.</summary>
+    public AppShell(ManagementAccess management)
     {
         InitializeComponent();
+        ManageTab.SetBinding(BaseShellItem.IsVisibleProperty, new Binding(nameof(ManagementAccess.IsShown), source: management));
     }
 }
