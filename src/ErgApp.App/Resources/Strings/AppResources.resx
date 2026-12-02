@@ -729,6 +729,7 @@
   <data name="MembersSuspended" xml:space="preserve"><value>Suspended</value></data>
   <data name="MembersCount" xml:space="preserve"><value>{0} members</value></data>
   <data name="MembersCountFiltered" xml:space="preserve"><value>{0} of {1} members</value></data>
+  <data name="AdminJoinRequests" xml:space="preserve"><value>{0} waiting to be accepted</value></data>
   <data name="AccountActiveBox" xml:space="preserve"><value>Active box</value></data>
   <data name="AccountActiveBoxHint" xml:space="preserve"><value>Your results are shared with this box.</value></data>
   <data name="HistoryAllTime" xml:space="preserve"><value>All</value></data>
