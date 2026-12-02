@@ -99,6 +99,7 @@ internal static class ResultMapping
         ResultTargets.Meters => SegmentTargetKind.Meters,
         ResultTargets.Time => SegmentTargetKind.Time,
         ResultTargets.Calories => SegmentTargetKind.Calories,
+        ResultTargets.Repetitions => SegmentTargetKind.Repetitions,
         _ => (SegmentTargetKind)Unknown,
     };
 
@@ -132,6 +133,7 @@ internal static class ResultMapping
         SegmentTargetKind.Meters => ResultTargets.Meters,
         SegmentTargetKind.Time => ResultTargets.Time,
         SegmentTargetKind.Calories => ResultTargets.Calories,
+        SegmentTargetKind.Repetitions => ResultTargets.Repetitions,
         _ => ResultTargets.None,
     };
 
@@ -163,7 +165,10 @@ internal static class ResultMapping
         segment.DragFactor,
         segment.MaximumWatts,
         segment.MaximumHeartRate,
-        segment.IsPartial);
+        segment.IsPartial,
+        segment.Movement,
+        segment.LoadKg,
+        segment.Repetitions);
 
     private static ResultSegmentDto FromSegment(ResultSegment segment) => new(
         segment.Machine switch
@@ -174,13 +179,7 @@ internal static class ResultMapping
             _ => null,
         },
         segment.Activity,
-        segment.TargetKind switch
-        {
-            SegmentTargetKind.Meters => ResultTargets.Meters,
-            SegmentTargetKind.Time => ResultTargets.Time,
-            SegmentTargetKind.Calories => ResultTargets.Calories,
-            _ => ResultTargets.None,
-        },
+        From(segment.TargetKind),
         segment.TargetValue,
         segment.StartedAt,
         Milliseconds(segment.Elapsed),
@@ -193,6 +192,8 @@ internal static class ResultMapping
         segment.DragFactor,
         segment.MaximumWatts,
         segment.MaximumHeartRate,
-        segment.IsPartial);
-
+        segment.IsPartial,
+        segment.Movement,
+        segment.LoadKilograms,
+        segment.Repetitions);
 }

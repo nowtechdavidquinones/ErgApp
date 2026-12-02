@@ -1,4 +1,5 @@
 using ErgApp.Domain.Results;
+using ErgApp.Domain.Workouts;
 using ErgApp.Infrastructure.Persistence.Documents;
 
 namespace ErgApp.Infrastructure.Tests.Persistence;
@@ -15,6 +16,27 @@ public sealed class CompletedWorkoutSerializerTests
         CompletedWorkout restored = CompletedWorkoutSerializer.Deserialize(CompletedWorkoutSerializer.Serialize(original));
 
         AssertSameWorkout(original, restored);
+    }
+
+    [Fact]
+    public void Deserialize_AHybridAmrap_KeepsMovementsLoadsAndTheRepetitionsOfTheLastStation()
+    {
+        WorkoutSegment snatch = new(new ManualActivity("Snatch", "snatch"), new RepsTarget(5)) { LoadKilograms = 42.5 };
+        WorkoutSegment toesToBar = new(new ManualActivity("Toes to bar", "toes_to_bar"), new RepsTarget(10));
+        WorkoutPlan plan = new(WorkoutPlanId.New(), "Snatch + T2B", [new WorkoutBlock([snatch, toesToBar], rounds: 1)], new AmrapScoring(TimeSpan.FromMinutes(8)));
+        CompletedWorkout original = new(CompletedWorkoutId.New(), plan,
+        [
+            new SegmentResult(snatch, s_evening, SegmentMeasurement.ForManualActivity(TimeSpan.FromMinutes(1), 5)),
+            new SegmentResult(toesToBar, s_evening.AddMinutes(1), SegmentMeasurement.ForManualActivity(TimeSpan.FromMinutes(1), 10)),
+            new SegmentResult(snatch, s_evening.AddMinutes(2), SegmentMeasurement.ForManualActivity(TimeSpan.FromMinutes(6), 3), isPartial: true),
+        ], s_evening);
+
+        CompletedWorkout restored = CompletedWorkoutSerializer.Deserialize(CompletedWorkoutSerializer.Serialize(original));
+
+        AssertSameWorkout(original, restored);
+        Assert.Equal(("snatch", 42.5), (((ManualActivity)restored.Plan.Segments[0].Activity).Movement, restored.Plan.Segments[0].LoadKilograms));
+        Assert.Equal(original.Score, restored.Score);
+        Assert.Equal(3, restored.Score.PartialWork.Amount);
     }
 
     [Fact]

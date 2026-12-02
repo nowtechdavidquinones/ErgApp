@@ -92,7 +92,8 @@ internal static class CompletedWorkoutSerializer
                 split.AverageStrokeRate,
                 split.AverageWatts,
                 split.Calories,
-                split.HeartRate))]);
+                split.HeartRate))],
+            measurement.Repetitions);
     }
 
 
@@ -119,6 +120,7 @@ internal static class CompletedWorkoutSerializer
                 split.AverageWatts,
                 split.Calories,
                 split.HeartRate))],
+            Repetitions = document.Repetitions,
         };
 
         return new SegmentResult(planned.Segment, document.StartedAt, measurement, document.IsPartial);

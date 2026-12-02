@@ -44,6 +44,8 @@ public sealed partial class WorkoutViewModel : ObservableObject
     private readonly SortedSet<string> _reconnectingErgs = [];
     private readonly ResultSharing _sharing;
     private readonly ICompletedWorkoutRepository _history;
+    private readonly IDialogs _dialogs;
+    private ManualSteps? _manualSteps;
 
     public WorkoutViewModel(
         IErgScanner scanner,
@@ -58,9 +60,11 @@ public sealed partial class WorkoutViewModel : ObservableObject
         ILiveViewSettings liveViewSettings,
         ResultSharing sharing,
         ICompletedWorkoutRepository history,
+        IDialogs dialogs,
         ILogger<WorkoutViewModel> logger)
     {
         _history = history;
+        _dialogs = dialogs;
         _sharing = sharing;
         _liveViewSettings = liveViewSettings;
         _library = library;
@@ -96,6 +100,11 @@ public sealed partial class WorkoutViewModel : ObservableObject
     public ObservableCollection<DiscoveredErg> FoundErgs { get; } = [];
 
     public ObservableCollection<MachineAssignmentViewModel> Assignments { get; } = [];
+
+    /// <summary>The workout has something done on a machine, so there are PM5s to look for; a WOD of burpees and runs has none.</summary>
+    public bool NeedsMachines => Editor.Plan?.UsesMachines ?? true;
+
+    public bool IsWithoutMachines => !NeedsMachines;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsNotRunning))]
@@ -320,6 +329,8 @@ public sealed partial class WorkoutViewModel : ObservableObject
 
         Summary.Clear();
         _start = new WorkoutStart();
+        ManualSteps manual = new() { AskRepetitions = AskRepetitionsAsync };
+        _manualSteps = manual;
         // Nothing on a machine marks the start of a segment done off the machines, so it always gets a countdown.
         int countdown = _startSettings.CountdownSeconds;
         if (plan.OneRound[0].Segment.IsManual)
@@ -335,9 +346,9 @@ public sealed partial class WorkoutViewModel : ObservableObject
         await _navigator.GoToAsync(Routes.Live);
         Task ticking = TickAsync(clock.Token);
         LastResultText = string.Empty;
-        ConnectionNotice = AppResources.WakeMonitorHint;
+        ConnectionNotice = plan.UsesMachines ? AppResources.WakeMonitorHint : string.Empty;
         _reconnectingErgs.Clear();
-        Status = AppResources.ConnectingMachines;
+        Status = plan.UsesMachines ? AppResources.ConnectingMachines : string.Empty;
         LogWorkoutStarting(_logger, plan.Segments.Count);
         foreach ((MachineType machine, DiscoveredErg erg) in selectedErgs)
         {
@@ -347,7 +358,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         string outcome;
         try
         {
-            CompletedWorkout workout = await _runWorkout.ExecuteAsync(plan, selectedErgs, new WorkoutObservers(progress, connectionChanges, liveSamples, readiness), cancellationToken, _start, (SharedPlanLink?)Wod ?? Contest, Wod is not null && Scaled);
+            CompletedWorkout workout = await _runWorkout.ExecuteAsync(plan, selectedErgs, new WorkoutObservers(progress, connectionChanges, liveSamples, readiness, manual), cancellationToken, _start, (SharedPlanLink?)Wod ?? Contest, Wod is not null && Scaled);
             outcome = AppResources.WorkoutSaved;
             LogWorkoutSaved(_logger, workout.Results.Count);
             Summary.Show(workout);
@@ -388,6 +399,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         {
             await clock.CancelAsync();
             await ticking;
+            _manualSteps = null;
             IsRunning = false;
             Live.Clear();
             ConnectionNotice = string.Empty;
@@ -407,6 +419,29 @@ public sealed partial class WorkoutViewModel : ObservableObject
     }
 
     private bool HasPlan() => Editor.Plan is not null;
+
+    /// <summary>The big «Done»: the station off the machines that nothing else closes is finished (the snatches, the last run).</summary>
+    [RelayCommand]
+    private void Done()
+    {
+        DateTimeOffset now = _timeProvider.GetUtcNow();
+        if (_manualSteps is ManualSteps manual && Live.TryDone(now))
+        {
+            manual.Done(now);
+        }
+    }
+
+    /// <summary>The time cap cut a station of repetitions: how many got done counts for the score.</summary>
+    private Task<int?> AskRepetitionsAsync(WorkoutSegment segment, CancellationToken cancellationToken)
+    {
+        int most = segment.Target is RepsTarget target ? target.Repetitions : RepsTarget.Maximum;
+        return _dialogs.AskNumberAsync(
+            AppResources.RepetitionsAtCapTitle,
+            Localized.Format(AppResources.RepetitionsAtCapMessage, WorkoutFormat.Activity(segment), most),
+            AppResources.Save,
+            AppResources.Skip,
+            4);
+    }
 
     private const int MinimumCountdownSeconds = 3;
 
@@ -481,6 +516,8 @@ public sealed partial class WorkoutViewModel : ObservableObject
     private void OnPlanChanged(object? sender, EventArgs args)
     {
         RefreshAssignments();
+        OnPropertyChanged(nameof(NeedsMachines));
+        OnPropertyChanged(nameof(IsWithoutMachines));
         GoToMachinesCommand.NotifyCanExecuteChanged();
         SaveCommand.NotifyCanExecuteChanged();
         StartCommand.NotifyCanExecuteChanged();

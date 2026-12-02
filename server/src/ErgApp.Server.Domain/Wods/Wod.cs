@@ -109,11 +109,6 @@ public sealed class Wod
             return problems;
         }
 
-        if (segments.All(segment => segment.Machine is null))
-        {
-            problems.Add("needs_machine");
-        }
-
         foreach (WodSegmentInput segment in segments)
         {
             problems.AddRange(SegmentProblems(segment));
@@ -217,17 +212,19 @@ public sealed class Wod
 
         if (segment.Machine is not ErgMachine machine)
         {
-            // An activity off the machines (run 400 m, burpees for a minute): a distance or a time to say how much, or
-            // nothing; the athlete ends it by starting the next machine.
+            // An activity off the machines (run 400 m, 15 burpees, a 40 kg snatch): a distance, a time, repetitions or
+            // nothing; starting the next machine ends it, or the athlete does.
             bool sensibleTarget = segment.TargetKind switch
             {
                 SegmentTargetKind.None => true,
                 SegmentTargetKind.Meters => segment.TargetValue is >= 1 and <= 50_000,
                 SegmentTargetKind.Time => segment.TargetValue is >= 1_000 and <= 35_999_000,
+                SegmentTargetKind.Repetitions => segment.TargetValue is >= 1 and <= 9_999,
                 _ => false,
             };
             if (string.IsNullOrWhiteSpace(segment.Activity) || segment.Activity.Trim().Length > ResultSegment.MaximumActivityLength
-                || !sensibleTarget || segment.TargetStrokeRate is not null)
+                || !sensibleTarget || segment.TargetStrokeRate is not null || !Movements.IsCode(segment.Movement)
+                || segment.LoadKilograms is <= 0 or > Movements.MaximumLoadKilograms)
             {
                 yield return "activity";
             }
@@ -239,6 +236,11 @@ public sealed class Wod
         {
             yield return "machine";
             yield break;
+        }
+
+        if (segment.Movement is not null || segment.LoadKilograms is not null)
+        {
+            yield return "target";
         }
 
         // What a Concept2 monitor accepts for a programmed piece.
@@ -280,4 +282,6 @@ public sealed record WodSegmentInput(
     int TargetValue,
     TimeSpan? RestAfter = null,
     int? TargetStrokeRate = null,
-    string? Note = null);
+    string? Note = null,
+    string? Movement = null,
+    double? LoadKilograms = null);

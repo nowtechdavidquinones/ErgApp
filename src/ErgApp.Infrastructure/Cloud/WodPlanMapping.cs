@@ -87,6 +87,7 @@ internal static class WodPlanMapping
             DistanceTarget distance => (ResultTargets.Meters, distance.Distance.Meters),
             TimeTarget time => (ResultTargets.Time, (int)Math.Round(time.Duration.TotalMilliseconds)),
             CaloriesTarget calories => (ResultTargets.Calories, calories.Calories),
+            RepsTarget repetitions => (ResultTargets.Repetitions, repetitions.Repetitions),
             _ => (ResultTargets.None, 0),
         };
         return new WodSegmentDto(
@@ -102,7 +103,9 @@ internal static class WodPlanMapping
             value,
             segment.HasRest ? (int)segment.RestAfter.TotalMilliseconds : null,
             segment.TargetStrokeRate,
-            segment.Notes);
+            segment.Notes,
+            (segment.Activity as ManualActivity)?.Movement,
+            segment.LoadKilograms);
     }
 
     private static WorkoutPlan? PlanOf(WodResponse wod)
@@ -138,6 +141,7 @@ internal static class WodPlanMapping
             ResultTargets.Meters => new DistanceTarget(Distance.FromMeters(segment.TargetValue)),
             ResultTargets.Time => new TimeTarget(TimeSpan.FromMilliseconds(segment.TargetValue)),
             ResultTargets.Calories => new CaloriesTarget(segment.TargetValue),
+            ResultTargets.Repetitions => new RepsTarget(segment.TargetValue),
             _ => null,
         };
         if (target is null)
@@ -154,11 +158,12 @@ internal static class WodPlanMapping
         };
         WorkoutSegment planned = machine is MachineType erg
             ? new WorkoutSegment(erg, target, rest)
-            : !string.IsNullOrWhiteSpace(segment.Activity) ? new WorkoutSegment(new ManualActivity(segment.Activity), target) : throw new ArgumentException("A segment needs a machine or an activity.", nameof(segment));
+            : !string.IsNullOrWhiteSpace(segment.Activity) ? new WorkoutSegment(new ManualActivity(segment.Activity, Movements.Find(segment.Movement)?.Code), target) : throw new ArgumentException("A segment needs a machine or an activity.", nameof(segment));
         return planned with
         {
             TargetStrokeRate = segment.TargetStrokeRate,
             Notes = string.IsNullOrWhiteSpace(segment.Note) ? null : segment.Note,
+            LoadKilograms = machine is null ? segment.LoadKg : null,
         };
     }
 }

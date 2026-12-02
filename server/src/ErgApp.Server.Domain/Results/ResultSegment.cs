@@ -46,6 +46,15 @@ public sealed class ResultSegment
 
     public int? MaximumHeartRate { get; private set; }
 
+    /// <summary>The catalogue's code of an activity off the machines (burpee, snatch...), when it is one of them.</summary>
+    public string? Movement { get; private set; }
+
+    /// <summary>The load of an activity off the machines, in kilograms.</summary>
+    public double? LoadKilograms { get; private set; }
+
+    /// <summary>Repetitions done of an activity counted in repetitions (all of them, or as many as the time cap allowed).</summary>
+    public int? Repetitions { get; private set; }
+
     /// <summary>The workout ended during this segment (time cap or stopped): only the last one can be.</summary>
     public bool IsPartial { get; private set; }
 
@@ -71,6 +80,9 @@ public sealed class ResultSegment
         MaximumWatts = input.MaximumWatts,
         MaximumHeartRate = input.MaximumHeartRate,
         IsPartial = input.IsPartial,
+        Movement = input.Machine is null ? input.Movement : null,
+        LoadKilograms = input.Machine is null ? input.LoadKilograms : null,
+        Repetitions = input.Machine is null ? input.Repetitions : null,
     };
 }
 
@@ -91,4 +103,7 @@ public sealed record SegmentInput(
     int? DragFactor = null,
     int? MaximumWatts = null,
     int? MaximumHeartRate = null,
-    bool IsPartial = false);
+    bool IsPartial = false,
+    string? Movement = null,
+    double? LoadKilograms = null,
+    int? Repetitions = null);

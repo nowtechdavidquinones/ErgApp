@@ -14,8 +14,11 @@
             <VerticalStackLayout Padding="20,24,20,24" Spacing="16">
                 <Label Text="{Binding Editor.Overview}" FontFamily="BarlowSemiBold" />
                 <Label Text="{Binding Status}" Style="{StaticResource Hint}" />
-                <Label Text="{x:Static strings:AppResources.MachinesStillHint}" Style="{StaticResource Hint}" />
-                <Border Style="{StaticResource Card}">
+                <Label Text="{x:Static strings:AppResources.MachinesStillHint}" Style="{StaticResource Hint}" IsVisible="{Binding NeedsMachines}" />
+                <Border Style="{StaticResource Card}" IsVisible="{Binding IsWithoutMachines}">
+                    <Label Text="{x:Static strings:AppResources.NoMachinesHint}" FontFamily="BarlowSemiBold" />
+                </Border>
+                <Border Style="{StaticResource Card}" IsVisible="{Binding NeedsMachines}">
                     <VerticalStackLayout Spacing="10">
                         <Label Text="{x:Static strings:AppResources.MachinesStepTwo}" Style="{StaticResource Kicker}" />
                         <Button Text="{x:Static strings:AppResources.SearchPm5}" Command="{Binding ScanCommand}" />

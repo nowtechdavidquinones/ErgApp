@@ -16,6 +16,11 @@ public sealed record WorkoutSegment
             throw new ArgumentException("Only a machine can measure calories, so a manual activity cannot have a calories target.", nameof(target));
         }
 
+        if (activity is ErgActivity && target is RepsTarget)
+        {
+            throw new ArgumentException("A machine does not count repetitions: repetitions are for a station off the machines.", nameof(target));
+        }
+
         if (restAfter < TimeSpan.Zero || restAfter > MaximumRest || restAfter.Ticks % TimeSpan.TicksPerSecond != 0)
         {
             throw new ArgumentOutOfRangeException(nameof(restAfter), restAfter, "A rest goes from 0 to 10:00 in whole seconds.");
@@ -23,7 +28,7 @@ public sealed record WorkoutSegment
 
         if (restAfter > TimeSpan.Zero && activity is ManualActivity)
         {
-            throw new ArgumentException("A manual segment ends when the next machine starts, so it cannot have a rest after it.", nameof(restAfter));
+            throw new ArgumentException("A station off the machines has no rest after it: the next one starts when it ends.", nameof(restAfter));
         }
 
         Activity = activity;
@@ -72,6 +77,23 @@ public sealed record WorkoutSegment
             }
 
             field = value;
+        }
+    }
+
+    public const double MaximumLoadKilograms = 500;
+
+    /// <summary>The load for a station off the machines (a 40 kg snatch, a 9 kg wall ball), in kilograms, to the half kilo.</summary>
+    public double? LoadKilograms
+    {
+        get;
+        init
+        {
+            if (value is double load && (Activity is not ManualActivity || load <= 0 || load > MaximumLoadKilograms))
+            {
+                throw new ArgumentOutOfRangeException(nameof(LoadKilograms), value, "A load is for a station off the machines, above 0 and up to 500 kg.");
+            }
+
+            field = value is double kilos ? Math.Round(kilos * 2, MidpointRounding.AwayFromZero) / 2 : null;
         }
     }
 

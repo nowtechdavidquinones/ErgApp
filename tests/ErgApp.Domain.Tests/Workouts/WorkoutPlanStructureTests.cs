@@ -69,9 +69,11 @@ public sealed class WorkoutPlanStructureTests
     }
 
     [Fact]
-    public void Constructor_ForTimeEndingWithAManualSegment_Throws()
+    public void AForTimeWorkout_CanEndWithAStationOffTheMachines_WhichTheAthleteCloses()
     {
-        Assert.Throws<ArgumentException>(() => Plan([new WorkoutBlock([s_row, s_run], rounds: 1)], s_forTime));
+        WorkoutPlan plan = Plan([new WorkoutBlock([s_row, s_run], rounds: 1)], s_forTime);
+
+        Assert.Equal((false, true), (plan.EndsByHand(1), plan.EndsByHand(2)));
     }
 
     [Fact]
@@ -83,17 +85,37 @@ public sealed class WorkoutPlanStructureTests
     }
 
     [Fact]
-    public void Constructor_WithTwoManualSegmentsInARow_Throws()
+    public void TwoStationsOffTheMachinesInARow_TheFirstClosesByHand_AndARunBeforeAMachineClosesByItself()
     {
-        WorkoutSegment burpees = new(new ManualActivity("Burpees"), new TimeTarget(TimeSpan.FromMinutes(1)));
+        WorkoutSegment burpees = new(new ManualActivity("Burpees", "burpee"), new RepsTarget(15));
 
-        Assert.Throws<ArgumentException>(() => Plan([new WorkoutBlock([s_run, burpees, s_row], rounds: 1)], s_forTime));
+        WorkoutPlan plan = Plan([new WorkoutBlock([s_run, burpees, s_row], rounds: 1)], s_forTime);
+
+        Assert.Equal([true, false, false], [plan.EndsByHand(1), plan.EndsByHand(2), plan.EndsByHand(3)]);
     }
 
     [Fact]
-    public void Constructor_WithOnlyManualSegments_Throws()
+    public void AWorkoutWithoutMachines_IsValid_AndEveryStationClosesByHand()
     {
-        Assert.Throws<ArgumentException>(() => Plan([new WorkoutBlock([s_run], rounds: 1)], new AmrapScoring(TimeSpan.FromMinutes(10))));
+        WorkoutSegment snatch = new(new ManualActivity("Snatch", "snatch"), new RepsTarget(5)) { LoadKilograms = 40.3 };
+        WorkoutSegment toesToBar = new(new ManualActivity("Toes to bar", "toes_to_bar"), new RepsTarget(10));
+
+        WorkoutPlan plan = Plan([new WorkoutBlock([snatch, toesToBar], rounds: 1)], new AmrapScoring(TimeSpan.FromMinutes(10)));
+
+        Assert.False(plan.UsesMachines);
+        Assert.Empty(plan.RequiredMachines);
+        Assert.True(plan.EndsByHand(1) && plan.EndsByHand(2) && plan.EndsByHand(3));
+        Assert.Equal(40.5, snatch.LoadKilograms);
+    }
+
+    [Fact]
+    public void RepetitionsAndLoads_AreOnlyForStationsOffTheMachines_AndMovementsComeFromTheCatalogue()
+    {
+        Assert.Throws<ArgumentException>(() => new WorkoutSegment(MachineType.RowErg, new RepsTarget(10)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new WorkoutSegment(MachineType.RowErg, new DistanceTarget(Distance.FromMeters(500))) { LoadKilograms = 20 });
+        Assert.Throws<ArgumentException>(() => new ManualActivity("Salto", "salto_mortal"));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new RepsTarget(0));
+        Assert.Equal("Muscle-ups", new ManualActivity(" Muscle-ups ", "muscle_up").Name);
     }
 
     [Fact]

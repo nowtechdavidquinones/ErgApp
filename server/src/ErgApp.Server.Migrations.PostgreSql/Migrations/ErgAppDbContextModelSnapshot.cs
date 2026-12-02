@@ -404,8 +404,15 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                         .HasMaxLength(60)
                         .HasColumnType("character varying(60)");
 
+                    b.Property<double?>("LoadKilograms")
+                        .HasColumnType("double precision");
+
                     b.Property<int?>("Machine")
                         .HasColumnType("integer");
+
+                    b.Property<string>("Movement")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
 
                     b.Property<string>("Note")
                         .HasMaxLength(120)
@@ -607,6 +614,9 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                     b.Property<bool>("IsPartial")
                         .HasColumnType("boolean");
 
+                    b.Property<double?>("LoadKilograms")
+                        .HasColumnType("double precision");
+
                     b.Property<int?>("Machine")
                         .HasColumnType("integer");
 
@@ -617,6 +627,13 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                         .HasColumnType("integer");
 
                     b.Property<int>("Meters")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Movement")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<int?>("Repetitions")
                         .HasColumnType("integer");
 
                     b.Property<DateTimeOffset>("StartedAt")
@@ -817,8 +834,15 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                         .HasMaxLength(60)
                         .HasColumnType("character varying(60)");
 
+                    b.Property<double?>("LoadKilograms")
+                        .HasColumnType("double precision");
+
                     b.Property<int?>("Machine")
                         .HasColumnType("integer");
+
+                    b.Property<string>("Movement")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
 
                     b.Property<string>("Note")
                         .HasMaxLength(120)

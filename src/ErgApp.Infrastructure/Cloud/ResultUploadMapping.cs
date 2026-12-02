@@ -45,10 +45,11 @@ internal static class ResultUploadMapping
             DistanceTarget distance => (ResultTargets.Meters, distance.Distance.Meters),
             TimeTarget time => (ResultTargets.Time, (int)Math.Round(time.Duration.TotalMilliseconds)),
             CaloriesTarget calories => (ResultTargets.Calories, calories.Calories),
+            RepsTarget repetitions => (ResultTargets.Repetitions, repetitions.Repetitions),
             _ => (ResultTargets.None, 0),
         };
 
-        // An activity off the machines keeps its distance or time as its target, as the WOD has it.
+        // An activity off the machines keeps its distance, time or repetitions as its target, as the WOD has it.
         string? activity = segment.Activity is ManualActivity manual ? Cut(manual.Name, MaximumActivityLength) : null;
 
         SegmentDetails details = measurement.Details;
@@ -74,7 +75,10 @@ internal static class ResultUploadMapping
             details.DragFactor,
             details.MaximumWatts,
             details.MaximumHeartRate,
-            result.IsPartial);
+            result.IsPartial,
+            (segment.Activity as ManualActivity)?.Movement,
+            segment.LoadKilograms,
+            segment.Target is RepsTarget ? measurement.Repetitions : null);
     }
 
     private static string Cut(string text, int length) => text.Length <= length ? text : text[..length].TrimEnd();

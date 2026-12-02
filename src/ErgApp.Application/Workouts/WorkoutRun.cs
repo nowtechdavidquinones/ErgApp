@@ -25,6 +25,7 @@ internal sealed partial class WorkoutRun
     private DateTimeOffset? _restEndsAt;
     private readonly WorkoutStart? _start;
     private readonly Func<CompletedWorkout, Task>? _keepSoFar;
+    private readonly ManualSteps _manual;
     private CancellationTokenSource? _timeCap;
 
     public WorkoutRun(
@@ -34,9 +35,11 @@ internal sealed partial class WorkoutRun
         IProgress<WorkoutProgress>? progress,
         ILogger logger,
         WorkoutStart? start = null,
-        Func<CompletedWorkout, Task>? keepSoFar = null)
+        Func<CompletedWorkout, Task>? keepSoFar = null,
+        ManualSteps? manual = null)
     {
         _keepSoFar = keepSoFar;
+        _manual = manual ?? new ManualSteps();
         _plan = plan;
         _ergs = ergs;
         _timeProvider = timeProvider;
@@ -77,6 +80,27 @@ internal sealed partial class WorkoutRun
             {
                 _pendingManualSegment = current;
                 _pendingManualStartedAt = _restEndsAt ?? LastFinishedAt;
+                _restEndsAt = null;
+                if (!_plan.EndsByHand(position))
+                {
+                    // Starting on the next machine closes it.
+                    continue;
+                }
+
+                DateTimeOffset doneAt;
+                try
+                {
+                    doneAt = await _manual.WaitDoneAsync(_pendingManualStartedAt, stopWaiting.Token);
+                }
+                catch (OperationCanceledException) when (timeCap?.IsCancellationRequested == true && !cancellationToken.IsCancellationRequested)
+                {
+                    await StopManualAtTimeCapAsync(cancellationToken);
+                    return;
+                }
+
+                CloseManual(doneAt);
+                Report(_plan.SegmentAt(position + 1));
+                await KeepSoFarAsync();
                 continue;
             }
 
@@ -164,11 +188,36 @@ internal sealed partial class WorkoutRun
         }
         else if (_pendingManualSegment is not null && capReachedAt > _pendingManualStartedAt)
         {
-            _results.Add(new SegmentResult(_pendingManualSegment.Segment, _pendingManualStartedAt, SegmentMeasurement.ForManualActivity(capReachedAt - _pendingManualStartedAt), isPartial: true));
+            int? repetitions = await _manual.RepetitionsAsync(_pendingManualSegment.Segment, cancellationToken);
+            _results.Add(new SegmentResult(_pendingManualSegment.Segment, _pendingManualStartedAt, SegmentMeasurement.ForManualActivity(capReachedAt - _pendingManualStartedAt, repetitions), isPartial: true));
             _pendingManualSegment = null;
         }
 
         Report(next: null);
+    }
+
+    /// <summary>The time cap reached while the athlete was on a station they close by hand: it counts as far as they got.</summary>
+    private async Task StopManualAtTimeCapAsync(CancellationToken cancellationToken)
+    {
+        DateTimeOffset capReachedAt = ClockStartedAt + _plan.Scoring.TimeCap!.Value;
+        if (_pendingManualSegment is not null && capReachedAt > _pendingManualStartedAt)
+        {
+            int? repetitions = await _manual.RepetitionsAsync(_pendingManualSegment.Segment, cancellationToken);
+            _results.Add(new SegmentResult(_pendingManualSegment.Segment, _pendingManualStartedAt, SegmentMeasurement.ForManualActivity(capReachedAt - _pendingManualStartedAt, repetitions), isPartial: true));
+        }
+
+        _pendingManualSegment = null;
+        Report(next: null);
+    }
+
+    /// <summary>The athlete said the station is done: its time runs from when it started to the tap, with all its repetitions.</summary>
+    private void CloseManual(DateTimeOffset doneAt)
+    {
+        PlannedSegment station = _pendingManualSegment!;
+        DateTimeOffset finishedAt = doneAt - _pendingManualStartedAt < s_shortestManualSegment ? _pendingManualStartedAt + s_shortestManualSegment : doneAt;
+        int? repetitions = station.Segment.Target is RepsTarget target ? target.Repetitions : null;
+        _results.Add(new SegmentResult(station.Segment, _pendingManualStartedAt, SegmentMeasurement.ForManualActivity(finishedAt - _pendingManualStartedAt, repetitions)));
+        _pendingManualSegment = null;
     }
 
     /// <summary>Saves what is done after every segment, so a closed or crashed app does not lose it.</summary>

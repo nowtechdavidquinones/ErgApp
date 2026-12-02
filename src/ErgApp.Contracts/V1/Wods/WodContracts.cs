@@ -25,7 +25,10 @@ public sealed record WodRequest(
     string? Attempts = null,
     bool HideRanking = false);
 
-/// <summary>A segment of the plan: a machine with its target (meters, milliseconds or calories), or a named activity off the machines with a distance, a time or nothing.</summary>
+/// <summary>
+/// A segment of the plan: a machine with its target (meters, milliseconds or calories), or a named activity off the
+/// machines with a distance, a time, repetitions or nothing, its catalogue code (<see cref="Movement"/>) and load.
+/// </summary>
 public sealed record WodSegmentDto(
     string? Machine,
     string? Activity,
@@ -33,7 +36,9 @@ public sealed record WodSegmentDto(
     int TargetValue,
     int? RestAfterMs = null,
     int? TargetStrokeRate = null,
-    string? Note = null);
+    string? Note = null,
+    string? Movement = null,
+    double? LoadKg = null);
 
 public sealed record WodResponse(
     Guid Id,

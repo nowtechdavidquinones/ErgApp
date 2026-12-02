@@ -192,6 +192,12 @@ public sealed class ContestSegment : IPlannedSegment
 
     public string? Note { get; private set; }
 
+    /// <summary>The catalogue's code of an activity off the machines, when it is one of them.</summary>
+    public string? Movement { get; private set; }
+
+    /// <summary>The load of an activity off the machines, in kilograms.</summary>
+    public double? LoadKilograms { get; private set; }
+
     internal static ContestSegment From(Guid contestId, int position, WodSegmentInput input) => new()
     {
         ContestId = contestId,
@@ -203,6 +209,8 @@ public sealed class ContestSegment : IPlannedSegment
         RestAfter = input.RestAfter is TimeSpan rest && rest > TimeSpan.Zero ? rest : null,
         TargetStrokeRate = input.TargetStrokeRate,
         Note = string.IsNullOrWhiteSpace(input.Note) ? null : input.Note.Trim(),
+        Movement = input.Machine is null ? input.Movement : null,
+        LoadKilograms = input.Machine is null ? input.LoadKilograms : null,
     };
 }
 

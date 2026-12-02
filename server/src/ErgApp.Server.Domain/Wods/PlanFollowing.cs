@@ -11,8 +11,11 @@ public interface IPlannedSegment
 
     SegmentTargetKind TargetKind { get; }
 
-    /// <summary>Meters, milliseconds or calories; zero for an activity without a target.</summary>
+    /// <summary>Meters, milliseconds, calories or repetitions; zero for an activity without a target.</summary>
     int TargetValue { get; }
+
+    /// <summary>The load of an activity off the machines, in kilograms.</summary>
+    double? LoadKilograms { get; }
 }
 
 /// <summary>
@@ -54,7 +57,8 @@ public static class PlanFollowing
         ArgumentNullException.ThrowIfNull(planned);
         ArgumentNullException.ThrowIfNull(other);
         return planned.Machine == other.Machine && planned.TargetKind == other.TargetKind && planned.TargetValue == (other.TargetKind == SegmentTargetKind.None ? 0 : other.TargetValue)
-            && string.Equals(planned.Activity, other.Machine is null ? other.Activity?.Trim() : null, StringComparison.OrdinalIgnoreCase);
+            && string.Equals(planned.Activity, other.Machine is null ? other.Activity?.Trim() : null, StringComparison.OrdinalIgnoreCase)
+            && planned.LoadKilograms == (other.Machine is null ? other.LoadKilograms : null);
     }
 
     /// <summary>Intervals never count the changes of machine, an AMRAP always does, a for-time workout as planned.</summary>

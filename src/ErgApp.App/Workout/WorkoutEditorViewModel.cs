@@ -275,7 +275,6 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
             throw new FormatException(AppResources.EmptyPlanHint);
         }
 
-        EnsureManualSegmentsCanEnd(blocks);
         string name = string.IsNullOrWhiteSpace(Name) ? AppResources.PlanDefaultName : Name.Trim();
         WorkoutPlan plan = new(_planId, name, blocks, BuildScoring());
         if (plan.Segments.Any(segment => segment.Split is not null) && (plan.IsAmrap || plan.OneRound.Count > 1))
@@ -284,28 +283,6 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
         }
 
         return plan;
-    }
-
-    private void EnsureManualSegmentsCanEnd(List<WorkoutBlock> blocks)
-    {
-        List<WorkoutSegment> order = [.. blocks.SelectMany(block => block.Segments)];
-        if (!order.Any(segment => !segment.IsManual))
-        {
-            throw new FormatException(AppResources.NeedsMachineSegment);
-        }
-
-        if (!IsAmrap && order[^1].IsManual)
-        {
-            throw new FormatException(AppResources.ForTimeEndsManual);
-        }
-
-        for (int index = 0; index < order.Count - 1; index++)
-        {
-            if (order[index].IsManual && order[index + 1].IsManual)
-            {
-                throw new FormatException(AppResources.ManualFollowedByManual);
-            }
-        }
     }
 
     private WorkoutScoring BuildScoring()
@@ -343,7 +320,7 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
         };
         int count = plan.OneRound.Count;
         string segments = (count == 1 ? AppResources.OneSegment : Localized.Format(AppResources.Segments, count)) + (plan.IsAmrap ? AppResources.PerRound : string.Empty);
-        string machines = string.Join(", ", plan.RequiredMachines.Select(WorkoutFormat.MachineName));
+        string machines = plan.UsesMachines ? string.Join(", ", plan.RequiredMachines.Select(WorkoutFormat.MachineName)) : AppResources.WithoutMachines;
         return $"{scoring} · {segments} · {machines}";
     }
 }

@@ -30,6 +30,7 @@ internal sealed class WodSegmentConfiguration : IEntityTypeConfiguration<WodSegm
         builder.ToTable("WodSegments");
         builder.HasKey(segment => new { segment.WodId, segment.Position });
         builder.Property(segment => segment.Activity).HasMaxLength(Domain.Results.ResultSegment.MaximumActivityLength);
+        builder.Property(segment => segment.Movement).HasMaxLength(Domain.Results.Movements.MaximumCodeLength);
         builder.Property(segment => segment.Note).HasMaxLength(WodSegment.MaximumNoteLength);
         builder.Property(segment => segment.RestAfter).HasConversion<long?>();
     }
