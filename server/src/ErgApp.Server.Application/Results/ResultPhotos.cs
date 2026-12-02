@@ -21,6 +21,11 @@ public sealed class ResultPhotos(IResultStore results, ResultAccess access, BoxA
             return Outcome.Fail<bool>(mine.Error!.Value);
         }
 
+        if (mine.Value!.IsDecided)
+        {
+            return Outcome.Fail<bool>(AccountError.NotPending);
+        }
+
         if (photo.Length is 0 or > ResultPhoto.MaximumBytes || PhotoCleaner.Clean(photo) is not var (contentType, content))
         {
             return Outcome.Fail<bool>(AccountError.InvalidPhoto);

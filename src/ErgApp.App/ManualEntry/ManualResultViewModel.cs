@@ -20,8 +20,8 @@ public sealed partial class ManualResultViewModel : ObservableObject
     private const string PhotosFolder = "photos";
 
     /// <summary>Big enough to read every figure on the monitor, small enough to store and upload without a wait.</summary>
-    private const int PhotoMaximumSide = 1600;
-    private const int PhotoQuality = 80;
+    private const int PhotoMaximumSide = 1280;
+    private const int PhotoQuality = 70;
     private static readonly string[] s_timeFormats = [@"m\:ss", @"mm\:ss", @"h\:mm\:ss", @"m\:ss\.f", @"mm\:ss\.f", @"h\:mm\:ss\.f"];
 
     private readonly AddManualResult _addManualResult;

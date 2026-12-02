@@ -28,6 +28,8 @@ public interface IResultStore
 
     void Add(ResultPhoto photo);
 
+    void Remove(ResultPhoto photo);
+
     Task<ResultLike?> FindLikeAsync(Guid resultId, Guid userId, CancellationToken cancellationToken);
 
     void Add(ResultLike resultLike);

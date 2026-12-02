@@ -3,7 +3,8 @@ namespace ErgApp.Server.Domain.Results;
 /// <summary>The photo of the monitor's screen behind a result typed in by hand, without the metadata the camera adds.</summary>
 public sealed class ResultPhoto
 {
-    public const int MaximumBytes = 2 * 1024 * 1024;
+    /// <summary>A photo of the monitor needs little: the app sends one of about 200–300 KB.</summary>
+    public const int MaximumBytes = 1024 * 1024;
 
     private ResultPhoto(Guid resultId, string contentType, byte[] content, DateTimeOffset uploadedAt)
     {

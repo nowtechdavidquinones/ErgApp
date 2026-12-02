@@ -329,6 +329,12 @@ public sealed class WorkoutResult
 
     public void PhotoAdded() => HasPhoto = true;
 
+    /// <summary>Its photo was deleted once a coach decided on it: it was only there for that decision.</summary>
+    public void PhotoRemoved() => HasPhoto = false;
+
+    /// <summary>A coach has already approved or rejected it: its photo is no longer asked for.</summary>
+    public bool IsDecided => Review is ResultReview.Approved or ResultReview.Rejected && ReviewedAt is not null;
+
     /// <summary>Its athlete hides it from the rankings, or shows it again.</summary>
     public void Hide(bool hidden) => IsHidden = hidden;
 
