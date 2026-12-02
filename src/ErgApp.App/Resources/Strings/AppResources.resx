@@ -801,4 +801,32 @@
   <data name="RateCapPlaceholder" xml:space="preserve"><value>Cadence cap (optional): above it, out of the ranking</value></data>
   <data name="ProblemRateCap" xml:space="preserve"><value>The cadence cap must be a whole number from {0} to {1}.</value></data>
   <data name="RateCapBroken" xml:space="preserve"><value>Above the cadence cap in a segment: it counts for you, but not in the WOD's or contest's ranking.</value></data>
+  <data name="NoticeArchivedTitle" xml:space="preserve"><value>Result archived</value></data>
+  <data name="NoticeArchivedText" xml:space="preserve"><value>{0} took «{1}» out of the box's rankings. If it was wrong, type in the right one by hand.</value></data>
+  <data name="NoticeReceivedTitle" xml:space="preserve"><value>A result for you</value></data>
+  <data name="NoticeReceivedText" xml:space="preserve"><value>{0} gave you «{1}», recorded on someone else's phone.</value></data>
+  <data name="NoticeGivenAwayTitle" xml:space="preserve"><value>Result handed over</value></data>
+  <data name="NoticeGivenAwayText" xml:space="preserve"><value>{0} gave «{1}» to the athlete who actually did it. It no longer counts for you.</value></data>
+  <data name="AdminBoxResults" xml:space="preserve"><value>Box results</value></data>
+  <data name="AdminBoxResultsHint" xml:space="preserve"><value>Results are never edited: archive a wrong one (its athlete types in the right one by hand) or give one recorded on the wrong phone to whoever did it.</value></data>
+  <data name="AdminNoResults" xml:space="preserve"><value>No results shared with the box yet.</value></data>
+  <data name="AdminArchive" xml:space="preserve"><value>Archive</value></data>
+  <data name="AdminRestore" xml:space="preserve"><value>Put back</value></data>
+  <data name="AdminArchiveTitle" xml:space="preserve"><value>Archive the result</value></data>
+  <data name="AdminArchiveQuestion" xml:space="preserve"><value>«{0}» by {1} will leave every ranking and challenge of the box. You can put it back later.</value></data>
+  <data name="AdminTransfer" xml:space="preserve"><value>Give to…</value></data>
+  <data name="AdminTransferTitle" xml:space="preserve"><value>Who did it?</value></data>
+  <data name="AdminTransferQuestion" xml:space="preserve"><value>«{0}» will stop being {1}'s and become {2}'s. Both will be told.</value></data>
+  <data name="AdminTransferred" xml:space="preserve"><value>Now it's {0}'s.</value></data>
+  <data name="AdminTransferNobody" xml:space="preserve"><value>There is nobody else active in the box to give it to.</value></data>
+  <data name="AdminTransferContest" xml:space="preserve"><value>A result of a contest between friends can't be given to someone else.</value></data>
+  <data name="AdminTransferAthlete" xml:space="preserve"><value>That person isn't an active member of the box.</value></data>
+  <data name="AdminLoadMore" xml:space="preserve"><value>Show older</value></data>
+  <data name="AdminFlagArchived" xml:space="preserve"><value>Archived</value></data>
+  <data name="AdminFlagRateCap" xml:space="preserve"><value>Above the cadence cap</value></data>
+  <data name="AdminFlagDisqualified" xml:space="preserve"><value>Out of the rankings</value></data>
+  <data name="AdminFlagHidden" xml:space="preserve"><value>Hidden by the athlete</value></data>
+  <data name="AdminFlagManual" xml:space="preserve"><value>Typed in by hand</value></data>
+  <data name="AdminHideRankingsDefault" xml:space="preserve"><value>Rankings hidden until the close</value></data>
+  <data name="AdminHideRankingsDefaultHint" xml:space="preserve"><value>What new WODs and challenges start with: athletes see only their own row until they close. Each one can still change it.</value></data>
 </root>

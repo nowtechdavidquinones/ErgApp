@@ -15,4 +15,7 @@ public sealed class AdminSelection
 
     /// <summary>The challenge being changed; empty for a new one.</summary>
     public CloudChallenge? Challenge { get; set; }
+
+    /// <summary>The box's choice for new WODs and challenges: their ranking hidden from athletes until they close.</summary>
+    public bool HidesRankingsByDefault { get; set; }
 }

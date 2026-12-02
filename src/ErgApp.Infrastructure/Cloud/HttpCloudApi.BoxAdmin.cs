@@ -18,7 +18,10 @@ public sealed partial class HttpCloudApi
     public Task<CloudBoxInfo> BoxAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken)
         => SendAsync<object, BoxResponse, CloudBoxInfo>(
             server, HttpMethod.Get, $"v1/boxes/{boxId}", accessToken, null, null, ContractsJsonContext.Default.BoxResponse,
-            box => new CloudBoxInfo(box.Id, box.Name, box.CanManage, box.IsCoach, box.MemberCount, box.TimeZone), cancellationToken);
+            box => new CloudBoxInfo(box.Id, box.Name, box.CanManage, box.IsCoach, box.MemberCount, box.TimeZone, box.HidesRankingsByDefault), cancellationToken);
+
+    public Task ChangeRankingDefaultAsync(Uri server, string accessToken, Guid boxId, bool hidden, CancellationToken cancellationToken)
+        => SendBodyAsync(server, HttpMethod.Put, $"v1/boxes/{boxId}/ranking-default", accessToken, JsonContent.Create(new RankingDefaultRequest(hidden), ContractsJsonContext.Default.RankingDefaultRequest), cancellationToken);
 
     public Task RenameAsync(Uri server, string accessToken, Guid boxId, string name, CancellationToken cancellationToken)
         => SendBodyAsync(server, HttpMethod.Put, $"v1/boxes/{boxId}", accessToken, JsonContent.Create(new RenameBoxRequest(name), ContractsJsonContext.Default.RenameBoxRequest), cancellationToken);
@@ -118,6 +121,23 @@ public sealed partial class HttpCloudApi
         await EnsureSuccessAsync(response, cancellationToken);
         return await response.Content.ReadAsByteArrayAsync(cancellationToken);
     }
+
+    public Task<CloudBoxResultsPage> BoxResultsAsync(Uri server, string accessToken, Guid boxId, DateTimeOffset? before, CancellationToken cancellationToken)
+        => SendAsync<object, ResultsPageResponse, CloudBoxResultsPage>(
+            server, HttpMethod.Get, $"v1/boxes/{boxId}/results?take=50{(before is DateTimeOffset until ? $"&before={Uri.EscapeDataString(until.ToString("O", System.Globalization.CultureInfo.InvariantCulture))}" : string.Empty)}",
+            accessToken, null, null, ContractsJsonContext.Default.ResultsPageResponse,
+            page => new CloudBoxResultsPage(
+                [.. page.Items.Select(item => new CloudBoxResult(
+                    item.Id, item.UserId, item.DisplayName ?? string.Empty, item.Name, item.StartedAt, TimeSpan.FromMilliseconds(item.TotalTimeMs), item.TotalMeters, item.TotalCalories,
+                    item.Origin == ResultOrigins.Manual, item.Hidden, item.Archived, item.BrokeRateCap, item.Review == ResultReviews.Disqualified))],
+                page.Next),
+            cancellationToken);
+
+    public Task ArchiveResultAsync(Uri server, string accessToken, Guid boxId, Guid resultId, bool archived, CancellationToken cancellationToken)
+        => SendBodyAsync(server, HttpMethod.Put, $"v1/boxes/{boxId}/results/{resultId}/archived", accessToken, JsonContent.Create(new ArchiveResultRequest(archived), ContractsJsonContext.Default.ArchiveResultRequest), cancellationToken);
+
+    public Task TransferResultAsync(Uri server, string accessToken, Guid boxId, Guid resultId, Guid athleteId, CancellationToken cancellationToken)
+        => SendBodyAsync(server, HttpMethod.Put, $"v1/boxes/{boxId}/results/{resultId}/athlete", accessToken, JsonContent.Create(new TransferResultRequest(athleteId), ContractsJsonContext.Default.TransferResultRequest), cancellationToken);
 
     private async Task SendBodyAsync(Uri server, HttpMethod method, string path, string accessToken, HttpContent? content, CancellationToken cancellationToken)
     {

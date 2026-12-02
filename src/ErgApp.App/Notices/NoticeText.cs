@@ -21,6 +21,9 @@ public static class NoticeText
             CloudNoticeKind.ContestJoined => (AppResources.NoticeJoinedTitle, Localized.Format(AppResources.NoticeJoinedText, who, what)),
             CloudNoticeKind.ResultReviewed when notice.Approved == true => (AppResources.NoticeApprovedTitle, Localized.Format(AppResources.NoticeApprovedText, what)),
             CloudNoticeKind.ResultReviewed => (AppResources.NoticeRejectedTitle, Localized.Format(AppResources.NoticeRejectedText, what)),
+            CloudNoticeKind.ResultArchived => (AppResources.NoticeArchivedTitle, Localized.Format(AppResources.NoticeArchivedText, who, what)),
+            CloudNoticeKind.ResultReceived => (AppResources.NoticeReceivedTitle, Localized.Format(AppResources.NoticeReceivedText, who, what)),
+            CloudNoticeKind.ResultGivenAway => (AppResources.NoticeGivenAwayTitle, Localized.Format(AppResources.NoticeGivenAwayText, who, what)),
             _ => (AppResources.NoticeOtherTitle, AppResources.NoticeOtherText),
         };
     }
@@ -36,6 +39,8 @@ public static class NoticeText
             CloudNoticeKind.Liked => "♥",
             CloudNoticeKind.ContestJoined => "🤝",
             CloudNoticeKind.ResultReviewed => notice.Approved == true ? "✔" : "✖",
+            CloudNoticeKind.ResultArchived => "🗄",
+            CloudNoticeKind.ResultReceived or CloudNoticeKind.ResultGivenAway => "⇄",
             _ => "•",
         };
     }

@@ -12,6 +12,9 @@ public interface IDialogs
     Task<int?> AskNumberAsync(string title, string message, string accept, string cancel, int maxDigits);
 
     Task AlertAsync(string title, string message, string close);
+
+    /// <summary>One of a few choices; null when the person cancels.</summary>
+    Task<string?> ChooseAsync(string title, string cancel, IReadOnlyList<string> choices);
 }
 
 public sealed class ShellDialogs : IDialogs
@@ -36,4 +39,16 @@ public sealed class ShellDialogs : IDialogs
 
     public Task AlertAsync(string title, string message, string close)
         => Shell.Current is Shell shell ? shell.DisplayAlert(title, message, close) : Task.CompletedTask;
+
+    public async Task<string?> ChooseAsync(string title, string cancel, IReadOnlyList<string> choices)
+    {
+        ArgumentNullException.ThrowIfNull(choices);
+        if (Shell.Current is not Shell shell)
+        {
+            return null;
+        }
+
+        string? chosen = await shell.DisplayActionSheet(title, cancel, null, [.. choices]);
+        return chosen is null || chosen == cancel ? null : chosen;
+    }
 }

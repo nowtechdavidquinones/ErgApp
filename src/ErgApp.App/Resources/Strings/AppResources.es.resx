@@ -801,4 +801,32 @@
   <data name="RateCapPlaceholder" xml:space="preserve"><value>Tope de cadencia (opcional): por encima, fuera de la clasificación</value></data>
   <data name="ProblemRateCap" xml:space="preserve"><value>El tope de cadencia tiene que ser un número entero de {0} a {1}.</value></data>
   <data name="RateCapBroken" xml:space="preserve"><value>Por encima del tope de cadencia en un tramo: cuenta para ti, pero no en la clasificación del WOD o de la competición.</value></data>
+  <data name="NoticeArchivedTitle" xml:space="preserve"><value>Resultado archivado</value></data>
+  <data name="NoticeArchivedText" xml:space="preserve"><value>{0} ha sacado «{1}» de las clasificaciones del box. Si estaba mal, apunta el bueno a mano.</value></data>
+  <data name="NoticeReceivedTitle" xml:space="preserve"><value>Un resultado para ti</value></data>
+  <data name="NoticeReceivedText" xml:space="preserve"><value>{0} te ha pasado «{1}», que se grabó en otro móvil.</value></data>
+  <data name="NoticeGivenAwayTitle" xml:space="preserve"><value>Resultado pasado</value></data>
+  <data name="NoticeGivenAwayText" xml:space="preserve"><value>{0} ha pasado «{1}» al atleta que lo hizo. Ya no cuenta para ti.</value></data>
+  <data name="AdminBoxResults" xml:space="preserve"><value>Resultados del box</value></data>
+  <data name="AdminBoxResultsHint" xml:space="preserve"><value>Los resultados no se editan: archiva uno erróneo (su atleta apunta el bueno a mano) o pasa uno grabado en el móvil equivocado a quien lo hizo.</value></data>
+  <data name="AdminNoResults" xml:space="preserve"><value>Todavía no hay resultados compartidos con el box.</value></data>
+  <data name="AdminArchive" xml:space="preserve"><value>Archivar</value></data>
+  <data name="AdminRestore" xml:space="preserve"><value>Recuperar</value></data>
+  <data name="AdminArchiveTitle" xml:space="preserve"><value>Archivar el resultado</value></data>
+  <data name="AdminArchiveQuestion" xml:space="preserve"><value>«{0}» de {1} saldrá de todas las clasificaciones y retos del box. Podrás recuperarlo después.</value></data>
+  <data name="AdminTransfer" xml:space="preserve"><value>Pasar a…</value></data>
+  <data name="AdminTransferTitle" xml:space="preserve"><value>¿Quién lo hizo?</value></data>
+  <data name="AdminTransferQuestion" xml:space="preserve"><value>«{0}» dejará de ser de {1} y pasará a {2}. Se avisará a los dos.</value></data>
+  <data name="AdminTransferred" xml:space="preserve"><value>Ahora es de {0}.</value></data>
+  <data name="AdminTransferNobody" xml:space="preserve"><value>No hay nadie más activo en el box a quien pasarlo.</value></data>
+  <data name="AdminTransferContest" xml:space="preserve"><value>Un resultado de una competición entre amigos no se puede pasar a otra persona.</value></data>
+  <data name="AdminTransferAthlete" xml:space="preserve"><value>Esa persona no es un miembro activo del box.</value></data>
+  <data name="AdminLoadMore" xml:space="preserve"><value>Ver más antiguos</value></data>
+  <data name="AdminFlagArchived" xml:space="preserve"><value>Archivado</value></data>
+  <data name="AdminFlagRateCap" xml:space="preserve"><value>Pasó del tope de cadencia</value></data>
+  <data name="AdminFlagDisqualified" xml:space="preserve"><value>Fuera de las clasificaciones</value></data>
+  <data name="AdminFlagHidden" xml:space="preserve"><value>Oculto por el atleta</value></data>
+  <data name="AdminFlagManual" xml:space="preserve"><value>Apuntado a mano</value></data>
+  <data name="AdminHideRankingsDefault" xml:space="preserve"><value>Clasificaciones ocultas hasta el cierre</value></data>
+  <data name="AdminHideRankingsDefaultHint" xml:space="preserve"><value>Con lo que empiezan los WOD y retos nuevos: cada atleta ve solo su fila hasta el cierre. Cada uno se puede cambiar.</value></data>
 </root>

@@ -33,6 +33,8 @@ public static class AdminText
             "in_other_boxes" => AppResources.AdminInOtherBoxes,
             "not_found" => AppResources.AdminNotFound,
             "not_pending" => AppResources.AdminNotPending,
+            "invalid_result" when details.Contains("contest", StringComparison.Ordinal) => AppResources.AdminTransferContest,
+            "invalid_result" when details.Contains("athlete", StringComparison.Ordinal) => AppResources.AdminTransferAthlete,
             "signed_out" or "blocked" => AppResources.AccountEndedByServer,
             _ => Localized.Format(AppResources.AdminRejected, result.Code),
         };
