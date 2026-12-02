@@ -53,6 +53,7 @@
   <data name="OneRound" xml:space="preserve"><value>1 vuelta</value></data>
   <data name="Rounds" xml:space="preserve"><value>{0} vueltas</value></data>
   <data name="NoSegmentsYet" xml:space="preserve"><value>Sin tramos todavía.</value></data>
+  <data name="EditorReorder" xml:space="preserve"><value>Ordenar</value></data>
   <data name="AddSegment" xml:space="preserve"><value>+ Tramo</value></data>
   <data name="Activity" xml:space="preserve"><value>Actividad</value></data>
   <data name="OtherActivityPlaceholder" xml:space="preserve"><value>Nombre del movimiento</value></data>

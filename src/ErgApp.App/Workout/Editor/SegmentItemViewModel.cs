@@ -52,10 +52,19 @@ public sealed partial class SegmentItemViewModel : ObservableObject
     public partial int Number { get; internal set; }
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(MoveUpCommand))]
     public partial bool CanMoveUp { get; internal set; }
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(MoveDownCommand))]
     public partial bool CanMoveDown { get; internal set; }
+
+    /// <summary>The block is being put in order: the row shows its arrows instead of the target and the rest.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsNotReordering))]
+    public partial bool IsReordering { get; internal set; }
+
+    public bool IsNotReordering => !IsReordering;
 
     /// <summary>It follows a segment on the same machine: both go to the PM5 together and the athlete does not stop.</summary>
     [ObservableProperty]
@@ -64,10 +73,10 @@ public sealed partial class SegmentItemViewModel : ObservableObject
     [RelayCommand]
     private void Edit() => _block.Edit(this);
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanMoveUp))]
     private void MoveUp() => _block.Move(this, -1);
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanMoveDown))]
     private void MoveDown() => _block.Move(this, 1);
 
     [RelayCommand]

@@ -83,12 +83,13 @@
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="editor:BlockEditorViewModel">
                             <VerticalStackLayout Spacing="10">
-                                <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="6">
+                                <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6">
                                     <Label Grid.Column="0" Text="{Binding Title}" FontFamily="BarlowCondensedExtraBold" FontSize="20" TextTransform="Uppercase" VerticalOptions="Center" />
                                     <Button Grid.Column="1" Text="−" Style="{StaticResource IconButton}" Command="{Binding DecreaseRoundsCommand}" IsVisible="{Binding ShowsRounds}" />
                                     <Label Grid.Column="2" Text="{Binding RoundsText}" FontFamily="BarlowSemiBold" VerticalOptions="Center" IsVisible="{Binding ShowsRounds}" />
                                     <Button Grid.Column="3" Text="+" Style="{StaticResource IconButton}" Command="{Binding IncreaseRoundsCommand}" IsVisible="{Binding ShowsRounds}" />
-                                    <Button Grid.Column="4" Text="✕" Style="{StaticResource IconButton}" Command="{Binding RemoveCommand}" IsVisible="{Binding CanBeRemoved}" />
+                                    <Button Grid.Column="4" Text="{Binding ReorderText}" Style="{StaticResource OptionButton}" Margin="0" Command="{Binding ToggleReorderCommand}" IsVisible="{Binding CanReorder}" />
+                                    <Button Grid.Column="5" Text="✕" Style="{StaticResource IconButton}" Command="{Binding RemoveCommand}" IsVisible="{Binding CanBeRemoved}" />
                                 </Grid>
 
                                 <Border Style="{StaticResource Card}" Padding="0" IsVisible="{Binding HasSegments}">
@@ -142,8 +143,12 @@
                                                                     <Label Text="{Binding Notes}" Style="{StaticResource Hint}" FontSize="12" IsVisible="{Binding HasNotes}" LineBreakMode="TailTruncation" />
                                                                 </VerticalStackLayout>
                                                             </HorizontalStackLayout>
-                                                            <Label Grid.Column="2" Text="{Binding Target}" FontFamily="BarlowCondensedExtraBold" FontSize="20" VerticalOptions="Center" />
-                                                            <Label Grid.Column="3" Text="{Binding Rest}" FontFamily="BarlowSemiBold" HorizontalTextAlignment="End" VerticalOptions="Center" Style="{StaticResource Hint}">
+                                                            <Label Grid.Column="2" Text="{Binding Target}" FontFamily="BarlowCondensedExtraBold" FontSize="20" VerticalOptions="Center" IsVisible="{Binding IsNotReordering}" />
+                                                            <HorizontalStackLayout Grid.Column="2" Grid.ColumnSpan="2" Spacing="6" HorizontalOptions="End" VerticalOptions="Center" IsVisible="{Binding IsReordering}">
+                                                                <Button Text="↑" Style="{StaticResource IconButton}" Command="{Binding MoveUpCommand}" SemanticProperties.Description="{x:Static strings:AppResources.MoveUp}" />
+                                                                <Button Text="↓" Style="{StaticResource IconButton}" Command="{Binding MoveDownCommand}" SemanticProperties.Description="{x:Static strings:AppResources.MoveDown}" />
+                                                            </HorizontalStackLayout>
+                                                            <Label Grid.Column="3" Text="{Binding Rest}" FontFamily="BarlowSemiBold" HorizontalTextAlignment="End" VerticalOptions="Center" Style="{StaticResource Hint}" IsVisible="{Binding IsNotReordering}">
                                                                 <Label.Triggers>
                                                                     <DataTrigger TargetType="Label" Binding="{Binding HasRest}" Value="True">
                                                                         <Setter Property="TextColor" Value="{StaticResource RestBlue}" />

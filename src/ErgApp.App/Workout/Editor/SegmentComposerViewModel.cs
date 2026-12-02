@@ -33,16 +33,18 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
         ];
         MovementChoices = MovementNames.Choices();
         SelectedMovement = MovementChoices[0];
-        OtherName = string.Empty;
-        LoadText = string.Empty;
-        AmountText = string.Empty;
-        RestText = string.Empty;
-        TargetRateText = string.Empty;
-        RateCapText = string.Empty;
-        SplitText = string.Empty;
-        NotesText = string.Empty;
+        OtherName = LoadText = AmountText = RestText = TargetRateText = RateCapText = SplitText = NotesText = string.Empty;
+        Clear();
+    }
+
+    /// <summary>A blank form for a new segment: nothing of the one added or changed before (its meters, note or rest) carries over.</summary>
+    public void Clear()
+    {
         ChooseActivity(Activities[0]);
         ChooseTarget(Targets[0]);
+        SelectedMovement = MovementChoices[0];
+        OtherName = LoadText = AmountText = RestText = TargetRateText = RateCapText = SplitText = NotesText = string.Empty;
+        PaceForm.Load(null);
     }
 
     public IReadOnlyList<OptionViewModel> Activities { get; }

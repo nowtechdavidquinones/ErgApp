@@ -121,6 +121,7 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
 
     void IBlockHost.StartComposing(BlockEditorViewModel block)
     {
+        Composer.Clear();
         Composer.IsEditing = false;
         foreach (BlockEditorViewModel candidate in Blocks)
         {
