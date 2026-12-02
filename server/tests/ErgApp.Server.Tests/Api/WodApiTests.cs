@@ -522,6 +522,111 @@ public sealed class WodApiTests
         Assert.Equal([(6, 4), (6, 2)], ranking.Rows.Select(row => (row.CompletedSegments, row.PartialWork)));
     }
 
+    [Fact]
+    public async Task AboveTheStrokeRateCap_TheResultStaysTheAthletes_ButOutOfTheWodsRanking()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        WodRequest capped = Ladder(s_today) with { Segments = [.. Ladder(s_today).Segments.Select(segment => segment.Machine == ResultMachines.Row ? segment with { StrokeRateCap = 28 } : segment)] };
+        HttpResponseMessage capBelowTarget = await Client(server, box.Coach).PostAsJsonAsync($"/v1/boxes/{box.Id}/wods",
+            capped with { Segments = [.. capped.Segments.Select(segment => segment.Machine == ResultMachines.Row ? segment with { StrokeRateCap = 24 } : segment)] }, ContractsJsonContext.Default.WodRequest);
+        HttpResponseMessage capOffTheMachines = await Client(server, box.Coach).PostAsJsonAsync($"/v1/boxes/{box.Id}/wods",
+            capped with { Segments = [new WodSegmentDto(null, "Burpees", ResultTargets.Repetitions, 20, StrokeRateCap: 30)] }, ContractsJsonContext.Default.WodRequest);
+        WodResponse wod = await CreateAsync(server, box, capped);
+        DateTimeOffset at = DateTimeOffset.UtcNow.AddMinutes(-60);
+        UploadResultRequest fast = Result(box.Id, wod.Id, at, 380);
+        fast = fast with { Segments = [.. fast.Segments.Select(segment => segment.Machine == ResultMachines.Row ? segment with { AverageStrokeRate = 34 } : segment)] };
+
+        ResultResponse over = await UploadedAsync(server, box.Athlete, fast);
+        await UploadedAsync(server, box.Coach, Result(box.Id, wod.Id, at, 420));
+        WodRankingResponse ranking = await RankingAsync(server, box, wod.Id, "");
+
+        Assert.Equal(ErrorCodes.InvalidWod, await ApiClient.CodeOfAsync(capBelowTarget));
+        Assert.Equal(ErrorCodes.InvalidWod, await ApiClient.CodeOfAsync(capOffTheMachines));
+        Assert.Equal(28, wod.Segments.Single(segment => segment.Machine == ResultMachines.Row).StrokeRateCap);
+        Assert.True(over.Summary.BrokeRateCap);
+        Assert.Equal(420_000, Assert.Single(ranking.Rows).TotalTimeMs);
+    }
+
+    [Fact]
+    public async Task ACoach_ArchivesAWrongResult_OutOfTheRankingWithItsAthleteTold_AndCanPutItBack_NeverTheirOwn()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        WodResponse wod = await CreateAsync(server, box);
+        DateTimeOffset at = DateTimeOffset.UtcNow.AddMinutes(-60);
+        UploadResultRequest anas = Result(box.Id, wod.Id, at, 400);
+        UploadResultRequest coachs = Result(box.Id, wod.Id, at, 450);
+        await Upload(server, box.Athlete, anas);
+        await Upload(server, box.Coach, coachs);
+        HttpClient coach = Client(server, box.Coach);
+
+        HttpResponseMessage byAthlete = await Client(server, box.Athlete).PutAsJsonAsync($"/v1/boxes/{box.Id}/results/{coachs.Id}/archived", new ArchiveResultRequest(true), ContractsJsonContext.Default.ArchiveResultRequest);
+        HttpResponseMessage ownResult = await coach.PutAsJsonAsync($"/v1/boxes/{box.Id}/results/{coachs.Id}/archived", new ArchiveResultRequest(true), ContractsJsonContext.Default.ArchiveResultRequest);
+        HttpResponseMessage archived = await coach.PutAsJsonAsync($"/v1/boxes/{box.Id}/results/{anas.Id}/archived", new ArchiveResultRequest(true), ContractsJsonContext.Default.ArchiveResultRequest);
+        WodRankingResponse without = await RankingAsync(server, box, wod.Id, "");
+        ResultsPageResponse anasResults = (await Client(server, box.Athlete).GetFromJsonAsync("/v1/me/results", ContractsJsonContext.Default.ResultsPageResponse))!;
+        NoticesPageResponse anasInbox = await NoticesAsync(server, box.Athlete);
+        await coach.PutAsJsonAsync($"/v1/boxes/{box.Id}/results/{anas.Id}/archived", new ArchiveResultRequest(false), ContractsJsonContext.Default.ArchiveResultRequest);
+        WodRankingResponse back = await RankingAsync(server, box, wod.Id, "");
+
+        Assert.Equal(HttpStatusCode.Forbidden, byAthlete.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, ownResult.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, archived.StatusCode);
+        Assert.Equal(450_000, Assert.Single(without.Rows).TotalTimeMs);
+        Assert.True(Assert.Single(anasResults.Items).Archived);
+        Assert.Contains(anasInbox.Items, notice => notice.Kind == NoticeKinds.ResultArchived && notice.SubjectId == anas.Id);
+        Assert.Equal(2, back.Rows.Count);
+    }
+
+    [Fact]
+    public async Task ACoach_GivesAResultToTheMemberWhoDidIt_BothAreTold_AndNeverToSomeoneOutsideTheBox()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        CreatedMemberResponse luis = await server.AddMemberAsync(box.Id, box.Manager, "luis@box.com");
+        string luisToken = (await server.FirstSignInAsync("luis@box.com", luis.TemporaryPassword!)).AccessToken;
+        (_, TokensResponse otherBox) = await server.BoxWithAdminAsync("Otro box", "otro@box.com");
+        Guid outsider = (await Client(server, otherBox.AccessToken).GetFromJsonAsync("/v1/me", ContractsJsonContext.Default.AccountResponse))!.Id;
+        WodResponse wod = await CreateAsync(server, box);
+        UploadResultRequest onAnasPhone = Result(box.Id, wod.Id, DateTimeOffset.UtcNow.AddMinutes(-60), 400);
+        await Upload(server, box.Athlete, onAnasPhone);
+        HttpClient coach = Client(server, box.Coach);
+        string to = $"/v1/boxes/{box.Id}/results/{onAnasPhone.Id}/athlete";
+
+        HttpResponseMessage byAthlete = await Client(server, box.Athlete).PutAsJsonAsync(to, new TransferResultRequest(luis.UserId), ContractsJsonContext.Default.TransferResultRequest);
+        HttpResponseMessage outside = await coach.PutAsJsonAsync(to, new TransferResultRequest(outsider), ContractsJsonContext.Default.TransferResultRequest);
+        HttpResponseMessage given = await coach.PutAsJsonAsync(to, new TransferResultRequest(luis.UserId), ContractsJsonContext.Default.TransferResultRequest);
+        ResultsPageResponse anas = (await Client(server, box.Athlete).GetFromJsonAsync("/v1/me/results", ContractsJsonContext.Default.ResultsPageResponse))!;
+        ResultsPageResponse luiss = (await Client(server, luisToken).GetFromJsonAsync("/v1/me/results", ContractsJsonContext.Default.ResultsPageResponse))!;
+        WodRankingResponse ranking = await RankingAsync(server, box, wod.Id, "");
+
+        Assert.Equal(HttpStatusCode.Forbidden, byAthlete.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, outside.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, given.StatusCode);
+        Assert.Empty(anas.Items);
+        Assert.Equal(onAnasPhone.Id, Assert.Single(luiss.Items).Id);
+        Assert.Equal(luis.UserId, Assert.Single(ranking.Rows).UserId);
+        Assert.Contains((await NoticesAsync(server, luisToken)).Items, notice => notice.Kind == NoticeKinds.ResultReceived);
+        Assert.Contains((await NoticesAsync(server, box.Athlete)).Items, notice => notice.Kind == NoticeKinds.ResultGivenAway);
+    }
+
+    [Fact]
+    public async Task TheManager_SetsWhetherNewRankingsStartHidden_AndNobodyElseCan()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        string path = $"/v1/boxes/{box.Id}/ranking-default";
+
+        HttpResponseMessage byCoach = await Client(server, box.Coach).PutAsJsonAsync(path, new RankingDefaultRequest(true), ContractsJsonContext.Default.RankingDefaultRequest);
+        HttpResponseMessage byManager = await Client(server, box.Manager).PutAsJsonAsync(path, new RankingDefaultRequest(true), ContractsJsonContext.Default.RankingDefaultRequest);
+        BoxResponse seen = (await Client(server, box.Athlete).GetFromJsonAsync($"/v1/boxes/{box.Id}", ContractsJsonContext.Default.BoxResponse))!;
+
+        Assert.Equal(HttpStatusCode.Forbidden, byCoach.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, byManager.StatusCode);
+        Assert.True(seen.HidesRankingsByDefault);
+    }
+
     /// <summary>An AMRAP of 5 snatches and 10 toes-to-bar: so many rounds, then some snatches when the time ran out.</summary>
     private static UploadResultRequest Hybrid(Guid boxId, Guid wodId, DateTimeOffset at, int rounds, int lastReps)
     {

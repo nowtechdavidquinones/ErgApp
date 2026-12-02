@@ -92,6 +92,25 @@ public sealed class WodTests
     }
 
     [Fact]
+    public void AStrokeRateCap_IsForAMachine_NotBelowItsTargetRate_AndARoundAboveItBreaksIt()
+    {
+        WodInput capped = ThreeMachines(ResultScoring.Amrap, TimeSpan.FromMinutes(10)) is var amrap
+            ? amrap with { Segments = [amrap.Segments[0], amrap.Segments[1] with { StrokeRateCap = 30 }, amrap.Segments[2]] }
+            : amrap;
+        Assert.Empty(Wod.Problems(capped));
+        Assert.Contains("stroke_rate_cap", Wod.Problems(capped with { Segments = [capped.Segments[1] with { StrokeRateCap = 24 }] }));
+        Assert.Contains("activity", Wod.Problems(capped with { Segments = [capped.Segments[2] with { StrokeRateCap = 30 }] }));
+
+        Wod wod = Wod.Plan(Guid.NewGuid(), new DateOnly(2026, 12, 1), s_opens, s_opens.AddDays(1), capped, Guid.NewGuid(), s_now);
+        ResultInput kept = Done(wod, 5);
+        ResultInput secondRoundTooFast = Done(wod, 5, index => index == 4 ? new SegmentInput(ErgMachine.Row, null, SegmentTargetKind.Meters, 500, s_now.AddSeconds(520), TimeSpan.FromSeconds(110), 500, 30, 33, 230) : null!);
+
+        Assert.False(wod.IsBrokenBy(kept));
+        Assert.True(wod.IsBrokenBy(secondRoundTooFast));
+        Assert.False(wod.HasSamePlan(capped with { Segments = [capped.Segments[0], capped.Segments[1] with { StrokeRateCap = 32 }, capped.Segments[2]] }));
+    }
+
+    [Fact]
     public void ChangingTheTitleOrNotes_KeepsThePlan()
     {
         Wod wod = Wod.Plan(Guid.NewGuid(), new DateOnly(2026, 12, 1), s_opens, s_opens.AddDays(1), ThreeMachines(), Guid.NewGuid(), s_now);
