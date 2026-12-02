@@ -24,11 +24,15 @@ public sealed partial class ContestEditViewModel : ObservableObject
     private readonly WorkoutLibrary _library;
     private readonly INavigator _navigator;
     private readonly TimeProvider _timeProvider;
+    private readonly GlobalEvents _global;
+    private readonly IDialogs _dialogs;
     private CloudContest? _contest;
     private List<WorkoutPlan> _plans = [];
 
-    public ContestEditViewModel(ContestSelection selection, FriendContests contests, WorkoutLibrary library, INavigator navigator, TimeProvider timeProvider)
+    public ContestEditViewModel(ContestSelection selection, FriendContests contests, WorkoutLibrary library, INavigator navigator, TimeProvider timeProvider, GlobalEvents global, IDialogs dialogs)
     {
+        _global = global;
+        _dialogs = dialogs;
         _selection = selection;
         _contests = contests;
         _library = library;
@@ -155,8 +159,30 @@ public sealed partial class ContestEditViewModel : ObservableObject
             opens,
             closes,
             plan);
-        Status = AppResources.AccountBusy;
         Guid? id = _contest?.Id;
+        if (_selection.EditsGlobal)
+        {
+            string? reason = await _dialogs.PromptAsync(AppResources.PlatformReasonTitle, AppResources.PlatformReasonMessage, AppResources.PlatformReasonGo, AppResources.Cancel, 200);
+            if (string.IsNullOrWhiteSpace(reason))
+            {
+                Status = AppResources.PlatformReasonRequired;
+                return;
+            }
+
+            Status = AppResources.AccountBusy;
+            CloudReply<CloudContest> global = await _global.RunAsync((api, server, token, call) => api.SaveGlobalWodAsync(server, token, id, draft, reason.Trim(), call), cancellationToken);
+            Status = global.Succeeded ? string.Empty : ContestText.Of(global);
+            if (global.Succeeded)
+            {
+                _selection.Editing = null;
+                _selection.EditsGlobal = false;
+                await _navigator.GoToAsync("..");
+            }
+
+            return;
+        }
+
+        Status = AppResources.AccountBusy;
         CloudReply<CloudContest> saved = await _contests.RunAsync((api, server, token, call) => api.SaveContestAsync(server, token, id, draft, call), cancellationToken);
         if (saved.Value is { } contest)
         {

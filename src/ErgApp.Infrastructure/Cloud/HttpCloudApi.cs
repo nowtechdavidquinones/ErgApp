@@ -20,7 +20,7 @@ namespace ErgApp.Infrastructure.Cloud;
 /// The Thre3ways server over HTTPS with the shared contracts. Anything that is not an answer (no network, timeout, a
 /// server error) is <see cref="CloudFailure.Unreachable"/>: the caller keeps its data and tries again later.
 /// </summary>
-public sealed partial class HttpCloudApi(HttpClient http, DeviceSigner? signer = null) : ICloudApi, ICloudResults, ICloudWods, ICloudChallenges, ICloudBoxAdmin
+public sealed partial class HttpCloudApi(HttpClient http, DeviceSigner? signer = null) : ICloudApi, ICloudResults, ICloudWods, ICloudChallenges, ICloudBoxAdmin, ICloudGlobalEvents
 {
     public Task<CloudTokens> SignInAsync(Uri server, string email, string password, string device, CancellationToken cancellationToken)
         => SendAsync(server, HttpMethod.Post, "v1/auth/sign-in", null, new SignInRequest(email, password, device), ContractsJsonContext.Default.SignInRequest, ContractsJsonContext.Default.TokensResponse, ToTokens, cancellationToken);
@@ -73,7 +73,8 @@ public sealed partial class HttpCloudApi(HttpClient http, DeviceSigner? signer =
         AddQuery(query, "sex", filter.Sex);
         AddQuery(query, "age", filter.AgeGroup);
         AddQuery(query, "weight", filter.WeightClass);
-        string path = $"v1/boxes/{boxId}/challenges/{challengeId}/ranking" + (query.Count == 0 ? string.Empty : "?" + string.Join('&', query));
+        string ranking = boxId == Guid.Empty ? $"v1/global/challenges/{challengeId}/ranking" : $"v1/boxes/{boxId}/challenges/{challengeId}/ranking";
+        string path = ranking + (query.Count == 0 ? string.Empty : "?" + string.Join('&', query));
         return SendAsync<object, ChallengeRankingResponse, CloudChallengeStanding>(
             server, HttpMethod.Get, path, accessToken, null, null, ContractsJsonContext.Default.ChallengeRankingResponse,
             ranking => new CloudChallengeStanding(
@@ -290,7 +291,10 @@ public sealed partial class HttpCloudApi(HttpClient http, DeviceSigner? signer =
         },
         [.. challenge.Machines.Select(MachineOf).OfType<MachineType>()],
         challenge.Goal,
-        challenge.HideRanking);
+        challenge.HideRanking,
+        challenge.IsGlobal,
+        challenge.IsMember,
+        challenge.MemberCount);
 
     private static void AddQuery(List<string> query, string name, string? value)
     {

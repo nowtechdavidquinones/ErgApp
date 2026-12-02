@@ -96,10 +96,12 @@ public sealed partial class ChallengeEditViewModel : ObservableObject
     private readonly INavigator _navigator;
     private readonly IDialogs _dialogs;
     private readonly TimeProvider _timeProvider;
+    private readonly GlobalEvents _global;
     private CloudChallenge? _challenge;
 
-    public ChallengeEditViewModel(BoxAdminService admin, AdminSelection selection, INavigator navigator, IDialogs dialogs, TimeProvider timeProvider)
+    public ChallengeEditViewModel(BoxAdminService admin, AdminSelection selection, INavigator navigator, IDialogs dialogs, TimeProvider timeProvider, GlobalEvents global)
     {
+        _global = global;
         _admin = admin;
         _selection = selection;
         _navigator = navigator;
@@ -164,7 +166,7 @@ public sealed partial class ChallengeEditViewModel : ObservableObject
                 machine.IsSelected = true;
             }
 
-            HideRanking = _selection.HidesRankingsByDefault;
+            HideRanking = !_selection.EditsGlobalChallenge && _selection.HidesRankingsByDefault;
             ThisMonth();
             return;
         }
@@ -237,9 +239,24 @@ public sealed partial class ChallengeEditViewModel : ObservableObject
             HideRanking);
         Guid boxId = _selection.BoxId;
         Guid? challengeId = _challenge?.Id;
-        CloudReply<CloudChallenge> saved = await _admin.RunAsync((api, server, token, call) => api.SaveChallengeAsync(server, token, boxId, challengeId, draft, call), cancellationToken);
+        CloudReply<CloudChallenge> saved;
+        if (_selection.EditsGlobalChallenge)
+        {
+            if (await ReasonAsync() is not string reason)
+            {
+                return;
+            }
+
+            saved = await _global.RunAsync((api, server, token, call) => api.SaveGlobalChallengeAsync(server, token, challengeId, draft, reason, call), cancellationToken);
+        }
+        else
+        {
+            saved = await _admin.RunAsync((api, server, token, call) => api.SaveChallengeAsync(server, token, boxId, challengeId, draft, call), cancellationToken);
+        }
+
         if (saved.Succeeded)
         {
+            _selection.EditsGlobalChallenge = false;
             await _navigator.GoToAsync("..");
             return;
         }
@@ -257,14 +274,42 @@ public sealed partial class ChallengeEditViewModel : ObservableObject
 
         Guid boxId = _selection.BoxId;
         Guid challengeId = _challenge.Id;
-        CloudReply<bool> deleted = await _admin.RunAsync((api, server, token, call) => api.DeleteChallengeAsync(server, token, boxId, challengeId, call), cancellationToken);
+        CloudReply<bool> deleted;
+        if (_selection.EditsGlobalChallenge)
+        {
+            if (await ReasonAsync() is not string reason)
+            {
+                return;
+            }
+
+            deleted = await _global.RunAsync((api, server, token, call) => api.DeleteGlobalChallengeAsync(server, token, challengeId, reason, call), cancellationToken);
+        }
+        else
+        {
+            deleted = await _admin.RunAsync((api, server, token, call) => api.DeleteChallengeAsync(server, token, boxId, challengeId, call), cancellationToken);
+        }
+
         if (deleted.Succeeded)
         {
+            _selection.EditsGlobalChallenge = false;
             await _navigator.GoToAsync("..");
             return;
         }
 
         Status = AdminText.Of(deleted);
+    }
+
+    /// <summary>A platform action needs its reason for the audit; null when the admin gives none.</summary>
+    private async Task<string?> ReasonAsync()
+    {
+        string? reason = await _dialogs.PromptAsync(AppResources.PlatformReasonTitle, AppResources.PlatformReasonMessage, AppResources.PlatformReasonGo, AppResources.Cancel, 200);
+        if (string.IsNullOrWhiteSpace(reason))
+        {
+            Status = AppResources.PlatformReasonRequired;
+            return null;
+        }
+
+        return reason.Trim();
     }
 
     private DateOnly Today() => DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime);

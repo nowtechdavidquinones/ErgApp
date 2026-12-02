@@ -88,6 +88,7 @@
                     <Button Grid.Column="1" Text="{x:Static strings:AppResources.ContestJoin}" Style="{StaticResource OptionButton}" Command="{Binding JoinContestCommand}" />
                     <Button Grid.Column="2" Text="{x:Static strings:AppResources.ContestCreate}" Style="{StaticResource OptionButton}" Command="{Binding CreateContestCommand}" />
                 </Grid>
+                <Button Text="{x:Static strings:AppResources.GlobalEventsOpen}" Style="{StaticResource SecondaryButton}" Command="{Binding GlobalEventsCommand}" />
                 <Label Text="{Binding ContestsStatus}" Style="{StaticResource Hint}" FontSize="13" IsVisible="{Binding HasContestsStatus}" />
                 <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Contests}">
                     <BindableLayout.ItemTemplate>

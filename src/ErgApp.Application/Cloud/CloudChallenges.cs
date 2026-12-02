@@ -20,7 +20,10 @@ public sealed record CloudChallenge(
     CloudChallengeMetric Metric,
     IReadOnlyList<MachineType> Machines,
     long? Goal,
-    bool HidesRanking = false);
+    bool HidesRanking = false,
+    bool IsGlobal = false,
+    bool IsMember = false,
+    int MemberCount = 0);
 
 /// <summary>Meters, calories or milliseconds, as the challenge counts.</summary>
 public sealed record CloudChallengeRow(int Position, Guid UserId, string DisplayName, long Total, int Workouts);

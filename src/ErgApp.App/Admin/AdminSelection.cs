@@ -18,4 +18,7 @@ public sealed class AdminSelection
 
     /// <summary>The box's choice for new WODs and challenges: their ranking hidden from athletes until they close.</summary>
     public bool HidesRankingsByDefault { get; set; }
+
+    /// <summary>The challenge editor sets up a global challenge for every box (a platform admin), not one of the box.</summary>
+    public bool EditsGlobalChallenge { get; set; }
 }

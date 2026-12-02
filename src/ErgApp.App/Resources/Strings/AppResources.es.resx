@@ -860,4 +860,22 @@
   <data name="AdminAgeGroupsHint" xml:space="preserve"><value>Los de Concept2: 19, 30, 40, 50, 60, 70. Hasta 10 edades, de 10 a 99, en orden.</value></data>
   <data name="AdminInvalidAgeGroups" xml:space="preserve"><value>Los tramos de edad tienen que ser hasta 10 edades, de 10 a 99, cada una mayor que la anterior.</value></data>
   <data name="SuspicionTrace" xml:space="preserve"><value>Lo que dijo el monitor segundo a segundo no cuadra con los totales</value></data>
+  <data name="GlobalEventsOpen" xml:space="preserve"><value>🌍 Eventos globales</value></data>
+  <data name="GlobalEventsTitle" xml:space="preserve"><value>Eventos globales</value></data>
+  <data name="GlobalEventsKicker" xml:space="preserve"><value>PARA TODOS LOS BOXES</value></data>
+  <data name="GlobalEventsHint" xml:space="preserve"><value>WOD y retos de Thre3ways para atletas de todos los boxes. Si te apuntas, tu nombre sale en sus clasificaciones y lo ven personas de otros boxes. Solo cuentan los resultados leídos del monitor con la app.</value></data>
+  <data name="GlobalEventsNone" xml:space="preserve"><value>Ahora no hay eventos globales.</value></data>
+  <data name="GlobalWodsTitle" xml:space="preserve"><value>WOD</value></data>
+  <data name="GlobalChallengesTitle" xml:space="preserve"><value>Retos</value></data>
+  <data name="GlobalNewWod" xml:space="preserve"><value>Nuevo WOD global</value></data>
+  <data name="GlobalNewChallenge" xml:space="preserve"><value>Nuevo reto global</value></data>
+  <data name="GlobalJoin" xml:space="preserve"><value>Apuntarme</value></data>
+  <data name="GlobalLeave" xml:space="preserve"><value>Salir</value></data>
+  <data name="GlobalOpen" xml:space="preserve"><value>Abrir</value></data>
+  <data name="GlobalEdit" xml:space="preserve"><value>Editar</value></data>
+  <data name="GlobalMembers" xml:space="preserve"><value>{0} apuntados</value></data>
+  <data name="GlobalGoal" xml:space="preserve"><value>Meta: {0}</value></data>
+  <data name="GlobalJoinQuestion" xml:space="preserve"><value>Tu nombre saldrá en su clasificación y lo verán atletas de otros boxes. Solo cuentan los resultados leídos del monitor con la app.</value></data>
+  <data name="GlobalDeleteQuestion" xml:space="preserve"><value>Desaparecerá para todos; los resultados se quedan con sus atletas.</value></data>
+  <data name="GlobalChallengeEnded" xml:space="preserve"><value>Ese reto ya ha terminado.</value></data>
 </root>

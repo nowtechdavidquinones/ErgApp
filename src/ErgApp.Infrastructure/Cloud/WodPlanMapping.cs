@@ -70,7 +70,9 @@ internal static class WodPlanMapping
             contest.ClosesAt,
             contest.IsMine,
             contest.MemberCount,
-            PlanOf(asWod));
+            PlanOf(asWod),
+            contest.IsGlobal,
+            contest.IsMember);
     }
 
     public static ContestRequest ToRequest(ContestDraft draft)

@@ -214,8 +214,13 @@ public sealed partial class HomeViewModel : ObservableObject
     private Task CreateContestAsync()
     {
         _contestSelection.Editing = null;
+        _contestSelection.EditsGlobal = false;
         return _navigator.GoToAsync(Routes.ContestEdit);
     }
+
+    /// <summary>The platform's WODs and challenges for every box, to sign up for.</summary>
+    [RelayCommand]
+    private Task GlobalEventsAsync() => _navigator.GoToAsync(Routes.GlobalEvents);
 
     [RelayCommand]
     private async Task JoinContestAsync(CancellationToken cancellationToken)

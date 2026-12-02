@@ -20,7 +20,9 @@ public sealed record CloudContest(
     DateTimeOffset ClosesAt,
     bool IsMine,
     int MemberCount,
-    WorkoutPlan? Plan)
+    WorkoutPlan? Plan,
+    bool IsGlobal = false,
+    bool IsMember = true)
 {
     public bool IsOpenAt(DateTimeOffset moment) => moment >= OpensAt && moment < ClosesAt;
 

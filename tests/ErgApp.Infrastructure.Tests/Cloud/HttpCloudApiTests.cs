@@ -126,6 +126,23 @@ public sealed class HttpCloudApiTests
     }
 
     [Fact]
+    public async Task TheGlobalEvents_ComeWithWhetherTheAthleteSignedUp_AndAGlobalChallengesRankingHasItsOwnAddress()
+    {
+        Guid challenge = Guid.NewGuid();
+        using ScriptedHandler events = new(HttpStatusCode.OK, $$"""{"wods":[],"challenges":[{"id":"{{challenge}}","boxId":"00000000-0000-0000-0000-000000000000","name":"Diciembre 100 km","description":null,"firstDay":"2026-12-01","lastDay":"2026-12-31","metric":"meters","machines":["row"],"goal":100000,"hideRanking":false,"isGlobal":true,"isMember":true,"memberCount":42}]}""");
+        using HttpClient http = new(events);
+        CloudGlobalEvents listed = await new HttpCloudApi(http).GlobalEventsAsync(s_server, "a", CancellationToken.None);
+        using ScriptedHandler ranking = new(HttpStatusCode.NotFound, """{"code":"not_found"}""");
+        using HttpClient rankingHttp = new(ranking);
+
+        await Assert.ThrowsAsync<CloudApiException>(() => new HttpCloudApi(rankingHttp).StandingAsync(s_server, "a", Guid.Empty, challenge, new CloudRankingFilter(AgeGroup: "30-39"), CancellationToken.None));
+
+        CloudChallenge global = Assert.Single(listed.Challenges);
+        Assert.Equal((true, true, 42), (global.IsGlobal, global.IsMember, global.MemberCount));
+        Assert.Equal($"https://box.thre3ways.com/api/v1/global/challenges/{challenge}/ranking?age=30-39", ranking.Request!.RequestUri!.ToString());
+    }
+
+    [Fact]
     public async Task NoNetwork_IsUnreachable()
     {
         using ScriptedHandler handler = new(new HttpRequestException("Sin red."));
