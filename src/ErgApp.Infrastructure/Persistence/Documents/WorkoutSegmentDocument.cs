@@ -1,4 +1,5 @@
 using ErgApp.Domain.Machines;
+using ErgApp.Domain.Workouts;
 
 namespace ErgApp.Infrastructure.Persistence.Documents;
 
@@ -17,4 +18,7 @@ internal sealed record WorkoutSegmentDocument(
     int? Repetitions = null,
     string? Movement = null,
     double? LoadKilograms = null,
-    int? StrokeRateCap = null);
+    int? StrokeRateCap = null,
+    PaceTargetKind? PaceKind = null,
+    TimeSpan? PaceValue = null,
+    TimeSpan? PaceMargin = null);

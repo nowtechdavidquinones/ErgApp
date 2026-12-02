@@ -86,6 +86,21 @@ public sealed record WorkoutSegment
     /// <summary>The average cadence of a segment done went above this segment's cap.</summary>
     public bool IsBrokenBy(int averageStrokeRate) => StrokeRateCap is int cap && averageStrokeRate > cap;
 
+    /// <summary>Optional pace to hold on a machine segment, shown live and in the summary; a guide, never a rule.</summary>
+    public PaceTarget? PaceTarget
+    {
+        get;
+        init
+        {
+            if (value is not null && Machine is null)
+            {
+                throw new ArgumentException("A target pace is for a machine segment.", nameof(PaceTarget));
+            }
+
+            field = value;
+        }
+    }
+
     /// <summary>Optional split for a workout made of this single segment: the PM5 shows and logs it split by split.</summary>
     public SegmentTarget? Split
     {

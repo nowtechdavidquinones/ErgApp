@@ -94,7 +94,9 @@ internal static class CompletedWorkoutSerializer
                 split.Calories,
                 split.HeartRate))],
             measurement.Repetitions,
-            StrokeTraceText.Of(result.Trace));
+            StrokeTraceText.Of(result.Trace),
+            result.PaceBand?.Target,
+            result.PaceBand?.Margin);
     }
 
 
@@ -124,6 +126,9 @@ internal static class CompletedWorkoutSerializer
             Repetitions = document.Repetitions,
         };
 
-        return new SegmentResult(planned.Segment, document.StartedAt, measurement, document.IsPartial) { Trace = StrokeTraceText.From(document.Trace) };
+        PaceBand? band = document.TargetPace is TimeSpan target && document.PaceMargin is TimeSpan margin && target > TimeSpan.Zero && margin > TimeSpan.Zero && planned.Segment.Machine is not null
+            ? new PaceBand(target, margin)
+            : null;
+        return new SegmentResult(planned.Segment, document.StartedAt, measurement, document.IsPartial) { Trace = StrokeTraceText.From(document.Trace), PaceBand = band };
     }
 }

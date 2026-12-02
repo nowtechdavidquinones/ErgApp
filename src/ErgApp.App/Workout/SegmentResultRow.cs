@@ -11,13 +11,19 @@ namespace ErgApp.App.Workout;
 /// closed splits, a table with one row per split.</summary>
 public sealed class SegmentResultRow
 {
-    private SegmentResultRow(string title, string figures, string details, IReadOnlyList<SplitRow> splits)
+    private SegmentResultRow(string title, string figures, string details, IReadOnlyList<SplitRow> splits, string paceReport = "")
     {
         Title = title;
         Figures = figures;
         Details = details;
         Splits = splits;
+        PaceReport = paceReport;
     }
+
+    /// <summary>The target pace against how it went: the average and how much of the time was on pace.</summary>
+    public string PaceReport { get; }
+
+    public bool HasPaceReport => PaceReport.Length > 0;
 
     public string Title { get; }
 
@@ -50,7 +56,21 @@ public sealed class SegmentResultRow
             WorkoutFormat.Pace(result.AveragePace),
             measurement.AverageStrokeRate,
             measurement.AverageWatts);
-        return new SegmentResultRow(title, figures, WorkoutFormat.Details(measurement), SplitRow.ForAll(measurement.Splits, machine));
+        return new SegmentResultRow(title, figures, WorkoutFormat.Details(measurement), SplitRow.ForAll(measurement.Splits, machine), PaceReportOf(result));
+    }
+
+    private static string PaceReportOf(SegmentResult result)
+    {
+        if (result.PaceBand is not Domain.Workouts.PaceBand band || result.AveragePace is not Pace average)
+        {
+            return string.Empty;
+        }
+
+        string target = WorkoutFormat.PaceText(band.Target);
+        string gap = (average.Time - band.Target).TotalSeconds.ToString("+0.0;-0.0;0.0", CultureInfo.CurrentCulture);
+        return result.ShareOnPace is double share
+            ? Localized.Format(AppResources.PaceReportWithShare, target, (int)band.Margin.TotalSeconds, WorkoutFormat.PaceText(average.Time), gap, Math.Round(share * 100))
+            : Localized.Format(AppResources.PaceReport, target, (int)band.Margin.TotalSeconds, WorkoutFormat.PaceText(average.Time), gap);
     }
 }
 

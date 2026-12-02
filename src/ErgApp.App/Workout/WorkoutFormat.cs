@@ -16,6 +16,39 @@ public static class WorkoutFormat
         return time.ToString(format, CultureInfo.InvariantCulture);
     }
 
+    /// <summary>A target pace as typed and shown: m:ss.t.</summary>
+    public static string PaceText(TimeSpan pace) => pace.ToString(@"m\:ss\.f", CultureInfo.InvariantCulture);
+
+    /// <summary>Seconds with their sign: +5, -3, 0.</summary>
+    public static string Seconds(TimeSpan seconds)
+        => ((int)Math.Round(seconds.TotalSeconds)).ToString("+0;-0;0", CultureInfo.InvariantCulture);
+
+    /// <summary>A segment's pace rule, short: «ritmo 1:55.0 ±2» or «2000 m +5 s ±2».</summary>
+    public static string PaceRule(PaceTarget pace)
+    {
+        ArgumentNullException.ThrowIfNull(pace);
+        int margin = (int)pace.Margin.TotalSeconds;
+        return pace.Kind == PaceTargetKind.Fixed
+            ? Localized.Format(AppResources.PaceRuleFixed, PaceText(pace.Value), margin)
+            : Localized.Format(AppResources.PaceRuleFromBest2K, Seconds(pace.Value), margin);
+    }
+
+    /// <summary>Reads a pace typed as m:ss or m:ss.t (a comma also works for the tenths).</summary>
+    public static bool TryReadPace(string? text, out TimeSpan pace)
+    {
+        pace = TimeSpan.Zero;
+        string[] parts = (text ?? string.Empty).Trim().Replace(',', '.').Split(':');
+        if (parts.Length != 2 || !int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out int minutes)
+            || !decimal.TryParse(parts[1], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal seconds)
+            || parts[1].Split('.')[0].Length != 2 || seconds >= 60 || decimal.Round(seconds, 1) != seconds)
+        {
+            return false;
+        }
+
+        pace = TimeSpan.FromMinutes(minutes) + TimeSpan.FromMilliseconds((double)(seconds * 1000));
+        return true;
+    }
+
     public static string Segment(WorkoutSegment segment)
     {
         return $"{Activity(segment)} · {TargetWithRest(segment)}";
@@ -33,6 +66,11 @@ public static class WorkoutFormat
         if (segment.StrokeRateCap is int cap)
         {
             parts.Add(Localized.Format(AppResources.RateCapShort, cap));
+        }
+
+        if (segment.PaceTarget is PaceTarget pace)
+        {
+            parts.Add(PaceRule(pace));
         }
 
         if (segment.Split is SegmentTarget split)

@@ -17,7 +17,8 @@ public sealed class RunWorkout(WorkoutPreparer preparer, WorkoutRunner runner, I
         CancellationToken cancellationToken,
         WorkoutStart? start = null,
         SharedPlanLink? doneFor = null,
-        bool scaled = false)
+        bool scaled = false,
+        PaceGuide? pace = null)
     {
         ArgumentNullException.ThrowIfNull(observers);
         CompletedWorkout? workout = null;
@@ -52,11 +53,11 @@ public sealed class RunWorkout(WorkoutPreparer preparer, WorkoutRunner runner, I
         // Saved once the workout is over, so the final version is the one that goes to the server.
         if (interrupted is not null)
         {
-            await repository.SaveAsync(For(trace.Attach(interrupted.IncompleteWorkout!), doneFor, scaled), cancellationToken);
+            await repository.SaveAsync(For(Paced(trace.Attach(interrupted.IncompleteWorkout!), pace), doneFor, scaled), cancellationToken);
             ExceptionDispatchInfo.Capture(interrupted).Throw();
         }
 
-        CompletedWorkout done = For(trace.Attach(workout!), doneFor, scaled);
+        CompletedWorkout done = For(Paced(trace.Attach(workout!), pace), doneFor, scaled);
         await repository.SaveAsync(done, cancellationToken);
         return done;
     }
@@ -70,6 +71,10 @@ public sealed class RunWorkout(WorkoutPreparer preparer, WorkoutRunner runner, I
             first.Report(value);
         }
     }
+
+    /// <summary>Each machine segment keeps the pace the athlete aimed at, as worked out when they started.</summary>
+    private static CompletedWorkout Paced(CompletedWorkout workout, PaceGuide? pace)
+        => pace is null ? workout : workout.Paced(result => pace.BandFor(result.Segment));
 
     /// <summary>The workout as it is kept: for the WOD or contest it was done for, and scaled if the athlete said so.</summary>
     private static CompletedWorkout For(CompletedWorkout workout, SharedPlanLink? link, bool scaled)

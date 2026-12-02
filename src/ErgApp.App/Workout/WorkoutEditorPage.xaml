@@ -220,6 +220,28 @@
                                             <Entry Grid.Column="1" Text="{Binding Composer.TargetRateText}" Keyboard="Numeric" Placeholder="{x:Static strings:AppResources.TargetRatePlaceholder}" />
                                         </Grid>
                                         <Entry Text="{Binding Composer.RateCapText}" Keyboard="Numeric" Placeholder="{x:Static strings:AppResources.RateCapPlaceholder}" IsVisible="{Binding Composer.IsMachineActivity}" />
+                                        <Label Text="{x:Static strings:AppResources.PaceTitle}" Style="{StaticResource Hint}" IsVisible="{Binding Composer.IsMachineActivity}" />
+                                        <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Composer.PaceModes}" IsVisible="{Binding Composer.IsMachineActivity}">
+                                            <BindableLayout.ItemTemplate>
+                                                <DataTemplate x:DataType="editor:OptionViewModel">
+                                                    <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
+                                                        <Button.Triggers>
+                                                            <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                                                <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+                                                                <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                                                <Setter Property="TextColor" Value="{StaticResource White}" />
+                                                            </DataTrigger>
+                                                        </Button.Triggers>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </BindableLayout.ItemTemplate>
+                                        </FlexLayout>
+                                        <Grid ColumnDefinitions="*,Auto,64,Auto" ColumnSpacing="8" IsVisible="{Binding Composer.ShowsPaceValue}">
+                                            <Entry Grid.Column="0" Text="{Binding Composer.PaceText}" Keyboard="Text" Placeholder="{Binding Composer.PacePlaceholder}" />
+                                            <Label Grid.Column="1" Text="{Binding Composer.PaceUnit}" VerticalOptions="Center" Style="{StaticResource Hint}" />
+                                            <Entry Grid.Column="2" Text="{Binding Composer.PaceMarginText}" Keyboard="Numeric" HorizontalTextAlignment="Center" />
+                                            <Label Grid.Column="3" Text="{x:Static strings:AppResources.PaceMarginUnit}" VerticalOptions="Center" Style="{StaticResource Hint}" />
+                                        </Grid>
                                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding Composer.IsMachineActivity}">
                                             <Entry Grid.Column="0" Text="{Binding Composer.SplitText}" Keyboard="{Binding Composer.SplitKeyboard}" Placeholder="{Binding Composer.SplitPlaceholder}" />
                                             <Label Grid.Column="1" Text="{Binding Composer.AmountUnit}" VerticalOptions="Center" Style="{StaticResource Hint}" />
