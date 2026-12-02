@@ -51,6 +51,7 @@ namespace ErgApp.Contracts.V1;
 [JsonSerializable(typeof(GlobalWodRequest))]
 [JsonSerializable(typeof(GlobalChallengeRequest))]
 [JsonSerializable(typeof(BackupSettingsResponse))]
+[JsonSerializable(typeof(PushDeviceRequest))]
 [JsonSerializable(typeof(BackupSettingsRequest))]
 [JsonSerializable(typeof(BackupRemoteResponse))]
 [JsonSerializable(typeof(BackupReportRequest))]

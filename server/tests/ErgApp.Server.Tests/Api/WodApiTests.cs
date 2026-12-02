@@ -9,6 +9,10 @@ using ErgApp.Contracts.V1.Boxes;
 using ErgApp.Contracts.V1.Inbox;
 using ErgApp.Contracts.V1.Results;
 using ErgApp.Contracts.V1.Wods;
+using ErgApp.Server.Tests.Notifications;
+
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace ErgApp.Server.Tests.Api;
 
@@ -379,6 +383,64 @@ public sealed class WodApiTests
     }
 
     [Fact]
+    public async Task APush_ReachesTheOpenPhonesInTheirLanguage_WithoutNames_AndStopsWithTheSession()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        string luis = await AthleteAsync(server, box, "luis@box.com");
+        const string AnasPhone = "fcm-ana_1:APA91b-abc.def";
+        HttpResponseMessage badToken = await PushAsync(server, box.Athlete, new PushDeviceRequest("no es un token!", PushPlatforms.Android, "ca"));
+        HttpResponseMessage badPlatform = await PushAsync(server, box.Athlete, new PushDeviceRequest(AnasPhone, "windows", "ca"));
+        HttpResponseMessage registered = await PushAsync(server, box.Athlete, new PushDeviceRequest(AnasPhone, PushPlatforms.Android, "ca"));
+
+        WodResponse wod = await CreateAsync(server, box);
+        IReadOnlyList<Pushed> toAna = await server.Pushes.WaitForAsync(AnasPhone, 1);
+
+        HttpResponseMessage takenOver = await PushAsync(server, luis, new PushDeviceRequest(AnasPhone, PushPlatforms.Android, "es"));
+        await CreateAsync(server, box, Ladder(s_today.AddDays(1)) with { Title = "Segundo" });
+        IReadOnlyList<Pushed> afterTakeover = await server.Pushes.WaitForAsync(AnasPhone, 2);
+        HttpResponseMessage signedOut = await Client(server, luis).PostAsync(new Uri("/v1/auth/sign-out", UriKind.Relative), null);
+        await CreateAsync(server, box, Ladder(s_today.AddDays(2)) with { Title = "Tercero" });
+        await Task.Delay(500);
+
+        Assert.Equal(ErrorCodes.InvalidPushToken, await ApiClient.CodeOfAsync(badToken));
+        Assert.Equal(ErrorCodes.InvalidPushToken, await ApiClient.CodeOfAsync(badPlatform));
+        Assert.Equal(HttpStatusCode.NoContent, registered.StatusCode);
+        Assert.Equal(("Thre3ways", $"Nou WOD: «{wod.Title}»"), (toAna[0].Title, toAna[0].Body));
+        Assert.DoesNotContain("Ana", toAna[0].Body, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.NoContent, takenOver.StatusCode);
+        Assert.Equal("Nuevo WOD: «Segundo»", afterTakeover[1].Body);
+        Assert.Equal(HttpStatusCode.NoContent, signedOut.StatusCode);
+        Assert.Equal(2, server.Pushes.Pushed.Count(push => push.Token == AnasPhone));
+    }
+
+    [Fact]
+    public async Task ATokenThePushServiceNoLongerKnows_IsForgotten()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        const string OldPhone = "fcm-old";
+        (await PushAsync(server, box.Athlete, new PushDeviceRequest(OldPhone, PushPlatforms.Ios, null))).EnsureSuccessStatusCode();
+        server.Pushes.GoneTokens[OldPhone] = true;
+
+        await CreateAsync(server, box);
+        int left = 1;
+        for (int attempt = 0; attempt < 100 && left > 0; attempt++)
+        {
+            await Task.Delay(50);
+            left = await server.WithScopeAsync(services => services.GetRequiredService<ErgApp.Server.Infrastructure.Persistence.ErgAppDbContext>()
+                .Set<ErgApp.Server.Domain.Inbox.PushDevice>().CountAsync());
+        }
+
+        server.Pushes.GoneTokens.Clear();
+        await CreateAsync(server, box, Ladder(s_today.AddDays(1)) with { Title = "Otro" });
+        await Task.Delay(300);
+
+        Assert.Equal(0, left);
+        Assert.Empty(server.Pushes.Pushed);
+    }
+
+    [Fact]
     public async Task TheInbox_TellsAboutANewWod_WhoGotAhead_AndALike_OnceEach()
     {
         using ServerFactory server = new();
@@ -724,6 +786,9 @@ public sealed class WodApiTests
         => (await Client(server, token).PutAsJsonAsync("/v1/me/profile", profile, ContractsJsonContext.Default.AthleteProfileDto)).EnsureSuccessStatusCode();
 
     private static HttpClient Client(ServerFactory server, string token) => server.CreateClient().WithToken(token);
+
+    private static Task<HttpResponseMessage> PushAsync(ServerFactory server, string token, PushDeviceRequest request)
+        => Client(server, token).PutAsJsonAsync("/v1/me/push", request, ContractsJsonContext.Default.PushDeviceRequest);
 
     private static string PublicKeyOf(ECDsa key) => Convert.ToBase64String(key.ExportSubjectPublicKeyInfo());
 

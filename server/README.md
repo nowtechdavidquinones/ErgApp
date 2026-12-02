@@ -157,6 +157,27 @@ Los avisos (hoy el código y el «tu contraseña ha cambiado») están desacopla
 Sin correo configurado el servidor arranca, avisa en el registro y descarta los avisos. En desarrollo, sin correo, los
 escribe en el registro para poder probar.
 
+### Notificaciones push
+
+Cada aviso del buzón de la app (WOD nuevo, te han adelantado, me gusta, resultado aprobado…) también llega al móvil
+si el servidor tiene una cuenta de servicio de Firebase. Sin ella, todo funciona como antes y el buzón sigue igual.
+
+- El móvil manda su token push con `PUT /v1/me/push` y queda **atado a esa sesión**: al cerrar sesión, cerrar todas
+  las sesiones o bloquear la cuenta deja de recibir nada. Si el mismo móvil entra con otra cuenta, el token deja la
+  anterior.
+- El push solo dice de qué va y su título («Nuevo WOD: «Fran»»), en el idioma de la app: **nunca quién lo hizo ni
+  números de nadie**. Se envía después de guardar el aviso; si el guardado falla, no sale nada.
+- Es de mejor esfuerzo: si Firebase no responde, el aviso sigue en el buzón. Los tokens que Firebase ya no conoce se
+  borran solos.
+
+| Variable | Qué es |
+|---|---|
+| `Push__ServiceAccountBase64` | La clave JSON de la cuenta de servicio de Firebase, en base64 (en la pila: `FCM_SERVICE_ACCOUNT_BASE64`) |
+| `Push__ServiceAccountFile` | O la ruta de ese fichero JSON |
+
+Para crearla: Firebase console → el proyecto → Configuración del proyecto → Cuentas de servicio → *Generar nueva clave
+privada*. Ese fichero no va nunca al repositorio.
+
 ## Resultados
 
 La app sube cada entreno al acabarlo (o más tarde, si no había conexión). El servidor:
@@ -254,6 +275,8 @@ En Docker: `docker compose exec server dotnet ErgApp.Server.Api.dll reset-passwo
 | `POST` | `/v1/auth/sessions/revoke-all` | Cerrar todas (pide la contraseña) |
 | `GET` | `/v1/me` | Mi cuenta y mis boxes, con mis permisos y si estoy suspendido |
 | `PUT` | `/v1/me/password` | Cambiar contraseña (cierra las demás sesiones) |
+| `PUT` | `/v1/me/push` | El token push de este móvil (`android`/`ios`) y el idioma; queda atado a la sesión |
+| `POST` | `/v1/me/push/delete` | Deja de mandar push a este móvil |
 | `GET` | `/v1/boxes/{boxId}` | El box y mis permisos en él (sus miembros) |
 | `PUT` | `/v1/boxes/{boxId}` | Cambiar el nombre (gestor) |
 | `GET` | `/v1/boxes/{boxId}/members` | Miembros; el correo solo lo ven los gestores |

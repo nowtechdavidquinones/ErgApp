@@ -25,6 +25,9 @@
 #   BACKUP_REMOTE           optional, e.g. nube:thre3ways-copias; empty = copies only on this machine
 #   RCLONE_CONFIG_BASE64    the rclone configuration of that remote, in base64 (made with `rclone config` on a PC)
 #   BACKUP_TIME (03:30), BACKUP_TZ (Europe/Madrid), BACKUP_KEEP_LOCAL (7 copies), BACKUP_KEEP_DAYS (30 in the cloud)
+#   Push notifications (optional; empty = off, the app keeps its inbox as always):
+#   FCM_SERVICE_ACCOUNT_BASE64  the Firebase service account key (Project settings > Service accounts > Generate new
+#                               private key), the whole JSON file in base64. Only the server reads it.
 
 services:
   # Runs once per start and stops: makes the database password the first time, and the folder for the server's key.
@@ -106,6 +109,7 @@ services:
       Email__Username: ${EMAIL_USERNAME:-}
       Email__Password: ${EMAIL_PASSWORD:-}
       Email__FromAddress: ${EMAIL_FROM:-}
+      Push__ServiceAccountBase64: ${FCM_SERVICE_ACCOUNT_BASE64:-}
     volumes:
       - secrets:/run/thre3ways:ro
       - keys:/var/lib/thre3ways/keys

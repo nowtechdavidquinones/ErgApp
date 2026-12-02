@@ -26,6 +26,13 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IContestStore, EfContestStore>();
         services.AddScoped<IChallengeStore, EfChallengeStore>();
         services.AddScoped<INoticeStore, EfNoticeStore>();
+        services.AddScoped<Application.Push.IPushDeviceStore, EfPushDeviceStore>();
+        services.AddOptions<Push.PushOptions>().Bind(configuration.GetSection(Push.PushOptions.Section));
+        services.AddHttpClient(Push.FcmPushGateway.HttpClientName, http => http.Timeout = TimeSpan.FromSeconds(10));
+        services.AddSingleton<Application.Push.IPushGateway, Push.FcmPushGateway>();
+        services.AddSingleton<Push.PushQueue>();
+        services.AddSingleton<Push.NoticePushInterceptor>();
+        services.AddHostedService<Push.PushSender>();
         services.AddScoped<Application.Platform.IBackupSettingsStore, EfBackupSettingsStore>();
         services.AddSingleton<Application.Platform.IBackupSecrets, KeyFileBackupSecrets>();
         services.AddOptions<Application.Platform.BackupOptions>().Bind(configuration.GetSection(Application.Platform.BackupOptions.Section));

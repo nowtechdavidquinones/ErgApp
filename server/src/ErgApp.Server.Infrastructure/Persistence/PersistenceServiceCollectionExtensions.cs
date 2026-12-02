@@ -30,6 +30,7 @@ public static class PersistenceServiceCollectionExtensions
         {
             DatabaseOptions options = provider.GetRequiredService<IOptions<DatabaseOptions>>().Value;
             UseProvider(builder, options.Provider!.Value, options.EffectiveConnectionString());
+            builder.AddInterceptors(provider.GetRequiredService<Push.NoticePushInterceptor>());
         });
 
         services.AddHealthChecks()

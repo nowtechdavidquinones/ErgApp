@@ -61,6 +61,7 @@ public enum AccountError
 
     /// <summary>A copies' destination that cannot be: see the details.</summary>
     InvalidBackupSettings,
+    InvalidPushToken,
 
     /// <summary>The WOD cannot be planned like that; the details say why.</summary>
     InvalidWod,

@@ -75,6 +75,9 @@ internal sealed class ServerFactory : WebApplicationFactory<Program>
     /// <summary>What the server would have sent by email.</summary>
     public TestInbox Inbox { get; } = new();
 
+    /// <summary>What the server would have pushed to phones.</summary>
+    public TestPushGateway Pushes { get; } = new();
+
     /// <summary>Errors the server logged, to explain a failing test.</summary>
     public System.Collections.Concurrent.ConcurrentQueue<string> Errors { get; } = new();
 
@@ -97,6 +100,7 @@ internal sealed class ServerFactory : WebApplicationFactory<Program>
         {
             services.RemoveAll<INotificationChannel>();
             services.AddSingleton<INotificationChannel>(Inbox);
+            services.Replace(ServiceDescriptor.Singleton<ErgApp.Server.Application.Push.IPushGateway>(Pushes));
         });
         if (_clock is not null)
         {
