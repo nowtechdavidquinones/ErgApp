@@ -62,6 +62,7 @@ public static class ErrorCodes
     public const string InvalidProfile = "invalid_profile";
     public const string InvalidTimeZone = "invalid_time_zone";
     public const string InvalidAgeGroups = "invalid_age_groups";
+    public const string InvalidBackupSettings = "invalid_backup_settings";
     public const string InvalidResult = "invalid_result";
     public const string InvalidWod = "invalid_wod";
     public const string WodHasResults = "wod_has_results";

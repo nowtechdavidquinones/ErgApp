@@ -2,7 +2,7 @@
 # OneDrive, Dropbox, S3, Backblaze B2, a WebDAV...). PostgreSQL's own client, so the dump matches the server.
 FROM postgres:17-alpine
 
-RUN apk add --no-cache rclone tzdata \
+RUN apk add --no-cache rclone tzdata curl jq \
  && addgroup -S backup && adduser -S -G backup -h /home/backup backup \
  && mkdir -p /backups && chown backup:backup /backups
 
