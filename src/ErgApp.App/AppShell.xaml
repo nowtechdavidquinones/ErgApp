@@ -9,7 +9,7 @@
     xmlns:home="clr-namespace:ErgApp.App.Home"
     xmlns:mine="clr-namespace:ErgApp.App.MyWorkouts"
     xmlns:settings="clr-namespace:ErgApp.App.Settings"
-    Title="Thre3ways">
+    Title="Splitbox">
 
     <TabBar>
         <ShellContent

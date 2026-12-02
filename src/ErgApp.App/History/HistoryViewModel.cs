@@ -176,7 +176,7 @@ public sealed partial class HistoryViewModel(
             return;
         }
 
-        string path = Path.Combine(fileSystem.CacheDirectory, $"thre3ways-historial-{DateTime.Now:yyyyMMdd-HHmm}.csv");
+        string path = Path.Combine(fileSystem.CacheDirectory, $"splitbox-historial-{DateTime.Now:yyyyMMdd-HHmm}.csv");
         await File.WriteAllBytesAsync(path, HistoryCsv.Of(workouts), cancellationToken);
         await share.RequestAsync(new ShareFileRequest { Title = AppResources.HistoryExport, File = new ShareFile(path, "text/csv") });
     }

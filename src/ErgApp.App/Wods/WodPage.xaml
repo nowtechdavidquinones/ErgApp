@@ -67,8 +67,8 @@
                                             <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
                                                 <Button.Triggers>
                                                     <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
-                                                        <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
-                                                        <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                                        <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
+                                                        <Setter Property="BorderColor" Value="{StaticResource BrandRed}" />
                                                         <Setter Property="TextColor" Value="{StaticResource White}" />
                                                     </DataTrigger>
                                                 </Button.Triggers>
@@ -82,8 +82,8 @@
                                             <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
                                                 <Button.Triggers>
                                                     <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
-                                                        <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
-                                                        <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                                        <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
+                                                        <Setter Property="BorderColor" Value="{StaticResource BrandRed}" />
                                                         <Setter Property="TextColor" Value="{StaticResource White}" />
                                                     </DataTrigger>
                                                 </Button.Triggers>
@@ -97,8 +97,8 @@
                                             <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
                                                 <Button.Triggers>
                                                     <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
-                                                        <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
-                                                        <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                                        <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
+                                                        <Setter Property="BorderColor" Value="{StaticResource BrandRed}" />
                                                         <Setter Property="TextColor" Value="{StaticResource White}" />
                                                     </DataTrigger>
                                                 </Button.Triggers>
@@ -112,8 +112,8 @@
                                             <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
                                                 <Button.Triggers>
                                                     <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
-                                                        <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
-                                                        <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                                        <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
+                                                        <Setter Property="BorderColor" Value="{StaticResource BrandRed}" />
                                                         <Setter Property="TextColor" Value="{StaticResource White}" />
                                                     </DataTrigger>
                                                 </Button.Triggers>
@@ -133,7 +133,7 @@
                                         <Label Grid.Column="2" Text="{Binding Score}" FontFamily="BarlowSemiBold" />
                                         <Button Grid.Column="3" Text="{Binding Like.Text}" Command="{Binding Like.ToggleCommand}" IsVisible="{Binding Like.IsShown}" IsEnabled="{Binding Like.CanLike}"
                                                 BackgroundColor="Transparent" Padding="8,0" MinimumWidthRequest="44" MinimumHeightRequest="36" FontSize="15"
-                                                TextColor="{StaticResource Thre3Red}" SemanticProperties.Description="{x:Static strings:AppResources.LikeButton}" />
+                                                TextColor="{StaticResource BrandRed}" SemanticProperties.Description="{x:Static strings:AppResources.LikeButton}" />
                                         <Grid.Triggers>
                                             <DataTrigger TargetType="Grid" Binding="{Binding IsMine}" Value="True">
                                                 <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LightCardBorder}, Dark={StaticResource DarkCardBorder}}" />

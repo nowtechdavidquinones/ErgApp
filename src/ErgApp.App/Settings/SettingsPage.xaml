@@ -11,7 +11,7 @@
     <ScrollView>
         <VerticalStackLayout Padding="20,24,20,32" Spacing="16">
 
-            <Image Source="{AppThemeBinding Light=thre3ways_symbol_dark.png, Dark=thre3ways_symbol.png}" HeightRequest="28" HorizontalOptions="Start" />
+            <Image Source="{AppThemeBinding Light=splitbox_symbol_dark.png, Dark=splitbox_symbol.png}" HeightRequest="28" HorizontalOptions="Start" />
             <Label Text="{x:Static strings:AppResources.SettingsTitle}" Style="{StaticResource ScreenTitle}" />
 
             <Label Text="{x:Static strings:AppResources.AccountTitle}" Style="{StaticResource SectionTitle}" TextTransform="Uppercase" Margin="4,10,0,-4" />

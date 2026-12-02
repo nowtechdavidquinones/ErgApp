@@ -162,7 +162,7 @@ public sealed class BoxAndPlatformApiTests
         TokensResponse platform = await PlatformAdminAsync(server);
         using HttpClient client = server.CreateClient().WithToken(platform.AccessToken);
 
-        HttpResponseMessage self = await client.PostAsJsonAsync($"/v1/platform/boxes/{boxId}/managers", new AssignManagerRequest("plataforma@thre3ways.com", null, "Entrar"), ContractsJsonContext.Default.AssignManagerRequest);
+        HttpResponseMessage self = await client.PostAsJsonAsync($"/v1/platform/boxes/{boxId}/managers", new AssignManagerRequest("plataforma@splitbox.com", null, "Entrar"), ContractsJsonContext.Default.AssignManagerRequest);
         HttpResponseMessage assigned = await client.PostAsJsonAsync($"/v1/platform/boxes/{boxId}/managers", new AssignManagerRequest("nueva@box.com", "Nueva", "El manager se fue"), ContractsJsonContext.Default.AssignManagerRequest);
         AssignedManagerResponse nueva = (await assigned.Content.ReadFromJsonAsync(ContractsJsonContext.Default.AssignedManagerResponse))!;
         TokensResponse tokens = await server.FirstSignInAsync("nueva@box.com", nueva.TemporaryPassword!);
@@ -180,7 +180,7 @@ public sealed class BoxAndPlatformApiTests
         TokensResponse platform = await PlatformAdminAsync(server);
         using HttpClient client = server.CreateClient().WithToken(platform.AccessToken);
         PlatformAccountResponse account = (await client.GetFromJsonAsync("/v1/platform/accounts?email=admin@box.com", ContractsJsonContext.Default.PlatformAccountResponse))!;
-        PlatformAccountResponse mine = (await client.GetFromJsonAsync("/v1/platform/accounts?email=plataforma@thre3ways.com", ContractsJsonContext.Default.PlatformAccountResponse))!;
+        PlatformAccountResponse mine = (await client.GetFromJsonAsync("/v1/platform/accounts?email=plataforma@splitbox.com", ContractsJsonContext.Default.PlatformAccountResponse))!;
 
         HttpResponseMessage reset = await client.PostAsJsonAsync($"/v1/platform/accounts/{account.Id}/reset-password", new PlatformActionRequest("Perdió la contraseña"), ContractsJsonContext.Default.PlatformActionRequest);
         TemporaryPasswordResponse temporary = (await reset.Content.ReadFromJsonAsync(ContractsJsonContext.Default.TemporaryPasswordResponse))!;
@@ -194,13 +194,13 @@ public sealed class BoxAndPlatformApiTests
         Assert.Equal(HttpStatusCode.Forbidden, resetSelf.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, revokeSelf.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, grant.StatusCode);
-        Assert.Equal(["admin@box.com", "plataforma@thre3ways.com"], admins!.Select(user => user.Email));
+        Assert.Equal(["admin@box.com", "plataforma@splitbox.com"], admins!.Select(user => user.Email));
     }
 
     private static async Task<TokensResponse> PlatformAdminAsync(ServerFactory server)
     {
         NewOrExisting platform = (await server.WithScopeAsync(services => services.GetRequiredService<ConsoleRescue>()
-            .MakePlatformAdminAsync("plataforma@thre3ways.com", "Plataforma", CancellationToken.None))).Value!;
-        return await server.FirstSignInAsync("plataforma@thre3ways.com", platform.TemporaryPassword!);
+            .MakePlatformAdminAsync("plataforma@splitbox.com", "Plataforma", CancellationToken.None))).Value!;
+        return await server.FirstSignInAsync("plataforma@splitbox.com", platform.TemporaryPassword!);
     }
 }

@@ -4,10 +4,10 @@ name: Server image
 # Portainer pulls it. Without the registry secrets it only builds, so a fork or a PR never needs them.
 #
 # Repository secrets:
-#   THRE3WAYS_REGISTRY           registry host, e.g. registry.tudominio.com (no https://)
-#   THRE3WAYS_REGISTRY_USER      registry user (admin, or one made for CI)
-#   THRE3WAYS_REGISTRY_PASSWORD  its password
-#   THRE3WAYS_PORTAINER_WEBHOOK  optional: the stack's webhook in Portainer, so main redeploys by itself
+#   SPLITBOX_REGISTRY            registry host, e.g. registry.tudominio.com (no https://)
+#   SPLITBOX_REGISTRY_USER       registry user (admin, or one made for CI)
+#   SPLITBOX_REGISTRY_PASSWORD   its password
+#   SPLITBOX_PORTAINER_WEBHOOK   optional: the stack's webhook in Portainer, so main redeploys by itself
 on:
   push:
     branches: [main]
@@ -33,8 +33,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      REGISTRY: ${{ secrets.THRE3WAYS_REGISTRY }}
-      PORTAINER_WEBHOOK: ${{ secrets.THRE3WAYS_PORTAINER_WEBHOOK }}
+      REGISTRY: ${{ secrets.SPLITBOX_REGISTRY }}
+      PORTAINER_WEBHOOK: ${{ secrets.SPLITBOX_PORTAINER_WEBHOOK }}
     steps:
       - uses: actions/checkout@v5
 
@@ -44,7 +44,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ env.REGISTRY || 'local' }}/thre3ways/server
+          images: ${{ env.REGISTRY || 'local' }}/splitbox/server
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=match,pattern=server-v(.*),group=1
@@ -55,8 +55,8 @@ jobs:
         uses: docker/login-action@v3
         with:
           registry: ${{ env.REGISTRY }}
-          username: ${{ secrets.THRE3WAYS_REGISTRY_USER }}
-          password: ${{ secrets.THRE3WAYS_REGISTRY_PASSWORD }}
+          username: ${{ secrets.SPLITBOX_REGISTRY_USER }}
+          password: ${{ secrets.SPLITBOX_REGISTRY_PASSWORD }}
 
       - name: Build (and push when the registry is set)
         uses: docker/build-push-action@v6
@@ -74,7 +74,7 @@ jobs:
         id: backup
         uses: docker/metadata-action@v5
         with:
-          images: ${{ env.REGISTRY || 'local' }}/thre3ways/backup
+          images: ${{ env.REGISTRY || 'local' }}/splitbox/backup
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=sha,prefix=sha-

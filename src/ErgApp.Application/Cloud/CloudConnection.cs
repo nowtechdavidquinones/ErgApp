@@ -61,7 +61,7 @@ public sealed record CloudOptions(string DeviceName)
 }
 
 /// <summary>
-/// The phone's account on a Thre3ways server. The app never depends on it: everything works without a session or
+/// The phone's account on a Splitbox server. The app never depends on it: everything works without a session or
 /// without network, and the server is only asked when there is something to send or fetch. Tokens are refreshed one
 /// call at a time (they rotate), and when the server ends the session the phone forgets it, never its own data.
 /// </summary>

@@ -425,7 +425,7 @@ public sealed class WodApiTests
         Assert.Equal(ErrorCodes.InvalidPushToken, await ApiClient.CodeOfAsync(badToken));
         Assert.Equal(ErrorCodes.InvalidPushToken, await ApiClient.CodeOfAsync(badPlatform));
         Assert.Equal(HttpStatusCode.NoContent, registered.StatusCode);
-        Assert.Equal(("Thre3ways", $"Nou WOD: «{wod.Title}»"), (toAna[0].Title, toAna[0].Body));
+        Assert.Equal(("Splitbox", $"Nou WOD: «{wod.Title}»"), (toAna[0].Title, toAna[0].Body));
         Assert.DoesNotContain("Ana", toAna[0].Body, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.NoContent, takenOver.StatusCode);
         Assert.Equal("Nuevo WOD: «Segundo»", afterTakeover[1].Body);
@@ -839,7 +839,7 @@ public sealed class WodApiTests
     {
         public static async Task<Box> CreateAsync(ServerFactory server)
         {
-            (Guid boxId, TokensResponse manager) = await server.BoxWithAdminAsync("Box Thre3ways", "admin@box.com");
+            (Guid boxId, TokensResponse manager) = await server.BoxWithAdminAsync("Box Splitbox", "admin@box.com");
             (await server.CreateClient().WithToken(manager.AccessToken).PutAsJsonAsync($"/v1/boxes/{boxId}/time-zone", new ChangeTimeZoneRequest(DaytimeZone.Id), ContractsJsonContext.Default.ChangeTimeZoneRequest)).EnsureSuccessStatusCode();
             CreatedMemberResponse coach = await server.AddMemberAsync(boxId, manager.AccessToken, "coach@box.com", isCoach: true);
             CreatedMemberResponse athlete = await server.AddMemberAsync(boxId, manager.AccessToken, "ana@box.com");

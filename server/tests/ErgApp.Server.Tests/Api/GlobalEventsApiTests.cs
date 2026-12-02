@@ -103,7 +103,7 @@ public sealed class GlobalEventsApiTests
     private static async Task<string> PlatformAdminAsync(ServerFactory server)
     {
         NewOrExisting platform = (await server.WithScopeAsync(services => services.GetRequiredService<ConsoleRescue>()
-            .MakePlatformAdminAsync("plataforma@thre3ways.com", "Plataforma", CancellationToken.None))).Value!;
-        return (await server.FirstSignInAsync("plataforma@thre3ways.com", platform.TemporaryPassword!)).AccessToken;
+            .MakePlatformAdminAsync("plataforma@splitbox.com", "Plataforma", CancellationToken.None))).Value!;
+        return (await server.FirstSignInAsync("plataforma@splitbox.com", platform.TemporaryPassword!)).AccessToken;
     }
 }

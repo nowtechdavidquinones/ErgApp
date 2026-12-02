@@ -11,7 +11,7 @@ using ErgApp.Application.Cloud;
 namespace ErgApp.App.Account;
 
 /// <summary>
-/// The athlete's Thre3ways account: sign in to the box's server, change the temporary password, see who they are
+/// The athlete's Splitbox account: sign in to the box's server, change the temporary password, see who they are
 /// and in which boxes, or sign out. Nothing here is needed to train; it only adds the box.
 /// </summary>
 public sealed partial class AccountViewModel : ObservableObject

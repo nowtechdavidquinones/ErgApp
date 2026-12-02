@@ -78,14 +78,14 @@ public sealed class PlatformSecurityTests
 
     private static Dictionary<string, string?> PlatformAdmin() => new()
     {
-        ["Bootstrap:PlatformAdmin:Email"] = "plataforma@thre3ways.com",
+        ["Bootstrap:PlatformAdmin:Email"] = "plataforma@splitbox.com",
         ["Bootstrap:PlatformAdmin:Name"] = "Plataforma",
     };
 
     private static async Task<Caller> PlatformAdminAsync(AccountsHarness harness)
     {
         InitialSetupReport report = await harness.RunAsync<InitialSetup, InitialSetupReport>(setup => setup.RunAsync(CancellationToken.None));
-        return await harness.FirstSignInAsync("plataforma@thre3ways.com", report.GeneratedPasswords.Single().Password);
+        return await harness.FirstSignInAsync("plataforma@splitbox.com", report.GeneratedPasswords.Single().Password);
     }
 
     private static Task<T> Platform<T>(AccountsHarness harness, Func<PlatformSecurity, Task<T>> action) => harness.RunAsync(action);

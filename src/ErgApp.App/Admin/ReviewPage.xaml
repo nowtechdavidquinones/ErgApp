@@ -51,7 +51,7 @@
                                 <Label Text="{Binding Name}" Style="{StaticResource Figure}" FontSize="20" />
                                 <Label Text="{Binding ResultText}" FontFamily="BarlowSemiBold" />
                                 <Label Text="{Binding WhenText}" Style="{StaticResource Hint}" FontSize="13" />
-                                <Label Text="{Binding Reasons}" TextColor="{StaticResource Thre3Red}" FontSize="14" />
+                                <Label Text="{Binding Reasons}" TextColor="{StaticResource BrandRed}" FontSize="14" />
                                 <Label Text="{x:Static strings:AppResources.AdminOwnResult}" Style="{StaticResource Hint}" IsVisible="{Binding IsMine}" />
                                 <VerticalStackLayout Spacing="6" IsVisible="{Binding CanDecide}">
                                     <Entry Text="{Binding NoteText}" Placeholder="{x:Static strings:AppResources.AdminReviewNote}" />

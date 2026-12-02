@@ -5,24 +5,24 @@
 
     <Style TargetType="Page" ApplyToDerivedTypes="True">
         <Setter Property="Padding" Value="0" />
-        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Thre3Black}}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource BrandBlack}}" />
     </Style>
 
     <Style TargetType="Shell" ApplyToDerivedTypes="True">
-        <Setter Property="Shell.BackgroundColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Thre3Black}}" />
-        <Setter Property="Shell.ForegroundColor" Value="{AppThemeBinding Light={StaticResource Thre3Black}, Dark={StaticResource White}}" />
-        <Setter Property="Shell.TitleColor" Value="{AppThemeBinding Light={StaticResource Thre3Black}, Dark={StaticResource White}}" />
+        <Setter Property="Shell.BackgroundColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource BrandBlack}}" />
+        <Setter Property="Shell.ForegroundColor" Value="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}" />
+        <Setter Property="Shell.TitleColor" Value="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}" />
         <Setter Property="Shell.DisabledColor" Value="{AppThemeBinding Light={StaticResource LightCardBorder}, Dark={StaticResource DarkCardBorder}}" />
         <Setter Property="Shell.UnselectedColor" Value="{AppThemeBinding Light={StaticResource LightSecondaryText}, Dark={StaticResource DarkSecondaryText}}" />
         <Setter Property="Shell.NavBarHasShadow" Value="False" />
-        <Setter Property="Shell.TabBarBackgroundColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Thre3Black}}" />
-        <Setter Property="Shell.TabBarForegroundColor" Value="{StaticResource Thre3Red}" />
-        <Setter Property="Shell.TabBarTitleColor" Value="{StaticResource Thre3Red}" />
+        <Setter Property="Shell.TabBarBackgroundColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource BrandBlack}}" />
+        <Setter Property="Shell.TabBarForegroundColor" Value="{StaticResource BrandRed}" />
+        <Setter Property="Shell.TabBarTitleColor" Value="{StaticResource BrandRed}" />
         <Setter Property="Shell.TabBarUnselectedColor" Value="{AppThemeBinding Light={StaticResource LightSecondaryText}, Dark={StaticResource DarkSecondaryText}}" />
     </Style>
 
     <Style TargetType="Label">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Thre3Black}, Dark={StaticResource White}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}" />
         <Setter Property="FontFamily" Value="BarlowRegular" />
         <Setter Property="FontSize" Value="15" />
     </Style>
@@ -45,7 +45,7 @@
         <Setter Property="FontFamily" Value="BarlowCondensedExtraBold" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="CharacterSpacing" Value="2" />
-        <Setter Property="TextColor" Value="{StaticResource Thre3Red}" />
+        <Setter Property="TextColor" Value="{StaticResource BrandRed}" />
         <Setter Property="TextTransform" Value="Uppercase" />
     </Style>
 
@@ -65,7 +65,7 @@
     </Style>
 
     <Style TargetType="Label" x:Key="Alert">
-        <Setter Property="TextColor" Value="{StaticResource Thre3Red}" />
+        <Setter Property="TextColor" Value="{StaticResource BrandRed}" />
         <Setter Property="FontFamily" Value="BarlowSemiBold" />
     </Style>
 
@@ -77,8 +77,8 @@
     </Style>
 
     <Style TargetType="Button">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Thre3Black}}" />
-        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Thre3Black}, Dark={StaticResource White}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource BrandBlack}}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}" />
         <Setter Property="FontFamily" Value="BarlowCondensedExtraBold" />
         <Setter Property="FontSize" Value="17" />
         <Setter Property="CharacterSpacing" Value="1" />
@@ -107,12 +107,12 @@
 
     <Style TargetType="Button" x:Key="ActionButton">
         <Setter Property="TextColor" Value="{StaticResource White}" />
-        <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+        <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
         <Setter Property="LineBreakMode" Value="WordWrap" />
     </Style>
 
     <Style TargetType="Button" x:Key="SecondaryButton">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Thre3Black}, Dark={StaticResource White}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}" />
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LightCard}, Dark={StaticResource DarkCard}}" />
         <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource LightCardBorder}, Dark={StaticResource DarkCardBorder}}" />
         <Setter Property="BorderWidth" Value="1" />
@@ -144,7 +144,7 @@
     </Style>
 
     <Style TargetType="Border" x:Key="InnerCard">
-        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Thre3Black}}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource BrandBlack}}" />
         <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource LightCardBorder}, Dark={StaticResource DarkCardBorder}}" />
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="StrokeShape" Value="RoundRectangle 12" />
@@ -152,7 +152,7 @@
     </Style>
 
     <Style TargetType="Entry">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Thre3Black}, Dark={StaticResource White}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}" />
         <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource LightSecondaryText}, Dark={StaticResource DarkSecondaryText}}" />
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LightCard}, Dark={StaticResource DarkCard}}" />
         <Setter Property="FontFamily" Value="BarlowSemiBold" />
@@ -161,7 +161,7 @@
     </Style>
 
     <Style TargetType="Picker">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Thre3Black}, Dark={StaticResource White}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}" />
         <Setter Property="TitleColor" Value="{AppThemeBinding Light={StaticResource LightSecondaryText}, Dark={StaticResource DarkSecondaryText}}" />
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LightCard}, Dark={StaticResource DarkCard}}" />
         <Setter Property="FontFamily" Value="BarlowSemiBold" />
@@ -170,30 +170,30 @@
     </Style>
 
     <Style TargetType="Switch">
-        <Setter Property="OnColor" Value="{StaticResource Thre3Red}" />
+        <Setter Property="OnColor" Value="{StaticResource BrandRed}" />
         <Setter Property="ThumbColor" Value="{StaticResource White}" />
     </Style>
 
     <Style TargetType="CheckBox">
-        <Setter Property="Color" Value="{StaticResource Thre3Red}" />
+        <Setter Property="Color" Value="{StaticResource BrandRed}" />
     </Style>
 
     <Style TargetType="ActivityIndicator">
-        <Setter Property="Color" Value="{StaticResource Thre3Red}" />
+        <Setter Property="Color" Value="{StaticResource BrandRed}" />
     </Style>
 
     <Style TargetType="ProgressBar">
-        <Setter Property="ProgressColor" Value="{StaticResource Thre3Red}" />
+        <Setter Property="ProgressColor" Value="{StaticResource BrandRed}" />
     </Style>
 
     <Style TargetType="RadioButton">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Thre3Black}, Dark={StaticResource White}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}" />
         <Setter Property="FontFamily" Value="BarlowSemiBold" />
         <Setter Property="FontSize" Value="17" />
         <Setter Property="BackgroundColor" Value="Transparent" />
     </Style>
 
     <Style TargetType="RefreshView">
-        <Setter Property="RefreshColor" Value="{StaticResource Thre3Red}" />
+        <Setter Property="RefreshColor" Value="{StaticResource BrandRed}" />
     </Style>
 </ResourceDictionary>

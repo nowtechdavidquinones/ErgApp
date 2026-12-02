@@ -25,7 +25,7 @@ public sealed class EmailOptions
 
     public string? FromAddress { get; set; }
 
-    public string FromName { get; set; } = "Thre3ways";
+    public string FromName { get; set; } = "Splitbox";
 
     public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(30);
 }

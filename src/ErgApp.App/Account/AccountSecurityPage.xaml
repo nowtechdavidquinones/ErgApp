@@ -44,7 +44,7 @@
                     <Label Text="{x:Static strings:AppResources.SecurityWithPassword}" Style="{StaticResource SectionTitle}" />
                     <Entry Text="{Binding Password}" IsPassword="True" Placeholder="{x:Static strings:AppResources.AccountPassword}" />
                     <Button Text="{x:Static strings:AppResources.SecurityCloseAll}" Style="{StaticResource SecondaryButton}" Command="{Binding CloseAllCommand}" />
-                    <Button Text="{x:Static strings:AppResources.SecurityDelete}" Style="{StaticResource SecondaryButton}" TextColor="{StaticResource Thre3Red}" Command="{Binding DeleteAccountCommand}" />
+                    <Button Text="{x:Static strings:AppResources.SecurityDelete}" Style="{StaticResource SecondaryButton}" TextColor="{StaticResource BrandRed}" Command="{Binding DeleteAccountCommand}" />
                 </VerticalStackLayout>
             </Border>
         </VerticalStackLayout>

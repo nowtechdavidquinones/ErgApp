@@ -3,7 +3,7 @@ set -uo pipefail
 
 apk="$1"
 out="$2"
-package="com.companyname.ergapp.app"
+package="com.codetersolutions.splitbox"
 mkdir -p "$out"
 
 dismiss_system_dialogs() { python3 .github/scripts/tap_text.py "Wait" >/dev/null 2>&1 || true; }

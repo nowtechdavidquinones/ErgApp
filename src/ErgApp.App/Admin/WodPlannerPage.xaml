@@ -26,7 +26,7 @@
                         <Border Style="{StaticResource Card}">
                             <Border.Triggers>
                                 <DataTrigger TargetType="Border" Binding="{Binding IsToday}" Value="True">
-                                    <Setter Property="Stroke" Value="{StaticResource Thre3Red}" />
+                                    <Setter Property="Stroke" Value="{StaticResource BrandRed}" />
                                 </DataTrigger>
                             </Border.Triggers>
                             <VerticalStackLayout Spacing="6">

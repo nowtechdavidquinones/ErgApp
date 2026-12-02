@@ -8,7 +8,7 @@ public sealed class InitialSetupTests
 {
     private static readonly Dictionary<string, string?> s_bootstrap = new()
     {
-        ["Bootstrap:PlatformAdmin:Email"] = "plataforma@thre3ways.com",
+        ["Bootstrap:PlatformAdmin:Email"] = "plataforma@splitbox.com",
         ["Bootstrap:PlatformAdmin:Name"] = "Plataforma",
         ["Bootstrap:Box:Name"] = "Box de prueba",
         ["Bootstrap:Box:Admin:Email"] = "admin@box.com",
@@ -22,13 +22,13 @@ public sealed class InitialSetupTests
 
         InitialSetupReport report = await Setup(harness);
 
-        Assert.Equal(["admin@box.com", "plataforma@thre3ways.com"], report.GeneratedPasswords.Select(password => password.Email).Order(StringComparer.Ordinal));
+        Assert.Equal(["admin@box.com", "plataforma@splitbox.com"], report.GeneratedPasswords.Select(password => password.Email).Order(StringComparer.Ordinal));
         string boxAdminPassword = report.GeneratedPasswords.Single(password => password.Email == "admin@box.com").Password;
         Caller admin = await harness.SignedInCallerAsync("admin@box.com", boxAdminPassword);
         AccountView view = (await harness.RunAsync<MyAccount, Outcome<AccountView>>(account => account.ExecuteAsync(admin, CancellationToken.None))).Value!;
         Assert.True(view.MustChangePassword);
         Assert.Equal(("Box de prueba", BoxPermissions.All), (view.Boxes.Single().Name, view.Boxes.Single().Permissions));
-        UserAccount platform = (await harness.WithStoreAsync(store => store.FindUserByEmailAsync(EmailAddress.Create("plataforma@thre3ways.com"), CancellationToken.None)))!;
+        UserAccount platform = (await harness.WithStoreAsync(store => store.FindUserByEmailAsync(EmailAddress.Create("plataforma@splitbox.com"), CancellationToken.None)))!;
         Assert.True(platform.IsPlatformAdmin);
     }
 

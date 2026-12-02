@@ -25,7 +25,7 @@ public sealed class AccountApiTests
     public async Task Me_ShowsTheAccountAndItsBoxesWithTheirPermissions()
     {
         using ServerFactory server = new();
-        (Guid boxId, TokensResponse admin) = await server.BoxWithAdminAsync("Box Thre3ways", "admin@box.com");
+        (Guid boxId, TokensResponse admin) = await server.BoxWithAdminAsync("Box Splitbox", "admin@box.com");
         using HttpClient client = server.CreateClient().WithToken(admin.AccessToken);
 
         AccountResponse? me = await client.GetFromJsonAsync("/v1/me", ContractsJsonContext.Default.AccountResponse);
@@ -33,7 +33,7 @@ public sealed class AccountApiTests
         Assert.Equal("admin@box.com", me!.Email);
         Assert.False(me.MustChangePassword);
         BoxMembershipResponse box = Assert.Single(me.Boxes);
-        Assert.Equal((boxId, "Box Thre3ways", true, true, false, false), (box.BoxId, box.Name, box.CanManage, box.IsCoach, box.IsSuspended, box.BoxIsSuspended));
+        Assert.Equal((boxId, "Box Splitbox", true, true, false, false), (box.BoxId, box.Name, box.CanManage, box.IsCoach, box.IsSuspended, box.BoxIsSuspended));
     }
 
     [Fact]

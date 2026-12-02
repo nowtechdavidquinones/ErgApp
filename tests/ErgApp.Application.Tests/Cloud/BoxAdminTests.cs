@@ -74,7 +74,7 @@ public sealed class BoxAdminTests : IDisposable
 
     private void SignIn(params CloudBox[] boxes)
         => _store.Session = new CloudSession(
-            new Uri("https://box.thre3ways.com/"),
+            new Uri("https://box.splitbox.com/"),
             new CloudTokens("access", _clock.GetUtcNow().AddDays(7), "refresh", Guid.NewGuid(), false),
             new CloudAccount(s_me, "ana@box.com", "Ana", boxes))
         {

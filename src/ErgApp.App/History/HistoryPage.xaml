@@ -14,7 +14,7 @@
         <CollectionView ItemsSource="{Binding Items}" SelectionMode="None">
             <CollectionView.Header>
                 <VerticalStackLayout Spacing="14" Padding="0,24,0,14">
-                <Image Source="{AppThemeBinding Light=thre3ways_symbol_dark.png, Dark=thre3ways_symbol.png}" HeightRequest="28" HorizontalOptions="Start" />
+                <Image Source="{AppThemeBinding Light=splitbox_symbol_dark.png, Dark=splitbox_symbol.png}" HeightRequest="28" HorizontalOptions="Start" />
                 <Label Text="{x:Static strings:AppResources.HistoryTitle}" Style="{StaticResource ScreenTitle}" />
                 <Label Text="{Binding Status}" Style="{StaticResource Hint}" />
                 <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="8">
@@ -54,10 +54,10 @@
                                                 </Border.StrokeShape>
                                                 <Border.Triggers>
                                                     <DataTrigger TargetType="Border" Binding="{Binding IsActive}" Value="True">
-                                                        <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+                                                        <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
                                                     </DataTrigger>
                                                     <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
-                                                        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Thre3Black}, Dark={StaticResource White}}" />
+                                                        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}" />
                                                         <Setter Property="StrokeThickness" Value="3" />
                                                     </DataTrigger>
                                                 </Border.Triggers>
@@ -93,8 +93,8 @@
                                     <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
                                         <Button.Triggers>
                                             <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
-                                                <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
-                                                <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                                <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
+                                                <Setter Property="BorderColor" Value="{StaticResource BrandRed}" />
                                                 <Setter Property="TextColor" Value="{StaticResource White}" />
                                             </DataTrigger>
                                         </Button.Triggers>
@@ -108,8 +108,8 @@
                                     <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
                                         <Button.Triggers>
                                             <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
-                                                <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
-                                                <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                                <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
+                                                <Setter Property="BorderColor" Value="{StaticResource BrandRed}" />
                                                 <Setter Property="TextColor" Value="{StaticResource White}" />
                                             </DataTrigger>
                                         </Button.Triggers>

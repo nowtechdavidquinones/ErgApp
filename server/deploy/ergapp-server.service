@@ -19,7 +19,7 @@
 # More boxes later, from the console, never from outside:
 #   sudo -u ergapp dotnet /opt/ergapp-server/ErgApp.Server.Api.dll create-box "Box name" admin@email "Admin name"
 [Unit]
-Description=Thre3ways server
+Description=Splitbox server
 After=network-online.target postgresql.service
 Wants=network-online.target
 

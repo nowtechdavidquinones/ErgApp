@@ -1,7 +1,7 @@
 namespace ErgApp.Application.Cloud;
 
 /// <summary>
-/// The address of a Thre3ways server as the athlete types it. Only HTTPS, so passwords and tokens never travel in the
+/// The address of a Splitbox server as the athlete types it. Only HTTPS, so passwords and tokens never travel in the
 /// clear; plain HTTP only to the phone itself or the Android emulator's host, for development.
 /// </summary>
 public static class CloudServerAddress

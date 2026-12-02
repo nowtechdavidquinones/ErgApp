@@ -91,7 +91,7 @@ public sealed class PushRegistrationTests : IDisposable
     public void Dispose() => _push.Dispose();
 
     private void SignedIn() => _store.Session = new CloudSession(
-        new Uri("https://box.thre3ways.com/"),
+        new Uri("https://box.splitbox.com/"),
         new CloudTokens("access", _clock.GetUtcNow().AddHours(1), "refresh", Guid.NewGuid(), false),
         new CloudAccount(Guid.NewGuid(), "ana@box.com", "Ana", []));
 

@@ -29,7 +29,7 @@ public sealed record StaffAccess(bool RunsBox, bool RunsPlatform)
 }
 
 /// <summary>
-/// The phone's session with a Thre3ways server, kept in the phone's secure storage. The account is the last one the
+/// The phone's session with a Splitbox server, kept in the phone's secure storage. The account is the last one the
 /// server confirmed, so the app can show it offline; it is empty until the first password is changed.
 /// </summary>
 public sealed record CloudSession(Uri Server, CloudTokens Tokens, CloudAccount? Account)

@@ -117,7 +117,7 @@ public sealed partial class BoxResultsViewModel : ObservableObject
             return;
         }
 
-        string path = Path.Combine(_fileSystem.CacheDirectory, $"thre3ways-box-{DateTime.Now:yyyyMMdd-HHmm}.csv");
+        string path = Path.Combine(_fileSystem.CacheDirectory, $"splitbox-box-{DateTime.Now:yyyyMMdd-HHmm}.csv");
         await File.WriteAllBytesAsync(path, BoxResultsCsv.Of(all), cancellationToken);
         await _share.RequestAsync(new ShareFileRequest { Title = AppResources.AdminBoxResults, File = new ShareFile(path, "text/csv") });
     }

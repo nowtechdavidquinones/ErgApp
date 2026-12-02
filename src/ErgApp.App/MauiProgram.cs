@@ -160,7 +160,7 @@ public static class MauiProgram
         log.Write(
             LogLevel.Information,
             category,
-            $"Thre3ways {AppInfo.Current.VersionString} ({AppInfo.Current.BuildString}) on {DeviceInfo.Current.Platform} {DeviceInfo.Current.VersionString}, {DeviceInfo.Current.Manufacturer} {DeviceInfo.Current.Model}",
+            $"Splitbox {AppInfo.Current.VersionString} ({AppInfo.Current.BuildString}) on {DeviceInfo.Current.Platform} {DeviceInfo.Current.VersionString}, {DeviceInfo.Current.Manufacturer} {DeviceInfo.Current.Model}",
             null);
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
             log.Write(LogLevel.Critical, category, "Unhandled exception; the app is closing.", args.ExceptionObject as Exception);

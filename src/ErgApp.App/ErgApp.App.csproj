@@ -21,10 +21,10 @@
 		<Nullable>enable</Nullable>
 
 		<!-- Display name -->
-		<ApplicationTitle>Thre3ways</ApplicationTitle>
+		<ApplicationTitle>Splitbox</ApplicationTitle>
 
 		<!-- App Identifier -->
-		<ApplicationId>com.companyname.ergapp.app</ApplicationId>
+		<ApplicationId>com.codetersolutions.splitbox</ApplicationId>
 
 		<!-- Versions -->
 		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>

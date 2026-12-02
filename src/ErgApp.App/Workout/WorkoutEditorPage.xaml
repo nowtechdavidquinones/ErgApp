@@ -13,11 +13,11 @@
     <Grid RowDefinitions="Auto,Auto,*,Auto">
         <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Padding="8,10,12,4">
             <Button Grid.Column="0" Text="‹" FontSize="30" Padding="0" WidthRequest="44" HeightRequest="44" BackgroundColor="Transparent" BorderWidth="0"
-                    TextColor="{AppThemeBinding Light={StaticResource Thre3Black}, Dark={StaticResource White}}"
+                    TextColor="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}"
                     Command="{Binding BackCommand}" SemanticProperties.Description="{x:Static strings:AppResources.Back}" />
             <Label Grid.Column="1" Text="{Binding EditorTitle}" FontFamily="BarlowSemiBold" FontSize="18" HorizontalOptions="Center" VerticalOptions="Center" />
             <Button Grid.Column="2" Text="{x:Static strings:AppResources.Save}" FontFamily="BarlowSemiBold" FontSize="16" Padding="12,0" HeightRequest="44" BackgroundColor="Transparent" BorderWidth="0"
-                    TextColor="{StaticResource Thre3Red}" Command="{Binding SaveCommand}">
+                    TextColor="{StaticResource BrandRed}" Command="{Binding SaveCommand}">
                 <Button.Triggers>
                     <DataTrigger TargetType="Button" Binding="{Binding JustSaved}" Value="True">
                         <Setter Property="Text" Value="{x:Static strings:AppResources.SavedCheck}" />
@@ -31,7 +31,7 @@
                 BackgroundColor="{StaticResource ReadyGreen}" IsVisible="{Binding ShowsEditorNotice}">
             <Border.Triggers>
                 <DataTrigger TargetType="Border" Binding="{Binding EditorNoticeIsError}" Value="True">
-                    <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+                    <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
                 </DataTrigger>
             </Border.Triggers>
             <Label Text="{Binding EditorNotice}" FontFamily="BarlowSemiBold" FontSize="15" TextColor="{StaticResource White}" />
@@ -46,7 +46,7 @@
                         <Button Grid.Column="0" Text="{x:Static strings:AppResources.ScoringForTime}" Style="{StaticResource SecondaryButton}" BorderWidth="0" BackgroundColor="Transparent" Command="{Binding Editor.ChooseForTimeCommand}">
                             <Button.Triggers>
                                 <DataTrigger TargetType="Button" Binding="{Binding Editor.IsForTime}" Value="True">
-                                    <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+                                    <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
                                     <Setter Property="TextColor" Value="{StaticResource White}" />
                                 </DataTrigger>
                             </Button.Triggers>
@@ -54,7 +54,7 @@
                         <Button Grid.Column="1" Text="{x:Static strings:AppResources.ScoringAmrap}" Style="{StaticResource SecondaryButton}" BorderWidth="0" BackgroundColor="Transparent" Command="{Binding Editor.ChooseAmrapCommand}">
                             <Button.Triggers>
                                 <DataTrigger TargetType="Button" Binding="{Binding Editor.IsAmrap}" Value="True">
-                                    <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+                                    <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
                                     <Setter Property="TextColor" Value="{StaticResource White}" />
                                 </DataTrigger>
                             </Button.Triggers>
@@ -62,7 +62,7 @@
                         <Button Grid.Column="2" Text="{x:Static strings:AppResources.ScoringIntervals}" Style="{StaticResource SecondaryButton}" BorderWidth="0" BackgroundColor="Transparent" Command="{Binding Editor.ChooseIntervalsCommand}">
                             <Button.Triggers>
                                 <DataTrigger TargetType="Button" Binding="{Binding Editor.IsIntervals}" Value="True">
-                                    <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
+                                    <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
                                     <Setter Property="TextColor" Value="{StaticResource White}" />
                                 </DataTrigger>
                             </Button.Triggers>
@@ -110,10 +110,10 @@
                                                             </Grid.GestureRecognizers>
                                                             <Label Grid.Column="0" Text="{Binding Number}" Style="{StaticResource Hint}" VerticalOptions="Center" />
                                                             <HorizontalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center">
-                                                                <Border WidthRequest="26" HeightRequest="26" StrokeThickness="0" StrokeShape="RoundRectangle 7" BackgroundColor="{StaticResource Thre3Red}" VerticalOptions="Center">
+                                                                <Border WidthRequest="26" HeightRequest="26" StrokeThickness="0" StrokeShape="RoundRectangle 7" BackgroundColor="{StaticResource BrandRed}" VerticalOptions="Center">
                                                                     <Border.Triggers>
                                                                         <DataTrigger TargetType="Border" Binding="{Binding MachineKey}" Value="ski">
-                                                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Thre3Black}, Dark={StaticResource White}}" />
+                                                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}" />
                                                                         </DataTrigger>
                                                                         <DataTrigger TargetType="Border" Binding="{Binding MachineKey}" Value="bike">
                                                                             <Setter Property="BackgroundColor" Value="{StaticResource WaitAmber}" />
@@ -125,13 +125,13 @@
                                                                     <Label Text="{Binding Badge}" FontFamily="BarlowSemiBold" FontSize="12" HorizontalOptions="Center" VerticalOptions="Center" TextColor="{StaticResource White}">
                                                                         <Label.Triggers>
                                                                             <DataTrigger TargetType="Label" Binding="{Binding MachineKey}" Value="ski">
-                                                                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Thre3Black}}" />
+                                                                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource BrandBlack}}" />
                                                                             </DataTrigger>
                                                                             <DataTrigger TargetType="Label" Binding="{Binding MachineKey}" Value="bike">
-                                                                                <Setter Property="TextColor" Value="{StaticResource Thre3Black}" />
+                                                                                <Setter Property="TextColor" Value="{StaticResource BrandBlack}" />
                                                                             </DataTrigger>
                                                                             <DataTrigger TargetType="Label" Binding="{Binding MachineKey}" Value="manual">
-                                                                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Thre3Black}, Dark={StaticResource White}}" />
+                                                                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}" />
                                                                             </DataTrigger>
                                                                         </Label.Triggers>
                                                                     </Label>
@@ -179,8 +179,8 @@
                                                     <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
                                                         <Button.Triggers>
                                                             <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
-                                                                <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
-                                                                <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                                                <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
+                                                                <Setter Property="BorderColor" Value="{StaticResource BrandRed}" />
                                                                 <Setter Property="TextColor" Value="{StaticResource White}" />
                                                             </DataTrigger>
                                                         </Button.Triggers>
@@ -198,8 +198,8 @@
                                                     <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}" IsVisible="{Binding IsAvailable}">
                                                         <Button.Triggers>
                                                             <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
-                                                                <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
-                                                                <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                                                <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
+                                                                <Setter Property="BorderColor" Value="{StaticResource BrandRed}" />
                                                                 <Setter Property="TextColor" Value="{StaticResource White}" />
                                                             </DataTrigger>
                                                         </Button.Triggers>
@@ -227,8 +227,8 @@
                                                     <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
                                                         <Button.Triggers>
                                                             <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
-                                                                <Setter Property="BackgroundColor" Value="{StaticResource Thre3Red}" />
-                                                                <Setter Property="BorderColor" Value="{StaticResource Thre3Red}" />
+                                                                <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
+                                                                <Setter Property="BorderColor" Value="{StaticResource BrandRed}" />
                                                                 <Setter Property="TextColor" Value="{StaticResource White}" />
                                                             </DataTrigger>
                                                         </Button.Triggers>
@@ -252,7 +252,7 @@
                                             <Button Grid.Column="0" Text="↑" Style="{StaticResource SecondaryButton}" Command="{Binding MoveEditingUpCommand}" SemanticProperties.Description="{x:Static strings:AppResources.MoveUp}" />
                                             <Button Grid.Column="1" Text="↓" Style="{StaticResource SecondaryButton}" Command="{Binding MoveEditingDownCommand}" SemanticProperties.Description="{x:Static strings:AppResources.MoveDown}" />
                                             <Button Grid.Column="2" Text="×2" Style="{StaticResource SecondaryButton}" Command="{Binding DuplicateEditingCommand}" SemanticProperties.Description="{x:Static strings:AppResources.Duplicate}" />
-                                            <Button Grid.Column="3" Text="{x:Static strings:AppResources.Delete}" Style="{StaticResource SecondaryButton}" TextColor="{StaticResource Thre3Red}" Command="{Binding DeleteEditingCommand}" />
+                                            <Button Grid.Column="3" Text="{x:Static strings:AppResources.Delete}" Style="{StaticResource SecondaryButton}" TextColor="{StaticResource BrandRed}" Command="{Binding DeleteEditingCommand}" />
                                         </Grid>
                                         <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                                             <Button Grid.Column="0" Text="{x:Static strings:AppResources.Cancel}" Style="{StaticResource SecondaryButton}" Command="{Binding CancelComposingCommand}" />
@@ -272,7 +272,7 @@
             </VerticalStackLayout>
         </ScrollView>
 
-        <Border Grid.Row="3" Padding="16,10,16,14" StrokeThickness="0" BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Thre3Black}}">
+        <Border Grid.Row="3" Padding="16,10,16,14" StrokeThickness="0" BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource BrandBlack}}">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                 <Label Grid.Column="0" Text="{Binding Editor.Overview}" FontFamily="BarlowSemiBold" VerticalOptions="Center" LineBreakMode="WordWrap" />
                 <Button Grid.Column="1" Text="{x:Static strings:AppResources.Start}" Style="{StaticResource ActionButton}" Padding="24,0" Command="{Binding GoToMachinesCommand}" />

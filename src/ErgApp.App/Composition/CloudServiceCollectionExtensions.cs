@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace ErgApp.App.Composition;
 
-/// <summary>The optional link to the box's Thre3ways server. The app works the same without it.</summary>
+/// <summary>The optional link to the box's Splitbox server. The app works the same without it.</summary>
 public static class CloudServiceCollectionExtensions
 {
     private static readonly TimeSpan s_timeout = TimeSpan.FromSeconds(20);

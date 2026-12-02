@@ -82,7 +82,7 @@ public sealed class DiagnosticLog : IDisposable
         {
             _writer?.Flush();
             Directory.CreateDirectory(directory);
-            string exportPath = Path.Combine(directory, "thre3ways-diagnostic.txt");
+            string exportPath = Path.Combine(directory, "splitbox-diagnostic.txt");
             using FileStream export = new(exportPath, FileMode.Create, FileAccess.Write, FileShare.None);
             AppendFile(PreviousPath, export);
             AppendFile(_options.FilePath, export);
