@@ -56,6 +56,7 @@ internal static class ResultDownloadMapping
                     segment.AverageHeartRate)
                 {
                     Details = new SegmentDetails(segment.StrokeCount, segment.MaximumWatts, segment.MaximumHeartRate, segment.DragFactor),
+                    Repetitions = segment.Repetitions,
                 },
                 segment.IsPartial))];
             return new CompletedWorkout(new CompletedWorkoutId(summary.Id), plan, results, summary.StartedAt, result.IsInterrupted)
@@ -78,6 +79,7 @@ internal static class ResultDownloadMapping
             ResultTargets.Meters when segment.TargetValue > 0 => new DistanceTarget(Distance.FromMeters(segment.TargetValue)),
             ResultTargets.Time when segment.TargetValue > 0 => new TimeTarget(TimeSpan.FromMilliseconds(segment.TargetValue)),
             ResultTargets.Calories when segment.TargetValue > 0 => new CaloriesTarget(segment.TargetValue),
+            ResultTargets.Repetitions when segment.TargetValue is > 0 and <= RepsTarget.Maximum => new RepsTarget(segment.TargetValue),
             _ => null,
         };
         MachineType? machine = segment.Machine switch
@@ -89,7 +91,8 @@ internal static class ResultDownloadMapping
         };
         return target is null ? null
             : machine is MachineType erg ? new WorkoutSegment(erg, target)
-            : !string.IsNullOrWhiteSpace(segment.Activity) ? new WorkoutSegment(new ManualActivity(segment.Activity), target)
+            : !string.IsNullOrWhiteSpace(segment.Activity)
+                ? new WorkoutSegment(new ManualActivity(segment.Activity, Movements.Find(segment.Movement)?.Code), target) { LoadKilograms = segment.LoadKg is > 0 and <= WorkoutSegment.MaximumLoadKilograms ? segment.LoadKg : null }
             : null;
     }
 }

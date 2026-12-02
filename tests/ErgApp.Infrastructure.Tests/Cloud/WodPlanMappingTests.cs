@@ -62,6 +62,26 @@ public sealed class WodPlanMappingTests : IDisposable
     }
 
     [Fact]
+    public void AWodWithoutMachines_RunsWithItsMovementsRepetitionsAndLoads_AndGoesBackTheSame()
+    {
+        WodResponse hybrid = Ladder(
+        [
+            new WodSegmentDto(null, "Snatch", ResultTargets.Repetitions, 5, Movement: "snatch", LoadKg: 42.5),
+            new WodSegmentDto(null, "Toes to bar", ResultTargets.Repetitions, 10, Movement: "toes_to_bar"),
+            new WodSegmentDto(null, "Algo nuevo", ResultTargets.Repetitions, 8, Movement: "movimiento_del_futuro"),
+        ], ResultScorings.Amrap);
+
+        WorkoutPlan plan = WodPlanMapping.ToWod(hybrid).Plan!;
+        WodRequest back = WodPlanMapping.ToRequest(new WodDraft(new DateOnly(2026, 12, 2), "Snatch + T2B", null, CloudWodKind.Extra, CloudWodAttempts.Best, null, null, plan));
+
+        Assert.False(plan.UsesMachines);
+        Assert.Equal(new RepsTarget(5), plan.Segments[0].Target);
+        Assert.Equal(("snatch", 42.5), (((ManualActivity)plan.Segments[0].Activity).Movement, plan.Segments[0].LoadKilograms));
+        Assert.Null(((ManualActivity)plan.Segments[2].Activity).Movement);
+        Assert.Equal(hybrid.Segments.Take(2), back.Segments.Take(2));
+    }
+
+    [Fact]
     public void AnAmrap_KeepsItsCap_AndAWodTheAppCannotRun_HasNoPlan()
     {
         CloudWod amrap = WodPlanMapping.ToWod(Ladder(scoring: ResultScorings.Amrap));
