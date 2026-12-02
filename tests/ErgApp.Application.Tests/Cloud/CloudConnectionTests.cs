@@ -56,6 +56,36 @@ public sealed class CloudConnectionTests : IDisposable
     }
 
     [Fact]
+    public async Task SigningUpWithABoxsCode_SignsIn_AndTheBoxWaitsWithoutBeingUsed()
+    {
+        Guid waiting = Guid.NewGuid();
+        _api.Account = s_ana with { Boxes = [new CloudBox(waiting, "Splitbox", false, false, false, IsPending: true)] };
+        int changes = 0;
+        _connection.SessionChanged += (_, _) => changes++;
+
+        CloudOutcome outcome = await _connection.SignUpWithCodeAsync("box.splitbox.com", " ABCD-2345 ", " ana@box.com ", "Ana", "contraseña-buena", CancellationToken.None);
+
+        CloudSession session = (await _store.LoadAsync(CancellationToken.None))!;
+        Assert.True(outcome.Succeeded);
+        Assert.Equal(("ABCD-2345", "ana@box.com", 1), (_api.LastJoinCode, _api.LastEmail, changes));
+        Assert.True(Assert.Single(session.Account!.Boxes).IsPending);
+        Assert.Null(session.ActiveBox);
+        Assert.False(StaffAccess.Of(session).Any);
+    }
+
+    [Fact]
+    public async Task AWrongCode_OrAnEmailWithAnAccount_SaysWhich()
+    {
+        _api.JoinFailure = new CloudApiException(CloudFailure.Rejected, "not_found", "No.");
+        CloudOutcome wrongCode = await _connection.SignUpWithCodeAsync("box.splitbox.com", "ZZZZZZZZ", "ana@box.com", "Ana", "contraseña-buena", CancellationToken.None);
+        _api.JoinFailure = new CloudApiException(CloudFailure.Rejected, "email_taken", "No.");
+        CloudOutcome taken = await _connection.SignUpWithCodeAsync("box.splitbox.com", "ABCD2345", "ana@box.com", "Ana", "contraseña-buena", CancellationToken.None);
+
+        Assert.Equal((CloudProblem.InvalidJoinCode, CloudProblem.EmailTaken), (wrongCode.Problem, taken.Problem));
+        Assert.Null(await _store.LoadAsync(CancellationToken.None));
+    }
+
+    [Fact]
     public async Task AWrongPasswordOrNoServer_SaysWhy_AndKeepsNothing()
     {
         _api.SignInFailure = new CloudApiException(CloudFailure.Unauthorized, "invalid_credentials", "No.");
@@ -207,6 +237,17 @@ public sealed class CloudConnectionTests : IDisposable
         public string? LastEmail { get; private set; }
 
         public string? LastDevice { get; private set; }
+
+        public string? LastJoinCode { get; private set; }
+
+        public CloudApiException? JoinFailure { get; set; }
+
+        public Task<CloudTokens> JoinSignUpAsync(Uri server, string code, string email, string displayName, string password, string device, CancellationToken cancellationToken)
+        {
+            LastJoinCode = code;
+            LastEmail = email;
+            return JoinFailure is not null ? throw JoinFailure : Task.FromResult(Issue());
+        }
 
         public Task<CloudTokens> SignInAsync(Uri server, string email, string password, string device, CancellationToken cancellationToken)
         {

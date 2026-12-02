@@ -28,6 +28,8 @@ internal sealed class NoCallsCloudApi : ICloudApi
 
     public Task<CloudTokens> RefreshAsync(Uri server, string refreshToken, CancellationToken cancellationToken) => throw new NotSupportedException();
 
+    public Task<CloudTokens> JoinSignUpAsync(Uri server, string code, string email, string displayName, string password, string device, CancellationToken cancellationToken) => throw new NotSupportedException();
+
     public Task<CloudAccount> MeAsync(Uri server, string accessToken, CancellationToken cancellationToken) => throw new NotSupportedException();
 
     public Task<CloudTokens> ChangePasswordAsync(Uri server, string accessToken, string currentPassword, string newPassword, CancellationToken cancellationToken) => throw new NotSupportedException();

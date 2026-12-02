@@ -9,6 +9,10 @@ namespace ErgApp.Infrastructure.Cloud;
 /// <summary>The account's own security and data.</summary>
 public sealed partial class HttpCloudApi : ICloudAccountApi
 {
+    public Task<CloudJoinedBox> JoinBoxAsync(Uri server, string accessToken, string code, CancellationToken cancellationToken)
+        => SendAsync(server, HttpMethod.Post, "v1/me/boxes/join", accessToken, new JoinBoxRequest(code), ContractsJsonContext.Default.JoinBoxRequest, ContractsJsonContext.Default.JoinedBoxResponse,
+            joined => new CloudJoinedBox(joined.BoxId, joined.Name, joined.IsPending), cancellationToken);
+
     public async Task RequestPasswordCodeAsync(Uri server, string email, CancellationToken cancellationToken)
     {
         using HttpRequestMessage request = Request(server, HttpMethod.Post, "v1/auth/forgot-password", null);

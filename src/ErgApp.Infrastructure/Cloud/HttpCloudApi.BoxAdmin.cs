@@ -35,8 +35,31 @@ public sealed partial class HttpCloudApi
     public async Task<IReadOnlyList<CloudMember>> MembersAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken)
         => await SendAsync<object, IReadOnlyList<MemberResponse>, IReadOnlyList<CloudMember>>(
             server, HttpMethod.Get, $"v1/boxes/{boxId}/members", accessToken, null, null, ContractsJsonContext.Default.IReadOnlyListMemberResponse,
-            members => [.. members.Select(member => new CloudMember(member.UserId, member.DisplayName, member.Email, member.CanManage, member.IsCoach, member.IsSuspended, member.JoinedAt))],
+            members => [.. members.Select(member => new CloudMember(member.UserId, member.DisplayName, member.Email, member.CanManage, member.IsCoach, member.IsSuspended, member.JoinedAt, member.IsPending))],
             cancellationToken);
+
+    public Task<string?> JoinCodeAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken)
+        => SendAsync<object, JoinCodeResponse, string?>(
+            server, HttpMethod.Get, $"v1/boxes/{boxId}/join-code", accessToken, null, null, ContractsJsonContext.Default.JoinCodeResponse, code => code.Code, cancellationToken);
+
+    public async Task<string> NewJoinCodeAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken)
+        => await SendAsync<object, JoinCodeResponse, string?>(
+            server, HttpMethod.Post, $"v1/boxes/{boxId}/join-code", accessToken, null, null, ContractsJsonContext.Default.JoinCodeResponse, code => code.Code, cancellationToken)
+            ?? throw new CloudApiException(CloudFailure.Rejected, "no_code", "The server gave no join code.");
+
+    public async Task CloseJoinCodeAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken)
+    {
+        using HttpRequestMessage request = Request(server, HttpMethod.Delete, $"v1/boxes/{boxId}/join-code", accessToken);
+        using HttpResponseMessage response = await SendAsync(request, cancellationToken);
+        await EnsureSuccessAsync(response, cancellationToken);
+    }
+
+    public async Task AcceptMemberAsync(Uri server, string accessToken, Guid boxId, Guid userId, CancellationToken cancellationToken)
+    {
+        using HttpRequestMessage request = Request(server, HttpMethod.Post, $"v1/boxes/{boxId}/members/{userId}/accept", accessToken);
+        using HttpResponseMessage response = await SendAsync(request, cancellationToken);
+        await EnsureSuccessAsync(response, cancellationToken);
+    }
 
     public Task<CloudNewMember> AddMemberAsync(Uri server, string accessToken, Guid boxId, string email, string? name, bool canManage, bool isCoach, CancellationToken cancellationToken)
         => SendAsync(

@@ -7,6 +7,9 @@ public interface ICloudApi
 
     Task<CloudTokens> RefreshAsync(Uri server, string refreshToken, CancellationToken cancellationToken);
 
+    /// <summary>A new account with a box's join code; it waits for a manager of that box.</summary>
+    Task<CloudTokens> JoinSignUpAsync(Uri server, string code, string email, string displayName, string password, string device, CancellationToken cancellationToken);
+
     Task<CloudAccount> MeAsync(Uri server, string accessToken, CancellationToken cancellationToken);
 
     Task<CloudTokens> ChangePasswordAsync(Uri server, string accessToken, string currentPassword, string newPassword, CancellationToken cancellationToken);

@@ -18,6 +18,16 @@ public enum CloudProblem
 
     /// <summary>The code from the email is wrong, expired or already used.</summary>
     InvalidCode,
+
+    /// <summary>A box's join code that is wrong or closed.</summary>
+    InvalidJoinCode,
+
+    /// <summary>There is already an account with that email: sign in and join with the code from the account.</summary>
+    EmailTaken,
+
+    InvalidEmail,
+
+    InvalidName,
     Other,
 }
 
@@ -101,6 +111,33 @@ public sealed partial class CloudConnection(
         }
 
         return session;
+    }
+
+    /// <summary>
+    /// A new account with the code a box shared: signed in at once, waiting for one of that box's managers. The phone
+    /// keeps its workouts; from now on, what is done is shared with the box once it accepts.
+    /// </summary>
+    public async Task<CloudOutcome> SignUpWithCodeAsync(string serverText, string code, string email, string displayName, string password, CancellationToken cancellationToken)
+    {
+        if (!CloudServerAddress.TryParse(serverText, out Uri server))
+        {
+            return new CloudOutcome(CloudProblem.InvalidServer);
+        }
+
+        try
+        {
+            CloudTokens tokens = await api.JoinSignUpAsync(server, code.Trim(), email.Trim(), displayName.Trim(), password, options.DeviceName, cancellationToken);
+            CloudAccount account = await api.MeAsync(server, tokens.AccessToken, cancellationToken);
+            await store.SaveAsync(new CloudSession(server, tokens, account) { LinkedAt = timeProvider.GetUtcNow() }, cancellationToken);
+            LastEndReason = CloudProblem.None;
+            SessionChanged?.Invoke(this, EventArgs.Empty);
+            return CloudOutcome.Done;
+        }
+        catch (CloudApiException exception)
+        {
+            LogCallFailed(logger, "join-sign-up", exception.Failure, exception.Code, exception);
+            return new CloudOutcome(exception.Code == "not_found" ? CloudProblem.InvalidJoinCode : ProblemOf(exception));
+        }
     }
 
     public async Task<CloudOutcome> SignInAsync(string serverText, string email, string password, CancellationToken cancellationToken)
@@ -321,6 +358,9 @@ public sealed partial class CloudConnection(
             "blocked" => CloudProblem.Blocked,
             "weak_password" => CloudProblem.WeakPassword,
             "invalid_code" => CloudProblem.InvalidCode,
+            "email_taken" => CloudProblem.EmailTaken,
+            "invalid_email" => CloudProblem.InvalidEmail,
+            "invalid_name" => CloudProblem.InvalidName,
             null when exception.Failure == CloudFailure.Unauthorized => CloudProblem.SessionEnded,
             _ => CloudProblem.Other,
         },

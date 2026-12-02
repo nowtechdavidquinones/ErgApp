@@ -25,6 +25,9 @@ public sealed partial class HttpCloudApi(HttpClient http, DeviceSigner? signer =
     public Task<CloudTokens> SignInAsync(Uri server, string email, string password, string device, CancellationToken cancellationToken)
         => SendAsync(server, HttpMethod.Post, "v1/auth/sign-in", null, new SignInRequest(email, password, device), ContractsJsonContext.Default.SignInRequest, ContractsJsonContext.Default.TokensResponse, ToTokens, cancellationToken);
 
+    public Task<CloudTokens> JoinSignUpAsync(Uri server, string code, string email, string displayName, string password, string device, CancellationToken cancellationToken)
+        => SendAsync(server, HttpMethod.Post, "v1/auth/join", null, new JoinSignUpRequest(code, email, displayName, password, device), ContractsJsonContext.Default.JoinSignUpRequest, ContractsJsonContext.Default.TokensResponse, ToTokens, cancellationToken);
+
     public Task<CloudTokens> RefreshAsync(Uri server, string refreshToken, CancellationToken cancellationToken)
         => SendAsync(server, HttpMethod.Post, "v1/auth/refresh", null, new RefreshRequest(refreshToken), ContractsJsonContext.Default.RefreshRequest, ContractsJsonContext.Default.TokensResponse, ToTokens, cancellationToken);
 
@@ -329,7 +332,7 @@ public sealed partial class HttpCloudApi(HttpClient http, DeviceSigner? signer =
         account.Id,
         account.Email,
         account.DisplayName,
-        [.. account.Boxes.Select(box => new CloudBox(box.BoxId, box.Name, box.CanManage, box.IsCoach, box.IsSuspended || box.BoxIsSuspended))])
+        [.. account.Boxes.Select(box => new CloudBox(box.BoxId, box.Name, box.CanManage, box.IsCoach, box.IsSuspended || box.BoxIsSuspended, box.IsPending))])
     {
         IsPlatformAdmin = account.IsPlatformAdmin,
     };
