@@ -43,6 +43,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<InitialSetup>();
         services.AddScoped<BoxAccess>();
         services.AddScoped<ManageBox>();
+        services.AddScoped<BoxJoining>();
         services.AddScoped<PlatformAccess>();
         services.AddScoped<PlatformSecurity>();
         services.AddScoped<PlatformBoxes>();

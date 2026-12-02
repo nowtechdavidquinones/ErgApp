@@ -52,7 +52,8 @@ internal static class BoxEndpoints
                     member.Permissions.HasFlag(BoxPermissions.Manage),
                     member.Permissions.HasFlag(BoxPermissions.Coach),
                     member.IsSuspended,
-                    member.JoinedAt))])
+                    member.JoinedAt,
+                    member.IsPending))])
                 : Problems.For(outcome.Error!.Value);
         });
 
@@ -63,6 +64,24 @@ internal static class BoxEndpoints
                 ? Results.Ok(new CreatedMemberResponse(outcome.Value!.UserId, outcome.Value.Email, outcome.Value.TemporaryPassword))
                 : Problems.For(outcome.Error!.Value, outcome.Details);
         });
+
+        box.MapGet("/join-code", async (Guid boxId, HttpContext context, BoxJoining joining, CancellationToken cancellationToken) =>
+        {
+            Outcome<string?> outcome = await joining.CodeAsync(context.Caller(), boxId, cancellationToken);
+            return outcome.Succeeded ? Results.Ok(new JoinCodeResponse(outcome.Value)) : Problems.For(outcome.Error!.Value);
+        });
+
+        box.MapPost("/join-code", async (Guid boxId, HttpContext context, BoxJoining joining, CancellationToken cancellationToken) =>
+        {
+            Outcome<string> outcome = await joining.NewCodeAsync(context.Caller(), boxId, cancellationToken);
+            return outcome.Succeeded ? Results.Ok(new JoinCodeResponse(outcome.Value)) : Problems.For(outcome.Error!.Value);
+        });
+
+        box.MapDelete("/join-code", async (Guid boxId, HttpContext context, BoxJoining joining, CancellationToken cancellationToken) =>
+            AccountEndpoints.Done(await joining.CloseAsync(context.Caller(), boxId, cancellationToken)));
+
+        box.MapPost("/members/{userId:guid}/accept", async (Guid boxId, Guid userId, HttpContext context, BoxJoining joining, CancellationToken cancellationToken) =>
+            AccountEndpoints.Done(await joining.AcceptAsync(context.Caller(), boxId, userId, cancellationToken)));
 
         box.MapPut("/members/{userId:guid}/permissions", async (Guid boxId, Guid userId, ChangePermissionsRequest request, HttpContext context, ManageBox manage, CancellationToken cancellationToken) =>
             AccountEndpoints.Done(await manage.ChangePermissionsAsync(context.Caller(), boxId, userId, Permissions(request.CanManage, request.IsCoach), cancellationToken)));

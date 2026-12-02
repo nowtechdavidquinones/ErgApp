@@ -34,4 +34,21 @@ public sealed class MembershipTests
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => Membership.Join(Guid.NewGuid(), Guid.NewGuid(), (BoxPermissions)8, DateTimeOffset.UnixEpoch));
     }
+
+    [Fact]
+    public void AskingWithTheBoxsCode_LeavesThemPending_WithoutPermissions_UntilAccepted()
+    {
+        DateTimeOffset asked = new(2026, 12, 2, 20, 0, 0, TimeSpan.Zero);
+        Membership membership = Membership.Request(Guid.NewGuid(), Guid.NewGuid(), asked);
+
+        Assert.True(membership.IsPending);
+        Assert.False(membership.IsActive);
+        Assert.Equal(BoxPermissions.None, membership.Permissions);
+
+        membership.Accept(asked.AddHours(1));
+
+        Assert.False(membership.IsPending);
+        Assert.True(membership.IsActive);
+        Assert.Equal(asked.AddHours(1), membership.JoinedAt);
+    }
 }

@@ -37,6 +37,10 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.Property<bool>("HidesRankingsByDefault")
                         .HasColumnType("bit");
 
+                    b.Property<string>("JoinCode")
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -54,6 +58,10 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("JoinCode")
+                        .IsUnique()
+                        .HasFilter("[JoinCode] IS NOT NULL");
+
                     b.ToTable("Boxes", (string)null);
                 });
 
@@ -70,6 +78,9 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
 
                     b.Property<int>("Permissions")
                         .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("RequestedAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<DateTimeOffset?>("SuspendedAt")
                         .HasColumnType("datetimeoffset");

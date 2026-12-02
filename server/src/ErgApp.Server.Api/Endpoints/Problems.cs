@@ -27,6 +27,7 @@ internal static class Problems
             AccountError.LastManager => (StatusCodes.Status409Conflict, ErrorCodes.LastManager),
             AccountError.BoxSuspended => (StatusCodes.Status403Forbidden, ErrorCodes.BoxSuspended),
             AccountError.SuspendedInBox => (StatusCodes.Status403Forbidden, ErrorCodes.SuspendedInBox),
+            AccountError.PendingInBox => (StatusCodes.Status403Forbidden, ErrorCodes.PendingInBox),
             AccountError.InOtherBoxes => (StatusCodes.Status403Forbidden, ErrorCodes.InOtherBoxes),
             AccountError.LastPlatformAdmin => (StatusCodes.Status409Conflict, ErrorCodes.LastPlatformAdmin),
             AccountError.InvalidTimeZone => (StatusCodes.Status400BadRequest, ErrorCodes.InvalidTimeZone),

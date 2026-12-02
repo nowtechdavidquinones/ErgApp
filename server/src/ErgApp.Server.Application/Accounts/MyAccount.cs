@@ -28,10 +28,11 @@ public sealed class MyAccount(IAccountStore store)
                     membership.Box.Name,
                     membership.Membership.Permissions,
                     membership.Membership.IsSuspended,
-                    membership.Box.IsSuspended))]));
+                    membership.Box.IsSuspended,
+                    membership.Membership.IsPending))]));
     }
 }
 
 public sealed record AccountView(Guid Id, string Email, string DisplayName, bool MustChangePassword, bool IsPlatformAdmin, IReadOnlyList<BoxMembershipView> Boxes);
 
-public sealed record BoxMembershipView(Guid BoxId, string Name, BoxPermissions Permissions, bool IsSuspended, bool BoxIsSuspended);
+public sealed record BoxMembershipView(Guid BoxId, string Name, BoxPermissions Permissions, bool IsSuspended, bool BoxIsSuspended, bool IsPending = false);

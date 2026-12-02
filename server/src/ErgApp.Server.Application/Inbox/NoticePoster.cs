@@ -22,7 +22,7 @@ public sealed class NoticePoster(INoticeStore notices, IAccountStore accounts, I
         DateTimeOffset now = timeProvider.GetUtcNow();
         foreach (BoxMember member in await accounts.MembersOfAsync(wod.BoxId, cancellationToken))
         {
-            if (!member.Membership.IsSuspended && member.User.Id != coachId)
+            if (member.Membership.IsActive && member.User.Id != coachId)
             {
                 notices.Add(Notice.For(member.User.Id, NoticeKind.WodPublished, now, coachId, wod.BoxId, wod.Id, wod.Title));
             }
@@ -91,7 +91,7 @@ public sealed class NoticePoster(INoticeStore notices, IAccountStore accounts, I
             return;
         }
 
-        HashSet<Guid> active = [.. (await accounts.MembersOfAsync(boxId, cancellationToken)).Where(member => !member.Membership.IsSuspended).Select(member => member.User.Id)];
+        HashSet<Guid> active = [.. (await accounts.MembersOfAsync(boxId, cancellationToken)).Where(member => member.Membership.IsActive).Select(member => member.User.Id)];
         List<WorkoutResult> counted = [.. (await wods.ResultsOfAsync(wodId, cancellationToken))
             .Where(other => other.Id != result.Id && other.BoxId == boxId && other.CountsInBox && active.Contains(other.UserId)), result];
         List<WorkoutResult> athletes = [.. counted.Where(other => other.UserId == result.UserId)];

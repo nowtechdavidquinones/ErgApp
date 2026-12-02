@@ -8,6 +8,9 @@ public sealed class Box
     public const string DefaultTimeZone = "Europe/Madrid";
     public const int MaximumAgeLimitsLength = 40;
 
+    /// <summary>Letters and digits read out and typed in: no 0/O, 1/I/L.</summary>
+    public const int JoinCodeLength = 8;
+
     private Box(Guid id, string name, DateTimeOffset createdAt)
     {
         Id = id;
@@ -76,6 +79,17 @@ public sealed class Box
     }
 
     private TimeZoneInfo Clock() => TimeZoneInfo.FindSystemTimeZoneById(TimeZone);
+
+    /// <summary>
+    /// The code its managers share (in the box's group, on the wall) so athletes ask to join from the app; null while
+    /// joining that way is closed. A new code makes the old one useless.
+    /// </summary>
+    public string? JoinCode { get; private set; }
+
+    public void OpenJoining(string code)
+        => JoinCode = code is { Length: JoinCodeLength } ? code : throw new ArgumentException($"A join code has {JoinCodeLength} characters.", nameof(code));
+
+    public void CloseJoining() => JoinCode = null;
 
     public void Suspend(DateTimeOffset now) => SuspendedAt ??= now;
 

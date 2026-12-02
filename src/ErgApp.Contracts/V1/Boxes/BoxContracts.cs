@@ -11,7 +11,11 @@ public sealed record AgeGroupsRequest(IReadOnlyList<int> Limits);
 public sealed record RankingDefaultRequest(bool HideRankings);
 
 /// <summary>A member of the box; <see cref="Email"/> only reaches those who manage it.</summary>
-public sealed record MemberResponse(Guid UserId, string DisplayName, string? Email, bool CanManage, bool IsCoach, bool IsSuspended, DateTimeOffset JoinedAt);
+/// <summary>A member of the box. <see cref="IsPending"/>: asked with the box's code, waiting for a manager (only managers see those).</summary>
+public sealed record MemberResponse(Guid UserId, string DisplayName, string? Email, bool CanManage, bool IsCoach, bool IsSuspended, DateTimeOffset JoinedAt, bool IsPending = false);
+
+/// <summary>The code athletes use to ask to join the box from the app; null while joining that way is closed.</summary>
+public sealed record JoinCodeResponse(string? Code);
 
 public sealed record RenameBoxRequest(string Name);
 

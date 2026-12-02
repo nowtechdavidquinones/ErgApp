@@ -21,7 +21,17 @@ public sealed record AccountResponse(Guid Id, string Email, string DisplayName, 
 /// A box the user belongs to and what they can do there. Managing and coaching are two separate permissions; the
 /// user cannot use the box while they are suspended in it or the whole box is suspended.
 /// </summary>
-public sealed record BoxMembershipResponse(Guid BoxId, string Name, bool CanManage, bool IsCoach, bool IsSuspended, bool BoxIsSuspended);
+/// <summary>One of the caller's boxes. <see cref="IsPending"/>: asked to join with its code, waiting for a manager.</summary>
+public sealed record BoxMembershipResponse(Guid BoxId, string Name, bool CanManage, bool IsCoach, bool IsSuspended, bool BoxIsSuspended, bool IsPending = false);
+
+/// <summary>A new account with the code a box shares: it asks to join that box and waits for a manager.</summary>
+public sealed record JoinSignUpRequest(string Code, string Email, string DisplayName, string Password, string? Device);
+
+/// <summary>Someone already signed in asks to join another box with its code.</summary>
+public sealed record JoinBoxRequest(string Code);
+
+/// <summary>The box the code was for, and whether the caller still waits for a manager there.</summary>
+public sealed record JoinedBoxResponse(Guid BoxId, string Name, bool IsPending);
 
 /// <summary>Someone who manages the box adds a person, with the permissions they will have in it.</summary>
 public sealed record CreateMemberRequest(string Email, string? DisplayName, bool CanManage, bool IsCoach);
@@ -80,6 +90,7 @@ public static class ErrorCodes
     public const string InvalidPhoto = "invalid_photo";
     public const string BoxSuspended = "box_suspended";
     public const string SuspendedInBox = "suspended_in_box";
+    public const string PendingInBox = "pending_in_box";
     public const string InOtherBoxes = "in_other_boxes";
     public const string LastPlatformAdmin = "last_platform_admin";
     public const string ReasonRequired = "reason_required";

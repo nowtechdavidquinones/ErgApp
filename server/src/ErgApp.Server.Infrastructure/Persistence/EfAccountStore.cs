@@ -22,6 +22,9 @@ internal sealed class EfAccountStore(ErgAppDbContext database) : IAccountStore
     public Task<Box?> FindBoxAsync(Guid boxId, CancellationToken cancellationToken)
         => database.Set<Box>().FirstOrDefaultAsync(box => box.Id == boxId, cancellationToken);
 
+    public Task<Box?> FindBoxByJoinCodeAsync(string code, CancellationToken cancellationToken)
+        => database.Set<Box>().FirstOrDefaultAsync(box => box.JoinCode == code, cancellationToken);
+
     public Task<bool> AnyBoxAsync(CancellationToken cancellationToken) => database.Set<Box>().AnyAsync(cancellationToken);
 
     public async Task<IReadOnlyList<Box>> BoxesAsync(CancellationToken cancellationToken)

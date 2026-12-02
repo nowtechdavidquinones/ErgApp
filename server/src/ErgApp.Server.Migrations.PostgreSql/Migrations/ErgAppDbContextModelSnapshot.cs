@@ -37,6 +37,10 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                     b.Property<bool>("HidesRankingsByDefault")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("JoinCode")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -54,6 +58,9 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("JoinCode")
+                        .IsUnique();
+
                     b.ToTable("Boxes", (string)null);
                 });
 
@@ -70,6 +77,9 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
 
                     b.Property<int>("Permissions")
                         .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("RequestedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTimeOffset?>("SuspendedAt")
                         .HasColumnType("timestamp with time zone");
