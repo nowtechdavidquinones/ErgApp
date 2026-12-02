@@ -106,4 +106,5 @@ public sealed record SegmentInput(
     bool IsPartial = false,
     string? Movement = null,
     double? LoadKilograms = null,
-    int? Repetitions = null);
+    int? Repetitions = null,
+    SegmentTrace? Trace = null);

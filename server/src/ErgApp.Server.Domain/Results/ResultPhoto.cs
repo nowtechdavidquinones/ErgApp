@@ -6,6 +6,9 @@ public sealed class ResultPhoto
     /// <summary>A photo of the monitor needs little: the app sends one of about 200–300 KB.</summary>
     public const int MaximumBytes = 1024 * 1024;
 
+    /// <summary>The column's size: photos taken before the 1 MB limit can be up to 2 MB.</summary>
+    public const int LargestStoredBytes = 2 * 1024 * 1024;
+
     private ResultPhoto(Guid resultId, string contentType, byte[] content, DateTimeOffset uploadedAt)
     {
         ResultId = resultId;

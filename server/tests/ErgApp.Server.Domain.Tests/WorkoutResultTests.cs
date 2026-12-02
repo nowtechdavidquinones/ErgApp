@@ -127,4 +127,28 @@ public sealed class WorkoutResultTests
         Assert.True(WorkoutResult.Record(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), ThreeMachines(), s_now, wodId: Guid.NewGuid(), brokeRateCap: true).BrokeRateCap);
         Assert.False(WorkoutResult.Record(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), ThreeMachines(), s_now, brokeRateCap: true).BrokeRateCap);
     }
+
+    [Fact]
+    public void ATraceThatAddsUp_IsKept_AndOneThatDoesNot_OrCannotBeRead_IsFlagged()
+    {
+        static ResultInput WithRowTrace(SegmentTrace trace)
+        {
+            ResultInput input = ThreeMachines();
+            return input with { Segments = [input.Segments[0], input.Segments[1] with { Trace = trace }, input.Segments[2]] };
+        }
+
+        SegmentTrace honest = new("abc", [.. Enumerable.Range(0, 125).Select(second => new TraceSample(second * 10, second * 4, 220, 26, 150))]);
+        SegmentTrace madeUp = honest with { Samples = [.. honest.Samples!.Select(sample => sample with { Meters = sample.Meters / 2 })] };
+        SegmentTrace unreadable = new("???", null);
+
+        WorkoutResult kept = WorkoutResult.Record(Guid.NewGuid(), Guid.NewGuid(), null, WithRowTrace(honest), s_now);
+        WorkoutResult wrong = WorkoutResult.Record(Guid.NewGuid(), Guid.NewGuid(), null, WithRowTrace(madeUp), s_now);
+        WorkoutResult broken = WorkoutResult.Record(Guid.NewGuid(), Guid.NewGuid(), null, WithRowTrace(unreadable), s_now);
+
+        Assert.DoesNotContain(ResultIntegrity.Trace, kept.Suspicions ?? string.Empty, StringComparison.Ordinal);
+        Assert.Equal((2, "abc"), (Assert.Single(kept.Traces).Position, kept.Traces[0].Data));
+        Assert.Contains(ResultIntegrity.Trace, wrong.Suspicions!, StringComparison.Ordinal);
+        Assert.Contains(ResultIntegrity.Trace, broken.Suspicions!, StringComparison.Ordinal);
+        Assert.Empty(broken.Traces);
+    }
 }
