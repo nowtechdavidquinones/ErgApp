@@ -723,4 +723,29 @@
   <data name="HistoryScaledTag" xml:space="preserve"><value>SCALED</value></data>
   <data name="HistoryHiddenStatus" xml:space="preserve"><value>Hidden from the rankings; the change goes up as soon as there is network.</value></data>
   <data name="HistoryShownStatus" xml:space="preserve"><value>It shows in the rankings again.</value></data>
+  <data name="NoticesTitle" xml:space="preserve"><value>Notices</value></data>
+  <data name="NoticesKicker" xml:space="preserve"><value>WHAT CONCERNS YOU</value></data>
+  <data name="NoticesEmpty" xml:space="preserve"><value>Nothing yet. You'll see here new WODs, who gets ahead of you, likes and your contests.</value></data>
+  <data name="NoticesFromPhone" xml:space="preserve"><value>No connection: these are the last notices saved on the phone.</value></data>
+  <data name="NoticesSignedOut" xml:space="preserve"><value>Sign in to your box's account to get notices.</value></data>
+  <data name="NoticesOnPhone" xml:space="preserve"><value>Show them on the phone</value></data>
+  <data name="NoticesOnPhoneHint" xml:space="preserve"><value>A notification for each new notice when you open the app or while it's open. Without the app open they wait until you come back.</value></data>
+  <data name="NoticeSomeone" xml:space="preserve"><value>Someone</value></data>
+  <data name="NoticeWodTitle" xml:space="preserve"><value>New WOD</value></data>
+  <data name="NoticeWodText" xml:space="preserve"><value>{0} published «{1}».</value></data>
+  <data name="NoticeBeatenTitle" xml:space="preserve"><value>They got ahead of you</value></data>
+  <data name="NoticeBeatenText" xml:space="preserve"><value>{0} got ahead of you in «{1}».</value></data>
+  <data name="NoticeLikedTitle" xml:space="preserve"><value>Like</value></data>
+  <data name="NoticeLikedText" xml:space="preserve"><value>{0} likes your «{1}».</value></data>
+  <data name="NoticeJoinedTitle" xml:space="preserve"><value>Contest</value></data>
+  <data name="NoticeJoinedText" xml:space="preserve"><value>{0} joined «{1}».</value></data>
+  <data name="NoticeApprovedTitle" xml:space="preserve"><value>Result approved</value></data>
+  <data name="NoticeApprovedText" xml:space="preserve"><value>Your result typed in by hand «{0}» now counts.</value></data>
+  <data name="NoticeRejectedTitle" xml:space="preserve"><value>Result rejected</value></data>
+  <data name="NoticeRejectedText" xml:space="preserve"><value>The coach rejected «{0}». Check the note in your history.</value></data>
+  <data name="NoticeOtherTitle" xml:space="preserve"><value>Notice</value></data>
+  <data name="NoticeOtherText" xml:space="preserve"><value>You have a new notice. Update the app to see it all.</value></data>
+  <data name="NoticeJustNow" xml:space="preserve"><value>now</value></data>
+  <data name="NoticeMinutesAgo" xml:space="preserve"><value>{0} min</value></data>
+  <data name="NoticeHoursAgo" xml:space="preserve"><value>{0} h</value></data>
 </root>

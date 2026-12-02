@@ -6,6 +6,7 @@ using ErgApp.Contracts.V1.Athletes;
 using ErgApp.Contracts.V1.Boxes;
 using ErgApp.Contracts.V1.Challenges;
 using ErgApp.Contracts.V1.Contests;
+using ErgApp.Contracts.V1.Inbox;
 using ErgApp.Contracts.V1.Platform;
 using ErgApp.Contracts.V1.Results;
 using ErgApp.Contracts.V1.Wods;
@@ -54,6 +55,7 @@ namespace ErgApp.Contracts.V1;
 [JsonSerializable(typeof(ShareResultRequest))]
 [JsonSerializable(typeof(ReviewResultRequest))]
 [JsonSerializable(typeof(HideResultRequest))]
+[JsonSerializable(typeof(NoticesPageResponse))]
 [JsonSerializable(typeof(ResetPasswordRequest))]
 [JsonSerializable(typeof(PlatformAccountResponse))]
 [JsonSerializable(typeof(PlatformActionRequest))]

@@ -4,6 +4,8 @@ using System.Net.Http.Json;
 using ErgApp.Contracts.V1;
 using ErgApp.Contracts.V1.Accounts;
 using ErgApp.Contracts.V1.Athletes;
+using ErgApp.Contracts.V1.Boxes;
+using ErgApp.Contracts.V1.Inbox;
 using ErgApp.Contracts.V1.Results;
 using ErgApp.Contracts.V1.Wods;
 
@@ -11,8 +13,8 @@ namespace ErgApp.Server.Tests.Api;
 
 public sealed class WodApiTests
 {
-    /// <summary>Today in the box (Europe/Madrid, the default).</summary>
-    private static readonly DateOnly s_today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("Europe/Madrid")).DateTime);
+    /// <summary>Today in the box, on a clock in the middle of its day.</summary>
+    private static readonly DateOnly s_today = DaytimeZone.Today;
 
     private static WodRequest Ladder(DateOnly day) => new(day, "Escalera 3 máquinas", "Ritmo de 2k", ResultScorings.ForTime, true, null,
     [
@@ -346,6 +348,84 @@ public sealed class WodApiTests
         Assert.Equal(HttpStatusCode.Forbidden, boxListByLuis.StatusCode);
     }
 
+    [Fact]
+    public async Task TheInbox_TellsAboutANewWod_WhoGotAhead_AndALike_OnceEach()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        string luis = await AthleteAsync(server, box, "luis@box.com");
+        WodResponse wod = await CreateAsync(server, box);
+        DateTimeOffset at = DateTimeOffset.UtcNow.AddMinutes(-60);
+        UploadResultRequest anas = Result(box.Id, wod.Id, at, 430);
+        await Upload(server, box.Athlete, anas);
+        await Upload(server, luis, Result(box.Id, wod.Id, at, 400));
+        await Upload(server, luis, Result(box.Id, wod.Id, at.AddMinutes(10), 390));
+        HttpClient coach = Client(server, box.Coach);
+        await coach.PutAsync(new Uri($"/v1/results/{anas.Id}/like", UriKind.Relative), null);
+        await coach.DeleteAsync(new Uri($"/v1/results/{anas.Id}/like", UriKind.Relative));
+        await coach.PutAsync(new Uri($"/v1/results/{anas.Id}/like", UriKind.Relative), null);
+
+        NoticesPageResponse anasInbox = await NoticesAsync(server, box.Athlete);
+        NoticesPageResponse coachsInbox = await NoticesAsync(server, box.Coach);
+        NoticesPageResponse luissInbox = await NoticesAsync(server, luis);
+        HttpResponseMessage read = await Client(server, box.Athlete).PostAsync(new Uri("/v1/me/notices/read", UriKind.Relative), null);
+        NoticesPageResponse afterReading = await NoticesAsync(server, box.Athlete);
+
+        Assert.Equal([NoticeKinds.Liked, NoticeKinds.Beaten, NoticeKinds.WodPublished], anasInbox.Items.Select(notice => notice.Kind));
+        Assert.Equal(3, anasInbox.Unread);
+        Assert.All(anasInbox.Items, notice => Assert.NotNull(notice.Actor));
+        Assert.Equal((wod.Title, (Guid?)wod.Id), (anasInbox.Items[1].Title, anasInbox.Items[1].SubjectId));
+        Assert.Equal((Guid?)anas.Id, anasInbox.Items[0].SubjectId);
+        Assert.Empty(coachsInbox.Items);
+        Assert.Equal([NoticeKinds.WodPublished], luissInbox.Items.Select(notice => notice.Kind));
+        Assert.Equal(HttpStatusCode.NoContent, read.StatusCode);
+        Assert.Equal(0, afterReading.Unread);
+        Assert.All(afterReading.Items, notice => Assert.True(notice.Read));
+    }
+
+    [Fact]
+    public async Task NobodyIsToldWhoGotAhead_WhileTheRankingIsHidden_OrWhenTheResultIsHidden()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        string luis = await AthleteAsync(server, box, "luis@box.com");
+        WodResponse hiddenRanking = await CreateAsync(server, box, Ladder(s_today) with { HideRanking = true });
+        WodResponse open = await CreateAsync(server, box, Ladder(s_today) with { Kind = WodKinds.Extra });
+        DateTimeOffset at = DateTimeOffset.UtcNow.AddMinutes(-60);
+        await Upload(server, box.Athlete, Result(box.Id, hiddenRanking.Id, at, 430));
+        await Upload(server, luis, Result(box.Id, hiddenRanking.Id, at, 400));
+        await Upload(server, box.Athlete, Result(box.Id, open.Id, at, 430));
+        await Upload(server, luis, Result(box.Id, open.Id, at, 400) with { Hidden = true });
+
+        NoticesPageResponse anasInbox = await NoticesAsync(server, box.Athlete);
+
+        Assert.DoesNotContain(anasInbox.Items, notice => notice.Kind == NoticeKinds.Beaten);
+    }
+
+    [Fact]
+    public async Task ACoachsDecision_OnAResultTypedInByHand_ReachesItsOwner_AndAForgottenAccountLeavesNoNotices()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        string luis = await AthleteAsync(server, box, "luis@box.com");
+        WodResponse wod = await CreateAsync(server, box);
+        DateTimeOffset at = DateTimeOffset.UtcNow.AddMinutes(-60);
+        UploadResultRequest typed = Result(box.Id, wod.Id, at, 430) with { Origin = ResultOrigins.Manual };
+        await Upload(server, box.Athlete, typed);
+        await Upload(server, luis, Result(box.Id, wod.Id, at, 450));
+        (await Client(server, box.Coach).PostAsJsonAsync($"/v1/boxes/{box.Id}/results/{typed.Id}/review", new ReviewResultRequest(true, null), ContractsJsonContext.Default.ReviewResultRequest)).EnsureSuccessStatusCode();
+
+        NoticesPageResponse anasInbox = await NoticesAsync(server, box.Athlete);
+        NoticesPageResponse luissInbox = await NoticesAsync(server, luis);
+        (await Client(server, box.Athlete).PostAsJsonAsync("/v1/me/delete", new DeleteAccountRequest(ApiClient.GoodPassword), ContractsJsonContext.Default.DeleteAccountRequest)).EnsureSuccessStatusCode();
+        NoticesPageResponse luissInboxAfter = await NoticesAsync(server, luis);
+
+        NoticeResponse reviewed = Assert.Single(anasInbox.Items, notice => notice.Kind == NoticeKinds.ResultReviewed);
+        Assert.Equal((true, (Guid?)typed.Id), (reviewed.Approved, reviewed.SubjectId));
+        Assert.Contains(luissInbox.Items, notice => notice.Kind == NoticeKinds.Beaten);
+        Assert.DoesNotContain(luissInboxAfter.Items, notice => notice.Kind == NoticeKinds.Beaten);
+    }
+
     private static UploadResultRequest Result(Guid boxId, Guid wodId, DateTimeOffset at, int seconds)
     {
         int third = seconds * 1000 / 3;
@@ -372,6 +452,9 @@ public sealed class WodApiTests
 
     private static HttpClient Client(ServerFactory server, string token) => server.CreateClient().WithToken(token);
 
+    private static async Task<NoticesPageResponse> NoticesAsync(ServerFactory server, string token)
+        => (await Client(server, token).GetFromJsonAsync("/v1/me/notices", ContractsJsonContext.Default.NoticesPageResponse))!;
+
     /// <summary>Another athlete of the box, without any permission, past their temporary password.</summary>
     private static async Task<string> AthleteAsync(ServerFactory server, Box box, string email)
     {
@@ -388,6 +471,7 @@ public sealed class WodApiTests
         public static async Task<Box> CreateAsync(ServerFactory server)
         {
             (Guid boxId, TokensResponse manager) = await server.BoxWithAdminAsync("Box Thre3ways", "admin@box.com");
+            (await server.CreateClient().WithToken(manager.AccessToken).PutAsJsonAsync($"/v1/boxes/{boxId}/time-zone", new ChangeTimeZoneRequest(DaytimeZone.Id), ContractsJsonContext.Default.ChangeTimeZoneRequest)).EnsureSuccessStatusCode();
             CreatedMemberResponse coach = await server.AddMemberAsync(boxId, manager.AccessToken, "coach@box.com", isCoach: true);
             CreatedMemberResponse athlete = await server.AddMemberAsync(boxId, manager.AccessToken, "ana@box.com");
             return new Box(

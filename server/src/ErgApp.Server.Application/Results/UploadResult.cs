@@ -1,6 +1,7 @@
 using ErgApp.Server.Application.Abstractions;
 using ErgApp.Server.Application.Accounts;
 using ErgApp.Server.Application.Boxes;
+using ErgApp.Server.Application.Inbox;
 using ErgApp.Server.Domain.Accounts;
 using ErgApp.Server.Domain.Contests;
 using ErgApp.Server.Domain.Results;
@@ -12,7 +13,7 @@ namespace ErgApp.Server.Application.Results;
 /// The app sends a result when a workout ends, or later if there was no connection. Always for the caller, never for
 /// anyone else; shared only with a box they are active in. Sending the same id again returns the result already saved.
 /// </summary>
-public sealed class UploadResult(IResultStore results, IWodStore wods, IContestStore contests, ResultAccess access, BoxAccess boxes, TimeProvider timeProvider)
+public sealed class UploadResult(IResultStore results, IWodStore wods, IContestStore contests, ResultAccess access, BoxAccess boxes, NoticePoster notices, TimeProvider timeProvider)
 {
     public async Task<Outcome<UploadedResult>> ExecuteAsync(
         Caller caller,
@@ -73,6 +74,12 @@ public sealed class UploadResult(IResultStore results, IWodStore wods, IContestS
         WorkoutResult result = WorkoutResult.Record(resultId, caller.UserId, boxId, input, now, wodId, contestId);
         if (await results.TryAddAsync(result, cancellationToken))
         {
+            if (result.WodId is not null && result.CountsInBox)
+            {
+                await notices.CountedForWodAsync(result, cancellationToken);
+                await results.SaveChangesAsync(cancellationToken);
+            }
+
             return Outcome.Success(new UploadedResult(result, Created: true));
         }
 

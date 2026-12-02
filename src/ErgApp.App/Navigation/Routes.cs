@@ -48,4 +48,6 @@ public static class Routes
     public const string Review = "review";
 
     public const string Members = "members";
+
+    public const string Notices = "notices";
 }

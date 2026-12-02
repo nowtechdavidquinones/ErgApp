@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 
 using ErgApp.Server.Application.Abstractions;
 using ErgApp.Server.Application.Accounts;
+using ErgApp.Server.Application.Inbox;
 using ErgApp.Server.Application.Results;
 using ErgApp.Server.Domain.Auditing;
 using ErgApp.Server.Domain.Contests;
@@ -16,7 +17,7 @@ namespace ErgApp.Server.Application.Contests;
 /// has done it, its workout, rule for attempts and opening are frozen; its title and notes can be corrected and it can
 /// close later.
 /// </summary>
-public sealed class FriendContests(IContestStore contests, IAccountStore accounts, ResultAccess access, TimeProvider timeProvider)
+public sealed class FriendContests(IContestStore contests, IAccountStore accounts, ResultAccess access, NoticePoster notices, TimeProvider timeProvider)
 {
     /// <summary>How long a closed contest stays in its people's list.</summary>
     public static readonly TimeSpan KeptAfterClosing = TimeSpan.FromDays(30);
@@ -149,6 +150,7 @@ public sealed class FriendContests(IContestStore contests, IAccountStore account
         }
 
         Audit(caller, now, "contest_joined", contest.Id);
+        notices.ContestJoined(contest, caller.UserId);
         await contests.SaveChangesAsync(cancellationToken);
         return Outcome.Success(contest);
     }

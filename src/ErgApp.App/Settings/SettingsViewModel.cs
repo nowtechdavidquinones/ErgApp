@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 using ErgApp.App.Navigation;
+using ErgApp.App.Notices;
 using ErgApp.App.Resources.Strings;
 
 namespace ErgApp.App.Settings;
@@ -14,9 +15,15 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly ILanguageSettings _languageSettings;
     private readonly IStartSettings _startSettings;
     private readonly IBatteryOptimization _battery;
+    private readonly INoticeSettings _noticeSettings;
+    private readonly ILocalNotifier _notifier;
 
-    public SettingsViewModel(IThemeSettings themeSettings, ISimulationSettings simulationSettings, INavigator navigator, ILanguageSettings languageSettings, IAppInfo appInfo, IStartSettings startSettings, IBatteryOptimization battery)
+    public SettingsViewModel(IThemeSettings themeSettings, ISimulationSettings simulationSettings, INavigator navigator, ILanguageSettings languageSettings, IAppInfo appInfo, IStartSettings startSettings, IBatteryOptimization battery, INoticeSettings noticeSettings, ILocalNotifier notifier)
     {
+        ArgumentNullException.ThrowIfNull(noticeSettings);
+        _noticeSettings = noticeSettings;
+        _notifier = notifier;
+        ShowNoticesOnPhone = noticeSettings.ShowOnPhone;
         _battery = battery;
         RefreshBattery();
         ArgumentNullException.ThrowIfNull(appInfo);
@@ -53,6 +60,19 @@ public sealed partial class SettingsViewModel : ObservableObject
     public IReadOnlyList<CountdownOptionViewModel> Countdowns { get; }
 
     public bool ShowsBattery => _battery.IsSupported;
+
+    /// <summary>A notification on the phone for each new notice in the inbox.</summary>
+    [ObservableProperty]
+    public partial bool ShowNoticesOnPhone { get; set; }
+
+    partial void OnShowNoticesOnPhoneChanged(bool value)
+    {
+        _noticeSettings.ShowOnPhone = value;
+        if (value)
+        {
+            _ = _notifier.AskAsync();
+        }
+    }
 
     [ObservableProperty]
     public partial string BatteryStatus { get; private set; }

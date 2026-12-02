@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
+             xmlns:notices="clr-namespace:ErgApp.App.Notices"
+             x:Class="ErgApp.App.Notices.NoticesPage"
+             x:DataType="notices:NoticesViewModel"
+             Title="{x:Static strings:AppResources.NoticesTitle}">
+
+    <CollectionView ItemsSource="{Binding Items}" Margin="20,0">
+        <CollectionView.Header>
+            <VerticalStackLayout Spacing="8" Padding="0,16,0,8">
+                <Label Text="{x:Static strings:AppResources.NoticesKicker}" Style="{StaticResource Kicker}" />
+                <Label Text="{Binding Status}" Style="{StaticResource Hint}" IsVisible="{Binding HasStatus}" />
+            </VerticalStackLayout>
+        </CollectionView.Header>
+        <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="notices:NoticeRowViewModel">
+                <Border Style="{StaticResource Card}" Margin="0,0,0,10">
+                    <Grid ColumnDefinitions="32,*,Auto" ColumnSpacing="10">
+                        <Label Grid.Column="0" Text="{Binding Icon}" FontSize="20" TextColor="{StaticResource Thre3Red}" VerticalOptions="Start" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="2">
+                            <Label Text="{Binding Title}" FontFamily="BarlowSemiBold" FontSize="16" />
+                            <Label Text="{Binding Text}" Style="{StaticResource Hint}" FontSize="14" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="2" Text="{Binding When}" Style="{StaticResource Hint}" FontSize="12" VerticalOptions="Start" />
+                    </Grid>
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsUnread}" Value="True">
+                            <Setter Property="Stroke" Value="{StaticResource Thre3Red}" />
+                            <Setter Property="StrokeThickness" Value="2" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                </Border>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+    </CollectionView>
+</ContentPage>

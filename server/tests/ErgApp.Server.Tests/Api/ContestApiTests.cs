@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using ErgApp.Contracts.V1;
 using ErgApp.Contracts.V1.Accounts;
 using ErgApp.Contracts.V1.Contests;
+using ErgApp.Contracts.V1.Inbox;
 using ErgApp.Contracts.V1.Results;
 using ErgApp.Contracts.V1.Wods;
 
@@ -35,6 +36,9 @@ public sealed class ContestApiTests
         Assert.Equal(HttpStatusCode.NotFound, strangerSees.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, wrongCode.StatusCode);
         Assert.Equal(HttpStatusCode.OK, joined.StatusCode);
+        NoticesPageResponse anasInbox = (await Client(server, friends.Ana).GetFromJsonAsync("/v1/me/notices", ContractsJsonContext.Default.NoticesPageResponse))!;
+        NoticeResponse joinedNotice = Assert.Single(anasInbox.Items);
+        Assert.Equal((NoticeKinds.ContestJoined, "Bea", duel.Title, (Guid?)duel.Id), (joinedNotice.Kind, joinedNotice.Actor, joinedNotice.Title, joinedNotice.SubjectId));
         ContestResponse seen = Assert.Single(beas!);
         Assert.Equal((duel.Id, false, 2), (seen.Id, seen.IsMine, seen.MemberCount));
         Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);

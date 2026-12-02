@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using ErgApp.Contracts.V1;
 using ErgApp.Contracts.V1.Accounts;
 using ErgApp.Contracts.V1.Athletes;
+using ErgApp.Contracts.V1.Boxes;
 using ErgApp.Contracts.V1.Challenges;
 using ErgApp.Contracts.V1.Results;
 
@@ -11,8 +12,7 @@ namespace ErgApp.Server.Tests.Api;
 
 public sealed class ChallengeApiTests
 {
-    private static readonly TimeZoneInfo s_madrid = TimeZoneInfo.FindSystemTimeZoneById("Europe/Madrid");
-    private static readonly DateOnly s_today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, s_madrid).DateTime);
+    private static readonly DateOnly s_today = DaytimeZone.Today;
 
     private static ChallengeRequest ThisWeek(params string[] machines)
         => new("100 km", "Todo suma", s_today.AddDays(-3), s_today.AddDays(3), ChallengeMetrics.Meters, machines, 100_000);
@@ -136,6 +136,7 @@ public sealed class ChallengeApiTests
         public static async Task<Box> CreateAsync(ServerFactory server)
         {
             (Guid boxId, TokensResponse manager) = await server.BoxWithAdminAsync("Box Thre3ways", "admin@box.com");
+            (await server.CreateClient().WithToken(manager.AccessToken).PutAsJsonAsync($"/v1/boxes/{boxId}/time-zone", new ChangeTimeZoneRequest(DaytimeZone.Id), ContractsJsonContext.Default.ChangeTimeZoneRequest)).EnsureSuccessStatusCode();
             CreatedMemberResponse coach = await server.AddMemberAsync(boxId, manager.AccessToken, "coach@box.com", isCoach: true);
             CreatedMemberResponse athlete = await server.AddMemberAsync(boxId, manager.AccessToken, "ana@box.com");
             return new Box(

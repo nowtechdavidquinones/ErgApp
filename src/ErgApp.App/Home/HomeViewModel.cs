@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 using ErgApp.App.Resources.Strings;
 using ErgApp.App.History;
 using ErgApp.App.Navigation;
+using ErgApp.App.Notices;
 using ErgApp.App.Workout;
 using ErgApp.App.Challenges;
 using ErgApp.App.Contests;
@@ -21,6 +22,7 @@ public sealed partial class HomeViewModel : ObservableObject
 {
     private static readonly TimeSpan s_week = TimeSpan.FromDays(7);
 
+    private readonly NoticeWatcher _notices;
     private readonly ICompletedWorkoutRepository _repository;
     private readonly IFileSystem _fileSystem;
     private readonly WorkoutViewModel _session;
@@ -46,8 +48,14 @@ public sealed partial class HomeViewModel : ObservableObject
         ChallengeSelection challengeSelection,
         FriendContests contests,
         ContestSelection contestSelection,
-        IDialogs dialogs)
+        IDialogs dialogs,
+        NoticeWatcher notices)
     {
+        ArgumentNullException.ThrowIfNull(notices);
+        _notices = notices;
+        notices.UnreadChanged += (_, _) => MainThread.BeginInvokeOnMainThread(ShowUnread);
+        BellText = "🔔";
+        ShowUnread();
         _contests = contests;
         _contestSelection = contestSelection;
         _dialogs = dialogs;
@@ -70,6 +78,23 @@ public sealed partial class HomeViewModel : ObservableObject
     }
 
     public ObservableCollection<HistoryItemViewModel> LastWorkout { get; } = [];
+
+    /// <summary>The bell, with the number of unread notices when there are any.</summary>
+    [ObservableProperty]
+    public partial string BellText { get; private set; }
+
+    [ObservableProperty]
+    public partial bool HasUnread { get; private set; }
+
+    [RelayCommand]
+    private Task OpenNoticesAsync() => _navigator.GoToAsync(Routes.Notices);
+
+    private void ShowUnread()
+    {
+        int unread = _notices.Unread;
+        HasUnread = unread > 0;
+        BellText = unread > 0 ? $"🔔 {(unread > 99 ? "99+" : unread.ToString(System.Globalization.CultureInfo.CurrentCulture))}" : "🔔";
+    }
 
     /// <summary>The box's WODs open now: the daily one first, then the extras.</summary>
     public ObservableCollection<WodCardViewModel> Wods { get; } = [];

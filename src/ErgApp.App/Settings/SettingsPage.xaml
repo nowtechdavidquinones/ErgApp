@@ -60,6 +60,17 @@
                 </VerticalStackLayout>
             </Border>
 
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{x:Static strings:AppResources.NoticesTitle}" Style="{StaticResource Kicker}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label Grid.Column="0" Text="{x:Static strings:AppResources.NoticesOnPhone}" FontFamily="BarlowSemiBold" FontSize="17" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" IsToggled="{Binding ShowNoticesOnPhone}" />
+                    </Grid>
+                    <Label Text="{x:Static strings:AppResources.NoticesOnPhoneHint}" Style="{StaticResource Hint}" />
+                </VerticalStackLayout>
+            </Border>
+
             <Border Style="{StaticResource Card}" IsVisible="{Binding ShowsBattery}">
                 <VerticalStackLayout Spacing="8">
                     <Label Text="{x:Static strings:AppResources.BatteryTitle}" Style="{StaticResource Kicker}" />
