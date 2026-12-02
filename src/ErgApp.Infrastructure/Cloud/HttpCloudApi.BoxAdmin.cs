@@ -97,6 +97,15 @@ public sealed partial class HttpCloudApi
     public Task ReviewAsync(Uri server, string accessToken, Guid boxId, Guid resultId, bool approve, string? note, CancellationToken cancellationToken)
         => SendBodyAsync(server, HttpMethod.Post, $"v1/boxes/{boxId}/results/{resultId}/review", accessToken, JsonContent.Create(new ReviewResultRequest(approve, note), ContractsJsonContext.Default.ReviewResultRequest), cancellationToken);
 
+    public async Task<IReadOnlyList<CloudFlaggedResult>> FlaggedAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken)
+        => await SendAsync<object, ResultsPageResponse, IReadOnlyList<CloudFlaggedResult>>(
+            server, HttpMethod.Get, $"v1/boxes/{boxId}/results?flagged=true&take=50", accessToken, null, null, ContractsJsonContext.Default.ResultsPageResponse,
+            page => [.. page.Items.Select(item => new CloudFlaggedResult(item.Id, item.UserId, item.DisplayName ?? string.Empty, item.Name, item.StartedAt, TimeSpan.FromMilliseconds(item.TotalTimeMs), item.TotalMeters, item.Suspicions ?? []))],
+            cancellationToken);
+
+    public Task JudgeAsync(Uri server, string accessToken, Guid boxId, Guid resultId, bool valid, string? note, CancellationToken cancellationToken)
+        => SendBodyAsync(server, HttpMethod.Post, $"v1/boxes/{boxId}/results/{resultId}/verdict", accessToken, JsonContent.Create(new ResultVerdictRequest(valid, note), ContractsJsonContext.Default.ResultVerdictRequest), cancellationToken);
+
     public async Task<byte[]?> PhotoAsync(Uri server, string accessToken, Guid resultId, CancellationToken cancellationToken)
     {
         using HttpRequestMessage request = Request(server, HttpMethod.Get, $"v1/results/{resultId}/photo", accessToken);

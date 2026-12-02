@@ -29,6 +29,7 @@ public sealed class PrivilegeEscalationTests
     private static readonly HashSet<string> CoachRoutes =
     [
         "POST /v1/boxes/{boxId:guid}/results/{resultId:guid}/review",
+        "POST /v1/boxes/{boxId:guid}/results/{resultId:guid}/verdict",
         "POST /v1/boxes/{boxId:guid}/wods",
         "PUT /v1/boxes/{boxId:guid}/wods/{wodId:guid}",
         "DELETE /v1/boxes/{boxId:guid}/wods/{wodId:guid}",

@@ -81,6 +81,7 @@ public sealed partial class ResultSync(
         DateTimeOffset now = timeProvider.GetUtcNow();
         bool changed = false;
         CloudProblem stopped = CloudProblem.None;
+        bool keySent = false;
         foreach (CompletedWorkout workout in all.OrderBy(workout => workout.StartedAt))
         {
             ResultUpload upload = uploads.GetValueOrDefault(workout.Id) ?? new ResultUpload(workout.Id, UploadState.Pending);
@@ -94,6 +95,11 @@ public sealed partial class ResultSync(
 
             try
             {
+                if (needsResult && !keySent)
+                {
+                    keySent = await SendDeviceKeyAsync(session, cancellationToken);
+                }
+
                 if (needsResult)
                 {
                     Guid? sharedWith = workout.Wod?.BoxId ?? (workout.StartedAt >= session.LinkedAt ? box : null);
@@ -175,6 +181,30 @@ public sealed partial class ResultSync(
         }
 
         return new ResultUpload(workout.Id, UploadState.Uploaded, UploadedAt: now, PhotoPending: hasPhoto, HiddenOnServer: workout.IsHidden);
+    }
+
+    /// <summary>
+    /// The phone's key for this session, before its first result goes up; if the server will not take it the results
+    /// still go, just without the check. No network stops the round as for a result.
+    /// </summary>
+    private async Task<bool> SendDeviceKeyAsync(CloudSession session, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await cloud.CallAsync(
+                async (server, token, call) =>
+                {
+                    await results.RegisterDeviceKeyAsync(server, token, session.Tokens.SessionId, call);
+                    return true;
+                },
+                cancellationToken);
+        }
+        catch (CloudApiException refused) when (refused.Failure == CloudFailure.Rejected)
+        {
+            LogRefused(logger, Guid.Empty, refused.Code, "device-key");
+        }
+
+        return true;
     }
 
     /// <summary>

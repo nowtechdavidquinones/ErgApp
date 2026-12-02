@@ -120,6 +120,10 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("DevicePublicKey")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
                     b.Property<DateTimeOffset>("ExpiresAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -667,6 +671,9 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                     b.Property<bool>("IsScaled")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsSigned")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -699,6 +706,10 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
 
                     b.Property<DateTimeOffset>("StartedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Suspicions")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
 
                     b.Property<int>("TotalCalories")
                         .HasColumnType("integer");

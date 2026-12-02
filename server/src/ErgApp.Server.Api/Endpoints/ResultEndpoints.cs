@@ -25,7 +25,8 @@ internal static class ResultEndpoints
 
         results.MapPost("/", async (UploadResultRequest request, HttpContext context, UseCases.UploadResult upload, CancellationToken cancellationToken) =>
         {
-            Outcome<UseCases.UploadedResult> outcome = await upload.ExecuteAsync(context.Caller(), request.Id, request.BoxId, ResultMapping.ToInput(request), cancellationToken, request.WodId, request.ContestId);
+            UseCases.ResultSignature signature = new(ResultSignatures.ContentOf(request), request.Signature);
+            Outcome<UseCases.UploadedResult> outcome = await upload.ExecuteAsync(context.Caller(), request.Id, request.BoxId, ResultMapping.ToInput(request), cancellationToken, request.WodId, request.ContestId, signature);
             if (!outcome.Succeeded)
             {
                 return Problems.For(outcome.Error!.Value, outcome.Details);
@@ -102,14 +103,24 @@ internal static class ResultEndpoints
 
         RouteGroupBuilder box = endpoints.MapGroup("/v1/boxes/{boxId:guid}/results").WithTags("Results");
 
-        box.MapGet("/", async (Guid boxId, bool? pending, DateTimeOffset? before, int? take, HttpContext context, UseCases.BoxResults boxResults, CancellationToken cancellationToken) =>
+        box.MapGet("/", async (Guid boxId, bool? pending, bool? flagged, DateTimeOffset? before, int? take, HttpContext context, UseCases.BoxResults boxResults, CancellationToken cancellationToken) =>
         {
             int size = take ?? DefaultPage;
-            Outcome<IReadOnlyList<BoxResult>> outcome = await boxResults.ListAsync(context.Caller(), boxId, pending ?? false, before, size, cancellationToken);
+            BoxResultFilter filter = flagged == true ? BoxResultFilter.Flagged : pending == true ? BoxResultFilter.Pending : BoxResultFilter.All;
+            Outcome<IReadOnlyList<BoxResult>> outcome = await boxResults.ListAsync(context.Caller(), boxId, filter, before, size, cancellationToken);
             return outcome.Succeeded
                 ? Http.Ok(ResultMapping.ToPage([.. outcome.Value!.Select(row => (row.Result, (string?)row.DisplayName))], size))
                 : Problems.For(outcome.Error!.Value);
         });
+
+        box.MapPost("/{resultId:guid}/verdict", async (Guid boxId, Guid resultId, ResultVerdictRequest request, HttpContext context, UseCases.BoxResults boxResults, CancellationToken cancellationToken) =>
+        {
+            Outcome<bool> outcome = await boxResults.JudgeAsync(context.Caller(), boxId, resultId, request.Valid, request.Note, cancellationToken);
+            return outcome.Succeeded ? Http.NoContent() : Problems.For(outcome.Error!.Value, outcome.Details);
+        });
+
+        endpoints.MapPut("/v1/me/device-key", async (DeviceKeyRequest request, HttpContext context, DeviceKeys keys, CancellationToken cancellationToken) =>
+            AccountEndpoints.Done(await keys.UseAsync(context.Caller(), request.PublicKey, cancellationToken))).WithTags("Me");
 
         box.MapPost("/{resultId:guid}/review", async (Guid boxId, Guid resultId, ReviewResultRequest request, HttpContext context, UseCases.BoxResults boxResults, CancellationToken cancellationToken) =>
         {

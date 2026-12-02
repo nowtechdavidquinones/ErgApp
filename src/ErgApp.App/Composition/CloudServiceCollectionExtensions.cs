@@ -19,7 +19,8 @@ public static class CloudServiceCollectionExtensions
         services.AddSingleton(new CloudOptions($"{DeviceInfo.Current.Manufacturer} {DeviceInfo.Current.Model}".Trim()));
         services.AddSingleton<ISecretStore>(_ => new SecureStorageSecrets(SecureStorage.Default));
         services.AddSingleton<ICloudSessionStore, SecretCloudSessionStore>();
-        services.AddSingleton(_ => new HttpCloudApi(new HttpClient { Timeout = s_timeout }));
+        services.AddSingleton(provider => new DeviceSigner(provider.GetRequiredService<ISecretStore>()));
+        services.AddSingleton(provider => new HttpCloudApi(new HttpClient { Timeout = s_timeout }, provider.GetRequiredService<DeviceSigner>()));
         services.AddSingleton<ICloudApi>(provider => provider.GetRequiredService<HttpCloudApi>());
         services.AddSingleton<ICloudResults>(provider => provider.GetRequiredService<HttpCloudApi>());
         services.AddSingleton<ICloudWods>(provider => provider.GetRequiredService<HttpCloudApi>());

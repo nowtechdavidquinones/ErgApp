@@ -20,7 +20,7 @@ namespace ErgApp.Infrastructure.Cloud;
 /// The Thre3ways server over HTTPS with the shared contracts. Anything that is not an answer (no network, timeout, a
 /// server error) is <see cref="CloudFailure.Unreachable"/>: the caller keeps its data and tries again later.
 /// </summary>
-public sealed partial class HttpCloudApi(HttpClient http) : ICloudApi, ICloudResults, ICloudWods, ICloudChallenges, ICloudBoxAdmin
+public sealed partial class HttpCloudApi(HttpClient http, DeviceSigner? signer = null) : ICloudApi, ICloudResults, ICloudWods, ICloudChallenges, ICloudBoxAdmin
 {
     public Task<CloudTokens> SignInAsync(Uri server, string email, string password, string device, CancellationToken cancellationToken)
         => SendAsync(server, HttpMethod.Post, "v1/auth/sign-in", null, new SignInRequest(email, password, device), ContractsJsonContext.Default.SignInRequest, ContractsJsonContext.Default.TokensResponse, ToTokens, cancellationToken);
@@ -110,6 +110,25 @@ public sealed partial class HttpCloudApi(HttpClient http) : ICloudApi, ICloudRes
             page => new CloudHistoryPage([.. page.Items.Select(ResultDownloadMapping.ToWorkout).OfType<CompletedWorkout>()], page.Next), cancellationToken);
     }
 
+    public async Task RegisterDeviceKeyAsync(Uri server, string accessToken, Guid sessionId, CancellationToken cancellationToken)
+    {
+        if (signer is null || await signer.IsRegisteredForAsync(sessionId))
+        {
+            return;
+        }
+
+        using HttpRequestMessage request = Request(server, HttpMethod.Put, "v1/me/device-key", accessToken);
+        request.Content = JsonContent.Create(new DeviceKeyRequest(await signer.PublicKeyAsync()), ContractsJsonContext.Default.DeviceKeyRequest);
+        using HttpResponseMessage response = await SendAsync(request, cancellationToken);
+        if (response.StatusCode != System.Net.HttpStatusCode.Conflict)
+        {
+            await EnsureSuccessAsync(response, cancellationToken);
+        }
+
+        // Taken means the session already has a key (sent before this copy of it was remembered): nothing more to do.
+        await signer.RegisteredForAsync(sessionId);
+    }
+
     public async Task HideAsync(Uri server, string accessToken, CompletedWorkoutId workoutId, bool hidden, CancellationToken cancellationToken)
     {
         using HttpRequestMessage request = Request(server, HttpMethod.Put, $"v1/results/{workoutId.Value}/hidden", accessToken);
@@ -127,8 +146,14 @@ public sealed partial class HttpCloudApi(HttpClient http) : ICloudApi, ICloudRes
 
     public async Task UploadAsync(Uri server, string accessToken, CompletedWorkout workout, Guid? boxId, Guid? wodId, Guid? contestId, CancellationToken cancellationToken)
     {
+        UploadResultRequest result = ResultUploadMapping.ToRequest(workout, boxId, wodId, contestId);
+        if (signer is not null)
+        {
+            result = result with { Signature = await signer.SignAsync(ResultSignatures.ContentOf(result)) };
+        }
+
         using HttpRequestMessage request = Request(server, HttpMethod.Post, "v1/results", accessToken);
-        request.Content = JsonContent.Create(ResultUploadMapping.ToRequest(workout, boxId, wodId, contestId), ContractsJsonContext.Default.UploadResultRequest);
+        request.Content = JsonContent.Create(result, ContractsJsonContext.Default.UploadResultRequest);
         using HttpResponseMessage response = await SendAsync(request, cancellationToken);
         await EnsureSuccessAsync(response, cancellationToken);
     }

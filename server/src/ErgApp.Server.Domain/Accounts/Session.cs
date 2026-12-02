@@ -37,6 +37,27 @@ public sealed class Session
 
     public DateTimeOffset? RevokedAt { get; private set; }
 
+    /// <summary>
+    /// The public key of the phone that signed in (P-256, SubjectPublicKeyInfo in base64): the results it sends come
+    /// signed with it. Set once per session, so whoever got hold of a token later cannot swap it.
+    /// </summary>
+    public string? DevicePublicKey { get; private set; }
+
+    public const int MaximumDevicePublicKeyLength = 200;
+
+    /// <summary>Keeps the phone's key; false when the session already has a different one.</summary>
+    public bool UseDeviceKey(string publicKey)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(publicKey);
+        if (DevicePublicKey is not null)
+        {
+            return string.Equals(DevicePublicKey, publicKey, StringComparison.Ordinal);
+        }
+
+        DevicePublicKey = publicKey;
+        return true;
+    }
+
     public static Session Start(Guid userId, string? deviceName, string refreshTokenHash, DateTimeOffset now, SessionLifetime lifetime)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(refreshTokenHash);

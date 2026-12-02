@@ -15,6 +15,7 @@ internal sealed class SessionConfiguration : IEntityTypeConfiguration<Session>
         builder.Property(session => session.DeviceName).HasMaxLength(Session.MaximumDeviceNameLength).IsRequired();
         builder.Property(session => session.RefreshTokenHash).HasMaxLength(64).IsRequired();
         builder.Property(session => session.PreviousRefreshTokenHash).HasMaxLength(64);
+        builder.Property(session => session.DevicePublicKey).HasMaxLength(Session.MaximumDevicePublicKeyLength);
         builder.HasIndex(session => session.RefreshTokenHash).IsUnique();
         builder.HasIndex(session => session.PreviousRefreshTokenHash);
         builder.HasIndex(session => session.UserId);

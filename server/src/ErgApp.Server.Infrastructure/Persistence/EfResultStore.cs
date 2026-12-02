@@ -36,13 +36,15 @@ internal sealed class EfResultStore(ErgAppDbContext database) : IResultStore
         return await query.OrderByDescending(result => result.StartedAt).ThenBy(result => result.Id).Take(take).AsSplitQuery().ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<BoxResult>> OfBoxAsync(Guid boxId, bool pendingOnly, DateTimeOffset? before, int take, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<BoxResult>> OfBoxAsync(Guid boxId, BoxResultFilter filter, DateTimeOffset? before, int take, CancellationToken cancellationToken)
     {
         IQueryable<WorkoutResult> query = database.Set<WorkoutResult>().AsNoTracking().Where(result => result.BoxId == boxId);
-        if (pendingOnly)
+        query = filter switch
         {
-            query = query.Where(result => result.Review == ResultReview.Pending);
-        }
+            BoxResultFilter.Pending => query.Where(result => result.Review == ResultReview.Pending),
+            BoxResultFilter.Flagged => query.Where(result => result.Suspicions != null && result.ReviewedAt == null && result.Review != ResultReview.Disqualified),
+            _ => query,
+        };
 
         if (before is DateTimeOffset until)
         {

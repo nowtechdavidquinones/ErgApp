@@ -13,6 +13,9 @@ public sealed record CloudNewMember(Guid UserId, string Email, string? Temporary
 /// <summary>A result typed in by hand, waiting for a coach of the box (never its own athlete) to approve it.</summary>
 public sealed record CloudPendingResult(Guid Id, Guid UserId, string DisplayName, string Name, DateTimeOffset StartedAt, TimeSpan TotalTime, int TotalMeters, bool HasPhoto);
 
+/// <summary>A result of the box that looked wrong, with why (the server's codes), for a coach to decide.</summary>
+public sealed record CloudFlaggedResult(Guid Id, Guid UserId, string DisplayName, string Name, DateTimeOffset StartedAt, TimeSpan TotalTime, int TotalMeters, IReadOnlyList<string> Suspicions);
+
 /// <summary>A WOD as a coach plans it. Without a window it is open the whole day.</summary>
 public sealed record WodDraft(
     DateOnly Day,
@@ -71,6 +74,12 @@ public interface ICloudBoxAdmin
     Task<IReadOnlyList<CloudPendingResult>> PendingAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken);
 
     Task ReviewAsync(Uri server, string accessToken, Guid boxId, Guid resultId, bool approve, string? note, CancellationToken cancellationToken);
+
+    /// <summary>The box's results that looked wrong and no coach has decided on yet.</summary>
+    Task<IReadOnlyList<CloudFlaggedResult>> FlaggedAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken);
+
+    /// <summary>A flagged result is fine, or out of the box's rankings (with a note for its athlete).</summary>
+    Task JudgeAsync(Uri server, string accessToken, Guid boxId, Guid resultId, bool valid, string? note, CancellationToken cancellationToken);
 
     Task<byte[]?> PhotoAsync(Uri server, string accessToken, Guid resultId, CancellationToken cancellationToken);
 }

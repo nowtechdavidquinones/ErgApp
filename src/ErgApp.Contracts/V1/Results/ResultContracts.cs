@@ -6,7 +6,8 @@ namespace ErgApp.Contracts.V1.Results;
 /// totals and the score itself. A result for the box's WOD (<see cref="WodId"/>) must be shared with that box, follow
 /// its plan and be done on its day or the six days after. <see cref="Scaled"/> says it was done scaled, not as
 /// prescribed (Rx): rankings put Rx first and can show one division only. <see cref="Hidden"/> keeps it out of every
-/// ranking from the start.
+/// ranking from the start. <see cref="Signature"/> is <see cref="ResultSignatures"/>'s content signed with the key of
+/// the phone that signed in (ECDSA P-256, SHA-256, base64).
 /// </summary>
 public sealed record UploadResultRequest(
     Guid Id,
@@ -22,7 +23,8 @@ public sealed record UploadResultRequest(
     Guid? WodId = null,
     Guid? ContestId = null,
     bool Scaled = false,
-    bool Hidden = false);
+    bool Hidden = false,
+    string? Signature = null);
 
 /// <summary>A segment as it was done. <see cref="Machine"/> is empty for an activity without a machine, named in <see cref="Activity"/>.</summary>
 public sealed record ResultSegmentDto(
@@ -64,7 +66,9 @@ public sealed record ResultSummaryResponse(
     bool HasPhoto,
     Guid? WodId,
     bool Scaled = false,
-    bool Hidden = false);
+    bool Hidden = false,
+    IReadOnlyList<string>? Suspicions = null,
+    bool Signed = false);
 
 /// <summary>A result with its segments and, when it was typed in by hand, the coach's decision.</summary>
 public sealed record ResultResponse(
@@ -87,6 +91,12 @@ public sealed record ResultsDetailPageResponse(IReadOnlyList<ResultResponse> Ite
 public sealed record ShareResultRequest(Guid? BoxId);
 
 public sealed record ReviewResultRequest(bool Approve, string? Note);
+
+/// <summary>A coach of the box says a flagged result is fine, or takes it out of the rankings (<see cref="Valid"/> false).</summary>
+public sealed record ResultVerdictRequest(bool Valid, string? Note);
+
+/// <summary>The public key of the phone that signed in (P-256, SubjectPublicKeyInfo, base64); once per session.</summary>
+public sealed record DeviceKeyRequest(string PublicKey);
 
 /// <summary>Keep my result out of every ranking (the box's, a challenge's, a contest's) or show it again.</summary>
 public sealed record HideResultRequest(bool Hidden);
@@ -126,4 +136,21 @@ public static class ResultReviews
     public const string Pending = "pending";
     public const string Approved = "approved";
     public const string Rejected = "rejected";
+    public const string Disqualified = "disqualified";
+}
+
+/// <summary>
+/// What looked wrong in a result read from a monitor; a coach of its box decides. <see cref="NotSigned"/> and
+/// <see cref="BadSignature"/>: it did not come signed by the phone that signed in.
+/// </summary>
+public static class ResultSuspicions
+{
+    public const string WattsPace = "watts_pace";
+    public const string RecordPace = "record_pace";
+    public const string Strokes = "strokes";
+    public const string StrokeLength = "stroke_length";
+    public const string MaximumWatts = "max_watts";
+    public const string HeartRate = "heart_rate";
+    public const string NotSigned = "unsigned";
+    public const string BadSignature = "bad_signature";
 }

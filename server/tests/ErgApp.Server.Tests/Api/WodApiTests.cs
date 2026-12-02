@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Security.Cryptography;
 
 using ErgApp.Contracts.V1;
 using ErgApp.Contracts.V1.Accounts;
@@ -426,6 +427,67 @@ public sealed class WodApiTests
         Assert.DoesNotContain(luissInboxAfter.Items, notice => notice.Kind == NoticeKinds.Beaten);
     }
 
+    [Fact]
+    public async Task TheResultsOfTheSessionsPhone_ComeSigned_AndAnythingElseIsFlagged()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        WodResponse wod = await CreateAsync(server, box);
+        using ECDsa phone = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        using ECDsa other = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        HttpClient ana = Client(server, box.Athlete);
+        DateTimeOffset at = DateTimeOffset.UtcNow.AddMinutes(-60);
+
+        HttpResponseMessage notAKey = await ana.PutAsJsonAsync("/v1/me/device-key", new DeviceKeyRequest("bm8="), ContractsJsonContext.Default.DeviceKeyRequest);
+        HttpResponseMessage registered = await ana.PutAsJsonAsync("/v1/me/device-key", new DeviceKeyRequest(PublicKeyOf(phone)), ContractsJsonContext.Default.DeviceKeyRequest);
+        HttpResponseMessage swapped = await ana.PutAsJsonAsync("/v1/me/device-key", new DeviceKeyRequest(PublicKeyOf(other)), ContractsJsonContext.Default.DeviceKeyRequest);
+        ResultResponse signed = await UploadedAsync(server, box.Athlete, Signed(Result(box.Id, wod.Id, at, 430), phone));
+        ResultResponse unsigned = await UploadedAsync(server, box.Athlete, Result(box.Id, wod.Id, at.AddMinutes(10), 420));
+        UploadResultRequest tampered = Signed(Result(box.Id, wod.Id, at.AddMinutes(20), 410), phone);
+        ResultResponse changed = await UploadedAsync(server, box.Athlete, tampered with { Segments = [tampered.Segments[0] with { ElapsedMs = tampered.Segments[0].ElapsedMs - 5_000 }, tampered.Segments[1], tampered.Segments[2]] });
+        ResultResponse otherKey = await UploadedAsync(server, box.Athlete, Signed(Result(box.Id, wod.Id, at.AddMinutes(30), 400), other));
+
+        Assert.Equal(ErrorCodes.InvalidDeviceKey, await ApiClient.CodeOfAsync(notAKey));
+        Assert.Equal(HttpStatusCode.NoContent, registered.StatusCode);
+        Assert.Equal(ErrorCodes.DeviceKeyTaken, await ApiClient.CodeOfAsync(swapped));
+        Assert.Equal((true, (IReadOnlyList<string>?)null), (signed.Summary.Signed, signed.Summary.Suspicions));
+        Assert.Equal([ResultSuspicions.NotSigned], unsigned.Summary.Suspicions!);
+        Assert.Equal([ResultSuspicions.BadSignature], changed.Summary.Suspicions!);
+        Assert.Equal([ResultSuspicions.BadSignature], otherKey.Summary.Suspicions!);
+    }
+
+    [Fact]
+    public async Task ACoach_SeesTheFlaggedResults_AndCanTakeOneOutOfTheRanking_OrPutItBack()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        WodResponse wod = await CreateAsync(server, box);
+        DateTimeOffset at = DateTimeOffset.UtcNow.AddMinutes(-60);
+        UploadResultRequest fishy = Result(box.Id, wod.Id, at, 400);
+        fishy = fishy with { Segments = [.. fishy.Segments.Select(segment => segment with { AverageWatts = 60 })] };
+        await Upload(server, box.Athlete, fishy);
+        await Upload(server, box.Manager, Result(box.Id, wod.Id, at, 450));
+        HttpClient coach = Client(server, box.Coach);
+
+        ResultsPageResponse flagged = (await coach.GetFromJsonAsync($"/v1/boxes/{box.Id}/results?flagged=true", ContractsJsonContext.Default.ResultsPageResponse))!;
+        HttpResponseMessage byAthlete = await Client(server, box.Athlete).GetAsync(new Uri($"/v1/boxes/{box.Id}/results?flagged=true", UriKind.Relative));
+        HttpResponseMessage out_ = await coach.PostAsJsonAsync($"/v1/boxes/{box.Id}/results/{fishy.Id}/verdict", new ResultVerdictRequest(false, "Vatios que no cuadran"), ContractsJsonContext.Default.ResultVerdictRequest);
+        WodRankingResponse withoutIt = await RankingAsync(server, box, wod.Id, "");
+        ResultsPageResponse flaggedAfter = (await coach.GetFromJsonAsync($"/v1/boxes/{box.Id}/results?flagged=true", ContractsJsonContext.Default.ResultsPageResponse))!;
+        NoticesPageResponse anasInbox = await NoticesAsync(server, box.Athlete);
+        await coach.PostAsJsonAsync($"/v1/boxes/{box.Id}/results/{fishy.Id}/verdict", new ResultVerdictRequest(true, null), ContractsJsonContext.Default.ResultVerdictRequest);
+        WodRankingResponse backIn = await RankingAsync(server, box, wod.Id, "");
+
+        ResultSummaryResponse seen = Assert.Single(flagged.Items);
+        Assert.Equal((fishy.Id, true), (seen.Id, seen.Suspicions!.Contains(ResultSuspicions.WattsPace)));
+        Assert.Equal(HttpStatusCode.Forbidden, byAthlete.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, out_.StatusCode);
+        Assert.Equal(450_000, Assert.Single(withoutIt.Rows).TotalTimeMs);
+        Assert.Empty(flaggedAfter.Items);
+        Assert.Contains(anasInbox.Items, notice => notice.Kind == NoticeKinds.ResultReviewed && notice.Approved == false);
+        Assert.Equal(2, backIn.Rows.Count);
+    }
+
     private static UploadResultRequest Result(Guid boxId, Guid wodId, DateTimeOffset at, int seconds)
     {
         int third = seconds * 1000 / 3;
@@ -451,6 +513,18 @@ public sealed class WodApiTests
         => (await Client(server, token).PutAsJsonAsync("/v1/me/profile", profile, ContractsJsonContext.Default.AthleteProfileDto)).EnsureSuccessStatusCode();
 
     private static HttpClient Client(ServerFactory server, string token) => server.CreateClient().WithToken(token);
+
+    private static string PublicKeyOf(ECDsa key) => Convert.ToBase64String(key.ExportSubjectPublicKeyInfo());
+
+    private static UploadResultRequest Signed(UploadResultRequest result, ECDsa key)
+        => result with { Signature = Convert.ToBase64String(key.SignData(ResultSignatures.ContentOf(result), HashAlgorithmName.SHA256)) };
+
+    private static async Task<ResultResponse> UploadedAsync(ServerFactory server, string token, UploadResultRequest result)
+    {
+        HttpResponseMessage response = await Upload(server, token, result);
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync(ContractsJsonContext.Default.ResultResponse))!;
+    }
 
     private static async Task<NoticesPageResponse> NoticesAsync(ServerFactory server, string token)
         => (await Client(server, token).GetFromJsonAsync("/v1/me/notices", ContractsJsonContext.Default.NoticesPageResponse))!;

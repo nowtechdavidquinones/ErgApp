@@ -48,4 +48,22 @@ public enum ResultReview
     Pending = 1,
     Approved = 2,
     Rejected = 3,
+
+    /// <summary>A coach took it out of the box's rankings: it looked wrong.</summary>
+    Disqualified = 4,
+}
+
+/// <summary>How the result came signed by the phone's key, as the server checked it.</summary>
+public enum ResultSigning
+{
+    /// <summary>The session has no phone key (an older app): nothing to check.</summary>
+    None,
+
+    Valid,
+
+    /// <summary>The session has a phone key but the result came without a signature.</summary>
+    Missing,
+
+    /// <summary>The signature does not match the result and the session's key.</summary>
+    Invalid,
 }

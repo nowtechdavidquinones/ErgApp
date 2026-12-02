@@ -74,12 +74,15 @@ internal static class ResultMapping
             ResultReview.Pending => ResultReviews.Pending,
             ResultReview.Approved => ResultReviews.Approved,
             ResultReview.Rejected => ResultReviews.Rejected,
+            ResultReview.Disqualified => ResultReviews.Disqualified,
             _ => ResultReviews.NotNeeded,
         },
         result.HasPhoto,
         result.WodId,
         result.IsScaled,
-        result.IsHidden);
+        result.IsHidden,
+        result.Suspicions?.Split(',', StringSplitOptions.RemoveEmptyEntries),
+        result.IsSigned);
 
     public static ErgMachine? ToMachine(string? machine) => machine switch
     {

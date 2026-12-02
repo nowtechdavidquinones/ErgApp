@@ -45,6 +45,8 @@ internal static class Problems
             AccountError.NotPending => (StatusCodes.Status409Conflict, ErrorCodes.NotPending),
             AccountError.InvalidPhoto => (StatusCodes.Status400BadRequest, ErrorCodes.InvalidPhoto),
             AccountError.ReasonRequired => (StatusCodes.Status400BadRequest, ErrorCodes.ReasonRequired),
+            AccountError.InvalidDeviceKey => (StatusCodes.Status400BadRequest, ErrorCodes.InvalidDeviceKey),
+            AccountError.DeviceKeyTaken => (StatusCodes.Status409Conflict, ErrorCodes.DeviceKeyTaken),
             _ => (StatusCodes.Status400BadRequest, "error"),
         };
         return Code(status, code, details);
