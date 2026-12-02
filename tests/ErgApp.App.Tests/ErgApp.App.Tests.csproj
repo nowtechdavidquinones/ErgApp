@@ -56,7 +56,7 @@
     <Compile Include="$(AppSources)MyWorkouts/*.cs" Exclude="$(AppSources)MyWorkouts/*Page.xaml.cs" />
     <Compile Include="$(AppSources)Free/*ViewModel.cs" />
     <Compile Include="$(AppSources)History/*.cs" Exclude="$(AppSources)History/*Page.xaml.cs" />
-    <Compile Include="$(AppSources)ManualEntry/*ViewModel.cs" />
+    <Compile Include="$(AppSources)ManualEntry/*.cs" Exclude="$(AppSources)ManualEntry/*Page.xaml.cs" />
     <Compile Include="$(AppSources)Home/*.cs" Exclude="$(AppSources)Home/*Page.xaml.cs" />
     <Compile Include="$(AppSources)Navigation/Routes.cs;$(AppSources)Navigation/INavigator.cs" />
     <Compile Include="$(AppSources)Settings/*.cs" Exclude="$(AppSources)Settings/*Page.xaml.cs;$(AppSources)Settings/LanguageSettings.cs;$(AppSources)Diagnostics/**" />

@@ -49,6 +49,20 @@ public sealed class WodTests
     }
 
     [Fact]
+    public void AResultTypedInByHand_FitsOnlyASinglePieceOnOneMachine()
+    {
+        static Wod Planned(ResultScoring scoring, params WodSegmentInput[] segments)
+            => Wod.Plan(Guid.NewGuid(), new DateOnly(2026, 12, 1), s_opens, s_opens.AddDays(1), new WodInput("WOD", null, scoring, true, null, segments), Guid.NewGuid(), s_now);
+
+        Assert.True(Planned(ResultScoring.ForTime, new WodSegmentInput(ErgMachine.Row, null, SegmentTargetKind.Meters, 2000)).TakesTypedResults);
+        Assert.True(Planned(ResultScoring.ForTime, new WodSegmentInput(ErgMachine.Bike, null, SegmentTargetKind.Time, 1_200_000)).TakesTypedResults);
+        Assert.True(Planned(ResultScoring.ForTime, new WodSegmentInput(ErgMachine.Ski, null, SegmentTargetKind.Calories, 50)).TakesTypedResults);
+        Assert.False(Wod.Plan(Guid.NewGuid(), new DateOnly(2026, 12, 1), s_opens, s_opens.AddDays(1), ThreeMachines(), Guid.NewGuid(), s_now).TakesTypedResults);
+        Assert.False(Planned(ResultScoring.ForTime, new WodSegmentInput(null, "Burpees", SegmentTargetKind.None, 0)).TakesTypedResults);
+        Assert.False(Planned(ResultScoring.Intervals, new WodSegmentInput(ErgMachine.Row, null, SegmentTargetKind.Meters, 2000)).TakesTypedResults);
+    }
+
+    [Fact]
     public void AnAmrap_RepeatsItsRound_AndAlwaysCountsTheChanges()
     {
         Wod amrap = Wod.Plan(Guid.NewGuid(), new DateOnly(2026, 12, 1), s_opens, s_opens.AddDays(1), ThreeMachines(ResultScoring.Amrap, TimeSpan.FromMinutes(20)) with { TransitionsIncluded = false }, Guid.NewGuid(), s_now);

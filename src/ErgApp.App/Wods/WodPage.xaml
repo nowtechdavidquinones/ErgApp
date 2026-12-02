@@ -158,6 +158,10 @@
                 <Switch Grid.Column="1" IsToggled="{Binding DoScaled}" VerticalOptions="Center" />
             </Grid>
             <Button Text="{x:Static strings:AppResources.Start}" Style="{StaticResource ActionButton}" Command="{Binding StartCommand}" />
+            <VerticalStackLayout Spacing="4" IsVisible="{Binding CanTypeIn}">
+                <Button Text="{x:Static strings:AppResources.WodTypeIn}" Style="{StaticResource SecondaryButton}" Command="{Binding TypeInCommand}" />
+                <Label Text="{x:Static strings:AppResources.WodTypeInHint}" Style="{StaticResource Hint}" FontSize="13" />
+            </VerticalStackLayout>
             <Button Text="{x:Static strings:AppResources.WodSaveAsMine}" Style="{StaticResource SecondaryButton}" Command="{Binding SaveAsMineCommand}" />
         </VerticalStackLayout>
     </Grid>

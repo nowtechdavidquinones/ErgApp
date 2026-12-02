@@ -21,6 +21,9 @@ public sealed class WodApiTests
     /// <summary>Today in the box, on a clock in the middle of its day.</summary>
     private static readonly DateOnly s_today = DaytimeZone.Today;
 
+    private static WodRequest TwoK(DateOnly day) => new(day, "2000 m", null, ResultScorings.ForTime, true, null,
+        [new WodSegmentDto(ResultMachines.Row, null, ResultTargets.Meters, 2000)]);
+
     private static WodRequest Ladder(DateOnly day) => new(day, "Escalera 3 máquinas", "Ritmo de 2k", ResultScorings.ForTime, true, null,
     [
         new WodSegmentDto(ResultMachines.Ski, null, ResultTargets.Meters, 500, Note: "Brazos largos"),
@@ -95,7 +98,6 @@ public sealed class WodApiTests
         await Upload(server, box.Athlete, Result(box.Id, wod.Id, at, 430));
         await Upload(server, box.Athlete, Result(box.Id, wod.Id, at.AddMinutes(10), 415));
         await Upload(server, box.Coach, Result(box.Id, wod.Id, at.AddMinutes(20), 415));
-        await Upload(server, box.Manager, Result(box.Id, wod.Id, at.AddMinutes(30), 400) with { Origin = ResultOrigins.Manual });
 
         WodRankingResponse all = await RankingAsync(server, box, wod.Id, "");
         WodRankingResponse women = await RankingAsync(server, box, wod.Id, "?sex=female");
@@ -144,8 +146,8 @@ public sealed class WodApiTests
     {
         using ServerFactory server = new();
         Box box = await Box.CreateAsync(server);
-        WodResponse wod = await CreateAsync(server, box);
-        UploadResultRequest manual = Result(box.Id, wod.Id, DateTimeOffset.UtcNow.AddMinutes(-30), 400) with { Origin = ResultOrigins.Manual };
+        WodResponse wod = await CreateAsync(server, box, TwoK(s_today));
+        UploadResultRequest manual = TypedTwoK(box.Id, wod.Id, DateTimeOffset.UtcNow.AddMinutes(-30), 400);
         await Upload(server, box.Athlete, manual);
 
         WodRankingResponse before = await RankingAsync(server, box, wod.Id, "");
@@ -154,6 +156,23 @@ public sealed class WodApiTests
 
         Assert.Empty(before.Rows);
         Assert.Equal(ResultOrigins.Manual, Assert.Single(after.Rows).Origin);
+    }
+
+    [Fact]
+    public async Task AResultTypedInByHand_CountsOnlyForAWodOfASinglePieceOnOneMachine()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        WodResponse ladder = await CreateAsync(server, box);
+        WodResponse twoK = await CreateAsync(server, box, TwoK(s_today) with { Kind = WodKinds.Extra });
+        DateTimeOffset at = DateTimeOffset.UtcNow.AddMinutes(-30);
+
+        HttpResponseMessage forLadder = await Upload(server, box.Athlete, Result(box.Id, ladder.Id, at, 420) with { Origin = ResultOrigins.Manual });
+        HttpResponseMessage forTwoK = await Upload(server, box.Athlete, TypedTwoK(box.Id, twoK.Id, at, 420));
+
+        Assert.Equal(ErrorCodes.InvalidResult, await ApiClient.CodeOfAsync(forLadder));
+        Assert.Contains("wod_manual", await forLadder.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.Created, forTwoK.StatusCode);
     }
 
     [Fact]
@@ -519,11 +538,11 @@ public sealed class WodApiTests
         using ServerFactory server = new();
         Box box = await Box.CreateAsync(server);
         string luis = await AthleteAsync(server, box, "luis@box.com");
-        WodResponse wod = await CreateAsync(server, box);
+        WodResponse wod = await CreateAsync(server, box, TwoK(s_today));
         DateTimeOffset at = DateTimeOffset.UtcNow.AddMinutes(-60);
-        UploadResultRequest typed = Result(box.Id, wod.Id, at, 430) with { Origin = ResultOrigins.Manual };
+        UploadResultRequest typed = TypedTwoK(box.Id, wod.Id, at, 430);
         await Upload(server, box.Athlete, typed);
-        await Upload(server, luis, Result(box.Id, wod.Id, at, 450));
+        await Upload(server, luis, TypedTwoK(box.Id, wod.Id, at, 450) with { Origin = ResultOrigins.Monitor });
         (await Client(server, box.Coach).PostAsJsonAsync($"/v1/boxes/{box.Id}/results/{typed.Id}/review", new ReviewResultRequest(true, null), ContractsJsonContext.Default.ReviewResultRequest)).EnsureSuccessStatusCode();
 
         NoticesPageResponse anasInbox = await NoticesAsync(server, box.Athlete);
@@ -790,6 +809,11 @@ public sealed class WodApiTests
             new ResultSegmentDto(ResultMachines.Bike, null, ResultTargets.Meters, 1000, at.AddMilliseconds(2 * third), seconds * 1000 - (2 * third), 1000, 25, 85, 210),
         ], wodId);
     }
+
+    /// <summary>A 2000 m copied from the monitor by hand, for the <see cref="TwoK"/> WOD.</summary>
+    private static UploadResultRequest TypedTwoK(Guid boxId, Guid wodId, DateTimeOffset at, int seconds)
+        => new(Guid.NewGuid(), boxId, "2000 m", ResultOrigins.Manual, ResultScorings.ForTime, true, 1, false, at,
+            [new ResultSegmentDto(ResultMachines.Row, null, ResultTargets.Meters, 2000, at, seconds * 1000, 2000, 100, 28, 230)], wodId);
 
     private static async Task<WodResponse> CreateAsync(ServerFactory server, Box box, WodRequest? request = null)
     {

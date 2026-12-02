@@ -176,6 +176,14 @@ public sealed class Wod
     /// <summary>A result follows this WOD: same scoring, and each segment on the same machine with the same target.</summary>
     public bool IsFollowedBy(ResultInput result) => PlanFollowing.IsFollowedBy(Scoring, TransitionsIncluded, _segments, result);
 
+    /// <summary>
+    /// A result typed in by hand (the monitor's screen copied when Bluetooth failed) can count for it only when it is
+    /// a single piece on one machine, for time, distance or calories: one photo of the monitor proves that, and a coach
+    /// approves it. A WOD with more segments counts only what the monitor sent.
+    /// </summary>
+    public bool TakesTypedResults => Scoring == ResultScoring.ForTime
+        && _segments is [{ Machine: not null, TargetKind: SegmentTargetKind.Meters or SegmentTargetKind.Time or SegmentTargetKind.Calories }];
+
     /// <summary>Done above the stroke rate cap of one of its segments: out of the WOD's ranking.</summary>
     public bool IsBrokenBy(ResultInput result) => PlanFollowing.BreaksRateCap(_segments, result);
 

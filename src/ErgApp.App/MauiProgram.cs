@@ -45,6 +45,7 @@ public static class MauiProgram
         builder.Services.AddSingleton(Share.Default);
         builder.Services.AddSingleton(FileSystem.Current);
         builder.Services.AddSingleton(MediaPicker.Default);
+        builder.Services.AddSingleton<ManualTarget>();
         builder.Services.AddTransient<ManualResultViewModel>();
         builder.Services.AddTransient<ManualResultPage>();
         builder.Services.AddTransient<DiagnosticsViewModel>();
