@@ -290,8 +290,17 @@ public sealed partial class WorkoutViewModel : ObservableObject
     [RelayCommand]
     private void ShowCards() => ChooseLiveView(table: false);
 
+    /// <summary>The strokes page: for a look at the technique now and then, so it is not remembered for the next workout.</summary>
+    [RelayCommand]
+    private void ShowTechnique()
+    {
+        Live.IsTableView = false;
+        Live.IsTechniqueView = true;
+    }
+
     private void ChooseLiveView(bool table)
     {
+        Live.IsTechniqueView = false;
         Live.IsTableView = table;
         _liveViewSettings.Choose(table);
     }

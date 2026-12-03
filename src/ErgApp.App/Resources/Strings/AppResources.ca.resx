@@ -1076,4 +1076,9 @@
   <data name="TechniqueLine" xml:space="preserve"><value>Tècnica · {0} m per palada · força {1} / {2} kg · tracció {3} s, recuperació {4} s (1:{5})</value></data>
   <data name="TechniqueLineShort" xml:space="preserve"><value>Tècnica · {0} m per palada · força {1} / {2} kg</value></data>
   <data name="ForceCurveTitle" xml:space="preserve"><value>Corba de força mitjana</value></data>
+  <data name="LiveTechnique" xml:space="preserve"><value>Tècnica</value></data>
+  <data name="LiveLastPull" xml:space="preserve"><value>Última palada</value></data>
+  <data name="LiveLastPullHint" xml:space="preserve"><value>En vermell, l'última palada; a ratlles, la mitjana del tram.</value></data>
+  <data name="StrokeRhythmLabel" xml:space="preserve"><value>Tracció / recuperació</value></data>
+  <data name="StrokeRhythmValue" xml:space="preserve"><value>{0} / {1} s · 1:{2}</value></data>
 </root>

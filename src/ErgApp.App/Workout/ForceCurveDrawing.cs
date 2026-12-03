@@ -3,10 +3,11 @@ using Microsoft.Maui.Graphics;
 namespace ErgApp.App.Workout;
 
 /// <summary>
-/// The average shape of a segment's pull: the force along the drive, from the catch to the finish, as a filled red
-/// curve on a baseline. Only the shape: the figures beside it say how hard it pulled.
+/// The shape of a pull: the force along the drive, from the catch to the finish, as a filled red curve on a baseline,
+/// and, when given, another one faint behind it to compare with (the last stroke over the segment's average). Only the
+/// shape: the figures beside it say how hard it pulled.
 /// </summary>
-public sealed class ForceCurveDrawing(IReadOnlyList<double> curve) : IDrawable
+public sealed class ForceCurveDrawing(IReadOnlyList<double> curve, IReadOnlyList<double>? behind = null) : IDrawable
 {
     private static readonly Color s_red = Color.FromArgb("#E10600");
     private static readonly Color s_grey = Color.FromArgb("#8A8A92");
@@ -23,19 +24,39 @@ public sealed class ForceCurveDrawing(IReadOnlyList<double> curve) : IDrawable
         float width = dirtyRect.Width - 4;
         float top = dirtyRect.Top + 4;
         float bottom = dirtyRect.Bottom - 2;
-        float X(int index) => left + (width * index / (curve.Count - 1));
         float Y(double share) => bottom - (float)((bottom - top) * Math.Clamp(share, 0, 1));
-
-        PathF line = new();
-        line.MoveTo(X(0), Y(curve[0]));
-        for (int index = 1; index < curve.Count; index++)
+        PathF Line(IReadOnlyList<double> points)
         {
-            line.LineTo(X(index), Y(curve[index]));
+            PathF path = new();
+            for (int index = 0; index < points.Count; index++)
+            {
+                float x = left + (width * index / (points.Count - 1));
+                if (index == 0)
+                {
+                    path.MoveTo(x, Y(points[index]));
+                }
+                else
+                {
+                    path.LineTo(x, Y(points[index]));
+                }
+            }
+
+            return path;
         }
 
+        if (behind is { Count: > 1 })
+        {
+            canvas.StrokeColor = s_grey.WithAlpha(0.7f);
+            canvas.StrokeSize = 2;
+            canvas.StrokeDashPattern = [4, 4];
+            canvas.DrawPath(Line(behind));
+            canvas.StrokeDashPattern = null;
+        }
+
+        PathF line = Line(curve);
         PathF area = new(line);
-        area.LineTo(X(curve.Count - 1), bottom);
-        area.LineTo(X(0), bottom);
+        area.LineTo(left + width, bottom);
+        area.LineTo(left, bottom);
         area.Close();
         canvas.FillColor = s_red.WithAlpha(0.18f);
         canvas.FillPath(area);

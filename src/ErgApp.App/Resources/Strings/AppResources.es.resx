@@ -1076,4 +1076,9 @@
   <data name="TechniqueLine" xml:space="preserve"><value>Técnica · {0} m por palada · fuerza {1} / {2} kg · tracción {3} s, recuperación {4} s (1:{5})</value></data>
   <data name="TechniqueLineShort" xml:space="preserve"><value>Técnica · {0} m por palada · fuerza {1} / {2} kg</value></data>
   <data name="ForceCurveTitle" xml:space="preserve"><value>Curva de fuerza media</value></data>
+  <data name="LiveTechnique" xml:space="preserve"><value>Técnica</value></data>
+  <data name="LiveLastPull" xml:space="preserve"><value>Última palada</value></data>
+  <data name="LiveLastPullHint" xml:space="preserve"><value>En rojo, la última palada; a trazos, la media del tramo.</value></data>
+  <data name="StrokeRhythmLabel" xml:space="preserve"><value>Tracción / recuperación</value></data>
+  <data name="StrokeRhythmValue" xml:space="preserve"><value>{0} / {1} s · 1:{2}</value></data>
 </root>

@@ -1076,4 +1076,9 @@
   <data name="TechniqueLine" xml:space="preserve"><value>Technique · {0} m per stroke · force {1} / {2} kg · drive {3} s, recovery {4} s (1:{5})</value></data>
   <data name="TechniqueLineShort" xml:space="preserve"><value>Technique · {0} m per stroke · force {1} / {2} kg</value></data>
   <data name="ForceCurveTitle" xml:space="preserve"><value>Average force curve</value></data>
+  <data name="LiveTechnique" xml:space="preserve"><value>Technique</value></data>
+  <data name="LiveLastPull" xml:space="preserve"><value>Last stroke</value></data>
+  <data name="LiveLastPullHint" xml:space="preserve"><value>In red the last stroke; dashed, the average of this segment.</value></data>
+  <data name="StrokeRhythmLabel" xml:space="preserve"><value>Drive / recovery</value></data>
+  <data name="StrokeRhythmValue" xml:space="preserve"><value>{0} / {1} s · 1:{2}</value></data>
 </root>
