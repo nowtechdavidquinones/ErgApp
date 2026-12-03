@@ -1018,4 +1018,67 @@
   <data name="ProfileNickname" xml:space="preserve"><value>Àlies</value></data>
   <data name="ProfileNicknamePlaceholder" xml:space="preserve"><value>Com a la pantalla del box</value></data>
   <data name="ProfileNicknameHint" xml:space="preserve"><value>El que mostra la pantalla del box al directe. Buit: el teu nom.</value></data>
+  <data name="AdminLiveHint" xml:space="preserve"><value>La pantalla del box en directe: una cursa, una classe o el WOD del dia.</value></data>
+  <data name="AdminLiveOpen" xml:space="preserve"><value>Directe</value></data>
+  <data name="LiveControlTitle" xml:space="preserve"><value>Directe</value></data>
+  <data name="LiveControlIntro" xml:space="preserve"><value>Obre un directe per a la pantalla del box: amb un WOD obert o un de ràpid dels teus entrenaments. Els atletes s'hi uneixen des d'Inici.</value></data>
+  <data name="LiveControlMode" xml:space="preserve"><value>Manera de sortir</value></data>
+  <data name="LiveOptionFree" xml:space="preserve"><value>Cadascú quan vol</value></data>
+  <data name="LiveOptionTogether" xml:space="preserve"><value>Tots alhora</value></data>
+  <data name="LiveOptionHeats" xml:space="preserve"><value>Per sortides</value></data>
+  <data name="LiveControlLanes" xml:space="preserve"><value>Carrils per sortida: {0}</value></data>
+  <data name="LiveControlOpenWod" xml:space="preserve"><value>Obrir amb un WOD obert</value></data>
+  <data name="LiveControlQuick" xml:space="preserve"><value>Ràpida: un dels meus entrenaments</value></data>
+  <data name="LiveControlQuickHint" xml:space="preserve"><value>«Ràpida» crea un WOD extra obert 3 hores des d'ara, perquè els resultats comptin.</value></data>
+  <data name="LiveControlChooseWod" xml:space="preserve"><value>Quin WOD?</value></data>
+  <data name="LiveControlChoosePlan" xml:space="preserve"><value>Quin entrenament?</value></data>
+  <data name="LiveControlNoWods" xml:space="preserve"><value>No hi ha cap WOD obert ara. Fes servir «Ràpida».</value></data>
+  <data name="LiveControlNoPlans" xml:space="preserve"><value>No tens entrenaments desats.</value></data>
+  <data name="LiveControlPrepare" xml:space="preserve"><value>Preparar</value></data>
+  <data name="LiveControlStart" xml:space="preserve"><value>Sortida</value></data>
+  <data name="LiveControlFinish" xml:space="preserve"><value>Acabar sortida</value></data>
+  <data name="LiveControlNext" xml:space="preserve"><value>Sortida següent</value></data>
+  <data name="LiveControlClose" xml:space="preserve"><value>Tancar directe</value></data>
+  <data name="LiveControlCloseConfirm" xml:space="preserve"><value>Tancar el directe? La pantalla mostrarà el podi.</value></data>
+  <data name="LiveControlNew" xml:space="preserve"><value>Obrir un altre directe</value></data>
+  <data name="LiveControlWaiting" xml:space="preserve"><value>Esperant la sortida</value></data>
+  <data name="LiveControlFreeOpen" xml:space="preserve"><value>Obert: cadascú comença quan vol</value></data>
+  <data name="LiveControlPreparing" xml:space="preserve"><value>Preparant els monitors</value></data>
+  <data name="LiveControlCountdown" xml:space="preserve"><value>Sortida en {0} s</value></data>
+  <data name="LiveControlRacing" xml:space="preserve"><value>En cursa</value></data>
+  <data name="LiveControlHeatDone" xml:space="preserve"><value>Sortida acabada</value></data>
+  <data name="LiveControlClosedText" xml:space="preserve"><value>Tancat: la pantalla mostra el podi.</value></data>
+  <data name="LiveControlHeat" xml:space="preserve"><value>Sortida {0} de {1}</value></data>
+  <data name="LiveControlPeople" xml:space="preserve"><value>{0} dins</value></data>
+  <data name="LiveControlAthletes" xml:space="preserve"><value>Atletes</value></data>
+  <data name="LiveControlAdd" xml:space="preserve"><value>Afegir atleta</value></data>
+  <data name="LiveControlRemove" xml:space="preserve"><value>Treure</value></data>
+  <data name="LiveControlRemoveConfirm" xml:space="preserve"><value>Treure {0} del directe?</value></data>
+  <data name="LiveControlChooseHeat" xml:space="preserve"><value>A quina sortida?</value></data>
+  <data name="LiveControlHeatOption" xml:space="preserve"><value>Sortida {0}</value></data>
+  <data name="LiveControlNobody" xml:space="preserve"><value>Encara no hi ha ningú: els atletes s'hi uneixen des d'Inici.</value></data>
+  <data name="LiveControlReady" xml:space="preserve"><value>a punt</value></data>
+  <data name="LiveControlNotReady" xml:space="preserve"><value>sense preparar</value></data>
+  <data name="LiveControlNoSignal" xml:space="preserve"><value>sense senyal</value></data>
+  <data name="LiveControlFalseStart" xml:space="preserve"><value>sortida nul·la</value></data>
+  <data name="LiveControlRateCap" xml:space="preserve"><value>passa del topall de palades</value></data>
+  <data name="LiveControlFinished" xml:space="preserve"><value>meta {0}</value></data>
+  <data name="LiveControlHeats" xml:space="preserve"><value>Sortides</value></data>
+  <data name="LiveControlHeatLine" xml:space="preserve"><value>Sortida {0}: {1}</value></data>
+  <data name="LiveControlAutoOrder" xml:space="preserve"><value>Repartir per ordre</value></data>
+  <data name="LiveControlAutoCategory" xml:space="preserve"><value>Repartir per categoria</value></data>
+  <data name="LiveControlLastHeat" xml:space="preserve"><value>Resultat de la sortida {0}</value></data>
+  <data name="LiveControlScreens" xml:space="preserve"><value>Pantalles del box</value></data>
+  <data name="LiveControlNoScreens" xml:space="preserve"><value>Cap pantalla aparellada.</value></data>
+  <data name="LiveControlPairScreen" xml:space="preserve"><value>Aparellar pantalla</value></data>
+  <data name="LiveControlPair" xml:space="preserve"><value>Aparellar</value></data>
+  <data name="LiveControlPairPrompt" xml:space="preserve"><value>Obre {0}/tv a la tele o al portàtil i escriu el codi que hi surt.</value></data>
+  <data name="LiveControlPaired" xml:space="preserve"><value>Pantalla aparellada: només veu aquest directe.</value></data>
+  <data name="LiveControlBadCode" xml:space="preserve"><value>Aquest codi no serveix: mira el de la pantalla (dura 10 minuts).</value></data>
+  <data name="LiveControlScreenItem" xml:space="preserve"><value>Pantalla · des de les {0}</value></data>
+  <data name="LiveControlDisconnect" xml:space="preserve"><value>Desconnectar</value></data>
+  <data name="LiveControlScreensHint" xml:space="preserve"><value>Qualsevol navegador: una tele, un portàtil per HDMI o una tauleta. No entra amb cap compte i només pot mirar.</value></data>
+  <data name="LiveControlWrongStep" xml:space="preserve"><value>Ara no es pot: mira en quin pas és la sortida.</value></data>
+  <data name="LiveControlFull" xml:space="preserve"><value>No n'hi caben més.</value></data>
+  <data name="LiveControlInvalid" xml:space="preserve"><value>El directe no pot ser així.</value></data>
 </root>

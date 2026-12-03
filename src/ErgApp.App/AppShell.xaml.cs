@@ -38,6 +38,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(Routes.GlobalEvents, typeof(Events.GlobalEventsPage));
         Routing.RegisterRoute(Routes.BackupSettings, typeof(Platform.BackupSettingsPage));
         Routing.RegisterRoute(Routes.Members, typeof(Admin.MembersPage));
+        Routing.RegisterRoute(Routes.LiveControl, typeof(Admin.LiveControlPage));
     }
 
     /// <summary>The management tab is there for the box's coaches and managers and for platform admins, and follows the session.</summary>
