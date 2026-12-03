@@ -7,6 +7,7 @@ using ErgApp.Application.Ergs;
 using ErgApp.Application.Workouts;
 using ErgApp.Domain.Machines;
 using ErgApp.Domain.Measures;
+using ErgApp.Domain.Results;
 using ErgApp.Domain.Workouts;
 
 namespace ErgApp.App.Workout;
@@ -29,6 +30,8 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
     private PlannedSegment? _notedSegment;
     private bool _noteWaitsForStart;
     private static readonly TimeSpan s_noteTime = TimeSpan.FromSeconds(10);
+    private readonly StrokeTechniqueTally _segmentStrokes = new();
+    private ForceCurve? _lastCurve;
 
     public LiveWorkoutViewModel()
     {
@@ -46,7 +49,12 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsCardView))]
     public partial bool IsTableView { get; set; }
 
-    public bool IsCardView => !IsTableView;
+    /// <summary>The athlete chose to look at their strokes: the last pull over the segment's average, and its rhythm.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsCardView))]
+    public partial bool IsTechniqueView { get; set; }
+
+    public bool IsCardView => !IsTableView && !IsTechniqueView;
 
     [ObservableProperty]
     public partial string TotalTime { get; private set; }
@@ -204,6 +212,17 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
     [ObservableProperty]
     public partial bool HasStroke { get; private set; }
 
+    /// <summary>How long the last drive and recovery took, and their rhythm (1:2 means twice as long coming back).</summary>
+    [ObservableProperty]
+    public partial string StrokeRhythm { get; private set; }
+
+    /// <summary>The last stroke's pull over the segment's average, when the monitor sends its force curve.</summary>
+    [ObservableProperty]
+    public partial ForceCurveDrawing StrokeCurve { get; private set; }
+
+    [ObservableProperty]
+    public partial bool HasStrokeCurve { get; private set; }
+
     /// <summary>The coach's note for the segment just started; it goes away by itself after 10 seconds.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNote))]
@@ -285,6 +304,7 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         StrokeCount = sample.StrokeCount?.ToString(CultureInfo.CurrentCulture) ?? NoFigure;
         DragFactor = sample.DragFactor?.ToString(CultureInfo.CurrentCulture) ?? NoFigure;
         ShowStroke(sample.Stroke);
+        ShowCurve(sample);
         Projection = _current!.Segment.Target switch
         {
             DistanceTarget when sample.ProjectedTime is TimeSpan projectedTime => WorkoutFormat.Clock(projectedTime),
@@ -308,10 +328,31 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         }
 
         HasStroke = true;
+        StrokeRhythm = stroke.DriveTime > TimeSpan.Zero && stroke.RecoveryTime > TimeSpan.Zero
+            ? Localized.Format(
+                AppResources.StrokeRhythmValue,
+                stroke.DriveTime.TotalSeconds.ToString("0.00", CultureInfo.CurrentCulture),
+                stroke.RecoveryTime.TotalSeconds.ToString("0.00", CultureInfo.CurrentCulture),
+                (stroke.RecoveryTime / stroke.DriveTime).ToString("0.0", CultureInfo.CurrentCulture))
+            : NoFigure;
         StrokeLength = stroke.DriveLengthMeters > 0 ? Localized.Format(AppResources.StrokeLengthValue, stroke.DriveLengthMeters.ToString("0.00", CultureInfo.CurrentCulture)) : NoFigure;
         StrokeForce = stroke.AverageForceNewtons > 0
             ? Localized.Format(AppResources.StrokeForceValue, Math.Round(stroke.AverageForceKilos).ToString(CultureInfo.CurrentCulture), Math.Round(stroke.PeakForceKilos).ToString(CultureInfo.CurrentCulture))
             : NoFigure;
+    }
+
+    /// <summary>A new pull: drawn over the average of the segment's pulls so far.</summary>
+    private void ShowCurve(ErgSample sample)
+    {
+        _segmentStrokes.Observe(sample.Stroke, sample.ForceCurve);
+        if (sample.ForceCurve is not ForceCurve curve || ReferenceEquals(curve, _lastCurve))
+        {
+            return;
+        }
+
+        _lastCurve = curve;
+        StrokeCurve = new ForceCurveDrawing(curve.Resampled(StrokeTechnique.CurvePoints), _segmentStrokes.Result()?.ForceCurve);
+        HasStrokeCurve = true;
     }
 
     /// <summary>Takes a machine's readiness; returns true when the machine the athlete is on has just become ready.</summary>
@@ -618,6 +659,11 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         StrokeLength = NoFigure;
         StrokeForce = NoFigure;
         HasStroke = false;
+        StrokeRhythm = NoFigure;
+        StrokeCurve = new ForceCurveDrawing([]);
+        HasStrokeCurve = false;
+        _segmentStrokes.Reset();
+        _lastCurve = null;
         DragFactor = NoFigure;
         Projection = NoFigure;
     }

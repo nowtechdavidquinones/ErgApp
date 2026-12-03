@@ -1076,4 +1076,9 @@
   <data name="TechniqueLine" xml:space="preserve"><value>Technique · {0} m par coup · force {1} / {2} kg · poussée {3} s, retour {4} s (1:{5})</value></data>
   <data name="TechniqueLineShort" xml:space="preserve"><value>Technique · {0} m par coup · force {1} / {2} kg</value></data>
   <data name="ForceCurveTitle" xml:space="preserve"><value>Courbe de force moyenne</value></data>
+  <data name="LiveTechnique" xml:space="preserve"><value>Technique</value></data>
+  <data name="LiveLastPull" xml:space="preserve"><value>Dernier coup</value></data>
+  <data name="LiveLastPullHint" xml:space="preserve"><value>En rouge le dernier coup ; en pointillés, la moyenne du segment.</value></data>
+  <data name="StrokeRhythmLabel" xml:space="preserve"><value>Poussée / retour</value></data>
+  <data name="StrokeRhythmValue" xml:space="preserve"><value>{0} / {1} s · 1:{2}</value></data>
 </root>

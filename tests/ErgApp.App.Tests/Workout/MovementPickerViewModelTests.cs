@@ -87,6 +87,5 @@ public sealed class MovementPickerViewModelTests
 
         Assert.Equal("25 cal", WorkoutFormat.Target(airBike));
         Assert.Equal(Localized.Format(AppResources.RepetitionsShort, 20), WorkoutFormat.Target(burpees));
-        Assert.Equal(MachineType.SkiErg.ToString(), nameof(MachineType.SkiErg));
     }
 }
