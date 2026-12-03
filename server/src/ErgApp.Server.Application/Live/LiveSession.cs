@@ -88,7 +88,8 @@ public sealed class LiveSession
             wod.Scoring,
             wod.Segments.Count,
             wod.ClosesAt,
-            [.. wod.Segments.Where(segment => segment.Machine is not null).Select(segment => segment.Machine!.Value).Distinct().Order()]);
+            [.. wod.Segments.Where(segment => segment.Machine is not null).Select(segment => segment.Machine!.Value).Distinct().Order()],
+            [.. wod.Segments.OrderBy(segment => segment.Position).Select(LivePiece.Of)]);
         int room = mode switch
         {
             LiveMode.Heats => lanes,

@@ -1,5 +1,6 @@
 using ErgApp.Server.Domain.Athletes;
 using ErgApp.Server.Domain.Results;
+using ErgApp.Server.Domain.Wods;
 
 namespace ErgApp.Server.Application.Live;
 
@@ -117,7 +118,8 @@ public sealed record LiveSample(
     int? HeartRate,
     int? HeartZone,
     double Progress,
-    bool OverRateCap)
+    bool OverRateCap,
+    double? SegmentShare = null)
 {
     public const int MaximumStationLength = 40;
 
@@ -155,7 +157,7 @@ public sealed record LiveSample(
             problems.Add("heart");
         }
 
-        if (double.IsNaN(Progress) || Progress is < 0 or > 1)
+        if (double.IsNaN(Progress) || Progress is < 0 or > 1 || SegmentShare is double share && (double.IsNaN(share) || share is < 0 or > 1))
         {
             problems.Add("progress");
         }
@@ -261,8 +263,48 @@ public sealed record LiveSessionView(
     HeatResult? LastHeat,
     int Participants);
 
-/// <summary>What a live session keeps of its WOD, taken when it opens.</summary>
-public sealed record LiveWod(Guid Id, string Title, ResultScoring Scoring, int Segments, DateTimeOffset ClosesAt, IReadOnlyList<ErgMachine> Machines);
+/// <summary>What a live session keeps of its WOD, taken when it opens: its pieces in order, for the course on the screen.</summary>
+public sealed record LiveWod(Guid Id, string Title, ResultScoring Scoring, int Segments, DateTimeOffset ClosesAt, IReadOnlyList<ErgMachine> Machines, IReadOnlyList<LivePiece> Pieces);
+
+/// <summary>
+/// A piece of the WOD as the screen draws it: on which machine or which movement, its target, and how long it
+/// usually takes, so each piece gets its share of the lane (500 m of row is longer than 10 burpees). Only a drawing:
+/// the times are rough, the race is decided by the athletes.
+/// </summary>
+public sealed record LivePiece(ErgMachine? Machine, string? Movement, string Activity, SegmentTargetKind TargetKind, int TargetValue, int EstimateMs)
+{
+    /// <summary>A piece without a target, or one that cannot be told: a minute.</summary>
+    private const int Unknown = 60_000;
+
+    public static LivePiece Of(WodSegment segment)
+    {
+        ArgumentNullException.ThrowIfNull(segment);
+        return new LivePiece(segment.Machine, segment.Movement, segment.Activity ?? string.Empty, segment.TargetKind, segment.TargetValue, Estimate(segment));
+    }
+
+    /// <summary>
+    /// Rough times of an average box athlete: row 2:00 per 500 m, ski 2:10, bike 2:00 per 1000 m, 15 to 20 calories a
+    /// minute; running 5:00 per km, a carry or sled about a metre and a half a second, a repetition 3 seconds.
+    /// </summary>
+    private static int Estimate(WodSegment segment)
+    {
+        double value = segment.TargetValue;
+        double milliseconds = (segment.Machine, segment.TargetKind) switch
+        {
+            (_, SegmentTargetKind.Time) => value,
+            (ErgMachine.Bike, SegmentTargetKind.Meters) => value * 120,
+            (ErgMachine.Ski, SegmentTargetKind.Meters) => value * 260,
+            (not null, SegmentTargetKind.Meters) => value * 240,
+            (ErgMachine.Bike, SegmentTargetKind.Calories) => value * 3_000,
+            (not null, SegmentTargetKind.Calories) => value * 4_000,
+            (null, SegmentTargetKind.Meters) when segment.Movement is "run" or "shuttle_run" => value * 300,
+            (null, SegmentTargetKind.Meters) => value * 1_500,
+            (null, SegmentTargetKind.Repetitions) => value * 3_000,
+            _ => Unknown,
+        };
+        return (int)Math.Clamp(milliseconds, 1_000, 36_000_000);
+    }
+}
 
 /// <summary>A row of the WOD's ranking as the box's screen shows it: the screen name and the group, nothing else personal.</summary>
 public sealed record LiveBoardRow(

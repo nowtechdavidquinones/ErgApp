@@ -132,6 +132,35 @@ public sealed class LiveSessionTests
         Assert.Empty(Sample(meters: 500).Problems());
         Assert.Equal(["segment", "work", "progress"], (Sample(meters: -1, progress: 1.5) with { SegmentIndex = 3, SegmentCount = 3 }).Problems());
         Assert.Equal(["station"], (Sample(meters: 0) with { Machine = null, Station = new string('x', 41) }).Problems());
+        Assert.Equal(["progress"], (Sample(meters: 500) with { SegmentShare = 1.2 }).Problems());
+        Assert.Equal(["progress"], (Sample(meters: 500) with { SegmentShare = double.NaN }).Problems());
+        Assert.Empty((Sample(meters: 500) with { SegmentShare = 0.4 }).Problems());
+    }
+
+    [Fact]
+    public void TheScreenGetsTheWodsPieces_InOrder_WithHowLongEachUsuallyTakes()
+    {
+        Wod wod = Wod.Plan(
+            Guid.NewGuid(),
+            DateOnly.FromDateTime(s_now.UtcDateTime),
+            s_now.AddHours(-1),
+            s_now.AddHours(1),
+            new WodInput("Híbrido", null, ResultScoring.ForTime, true, null,
+            [
+                new WodSegmentInput(ErgMachine.Row, null, SegmentTargetKind.Meters, 1000),
+                new WodSegmentInput(null, "Burpees", SegmentTargetKind.Repetitions, 20, Movement: "burpee"),
+                new WodSegmentInput(null, "Correr", SegmentTargetKind.Meters, 400, Movement: "run"),
+                new WodSegmentInput(ErgMachine.Bike, null, SegmentTargetKind.Time, 120_000),
+            ], WodKind.Extra),
+            Guid.NewGuid(),
+            s_now.AddHours(-1));
+
+        LiveSession session = LiveSession.Open(wod, LiveMode.Together, 8, Guid.NewGuid(), s_now);
+        IReadOnlyList<LivePiece> pieces = session.View(s_now).Wod.Pieces;
+
+        Assert.Equal([ErgMachine.Row, null, null, ErgMachine.Bike], pieces.Select(piece => piece.Machine));
+        Assert.Equal([null, "burpee", "run", null], pieces.Select(piece => piece.Movement));
+        Assert.Equal([240_000, 60_000, 120_000, 120_000], pieces.Select(piece => piece.EstimateMs));
     }
 
     [Fact]

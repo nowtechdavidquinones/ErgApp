@@ -181,7 +181,14 @@ internal static class LiveEndpoints
                 ResultMapping.From(session.Wod.Scoring),
                 session.Wod.Segments,
                 session.Wod.ClosesAt,
-                [.. session.Wod.Machines.Select(machine => ResultMapping.From(machine)!)]),
+                [.. session.Wod.Machines.Select(machine => ResultMapping.From(machine)!)],
+                [.. session.Wod.Pieces.Select(piece => new LivePieceResponse(
+                    ResultMapping.From(piece.Machine),
+                    piece.Movement,
+                    piece.Activity,
+                    ResultMapping.From(piece.TargetKind),
+                    piece.TargetValue,
+                    piece.EstimateMs))]),
             session.ServerNow,
             session.StartsAt,
             session.CurrentHeat,
@@ -216,7 +223,8 @@ internal static class LiveEndpoints
                 row.Last?.HeartZone,
                 row.Last?.Progress ?? 0,
                 row.GapMeters,
-                row.GapMs))],
+                row.GapMs,
+                row.Last?.SegmentShare))],
             [.. session.Heats.Select(heat => new LiveHeatResponse(
                 heat.Number,
                 heat.Done,
@@ -257,7 +265,8 @@ internal static class LiveEndpoints
         request.HeartRate,
         request.HeartZone,
         request.Progress,
-        request.OverRateCap);
+        request.OverRateCap,
+        request.SegmentShare);
 
     /// <summary>The mode from its word; an unknown word becomes a mode that does not exist, which the use case refuses.</summary>
     private static LiveMode ToMode(string? mode) => mode switch

@@ -71,7 +71,8 @@ public sealed record LiveSampleRequest(
     int? HeartRate,
     int? HeartZone,
     double Progress,
-    bool OverRateCap);
+    bool OverRateCap,
+    double? SegmentShare = null);
 
 public sealed record LiveReadyRequest(bool Ready);
 
@@ -137,7 +138,13 @@ public sealed record LiveSnapshotResponse(
     IReadOnlyList<ScreenResponse> Screens);
 
 /// <summary>The session's WOD: <see cref="Scoring"/> as in <see cref="ErgApp.Contracts.V1.Results.ResultScorings"/>, its machines as in results.</summary>
-public sealed record LiveWodResponse(Guid Id, string Title, string Scoring, int Segments, DateTimeOffset ClosesAt, IReadOnlyList<string> Machines);
+public sealed record LiveWodResponse(Guid Id, string Title, string Scoring, int Segments, DateTimeOffset ClosesAt, IReadOnlyList<string> Machines, IReadOnlyList<LivePieceResponse> Pieces);
+
+/// <summary>
+/// A piece of the WOD for the course on the screen: its machine (as in results) or its movement code, its target
+/// (<see cref="ErgApp.Contracts.V1.Results.ResultTargets"/>) and how long it usually takes, for its share of the lane.
+/// </summary>
+public sealed record LivePieceResponse(string? Machine, string? Movement, string Activity, string Target, int TargetValue, int EstimateMs);
 
 public sealed record LiveAthleteResponse(
     Guid? UserId,
@@ -167,7 +174,8 @@ public sealed record LiveAthleteResponse(
     int? HeartZone,
     double Progress,
     int? GapMeters,
-    int? GapMs);
+    int? GapMs,
+    double? SegmentShare = null);
 
 public sealed record LiveHeatResponse(int Number, bool Done, IReadOnlyList<LiveHeatEntryResponse> Athletes);
 
