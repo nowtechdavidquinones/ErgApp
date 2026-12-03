@@ -1068,4 +1068,9 @@
   <data name="MovementFind" xml:space="preserve"><value>Cercar</value></data>
   <data name="MovementSearchPlaceholder" xml:space="preserve"><value>Burpee, gambada, trineu, wall ball…</value></data>
   <data name="MovementNoneFound" xml:space="preserve"><value>No és a la llista: escriu-ne el nom a sota.</value></data>
+  <data name="LiveBannerConnecting" xml:space="preserve"><value>Directe · connectant la teva màquina… estaràs a punt quan el monitor estigui preparat</value></data>
+  <data name="LiveControlConnecting" xml:space="preserve"><value>connectant la màquina</value></data>
+  <data name="LiveControlNotAllReady" xml:space="preserve"><value>{0} sense preparar: {1}</value></data>
+  <data name="LiveControlStartAnyway" xml:space="preserve"><value>Donar la sortida igualment</value></data>
+  <data name="LiveControlStartWithoutThem" xml:space="preserve"><value>Treure'ls i donar la sortida</value></data>
 </root>

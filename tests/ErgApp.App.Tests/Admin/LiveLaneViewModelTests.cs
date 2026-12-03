@@ -13,10 +13,12 @@ public sealed class LiveLaneViewModelTests
     public void BeforeTheStart_TheCoachSeesWhoIsReady_AndCanMoveThemToAnotherHeat()
     {
         LiveLaneViewModel ready = Lane(Athlete() with { Ready = true }, CloudLivePhase.Preparing, canMove: true);
-        LiveLaneViewModel notYet = Lane(Athlete(), CloudLivePhase.Preparing, canMove: true);
+        LiveLaneViewModel notYet = Lane(Athlete() with { Signal = false }, CloudLivePhase.Preparing, canMove: true);
+        LiveLaneViewModel connecting = Lane(Athlete(), CloudLivePhase.Preparing, canMove: true);
 
         Assert.Equal($"✓ {AppResources.LiveControlReady}", ready.Detail);
         Assert.Equal(AppResources.LiveControlNotReady, notYet.Detail);
+        Assert.Equal(AppResources.LiveControlConnecting, connecting.Detail);
         Assert.True(ready.CanMove);
         Assert.Equal(("3", string.Empty), (ready.LaneText, ready.PositionText));
     }

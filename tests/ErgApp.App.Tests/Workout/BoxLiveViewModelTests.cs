@@ -31,6 +31,24 @@ public sealed class BoxLiveViewModelTests
     }
 
     [Fact]
+    public void ReadyIsOnlySaid_OnceTheMachineIsSetUp_AndTakenBackIfItStopsBeingSo()
+    {
+        BoxLiveViewModel box = Joined();
+
+        BoxLiveStep connecting = box.Show(Reply(CloudLivePhase.Preparing), s_phoneNow, hasStarted: false, machinesReady: false);
+        string connectingText = box.Banner;
+        BoxLiveStep lost = box.Show(new CloudLiveReply(State(CloudLiveMode.Together, CloudLivePhase.Preparing) with { Ready = true }, CloudLiveProblem.None), s_phoneNow, hasStarted: false, machinesReady: false);
+
+        BoxLiveStep alreadyReady = box.Show(new CloudLiveReply(State(CloudLiveMode.Together, CloudLivePhase.Preparing) with { Ready = true }, CloudLiveProblem.None), s_phoneNow, hasStarted: false);
+
+        Assert.Null(connecting.SendReady);
+        Assert.Equal(AppResources.LiveBannerConnecting, connectingText);
+        Assert.False(lost.SendReady);
+        Assert.Null(alreadyReady.SendReady);
+        Assert.Equal(AppResources.LiveBannerReady, box.Banner);
+    }
+
+    [Fact]
     public void AFalseStart_IsAWarning_AndAStartPreparedAgainOnceOff_MeansStartingAgain()
     {
         BoxLiveViewModel box = Joined();
@@ -41,7 +59,7 @@ public sealed class BoxLiveViewModelTests
 
         Assert.True(warned);
         Assert.True(repeated.Restart);
-        Assert.False(repeated.SendReady);
+        Assert.Null(repeated.SendReady);
     }
 
     [Fact]

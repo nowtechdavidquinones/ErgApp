@@ -242,8 +242,47 @@ public sealed partial class LiveControlViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private Task PrepareAsync(CancellationToken cancellationToken) => StepAsync(LiveSteps.Prepare, cancellationToken);
 
+    /// <summary>
+    /// The start. With someone not ready (their machine not set up, or not in the workout yet) the coach decides:
+    /// start anyway, or take them out and start; a broken monitor never holds the others.
+    /// </summary>
     [RelayCommand]
-    private Task StartAsync(CancellationToken cancellationToken) => StepAsync(LiveSteps.Start, cancellationToken);
+    private async Task StartAsync(CancellationToken cancellationToken)
+    {
+        if (_snapshot is not CloudLiveSnapshot snapshot)
+        {
+            return;
+        }
+
+        List<CloudLiveAthlete> notReady = [.. snapshot.Athletes.Where(athlete => !athlete.Ready && !athlete.Started)];
+        if (notReady.Count > 0)
+        {
+            string names = string.Join(", ", notReady.Select(athlete => athlete.Name));
+            string? choice = await _dialogs.ChooseAsync(
+                Localized.Format(AppResources.LiveControlNotAllReady, notReady.Count, names),
+                AppResources.Cancel,
+                [AppResources.LiveControlStartAnyway, AppResources.LiveControlStartWithoutThem]);
+            if (choice is null || choice == AppResources.Cancel)
+            {
+                return;
+            }
+
+            if (choice == AppResources.LiveControlStartWithoutThem)
+            {
+                foreach (CloudLiveAthlete athlete in notReady)
+                {
+                    CloudReply<CloudLiveSnapshot> removed = await _live.RunAsync((api, server, token, call) => api.RemoveLiveAthleteAsync(server, token, _boxId, snapshot.Id, athlete.UserId, call), cancellationToken);
+                    if (!removed.Succeeded)
+                    {
+                        Status = Problem(removed);
+                        return;
+                    }
+                }
+            }
+        }
+
+        await StepAsync(LiveSteps.Start, cancellationToken);
+    }
 
     [RelayCommand]
     private Task FinishAsync(CancellationToken cancellationToken) => StepAsync(LiveSteps.Finish, cancellationToken);
@@ -575,7 +614,8 @@ public sealed partial class LiveLaneViewModel
         }
         else if (phase is CloudLivePhase.Waiting or CloudLivePhase.Preparing or CloudLivePhase.Countdown)
         {
-            notes.Add(athlete.Ready ? $"✓ {AppResources.LiveControlReady}" : AppResources.LiveControlNotReady);
+            // In the workout screen (sending) but the machine not set up yet; or not in it at all.
+            notes.Add(athlete.Ready ? $"✓ {AppResources.LiveControlReady}" : athlete.Signal ? AppResources.LiveControlConnecting : AppResources.LiveControlNotReady);
         }
 
         if (athlete.OverRateCap)

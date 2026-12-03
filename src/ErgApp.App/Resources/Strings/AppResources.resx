@@ -1068,4 +1068,9 @@
   <data name="MovementFind" xml:space="preserve"><value>Find</value></data>
   <data name="MovementSearchPlaceholder" xml:space="preserve"><value>Burpee, lunge, sled, wall ball…</value></data>
   <data name="MovementNoneFound" xml:space="preserve"><value>Not in the list: write its name below.</value></data>
+  <data name="LiveBannerConnecting" xml:space="preserve"><value>Live · connecting your machine… you'll be ready when the monitor is set up</value></data>
+  <data name="LiveControlConnecting" xml:space="preserve"><value>connecting the machine</value></data>
+  <data name="LiveControlNotAllReady" xml:space="preserve"><value>{0} not ready: {1}</value></data>
+  <data name="LiveControlStartAnyway" xml:space="preserve"><value>Start anyway</value></data>
+  <data name="LiveControlStartWithoutThem" xml:space="preserve"><value>Take them out and start</value></data>
 </root>

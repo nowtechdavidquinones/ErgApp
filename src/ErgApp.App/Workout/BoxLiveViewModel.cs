@@ -67,9 +67,11 @@ public sealed partial class BoxLiveViewModel : ObservableObject
 
     /// <summary>
     /// What an answer from the server means for the phone. The countdown comes on the server's clock and is turned
-    /// into the phone's; a start prepared again once the athlete set off means the coach is repeating it.
+    /// into the phone's; a start prepared again once the athlete set off means the coach is repeating it. «Ready» is
+    /// only said once the machine of the first piece is connected and its monitor set up (or it starts off the
+    /// machines), and taken back if it stops being so.
     /// </summary>
-    public BoxLiveStep Show(CloudLiveReply reply, DateTimeOffset phoneNow, bool hasStarted)
+    public BoxLiveStep Show(CloudLiveReply reply, DateTimeOffset phoneNow, bool hasStarted, bool machinesReady = true)
     {
         ArgumentNullException.ThrowIfNull(reply);
         if (Joined is null)
@@ -121,8 +123,8 @@ public sealed partial class BoxLiveViewModel : ObservableObject
                 return BoxLiveStep.Nothing with { Restart = true };
             case CloudLivePhase.Preparing:
                 _countdownTo = null;
-                Say(state.Ready ? AppResources.LiveBannerReady : AppResources.LiveBannerPreparing, alert: false);
-                return BoxLiveStep.Nothing with { SendReady = !state.Ready, CancelCountdown = true };
+                Say(!machinesReady ? AppResources.LiveBannerConnecting : state.Ready ? AppResources.LiveBannerReady : AppResources.LiveBannerPreparing, alert: false);
+                return BoxLiveStep.Nothing with { SendReady = state.Ready == machinesReady ? null : machinesReady, CancelCountdown = true };
             case CloudLivePhase.Countdown or CloudLivePhase.Racing when state.FalseStart:
                 Say(AppResources.LiveBannerFalseStart, alert: true);
                 return CountdownStep(state, phoneNow);
@@ -166,8 +168,8 @@ public sealed partial class BoxLiveViewModel : ObservableObject
     }
 }
 
-/// <summary>What the phone does after an answer from the live session.</summary>
-public sealed record BoxLiveStep(bool SendReady, DateTimeOffset? CountdownTo, bool CancelCountdown, bool Restart)
+/// <summary>What the phone does after an answer from the live session; <see cref="SendReady"/> is «ready» to say, or to take back.</summary>
+public sealed record BoxLiveStep(bool? SendReady, DateTimeOffset? CountdownTo, bool CancelCountdown, bool Restart)
 {
-    public static BoxLiveStep Nothing { get; } = new(false, null, false, false);
+    public static BoxLiveStep Nothing { get; } = new(null, null, false, false);
 }

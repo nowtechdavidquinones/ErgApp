@@ -581,10 +581,10 @@ public sealed partial class WorkoutViewModel : ObservableObject
         }
 
         DateTimeOffset now = _timeProvider.GetUtcNow();
-        BoxLiveStep step = Box.Show(reply, now, _liveSample?.HasStarted == true);
-        if (step.SendReady && Box.Joined is CloudLiveState joined)
+        BoxLiveStep step = Box.Show(reply, now, _liveSample?.HasStarted == true, Live.CanPressStart);
+        if (step.SendReady is bool ready && Box.Joined is CloudLiveState joined)
         {
-            _ = _boxLive.ReadyAsync(joined.SessionId, true, CancellationToken.None);
+            _ = _boxLive.ReadyAsync(joined.SessionId, ready, CancellationToken.None);
         }
 
         if (step.CancelCountdown)
