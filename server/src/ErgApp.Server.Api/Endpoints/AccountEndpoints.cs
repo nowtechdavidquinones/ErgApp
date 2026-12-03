@@ -146,7 +146,8 @@ internal static class AccountEndpoints
                 AthleteMapping.ToSex(request.Sex),
                 request.BirthYear,
                 AthleteMapping.ToWeightClass(request.WeightClass),
-                cancellationToken);
+                cancellationToken,
+                request.Nickname);
             return outcome.Succeeded ? Results.Ok(AthleteMapping.ToDto(outcome.Value!)) : Problems.For(outcome.Error!.Value, outcome.Details);
         });
 

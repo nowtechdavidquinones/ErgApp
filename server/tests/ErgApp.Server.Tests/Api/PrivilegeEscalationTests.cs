@@ -38,6 +38,21 @@ public sealed class PrivilegeEscalationTests
         "POST /v1/boxes/{boxId:guid}/challenges",
         "PUT /v1/boxes/{boxId:guid}/challenges/{challengeId:guid}",
         "DELETE /v1/boxes/{boxId:guid}/challenges/{challengeId:guid}",
+
+        // Live sessions are run by coaches (and managers).
+        "POST /v1/boxes/{boxId:guid}/live",
+        "POST /v1/boxes/{boxId:guid}/live/quick",
+        "POST /v1/boxes/{boxId:guid}/live/{sessionId:guid}/prepare",
+        "POST /v1/boxes/{boxId:guid}/live/{sessionId:guid}/start",
+        "POST /v1/boxes/{boxId:guid}/live/{sessionId:guid}/finish",
+        "POST /v1/boxes/{boxId:guid}/live/{sessionId:guid}/next",
+        "POST /v1/boxes/{boxId:guid}/live/{sessionId:guid}/close",
+        "PUT /v1/boxes/{boxId:guid}/live/{sessionId:guid}/heats",
+        "POST /v1/boxes/{boxId:guid}/live/{sessionId:guid}/heats/auto",
+        "POST /v1/boxes/{boxId:guid}/live/{sessionId:guid}/participants",
+        "DELETE /v1/boxes/{boxId:guid}/live/{sessionId:guid}/participants/{userId:guid}",
+        "POST /v1/boxes/{boxId:guid}/live/{sessionId:guid}/screens",
+        "DELETE /v1/boxes/{boxId:guid}/live/{sessionId:guid}/screens/{screenId:guid}",
     ];
 
     [Fact]

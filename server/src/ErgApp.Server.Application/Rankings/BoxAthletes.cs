@@ -20,7 +20,7 @@ public sealed class BoxAthletes(IAccountStore store)
         return members.ToDictionary(
             member => member.User.Id,
             member => byUser.TryGetValue(member.User.Id, out AthleteProfile? profile)
-                ? new Athlete(member.User.Id, member.User.DisplayName, profile.Sex, profile.AgeIn(year) is int age ? bands.CodeOf(age) : null, profile.WeightClass)
+                ? new Athlete(member.User.Id, member.User.DisplayName, profile.Sex, profile.AgeIn(year) is int age ? bands.CodeOf(age) : null, profile.WeightClass, profile.Nickname)
                 : new Athlete(member.User.Id, member.User.DisplayName, null, null, null));
     }
 }

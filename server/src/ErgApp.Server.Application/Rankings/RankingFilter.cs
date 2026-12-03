@@ -26,5 +26,12 @@ public sealed record RankingFilter(Sex? Sex = null, string? AgeBand = null, Weig
     public bool FitsDivision(bool scaled) => Scaled is null || Scaled == scaled;
 }
 
-/// <summary>A member of the box as a ranking shows them: name and the box's age group, never their year of birth.</summary>
-public sealed record Athlete(Guid UserId, string DisplayName, Sex? Sex, string? AgeBand, WeightClass? WeightClass);
+/// <summary>
+/// A member of the box as a ranking shows them: name and the box's age group, never their year of birth; and the
+/// nickname the box's screen shows instead of the name.
+/// </summary>
+public sealed record Athlete(Guid UserId, string DisplayName, Sex? Sex, string? AgeBand, WeightClass? WeightClass, string? Nickname = null)
+{
+    /// <summary>The name on the box's screen: the nickname, or the name when there is none.</summary>
+    public string ScreenName => Nickname ?? DisplayName;
+}

@@ -233,6 +233,10 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                     b.Property<int?>("BirthYear")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Nickname")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
                     b.Property<int?>("Sex")
                         .HasColumnType("integer");
 

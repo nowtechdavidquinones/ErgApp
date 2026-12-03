@@ -41,18 +41,7 @@ public sealed class WodRanking(IWodStore wods, IResultStore resultStore, BoxAcce
         }
 
         Box box = member.Value!.Box;
-        IReadOnlyDictionary<Guid, Athlete> people = await athletes.OfBoxAsync(box, wod.Day.Year, cancellationToken);
-        List<(Athlete Athlete, WorkoutResult Best)> best = [.. (await wods.ResultsOfAsync(wodId, cancellationToken))
-            .Where(result => result.BoxId == boxId && result.CountsInBox && people.ContainsKey(result.UserId))
-            .GroupBy(result => result.UserId)
-            .Select(results => (Athlete: people[results.Key], Best: Counting(wod, results, filter)))
-            .Where(row => row.Best is { IsHidden: false, BrokeRateCap: false } counted && filter.FitsDivision(counted.IsScaled) && filter.Fits(row.Athlete, counted.Origin))
-            .Select(row => (row.Athlete, row.Best!))
-            .OrderBy(row => row.Item2.IsScaled)
-            .ThenBy(row => row.Item2, ResultScore.BestFirst)
-            .ThenBy(row => row.Athlete.DisplayName, StringComparer.CurrentCultureIgnoreCase)];
-        IReadOnlyList<int> positions = Positions.Of(best, (left, right) => left.Best.IsScaled == right.Best.IsScaled && ResultScore.Ties(left.Best, right.Best));
-        List<WodRankingRow> rows = [.. best.Select((row, index) => new WodRankingRow(positions[index], row.Athlete, row.Best))];
+        List<WodRankingRow> rows = await RankedAsync(box, wod, filter, cancellationToken);
         WodRankingRow? mine = rows.FirstOrDefault(row => row.Athlete.UserId == caller.UserId);
         bool hidden = wod.RankingHiddenAt(timeProvider.GetUtcNow()) && !member.Value!.Membership.Has(BoxPermissions.Coach);
         if (hidden)
@@ -63,6 +52,33 @@ public sealed class WodRanking(IWodStore wods, IResultStore resultStore, BoxAcce
 
         IReadOnlyDictionary<Guid, LikeSummary> likes = await resultStore.LikesOfAsync([.. rows.Select(row => row.Result.Id)], caller.UserId, cancellationToken);
         return Outcome.Success(new WodStanding(wod, rows, mine, likes, hidden, box.AgeBands));
+    }
+
+    /// <summary>
+    /// The whole ranking for the box's screen, for nobody in particular: whether the WOD hides it until it closes is
+    /// for the caller to respect.
+    /// </summary>
+    public async Task<IReadOnlyList<WodRankingRow>> BoardAsync(Box box, Wod wod, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(box);
+        ArgumentNullException.ThrowIfNull(wod);
+        return wod.BoxId == box.Id ? await RankedAsync(box, wod, RankingFilter.Everyone, cancellationToken) : [];
+    }
+
+    private async Task<List<WodRankingRow>> RankedAsync(Box box, Wod wod, RankingFilter filter, CancellationToken cancellationToken)
+    {
+        IReadOnlyDictionary<Guid, Athlete> people = await athletes.OfBoxAsync(box, wod.Day.Year, cancellationToken);
+        List<(Athlete Athlete, WorkoutResult Best)> best = [.. (await wods.ResultsOfAsync(wod.Id, cancellationToken))
+            .Where(result => result.BoxId == box.Id && result.CountsInBox && people.ContainsKey(result.UserId))
+            .GroupBy(result => result.UserId)
+            .Select(results => (Athlete: people[results.Key], Best: Counting(wod, results, filter)))
+            .Where(row => row.Best is { IsHidden: false, BrokeRateCap: false } counted && filter.FitsDivision(counted.IsScaled) && filter.Fits(row.Athlete, counted.Origin))
+            .Select(row => (row.Athlete, row.Best!))
+            .OrderBy(row => row.Item2.IsScaled)
+            .ThenBy(row => row.Item2, ResultScore.BestFirst)
+            .ThenBy(row => row.Athlete.DisplayName, StringComparer.CurrentCultureIgnoreCase)];
+        IReadOnlyList<int> positions = Positions.Of(best, (left, right) => left.Best.IsScaled == right.Best.IsScaled && ResultScore.Ties(left.Best, right.Best));
+        return [.. best.Select((row, index) => new WodRankingRow(positions[index], row.Athlete, row.Best))];
     }
 
     /// <summary>The athlete's result that counts in the whole ranking, if any (it may be hidden).</summary>

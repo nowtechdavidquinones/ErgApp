@@ -92,6 +92,7 @@ internal static class ServerHosting
         app.MapBackupEndpoints();
         app.MapNoticeEndpoints();
         app.MapChallengeEndpoints();
+        app.MapLiveEndpoints();
 
         return app;
     }
@@ -110,6 +111,27 @@ internal static class ServerHosting
         return user is null ? $"ip:{AddressOf(context)}" : $"user:{user}";
     }
 
+    /// <summary>
+    /// Which count a request goes to: the box's screens and live sessions ask every second, so they are counted apart
+    /// and never use up what the rest of the app needs.
+    /// </summary>
+    private static Traffic TrafficOf(PathString path)
+    {
+        if (path.StartsWithSegments("/v1/tv", StringComparison.Ordinal))
+        {
+            return Traffic.Screen;
+        }
+
+        if (path.StartsWithSegments("/v1/live", StringComparison.Ordinal))
+        {
+            return Traffic.Live;
+        }
+
+        // /v1/boxes/{boxId}/live...
+        string[] segments = (path.Value ?? string.Empty).Split('/', 6);
+        return segments.Length >= 5 && segments[1] == "v1" && segments[2] == "boxes" && segments[4] == "live" ? Traffic.Live : Traffic.Other;
+    }
+
     private static string AddressOf(HttpContext context) => context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
 
     private static RateLimitPartition<string> PerMinute(string key, int permits)
@@ -122,6 +144,13 @@ internal static class ServerHosting
         });
     }
 
+    private enum Traffic
+    {
+        Other,
+        Live,
+        Screen,
+    }
+
     private static void AddRequestLimits(WebApplicationBuilder builder)
     {
         RequestLimitOptions limits = new();
@@ -129,10 +158,16 @@ internal static class ServerHosting
         builder.Services.AddRateLimiter(limiter =>
         {
             limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            limiter.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
-                PerMinute(CallerKey(context), limits.PermitsPerMinute));
+            limiter.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context => TrafficOf(context.Request.Path) switch
+            {
+                Traffic.Screen => PerMinute($"screen:{AddressOf(context)}", limits.ScreenRequestsPerMinute),
+                Traffic.Live => PerMinute($"live:{CallerKey(context)}", limits.LivePermitsPerMinute),
+                _ => PerMinute(CallerKey(context), limits.PermitsPerMinute),
+            });
             limiter.AddPolicy(AccountEndpoints.CredentialsLimit, context => PerMinute(AddressOf(context), limits.CredentialAttemptsPerMinute));
             limiter.AddPolicy(AccountEndpoints.RefreshLimit, context => PerMinute(AddressOf(context), limits.RefreshesPerMinute));
+            limiter.AddPolicy(LiveEndpoints.ScreenStartLimit, context => PerMinute(AddressOf(context), limits.ScreenStartsPerMinute));
+            limiter.AddPolicy(LiveEndpoints.ScreenPairLimit, context => PerMinute(CallerKey(context), limits.ScreenPairingsPerMinute));
         });
     }
 }

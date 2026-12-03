@@ -44,6 +44,6 @@ internal static class AthleteMapping
     public static AthleteProfileDto ToDto(AthleteProfile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);
-        return new AthleteProfileDto(From(profile.Sex), profile.BirthYear, From(profile.WeightClass));
+        return new AthleteProfileDto(From(profile.Sex), profile.BirthYear, From(profile.WeightClass), profile.Nickname);
     }
 }

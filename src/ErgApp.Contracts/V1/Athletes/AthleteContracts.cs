@@ -3,9 +3,10 @@ namespace ErgApp.Contracts.V1.Athletes;
 /// <summary>
 /// What I say about myself to be ranked with my peers. All optional: <see cref="Sex"/> is <see cref="Sexes"/>,
 /// <see cref="WeightClass"/> is <see cref="WeightClasses"/>. Others only ever see the group (for example «H 40–49 ·
-/// pesado»), never the year.
+/// pesado»), never the year. <see cref="Nickname"/> is what the box's screen shows instead of my name (up to 20
+/// characters): sent null it stays as it was, sent empty it is taken away.
 /// </summary>
-public sealed record AthleteProfileDto(string? Sex, int? BirthYear, string? WeightClass);
+public sealed record AthleteProfileDto(string? Sex, int? BirthYear, string? WeightClass, string? Nickname = null);
 
 public static class Sexes
 {

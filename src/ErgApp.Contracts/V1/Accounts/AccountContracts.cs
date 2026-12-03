@@ -96,4 +96,9 @@ public static class ErrorCodes
     public const string ReasonRequired = "reason_required";
     public const string InvalidDeviceKey = "invalid_device_key";
     public const string DeviceKeyTaken = "device_key_taken";
+    public const string InvalidLive = "invalid_live";
+    public const string LiveFull = "live_full";
+    public const string LiveState = "live_state";
+    public const string LiveClosed = "live_closed";
+    public const string LiveNotJoined = "live_not_joined";
 }
