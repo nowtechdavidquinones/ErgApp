@@ -68,6 +68,43 @@ public sealed class WodApiTests
     }
 
     [Fact]
+    public async Task ATargetPower_TravelsWithTheWod_AndAnImpossibleOneIsRefused()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        WodRequest ladder = Ladder(s_today);
+        WodRequest powered = ladder with { Segments = [ladder.Segments[0], ladder.Segments[1] with { PowerKind = PowerKinds.Watts, PowerValue = 220, PowerMarginPercent = 8 }, ladder.Segments[2] with { PowerKind = PowerKinds.FromFtp, PowerValue = 85 }] };
+
+        HttpResponseMessage impossible = await Client(server, box.Coach).PostAsJsonAsync($"/v1/boxes/{box.Id}/wods", ladder with { Segments = [ladder.Segments[0] with { PowerKind = "sprint", PowerValue = 300 }] }, ContractsJsonContext.Default.WodRequest);
+        HttpResponseMessage both = await Client(server, box.Coach).PostAsJsonAsync($"/v1/boxes/{box.Id}/wods", ladder with { Segments = [ladder.Segments[0] with { PowerKind = PowerKinds.Watts, PowerValue = 300, PaceKind = PaceKinds.Fixed, PaceMs = 110_000 }] }, ContractsJsonContext.Default.WodRequest);
+        await CreateAsync(server, box, powered);
+        WodResponse seen = Assert.Single((await Client(server, box.Athlete).GetFromJsonAsync($"/v1/boxes/{box.Id}/wods", ContractsJsonContext.Default.IReadOnlyListWodResponse))!);
+
+        Assert.Equal(ErrorCodes.InvalidWod, await ApiClient.CodeOfAsync(impossible));
+        Assert.Equal(ErrorCodes.InvalidWod, await ApiClient.CodeOfAsync(both));
+        Assert.Equal((null, null, null), (seen.Segments[0].PowerKind, seen.Segments[0].PowerValue, seen.Segments[0].PowerMarginPercent));
+        Assert.Equal((PowerKinds.Watts, 220, 8), (seen.Segments[1].PowerKind, seen.Segments[1].PowerValue, seen.Segments[1].PowerMarginPercent));
+        Assert.Equal((PowerKinds.FromFtp, 85, 5), (seen.Segments[2].PowerKind, seen.Segments[2].PowerValue, seen.Segments[2].PowerMarginPercent));
+    }
+
+    [Fact]
+    public async Task AWodFromAnOlderApp_WithoutTheFieldsAddedSince_IsPlannedAsBefore()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        string day = s_today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        string json = "{\"day\":\"" + day + "\",\"title\":\"2000 m\",\"description\":null,\"scoring\":\"for_time\",\"transitionsIncluded\":true,\"timeCapMs\":null," +
+            "\"segments\":[{\"machine\":\"row\",\"activity\":null,\"target\":\"meters\",\"targetValue\":2000,\"targetStrokeRate\":24}]}";
+        using StringContent content = new(json, System.Text.Encoding.UTF8, "application/json");
+
+        HttpResponseMessage response = await Client(server, box.Coach).PostAsync(new Uri($"/v1/boxes/{box.Id}/wods", UriKind.Relative), content);
+        WodResponse saved = (await response.Content.ReadFromJsonAsync(ContractsJsonContext.Default.WodResponse))!;
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal((24, null, null, null), (saved.Segments.Single().TargetStrokeRate, saved.Segments.Single().PaceKind, saved.Segments.Single().PowerKind, saved.Segments.Single().PowerValue));
+    }
+
+    [Fact]
     public async Task OnlyAResultThatFollowsThePlan_OnTheWodsDays_CountsForIt()
     {
         using ServerFactory server = new();

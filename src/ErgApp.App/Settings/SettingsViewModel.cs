@@ -27,8 +27,11 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly IHeartRateMonitors _monitors;
     private readonly TimeProvider _timeProvider;
 
-    public SettingsViewModel(IThemeSettings themeSettings, ISimulationSettings simulationSettings, INavigator navigator, ILanguageSettings languageSettings, IAppInfo appInfo, IStartSettings startSettings, IBatteryOptimization battery, INoticeSettings noticeSettings, ILocalNotifier notifier, PushRegistration push, IHeartRateSettings heartRateSettings, IHeartRateMonitors monitors, TimeProvider timeProvider)
+    public SettingsViewModel(IThemeSettings themeSettings, ISimulationSettings simulationSettings, INavigator navigator, ILanguageSettings languageSettings, IAppInfo appInfo, IStartSettings startSettings, IBatteryOptimization battery, INoticeSettings noticeSettings, ILocalNotifier notifier, PushRegistration push, IHeartRateSettings heartRateSettings, IHeartRateMonitors monitors, TimeProvider timeProvider, IPowerSettings powerSettings)
     {
+        ArgumentNullException.ThrowIfNull(powerSettings);
+        Ftps = [.. PowerSettings.Machines.Select(machine => new FtpEntryViewModel(machine, Workout.WorkoutFormat.MachineName(machine), powerSettings))];
+        FtpHint = Localized.Format(AppResources.FtpHint, global::ErgApp.Application.Workouts.Ftps.Lowest, global::ErgApp.Application.Workouts.Ftps.Highest);
         _heartRateSettings = heartRateSettings;
         _monitors = monitors;
         _timeProvider = timeProvider;
@@ -91,6 +94,11 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         _push.Kick();
     }
+
+    /// <summary>The athlete's FTP on each machine, for the targets as a % of it.</summary>
+    public IReadOnlyList<FtpEntryViewModel> Ftps { get; }
+
+    public string FtpHint { get; }
 
     /// <summary>The maximum heart rate for the zones; empty uses 220 minus the age from the profile.</summary>
     [ObservableProperty]

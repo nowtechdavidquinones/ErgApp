@@ -131,6 +131,65 @@ public sealed class CompletedWorkoutSerializerTests
     }
 
     [Fact]
+    public void Deserialize_ATargetPower_KeepsItsKindValueMarginAndTheBandAimedAt()
+    {
+        WorkoutSegment bike = new(MachineType.BikeErg, new TimeTarget(TimeSpan.FromMinutes(20))) { PowerTarget = PowerTarget.FromFtp(90, 8) };
+        WorkoutSegment row = new(MachineType.RowErg, new TimeTarget(TimeSpan.FromMinutes(5))) { PowerTarget = PowerTarget.Fixed(210) };
+        WorkoutPlan plan = new(WorkoutPlanId.New(), "Umbral", [new WorkoutBlock([bike, row], rounds: 1)], new IntervalsScoring());
+        CompletedWorkout original = new(CompletedWorkoutId.New(), plan,
+        [
+            new SegmentResult(bike, s_evening, new SegmentMeasurement(Distance.FromMeters(11000), TimeSpan.FromMinutes(20), 300, 88, 225, null)) { PowerBand = new PowerBand(225, 8) },
+            new SegmentResult(row, s_evening.AddMinutes(20), new SegmentMeasurement(Distance.FromMeters(1300), TimeSpan.FromMinutes(5), 80, 26, 205, null)),
+        ], s_evening);
+
+        CompletedWorkout restored = CompletedWorkoutSerializer.Deserialize(CompletedWorkoutSerializer.Serialize(original));
+        string plain = CompletedWorkoutSerializer.Serialize(StoredWorkouts.ForTime(s_evening));
+
+        Assert.Equal([bike.PowerTarget, row.PowerTarget], restored.Plan.Segments.Select(segment => segment.PowerTarget));
+        Assert.Equal(new PowerBand(225, 8), restored.Results[0].PowerBand);
+        Assert.Null(restored.Results[1].PowerBand);
+        Assert.Null(restored.Results[0].PaceBand);
+        Assert.DoesNotContain("power", plain, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("targetWatts", plain, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Deserialize_AWorkoutWithoutPowerFields_OrWithAKindOfALaterVersion_StillLoads()
+    {
+        WorkoutSegment bike = new(MachineType.BikeErg, new TimeTarget(TimeSpan.FromMinutes(20))) { PowerTarget = PowerTarget.FromFtp(90) };
+        WorkoutPlan plan = new(WorkoutPlanId.New(), "Umbral", [new WorkoutBlock([bike], rounds: 1)], new ForTimeScoring(TransitionTiming.Included));
+        CompletedWorkout original = new(CompletedWorkoutId.New(), plan,
+            [new SegmentResult(bike, s_evening, new SegmentMeasurement(Distance.FromMeters(11000), TimeSpan.FromMinutes(20), 300, 88, 225, null)) { PowerBand = new PowerBand(225, 5) }], s_evening);
+        System.Text.Json.Nodes.JsonNode stored = System.Text.Json.Nodes.JsonNode.Parse(CompletedWorkoutSerializer.Serialize(original))!;
+        System.Text.Json.Nodes.JsonObject segment = Assert.IsType<System.Text.Json.Nodes.JsonObject>(FindObjectWith(stored, "powerKind"));
+        System.Text.Json.Nodes.JsonObject result = Assert.IsType<System.Text.Json.Nodes.JsonObject>(FindObjectWith(stored, "targetWatts"));
+
+        System.Text.Json.Nodes.JsonObject later = (System.Text.Json.Nodes.JsonObject)stored.DeepClone();
+        Assert.IsType<System.Text.Json.Nodes.JsonObject>(FindObjectWith(later, "powerKind"))["powerKind"] = 9;
+        segment.Remove("powerKind");
+        segment.Remove("powerValue");
+        segment.Remove("powerMarginPercent");
+        result.Remove("targetWatts");
+        result.Remove("powerMarginPercent");
+
+        CompletedWorkout older = CompletedWorkoutSerializer.Deserialize(stored.ToJsonString());
+        CompletedWorkout fromLater = CompletedWorkoutSerializer.Deserialize(later.ToJsonString());
+
+        Assert.Null(older.Plan.Segments[0].PowerTarget);
+        Assert.Null(older.Results[0].PowerBand);
+        Assert.Null(fromLater.Plan.Segments[0].PowerTarget);
+        Assert.Equal(new PowerBand(225, 5), fromLater.Results[0].PowerBand);
+    }
+
+    private static System.Text.Json.Nodes.JsonNode? FindObjectWith(System.Text.Json.Nodes.JsonNode? node, string property) => node switch
+    {
+        System.Text.Json.Nodes.JsonObject json when json.ContainsKey(property) => json,
+        System.Text.Json.Nodes.JsonObject json => json.Select(pair => FindObjectWith(pair.Value, property)).FirstOrDefault(found => found is not null),
+        System.Text.Json.Nodes.JsonArray array => array.Select(item => FindObjectWith(item, property)).FirstOrDefault(found => found is not null),
+        _ => null,
+    };
+
+    [Fact]
     public void Deserialize_AResultTypedInByHand_KeepsItsMarkAndPhoto()
     {
         CompletedWorkout original = new(StoredWorkouts.ForTime(s_evening).Id, StoredWorkouts.ForTime(s_evening).Plan, StoredWorkouts.ForTime(s_evening).Results, s_evening)

@@ -235,7 +235,8 @@ public sealed class Wod
             };
             if (string.IsNullOrWhiteSpace(segment.Activity) || segment.Activity.Trim().Length > ResultSegment.MaximumActivityLength
                 || !sensibleTarget || segment.TargetStrokeRate is not null || segment.StrokeRateCap is not null || segment.PaceKind is not null || segment.PaceMs is not null
-                || segment.PaceMarginMs is not null || !Movements.IsCode(segment.Movement)
+                || segment.PaceMarginMs is not null || segment.PowerKind is not null || segment.PowerValue is not null || segment.PowerMarginPercent is not null
+                || !Movements.IsCode(segment.Movement)
                 || segment.LoadKilograms is <= 0 or > Movements.MaximumLoadKilograms)
             {
                 yield return "activity";
@@ -283,6 +284,32 @@ public sealed class Wod
         {
             yield return "pace";
         }
+
+        if (!SensiblePower(segment))
+        {
+            yield return "power";
+        }
+    }
+
+    /// <summary>
+    /// No target power, or a whole one and never with a target pace: 20 to 2000 W, or 30 to 200 % of the athlete's FTP,
+    /// with a margin of 1 to 20 % of the target (5 when left out).
+    /// </summary>
+    private static bool SensiblePower(WodSegmentInput segment)
+    {
+        if (segment.PowerKind is null && segment.PowerValue is null && segment.PowerMarginPercent is null)
+        {
+            return true;
+        }
+
+        bool alone = segment.PaceKind is null && segment.PaceMs is null && segment.PaceMarginMs is null;
+        bool margin = segment.PowerMarginPercent is null or (>= 1 and <= 20);
+        return alone && margin && segment.PowerValue is int value && segment.PowerKind switch
+        {
+            PowerKind.Watts => value is >= 20 and <= 2_000,
+            PowerKind.FromFtp => value is >= 30 and <= 200,
+            _ => false,
+        };
     }
 
     /// <summary>
@@ -331,7 +358,20 @@ public sealed record WodSegmentInput(
     int? StrokeRateCap = null,
     PaceKind? PaceKind = null,
     int? PaceMs = null,
-    int? PaceMarginMs = null);
+    int? PaceMarginMs = null,
+    PowerKind? PowerKind = null,
+    int? PowerValue = null,
+    int? PowerMarginPercent = null);
+
+/// <summary>How a machine segment's target power is set, instead of a pace; only a guide, it never changes a ranking.</summary>
+public enum PowerKind
+{
+    /// <summary>Watts, the same for everyone.</summary>
+    Watts = 1,
+
+    /// <summary>A percentage of each athlete's FTP on that machine.</summary>
+    FromFtp = 2,
+}
 
 /// <summary>How a machine segment's target pace is set; only a guide, it never changes a ranking.</summary>
 public enum PaceKind

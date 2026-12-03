@@ -93,6 +93,14 @@ public sealed class CompletedWorkout
         return paced.SequenceEqual(Results) ? this : Copy(Wod, Contest, IsScaled, IsHidden, paced);
     }
 
+    /// <summary>The same workout with the power each machine segment aimed at, as it was worked out for the athlete.</summary>
+    public CompletedWorkout Powered(Func<SegmentResult, PowerBand?> bandOf)
+    {
+        ArgumentNullException.ThrowIfNull(bandOf);
+        List<SegmentResult> powered = [.. Results.Select(result => result.Machine is not null && bandOf(result) is PowerBand band ? result with { PowerBand = band } : result)];
+        return powered.SequenceEqual(Results) ? this : Copy(Wod, Contest, IsScaled, IsHidden, powered);
+    }
+
     private CompletedWorkout Copy(WodLink? wod, ContestLink? contest, bool scaled, bool hidden, IEnumerable<SegmentResult>? results = null) => new(Id, Plan, results ?? Results, StartedAt, IsInterrupted)
     {
         IsManualEntry = IsManualEntry,

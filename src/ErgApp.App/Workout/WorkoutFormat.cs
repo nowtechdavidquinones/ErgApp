@@ -33,6 +33,13 @@ public static class WorkoutFormat
             : Localized.Format(AppResources.PaceRuleFromBest2K, Seconds(pace.Value), margin);
     }
 
+    /// <summary>A segment's power rule, short: «200 W ±5 %» or «85 % FTP ±5 %».</summary>
+    public static string PowerRule(PowerTarget power)
+    {
+        ArgumentNullException.ThrowIfNull(power);
+        return Localized.Format(power.Kind == PowerTargetKind.Fixed ? AppResources.PowerRuleFixed : AppResources.PowerRuleFromFtp, power.Value, power.MarginPercent);
+    }
+
     /// <summary>Reads a pace typed as m:ss or m:ss.t (a comma also works for the tenths).</summary>
     public static bool TryReadPace(string? text, out TimeSpan pace)
     {
@@ -71,6 +78,11 @@ public static class WorkoutFormat
         if (segment.PaceTarget is PaceTarget pace)
         {
             parts.Add(PaceRule(pace));
+        }
+
+        if (segment.PowerTarget is PowerTarget power)
+        {
+            parts.Add(PowerRule(power));
         }
 
         if (segment.Split is SegmentTarget split)

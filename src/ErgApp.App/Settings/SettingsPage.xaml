@@ -62,6 +62,24 @@
                 </VerticalStackLayout>
             </Border>
 
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{x:Static strings:AppResources.FtpTitle}" Style="{StaticResource Kicker}" />
+                    <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Ftps}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="settings:FtpEntryViewModel">
+                                <Grid ColumnDefinitions="*,90,Auto" ColumnSpacing="8">
+                                    <Label Grid.Column="0" Text="{Binding Name}" FontFamily="BarlowSemiBold" FontSize="17" VerticalOptions="Center" />
+                                    <Entry Grid.Column="1" Text="{Binding Text}" Keyboard="Numeric" HorizontalTextAlignment="Center" />
+                                    <Label Grid.Column="2" Text="{x:Static strings:AppResources.PowerWattsUnit}" Style="{StaticResource Hint}" VerticalOptions="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Label Text="{Binding FtpHint}" Style="{StaticResource Hint}" />
+                </VerticalStackLayout>
+            </Border>
+
             <Border Style="{StaticResource Card}" IsVisible="{Binding ShowsBattery}">
                 <VerticalStackLayout Spacing="8">
                     <Label Text="{x:Static strings:AppResources.BatteryTitle}" Style="{StaticResource Kicker}" />

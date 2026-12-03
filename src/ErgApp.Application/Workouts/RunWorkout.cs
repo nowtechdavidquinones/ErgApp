@@ -80,9 +80,9 @@ public sealed class RunWorkout(WorkoutPreparer preparer, WorkoutRunner runner, I
         }
     }
 
-    /// <summary>Each machine segment keeps the pace the athlete aimed at, as worked out when they started.</summary>
+    /// <summary>Each machine segment keeps the pace or power the athlete aimed at, as worked out when they started.</summary>
     private static CompletedWorkout Paced(CompletedWorkout workout, PaceGuide? pace)
-        => pace is null ? workout : workout.Paced(result => pace.BandFor(result.Segment));
+        => pace is null ? workout : workout.Paced(result => pace.BandFor(result.Segment)).Powered(result => pace.PowerBandFor(result.Segment));
 
     /// <summary>The workout as it is kept: for the WOD or contest it was done for, and scaled if the athlete said so.</summary>
     private static CompletedWorkout For(CompletedWorkout workout, SharedPlanLink? link, bool scaled)

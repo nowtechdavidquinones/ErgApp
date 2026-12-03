@@ -470,6 +470,15 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.Property<int?>("PaceMs")
                         .HasColumnType("int");
 
+                    b.Property<int?>("PowerKind")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PowerMarginPercent")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PowerValue")
+                        .HasColumnType("int");
+
                     b.Property<long?>("RestAfter")
                         .HasColumnType("bigint");
 
@@ -1049,6 +1058,15 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                         .HasColumnType("int");
 
                     b.Property<int?>("PaceMs")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PowerKind")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PowerMarginPercent")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PowerValue")
                         .HasColumnType("int");
 
                     b.Property<long?>("RestAfter")

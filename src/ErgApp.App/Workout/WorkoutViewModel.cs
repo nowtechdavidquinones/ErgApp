@@ -37,6 +37,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
     private readonly ICompletedWorkoutRepository _history;
     private readonly IDialogs _dialogs;
     private readonly BoxLive _boxLive;
+    private readonly IPowerSettings _powerSettings;
     private readonly LiveBroadcast _broadcast;
     private ManualSteps? _manualSteps;
     private LiveSampleBuilder? _liveSample;
@@ -58,11 +59,13 @@ public sealed partial class WorkoutViewModel : ObservableObject
         IDialogs dialogs,
         HeartRateSource heartRate,
         IHeartRateSettings heartRateSettings,
+        IPowerSettings powerSettings,
         BoxLive boxLive,
         LiveBroadcast broadcast,
         ILogger<WorkoutViewModel> logger)
     {
         _boxLive = boxLive;
+        _powerSettings = powerSettings;
         _broadcast = broadcast;
         _history = history;
         _dialogs = dialogs;
@@ -375,7 +378,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
 
         Box.BeginRun();
 
-        PaceGuide pace = await new PaceGuides(_history).ForAsync(plan, CancellationToken.None);
+        PaceGuide pace = await new PaceGuides(_history).ForAsync(plan, CancellationToken.None, _powerSettings.Ftps);
         Live.Guides.UsePaceGuide(pace);
         Live.Guides.UseGhost(Extras.Ghost);
         Live.Guides.UseHeartRateMaximum(Extras.HeartRateMaximum());

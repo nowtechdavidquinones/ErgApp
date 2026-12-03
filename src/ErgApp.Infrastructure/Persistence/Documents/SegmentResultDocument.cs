@@ -18,7 +18,9 @@ internal sealed record SegmentResultDocument(
     string? Trace = null,
     TimeSpan? TargetPace = null,
     TimeSpan? PaceMargin = null,
-    TechniqueDocument? Technique = null);
+    TechniqueDocument? Technique = null,
+    int? TargetWatts = null,
+    int? PowerMarginPercent = null);
 
 /// <summary>How the strokes went, as stored; older workouts, and segments off the machines, have none.</summary>
 internal sealed record TechniqueDocument(

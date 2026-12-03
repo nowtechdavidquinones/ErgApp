@@ -231,6 +231,15 @@ public sealed class ContestSegment : IPlannedSegment
     /// <summary>How far from the target pace still counts as on pace, either side.</summary>
     public int? PaceMarginMs { get; private set; }
 
+    /// <summary>How the target power is set, if there is one instead of a pace: a guide, never a rule of the ranking.</summary>
+    public PowerKind? PowerKind { get; private set; }
+
+    /// <summary>The watts, or the percentage of the athlete's FTP.</summary>
+    public int? PowerValue { get; private set; }
+
+    /// <summary>How far from the target power still counts as on target, either side, as a percentage of it.</summary>
+    public int? PowerMarginPercent { get; private set; }
+
     internal static ContestSegment From(Guid contestId, int position, WodSegmentInput input) => new()
     {
         ContestId = contestId,
@@ -248,6 +257,9 @@ public sealed class ContestSegment : IPlannedSegment
         PaceKind = input.Machine is null || input.PaceMs is null ? null : input.PaceKind,
         PaceMs = input.Machine is null || input.PaceKind is null ? null : input.PaceMs,
         PaceMarginMs = input.Machine is null || input.PaceKind is null || input.PaceMs is null ? null : input.PaceMarginMs ?? 2_000,
+        PowerKind = input.Machine is null || input.PowerValue is null ? null : input.PowerKind,
+        PowerValue = input.Machine is null || input.PowerKind is null ? null : input.PowerValue,
+        PowerMarginPercent = input.Machine is null || input.PowerKind is null || input.PowerValue is null ? null : input.PowerMarginPercent ?? 5,
     };
 }
 

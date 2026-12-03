@@ -66,6 +66,43 @@ public sealed record SegmentResult
         }
     }
 
+    /// <summary>The power the athlete aimed at in this segment, as it was worked out when they did it.</summary>
+    public PowerBand? PowerBand { get; init; }
+
+    /// <summary>
+    /// How much of the segment's time went at the target power, from the trace (0 to 1); none without a target or a
+    /// trace. Each second between two points of the trace counts at the watts of the later point.
+    /// </summary>
+    public double? ShareOnPower
+    {
+        get
+        {
+            if (PowerBand is not PowerBand band || Machine is null || Trace is not StrokeTrace trace || trace.Points.Count < 2)
+            {
+                return null;
+            }
+
+            TimeSpan total = TimeSpan.Zero, onTarget = TimeSpan.Zero;
+            for (int index = 1; index < trace.Points.Count; index++)
+            {
+                TracePoint before = trace.Points[index - 1], after = trace.Points[index];
+                TimeSpan stretch = after.At - before.At;
+                if (stretch <= TimeSpan.Zero)
+                {
+                    continue;
+                }
+
+                total += stretch;
+                if (after.Watts > 0 && band.Judge(after.Watts) == PaceVerdict.OnPace)
+                {
+                    onTarget += stretch;
+                }
+            }
+
+            return total > TimeSpan.Zero ? onTarget / total : null;
+        }
+    }
+
     public MachineType? Machine => Segment.Machine;
 
     public DateTimeOffset FinishedAt => StartedAt + Measurement.ElapsedTime;
