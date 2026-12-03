@@ -30,6 +30,7 @@ public sealed partial class Pm5ErgConnection : IErgConnection
     private readonly Pm5SegmentMeasurementBuilder _measurementBuilder = new();
     private readonly Pm5IntervalTracker _intervals = new();
     private readonly Pm5SegmentDetailsRecorder _details = new();
+    private readonly Pm5ForceCurveAssembler _forceCurves = new();
     private readonly Lock _messagesLock = new();
     private readonly Lock _stateLock = new();
     private readonly CancellationTokenSource _lifetime = new();

@@ -116,6 +116,8 @@ public sealed class FreeWorkoutTally(TimeProvider timeProvider)
         private int? _finalStrokeRate;
         private int? _finalWatts;
         private int? _finalHeartRate;
+        private StrokeTechnique? _finalTechnique;
+        private readonly StrokeTechniqueTally _technique = new();
 
         public MachineType Machine { get; } = machine;
 
@@ -134,6 +136,7 @@ public sealed class FreeWorkoutTally(TimeProvider timeProvider)
             Calories = sample.Calories is int calories ? Math.Max(Calories, calories) : Calories;
             _strokeCount = sample.StrokeCount ?? _strokeCount;
             _dragFactor = sample.DragFactor ?? _dragFactor;
+            _technique.Observe(sample.Stroke, sample.ForceCurve);
             if (sample.StrokeRate > 0)
             {
                 _strokeRateSum += sample.StrokeRate;
@@ -165,6 +168,7 @@ public sealed class FreeWorkoutTally(TimeProvider timeProvider)
             _finalHeartRate = measurement.AverageHeartRate;
             _strokeCount = measurement.Details.StrokeCount ?? _strokeCount;
             _dragFactor = measurement.Details.DragFactor ?? _dragFactor;
+            _finalTechnique = measurement.Details.Technique;
         }
 
         public SegmentMeasurement Measure()
@@ -174,7 +178,7 @@ public sealed class FreeWorkoutTally(TimeProvider timeProvider)
             int? heartRate = _finalHeartRate ?? Average(_heartRateSum, _heartRateCount);
             return new SegmentMeasurement(Distance.FromMeters(Meters), Elapsed, Calories, strokeRate, watts, heartRate)
             {
-                Details = new SegmentDetails(_strokeCount, _maximumWatts, _maximumHeartRate, _dragFactor),
+                Details = new SegmentDetails(_strokeCount, _maximumWatts, _maximumHeartRate, _dragFactor, _finalTechnique ?? _technique.Result()),
             };
         }
 

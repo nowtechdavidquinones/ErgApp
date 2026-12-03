@@ -27,6 +27,10 @@ public sealed class SimulatedErgConnection : IErgConnection
     private double _meters;
     private double _calories;
     private int _isDisposed;
+    private int _lastStroke = -1;
+    private StrokeMetrics? _stroke;
+    private ForceCurve? _curve;
+    private readonly StrokeTechniqueTally _technique = new();
 
     internal SimulatedErgConnection(string serialNumber, MachineType machine, TimeProvider timeProvider)
     {
@@ -67,6 +71,7 @@ public sealed class SimulatedErgConnection : IErgConnection
             _elapsed = TimeSpan.Zero;
             _meters = 0;
             _calories = 0;
+            _technique.Reset();
         }
 
         _segment = new CancellationTokenSource();
@@ -167,6 +172,7 @@ public sealed class SimulatedErgConnection : IErgConnection
             _elapsed = TimeSpan.Zero;
             _meters = 0;
             _calories = 0;
+            _technique.Reset();
             return true;
         }
     }
@@ -205,15 +211,29 @@ public sealed class SimulatedErgConnection : IErgConnection
     private ErgSample Sample()
     {
         double speed = _elapsed > TimeSpan.Zero ? _meters / _elapsed.TotalSeconds : 0;
-        return new ErgSample(_elapsed, Distance.FromMeters((int)_meters), _athlete.StrokeRate, _athlete.Watts, _athlete.HeartRate, speed, (int)_calories)
+        int strokes = Strokes();
+        if (strokes != _lastStroke)
         {
-            StrokeCount = Strokes(),
+            _lastStroke = strokes;
+            _stroke = SimulatedStroke();
+            _curve = _stroke is null ? null : SimulatedCurve(strokes);
+        }
+
+        ErgSample sample = new(_elapsed, Distance.FromMeters((int)_meters), _athlete.StrokeRate, _athlete.Watts, _athlete.HeartRate, speed, (int)_calories)
+        {
+            StrokeCount = strokes,
             DragFactor = SimulatedDragFactor,
-            Stroke = SimulatedStroke(),
+            Stroke = _stroke,
+            ForceCurve = _curve,
         };
+        _technique.Observe(sample.Stroke, sample.ForceCurve);
+        return sample;
     }
 
-    /// <summary>A believable drive on a rower or a ski: the work of each stroke spread over its length, peaking at about 1.7 times the average.</summary>
+    /// <summary>
+    /// A believable drive on a rower or a ski: the work of each stroke spread over its length, peaking at about 1.7 times
+    /// the average, the drive about a third of the stroke.
+    /// </summary>
     private StrokeMetrics? SimulatedStroke()
     {
         if (Machine is not (MachineType.RowErg or MachineType.SkiErg) || _athlete.StrokeRate <= 0 || _elapsed <= TimeSpan.Zero)
@@ -222,8 +242,28 @@ public sealed class SimulatedErgConnection : IErgConnection
         }
 
         double driveLength = Machine == MachineType.RowErg ? 1.42 : 1.05;
-        double averageNewtons = _athlete.Watts * 60.0 / _athlete.StrokeRate / driveLength;
-        return new StrokeMetrics(driveLength, averageNewtons, averageNewtons * 1.7);
+        double cycle = 60.0 / _athlete.StrokeRate;
+        double averageNewtons = _athlete.Watts * cycle / driveLength;
+        return new StrokeMetrics(driveLength, averageNewtons, averageNewtons * 1.7)
+        {
+            DriveTime = TimeSpan.FromSeconds(cycle * 0.34),
+            RecoveryTime = TimeSpan.FromSeconds(cycle * 0.66),
+            WorkJoules = _athlete.Watts * cycle,
+        };
+    }
+
+    /// <summary>A rounded pull that peaks a little before the middle, a touch different each stroke.</summary>
+    private static ForceCurve? SimulatedCurve(int stroke)
+    {
+        double lean = 0.42 + (0.04 * Math.Sin(stroke * 1.7));
+        int[] points = [.. Enumerable.Range(0, 24).Select(index =>
+        {
+            double x = index / 23.0;
+            double rise = x < lean ? Math.Sin(x / lean * Math.PI / 2) : Math.Cos((x - lean) / (1 - lean) * Math.PI / 2);
+            return (int)Math.Round(4 + (180 * Math.Max(0, rise) * (1 - (0.15 * x))));
+        })];
+        points[^1] = 2;
+        return ForceCurve.TryFrom(points);
     }
 
     private const int SimulatedDragFactor = 120;
@@ -240,7 +280,7 @@ public sealed class SimulatedErgConnection : IErgConnection
             _athlete.Watts,
             _athlete.HeartRate)
         {
-            Details = new SegmentDetails(Strokes(), _athlete.Watts, _athlete.HeartRate, SimulatedDragFactor),
+            Details = new SegmentDetails(Strokes(), _athlete.Watts, _athlete.HeartRate, SimulatedDragFactor, _technique.Result()),
         };
     }
 }

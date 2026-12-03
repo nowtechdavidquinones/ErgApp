@@ -31,6 +31,23 @@ public sealed class Pm5LiveSampleBuilderTests
     private static readonly Pm5AdditionalStrokeData s_strokeData = new(TimeSpan.FromSeconds(95.5), StrokePowerWatts: 215, StrokeCount: 41);
 
     [Fact]
+    public void TheStrokeKeepsItsDriveAndRecoveryTimes_AndAWholeCurveTravelsWithTheSamples_WhileABrokenOneIsDropped()
+    {
+        Pm5LiveSampleBuilder builder = new();
+        builder.Apply(s_generalStatus);
+        builder.Apply(new Pm5StrokeData(TimeSpan.FromSeconds(95), 1.41, TimeSpan.FromSeconds(0.79), TimeSpan.FromSeconds(1.73), 190, 112, 701, 41));
+
+        ErgSample withCurve = builder.Apply([4, 40, 110, 170, 190, 160, 110, 60, 20, 3])!;
+        ErgSample? broken = builder.Apply([150, 170, 190, 160, 110, 60, 20, 3]);
+        ErgSample later = builder.Apply(s_strokeData)!;
+
+        Assert.Equal((TimeSpan.FromSeconds(0.79), TimeSpan.FromSeconds(1.73), 701.0), (withCurve.Stroke!.DriveTime, withCurve.Stroke.RecoveryTime, withCurve.Stroke.WorkJoules));
+        Assert.Equal(10, withCurve.ForceCurve!.Points.Count);
+        Assert.Null(broken);
+        Assert.Same(withCurve.ForceCurve, later.ForceCurve);
+    }
+
+    [Fact]
     public void Apply_BeforeTheGeneralStatus_HasNoSample()
     {
         Pm5LiveSampleBuilder builder = new();

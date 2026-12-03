@@ -6,9 +6,9 @@ namespace ErgApp.Infrastructure.Bluetooth;
 
 /// <summary>
 /// Gathers, from the live figures of a segment, what its totals do not say: strokes, top power, top heart rate, drag
-/// factor and, in a piece programmed with splits, each split as the PM5 closes it (its split data and additional split
-/// data, matched by split number). What the PM5 reports at the end (its summary or split averages) wins over what was
-/// seen live.
+/// factor, how the strokes went (drive length, force, rhythm, the shape of the pull) and, in a piece programmed with
+/// splits, each split as the PM5 closes it (its split data and additional split data, matched by split number). What the
+/// PM5 reports at the end (its summary or split averages) wins over what was seen live.
 /// </summary>
 internal sealed class Pm5SegmentDetailsRecorder
 {
@@ -16,6 +16,7 @@ internal sealed class Pm5SegmentDetailsRecorder
     private int? _maximumWatts;
     private int? _maximumHeartRate;
     private int? _dragFactor;
+    private readonly StrokeTechniqueTally _technique = new();
     private readonly SortedDictionary<int, (Pm5SplitIntervalData? Split, Pm5AdditionalSplitIntervalData? Additional)> _splits = [];
 
     public void Observe(ErgSample sample)
@@ -24,6 +25,7 @@ internal sealed class Pm5SegmentDetailsRecorder
         _dragFactor = sample.DragFactor ?? _dragFactor;
         _maximumWatts = Max(_maximumWatts, sample.Watts > 0 ? sample.Watts : null);
         _maximumHeartRate = Max(_maximumHeartRate, sample.HeartRate);
+        _technique.Observe(sample.Stroke, sample.ForceCurve);
     }
 
     public void OnSplit(Pm5SplitIntervalData split)
@@ -45,6 +47,7 @@ internal sealed class Pm5SegmentDetailsRecorder
         _maximumWatts = null;
         _maximumHeartRate = null;
         _dragFactor = null;
+        _technique.Reset();
     }
 
     /// <summary>Puts the details on the measurement and starts again for the next segment.</summary>
@@ -55,7 +58,8 @@ internal sealed class Pm5SegmentDetailsRecorder
             _strokeCount,
             _maximumWatts,
             summary?.MaximumHeartRate ?? _maximumHeartRate,
-            summary is { AverageDragFactor: > 0 } ? summary.AverageDragFactor : measurement.Details.DragFactor ?? _dragFactor);
+            summary is { AverageDragFactor: > 0 } ? summary.AverageDragFactor : measurement.Details.DragFactor ?? _dragFactor,
+            measurement.Details.Technique ?? _technique.Result());
         IReadOnlyList<SplitMeasurement> splits = Splits();
         Reset();
         return measurement with { Details = details, Splits = splits };

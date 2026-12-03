@@ -96,7 +96,19 @@ internal static class CompletedWorkoutSerializer
             measurement.Repetitions,
             StrokeTraceText.Of(result.Trace),
             result.PaceBand?.Target,
-            result.PaceBand?.Margin);
+            result.PaceBand?.Margin,
+            measurement.Details.Technique is StrokeTechnique technique
+                ? new TechniqueDocument(
+                    technique.Strokes,
+                    technique.DriveLengthMeters,
+                    technique.AverageForceNewtons,
+                    technique.PeakForceNewtons,
+                    technique.MaximumForceNewtons,
+                    technique.DriveTime,
+                    technique.RecoveryTime,
+                    technique.WorkJoules,
+                    technique.ForceCurve.Count == 0 ? null : technique.ForceCurve)
+                : null);
     }
 
 
@@ -114,7 +126,7 @@ internal static class CompletedWorkoutSerializer
             document.AverageWatts,
             document.AverageHeartRate)
         {
-            Details = new SegmentDetails(document.StrokeCount, document.MaximumWatts, document.MaximumHeartRate, document.DragFactor),
+            Details = new SegmentDetails(document.StrokeCount, document.MaximumWatts, document.MaximumHeartRate, document.DragFactor, Technique(document.Technique)),
             Splits = [.. (document.Splits ?? []).Select(split => new SplitMeasurement(
                 split.Number,
                 Distance.FromMeters(split.Meters),
@@ -130,5 +142,32 @@ internal static class CompletedWorkoutSerializer
             ? new PaceBand(target, margin)
             : null;
         return new SegmentResult(planned.Segment, document.StartedAt, measurement, document.IsPartial) { Trace = StrokeTraceText.From(document.Trace), PaceBand = band };
+    }
+
+    /// <summary>The stored technique; one that no longer reads (a curve of another length) is left out rather than losing the workout.</summary>
+    private static StrokeTechnique? Technique(TechniqueDocument? document)
+    {
+        if (document is null || document.Strokes <= 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            return new StrokeTechnique(
+                document.Strokes,
+                document.DriveLengthMeters,
+                document.AverageForceNewtons,
+                document.PeakForceNewtons,
+                document.MaximumForceNewtons,
+                document.DriveTime,
+                document.RecoveryTime,
+                document.WorkJoules,
+                document.ForceCurve);
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
     }
 }

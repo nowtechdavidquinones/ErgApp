@@ -21,7 +21,8 @@ internal static class Pm5DeviceSetup
             await NotifyingOrNoneAsync(controlService, Pm5Uuids.ControlTransmit, cancellationToken),
             await NotifyingOrNoneAsync(rowingService, Pm5Uuids.SplitIntervalData, cancellationToken),
             await NotifyingOrNoneAsync(rowingService, Pm5Uuids.AdditionalSplitIntervalData, cancellationToken),
-            await NotifyingOrNoneAsync(rowingService, Pm5Uuids.StrokeData, cancellationToken));
+            await NotifyingOrNoneAsync(rowingService, Pm5Uuids.StrokeData, cancellationToken),
+            await NotifyingOrNoneAsync(rowingService, Pm5Uuids.ForceCurveData, cancellationToken));
         ICharacteristic sampleRate = await RequiredCharacteristicAsync(rowingService, Pm5Uuids.SampleRate, serialNumber, cancellationToken);
 
         await sampleRate.WriteAsync([(byte)Pm5SampleRate.EveryQuarterSecond], cancellationToken);
@@ -31,7 +32,7 @@ internal static class Pm5DeviceSetup
     /// <summary>
     /// Optional characteristics are only listened to when the PM5 offers notifications on them: the specification lists the
     /// transmit one as READ, without the split/interval data the PM5 is programmed one segment at a time, and without the
-    /// stroke data there is just no drive length or force on the screen.
+    /// stroke data or the force curve there is just no drive length, force or shape of the pull.
     /// </summary>
     private static async Task<ICharacteristic?> NotifyingOrNoneAsync(IService service, Guid id, CancellationToken cancellationToken)
     {
