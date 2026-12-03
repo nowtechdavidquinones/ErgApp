@@ -63,7 +63,7 @@ public static class HistoryCsv
                 Number(workout.TotalCalories),
                 Number(number),
                 WorkoutFormat.Activity(result.Segment),
-                WorkoutFormat.Target(result.Segment.Target),
+                WorkoutFormat.Target(result.Segment),
                 WorkoutFormat.Time(measured.ElapsedTime),
                 onMachine ? Number(measured.Distance.Meters) : null,
                 onMachine ? Number(measured.Calories) : null,

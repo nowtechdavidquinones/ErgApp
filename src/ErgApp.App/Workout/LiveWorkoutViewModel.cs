@@ -582,7 +582,7 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
             ? Localized.Format(AppResources.CounterAmrap, current.Round, current.Position - ((current.Round - 1) * _plan.OneRound.Count), _plan.OneRound.Count)
             : Localized.Format(AppResources.CounterForTime, current.Position, _plan.OneRound.Count);
         CurrentActivity = WorkoutFormat.Activity(current.Segment);
-        CurrentTarget = WorkoutFormat.Target(current.Segment.Target);
+        CurrentTarget = WorkoutFormat.Target(current.Segment);
         IsOnMachine = current.Segment.Machine is not null;
         PaceLabel = current.Segment.Machine is MachineType machine ? Localized.Format(AppResources.AveragePace, machine.PaceReferenceDistance().Meters)
             : EndsByHand ? AppResources.ByHandSegmentHint

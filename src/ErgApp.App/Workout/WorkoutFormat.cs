@@ -57,7 +57,7 @@ public static class WorkoutFormat
     public static string TargetWithRest(WorkoutSegment segment)
     {
         ArgumentNullException.ThrowIfNull(segment);
-        List<string> parts = [Target(segment.Target)];
+        List<string> parts = [Target(segment)];
         if (segment.TargetStrokeRate is int rate)
         {
             parts.Add(Localized.Format(AppResources.RateShort, rate));
@@ -155,6 +155,16 @@ public static class WorkoutFormat
     }
 
     public static string Kilograms(double load) => $"{load.ToString("0.#", CultureInfo.CurrentCulture)} kg";
+
+    /// <summary>The segment's target; a station counted in calories off a Concept2 (an air bike) says calories, not repetitions.</summary>
+    public static string Target(WorkoutSegment segment)
+    {
+        ArgumentNullException.ThrowIfNull(segment);
+        return segment.Target is RepsTarget count && CountsCalories(segment) ? $"{count.Repetitions} cal" : Target(segment.Target);
+    }
+
+    public static bool CountsCalories(WorkoutSegment segment)
+        => segment?.Activity is ManualActivity { Movement: string code } && Movements.Find(code)?.Measure == MovementMeasure.Calories;
 
     public static string Target(SegmentTarget target)
     {
