@@ -75,6 +75,7 @@ jobs:
           context: .
           file: server/Dockerfile
           platforms: linux/amd64
+          build-args: SOURCE_REVISION=${{ github.sha }}
           push: ${{ env.REGISTRY != '' && github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

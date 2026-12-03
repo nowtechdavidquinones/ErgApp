@@ -1,5 +1,7 @@
 using System.Net;
 
+using ErgApp.Server.Api.Hosting;
+
 using Microsoft.Extensions.Options;
 
 namespace ErgApp.Server.Tests;
@@ -21,6 +23,14 @@ public sealed class HostingTests
         Assert.Contains("default-src 'none'", Single(response, "Content-Security-Policy"), StringComparison.Ordinal);
         Assert.Equal("no-store", response.Headers.CacheControl?.ToString());
     }
+
+    [Theory]
+    [InlineData("1.0.0+15d2606f7f695b574065bcdd3a925e3048171d46", "1.0.0 (15d2606)")]
+    [InlineData("1.0.0", "1.0.0")]
+    [InlineData("1.0.0+", "1.0.0")]
+    [InlineData(null, "?")]
+    public void TheServerSaysWhichBuildItIs_WithTheShortCommitItCameFrom(string? informational, string described)
+        => Assert.Equal(described, ServerVersion.Describe(informational));
 
     [Fact]
     public async Task AnUnknownAddressWithoutAToken_SaysNothingAboutWhatExists()
