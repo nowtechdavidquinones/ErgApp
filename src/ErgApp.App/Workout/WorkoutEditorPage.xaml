@@ -193,7 +193,46 @@
                                                 </DataTemplate>
                                             </BindableLayout.ItemTemplate>
                                         </FlexLayout>
-                                        <Picker Title="{x:Static strings:AppResources.MovementLabel}" ItemsSource="{Binding Composer.MovementChoices}" ItemDisplayBinding="{Binding Name, x:DataType=workout:MovementChoice}" SelectedItem="{Binding Composer.SelectedMovement}" IsVisible="{Binding Composer.IsOtherActivity}" />
+                                        <!-- The catalogue: search in English or the box's words, or pick a family (HYROX, DEKA…). -->
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding Composer.IsOtherActivity}">
+                                            <VerticalStackLayout Grid.Column="0" Spacing="0" VerticalOptions="Center">
+                                                <Label Text="{x:Static strings:AppResources.MovementLabel}" Style="{StaticResource Hint}" FontSize="12" />
+                                                <Label Text="{Binding Composer.MovementText}" FontFamily="BarlowSemiBold" FontSize="17" />
+                                            </VerticalStackLayout>
+                                            <Button Grid.Column="1" Text="{x:Static strings:AppResources.MovementFind}" Style="{StaticResource SecondaryButton}" Command="{Binding Composer.Picker.ToggleCommand}" />
+                                        </Grid>
+                                        <VerticalStackLayout Spacing="8" IsVisible="{Binding Composer.Picker.IsOpen}">
+                                            <SearchBar Text="{Binding Composer.Picker.SearchText}" Placeholder="{x:Static strings:AppResources.MovementSearchPlaceholder}" />
+                                            <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Composer.Picker.Groups}">
+                                                <BindableLayout.ItemTemplate>
+                                                    <DataTemplate x:DataType="editor:OptionViewModel">
+                                                        <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
+                                                            <Button.Triggers>
+                                                                <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                                                    <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
+                                                                    <Setter Property="BorderColor" Value="{StaticResource BrandRed}" />
+                                                                    <Setter Property="TextColor" Value="{StaticResource White}" />
+                                                                </DataTrigger>
+                                                            </Button.Triggers>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </BindableLayout.ItemTemplate>
+                                            </FlexLayout>
+                                            <Label Text="{x:Static strings:AppResources.MovementNoneFound}" Style="{StaticResource Hint}" IsVisible="{Binding Composer.Picker.HasNoResults}" />
+                                            <VerticalStackLayout Spacing="2" BindableLayout.ItemsSource="{Binding Composer.Picker.Results}">
+                                                <BindableLayout.ItemTemplate>
+                                                    <DataTemplate x:DataType="editor:MovementResultViewModel">
+                                                        <Grid Padding="4,8" ColumnDefinitions="*" RowDefinitions="Auto,Auto">
+                                                            <Grid.GestureRecognizers>
+                                                                <TapGestureRecognizer Command="{Binding ChooseCommand}" />
+                                                            </Grid.GestureRecognizers>
+                                                            <Label Grid.Row="0" Text="{Binding Name}" FontFamily="BarlowSemiBold" FontSize="16" />
+                                                            <Label Grid.Row="1" Text="{Binding Detail}" Style="{StaticResource Hint}" FontSize="12" />
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </BindableLayout.ItemTemplate>
+                                            </VerticalStackLayout>
+                                        </VerticalStackLayout>
                                         <Entry Text="{Binding Composer.OtherName}" Placeholder="{x:Static strings:AppResources.OtherActivityPlaceholder}" IsVisible="{Binding Composer.IsOtherActivity}" />
 
                                         <Label Text="{x:Static strings:AppResources.Target}" Style="{StaticResource SectionTitle}" />

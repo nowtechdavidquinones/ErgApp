@@ -31,8 +31,8 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
             new(() => AppResources.TargetCalories, (int)TargetKind.Calories, ChooseTarget),
             new(() => AppResources.TargetRepetitions, (int)TargetKind.Repetitions, ChooseTarget),
         ];
-        MovementChoices = MovementNames.Choices();
-        SelectedMovement = MovementChoices[0];
+        Picker = new MovementPickerViewModel(ChooseMovement);
+        SelectedMovement = MovementNames.Own;
         OtherName = LoadText = AmountText = RestText = TargetRateText = RateCapText = SplitText = NotesText = string.Empty;
         Clear();
     }
@@ -42,7 +42,8 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
     {
         ChooseActivity(Activities[0]);
         ChooseTarget(Targets[0]);
-        SelectedMovement = MovementChoices[0];
+        SelectedMovement = MovementNames.Own;
+        Picker.Reset();
         OtherName = LoadText = AmountText = RestText = TargetRateText = RateCapText = SplitText = NotesText = string.Empty;
         PaceForm.Load(null);
     }
@@ -55,14 +56,17 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
     public PaceFormViewModel PaceForm { get; } = new();
 
     /// <summary>The catalogue (snatch, toes-to-bar, wall ball…), so a box's WOD reads the same in any language.</summary>
-    public IReadOnlyList<MovementChoice> MovementChoices { get; }
+    public MovementPickerViewModel Picker { get; }
+
+    /// <summary>The movement chosen, or an invitation to choose one.</summary>
+    public string MovementText => SelectedMovement?.Code is null ? AppResources.MovementChoose : SelectedMovement.Name;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsOtherActivity), nameof(IsMachineActivity), nameof(ShowsLoad))]
     public partial ActivityKind Activity { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsLoad))]
+    [NotifyPropertyChangedFor(nameof(ShowsLoad), nameof(MovementText), nameof(AmountUnit))]
     public partial MovementChoice? SelectedMovement { get; set; }
 
     /// <summary>Optional load in kilos for a movement that takes one (or one typed by hand).</summary>
@@ -124,6 +128,7 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
     {
         TargetKind.Time => AppResources.MinutesShort,
         TargetKind.Calories => "cal",
+        TargetKind.Repetitions when IsOtherActivity && Movements.Find(SelectedMovement?.Code)?.Measure == MovementMeasure.Calories => "cal",
         TargetKind.Repetitions => "reps",
         _ => "m",
     };
@@ -156,7 +161,8 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
         };
         ChooseActivity(Activities[(int)activity]);
         ManualActivity? other = activity == ActivityKind.Other ? segment.Activity as ManualActivity : null;
-        SelectedMovement = MovementChoices.FirstOrDefault(choice => choice.Code is not null && choice.Code == other?.Movement) ?? MovementChoices[0];
+        SelectedMovement = Movements.Find(other?.Movement) is Movement known ? MovementNames.Of(known) : MovementNames.Own;
+        Picker.Reset();
         OtherName = other?.Name ?? string.Empty;
         LoadText = segment.LoadKilograms?.ToString("0.#", CultureInfo.CurrentCulture) ?? string.Empty;
         TargetKind target = segment.Target switch
@@ -341,6 +347,26 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
         return true;
     }
 
+    /// <summary>From the picker: a movement of the catalogue, or a machine or the run (their own buttons).</summary>
+    private void ChooseMovement(MovementChoice choice)
+    {
+        ActivityKind? activity = choice switch
+        {
+            { Machine: MachineType.RowErg } => ActivityKind.Row,
+            { Machine: MachineType.SkiErg } => ActivityKind.Ski,
+            { Machine: MachineType.BikeErg } => ActivityKind.Bike,
+            { Code: Movements.Run } => ActivityKind.Run,
+            _ => null,
+        };
+        if (activity is ActivityKind other)
+        {
+            ChooseActivity(Activities[(int)other]);
+            return;
+        }
+
+        SelectedMovement = choice;
+    }
+
     private void ChooseActivity(OptionViewModel option)
     {
         Select(Activities, option);
@@ -368,9 +394,10 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
             OtherName = newValue.Name;
         }
 
+        // Calories off a Concept2 (an air bike) are read off the machine and kept as a count.
         TargetKind usual = movement.Measure switch
         {
-            MovementMeasure.Repetitions => TargetKind.Repetitions,
+            MovementMeasure.Repetitions or MovementMeasure.Calories => TargetKind.Repetitions,
             MovementMeasure.Time => TargetKind.Time,
             _ => TargetKind.Meters,
         };

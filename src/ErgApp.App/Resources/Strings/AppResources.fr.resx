@@ -806,31 +806,6 @@
   <data name="RepetitionsAtCapMessage" xml:space="preserve"><value>Combien de {0} as-tu faits ? (sur {1})</value></data>
   <data name="Skip" xml:space="preserve"><value>Passer</value></data>
   <data name="NoMachinesHint" xml:space="preserve"><value>Séance sans machines. Appuie sur FINI à la fin de chaque station.</value></data>
-  <data name="MovementBurpee" xml:space="preserve"><value>Burpees</value></data>
-  <data name="MovementPullUp" xml:space="preserve"><value>Tractions</value></data>
-  <data name="MovementToesToBar" xml:space="preserve"><value>Toes-to-bar</value></data>
-  <data name="MovementPushUp" xml:space="preserve"><value>Pompes</value></data>
-  <data name="MovementSitUp" xml:space="preserve"><value>Abdos</value></data>
-  <data name="MovementAirSquat" xml:space="preserve"><value>Squats</value></data>
-  <data name="MovementLunge" xml:space="preserve"><value>Fentes</value></data>
-  <data name="MovementBoxJump" xml:space="preserve"><value>Box jumps</value></data>
-  <data name="MovementDoubleUnder" xml:space="preserve"><value>Double-unders</value></data>
-  <data name="MovementSingleUnder" xml:space="preserve"><value>Sauts à la corde</value></data>
-  <data name="MovementHandstandPushUp" xml:space="preserve"><value>Pompes en équilibre</value></data>
-  <data name="MovementMuscleUp" xml:space="preserve"><value>Muscle-ups</value></data>
-  <data name="MovementWallBall" xml:space="preserve"><value>Wall balls</value></data>
-  <data name="MovementKettlebellSwing" xml:space="preserve"><value>Swings kettlebell</value></data>
-  <data name="MovementSnatch" xml:space="preserve"><value>Arrachés</value></data>
-  <data name="MovementClean" xml:space="preserve"><value>Épaulés</value></data>
-  <data name="MovementCleanAndJerk" xml:space="preserve"><value>Épaulés-jetés</value></data>
-  <data name="MovementThruster" xml:space="preserve"><value>Thrusters</value></data>
-  <data name="MovementDeadlift" xml:space="preserve"><value>Soulevés de terre</value></data>
-  <data name="MovementFrontSquat" xml:space="preserve"><value>Front squats</value></data>
-  <data name="MovementOverheadSquat" xml:space="preserve"><value>Overhead squats</value></data>
-  <data name="MovementDumbbellSnatch" xml:space="preserve"><value>Arrachés haltère</value></data>
-  <data name="MovementFarmersCarry" xml:space="preserve"><value>Marche du fermier</value></data>
-  <data name="MovementSledPush" xml:space="preserve"><value>Poussée de traîneau</value></data>
-  <data name="MovementPlank" xml:space="preserve"><value>Gainage</value></data>
   <data name="MovementOwn" xml:space="preserve"><value>Autre</value></data>
   <data name="MovementLabel" xml:space="preserve"><value>Mouvement</value></data>
   <data name="TargetRepetitions" xml:space="preserve"><value>Répétitions</value></data>
@@ -1081,4 +1056,16 @@
   <data name="LiveControlWrongStep" xml:space="preserve"><value>Pas maintenant : regardez l'étape du départ.</value></data>
   <data name="LiveControlFull" xml:space="preserve"><value>Il n'y a plus de place.</value></data>
   <data name="LiveControlInvalid" xml:space="preserve"><value>Le direct ne peut pas être ainsi.</value></data>
+  <data name="MovementGroupAll" xml:space="preserve"><value>Tous</value></data>
+  <data name="MovementGroupGymnastics" xml:space="preserve"><value>Gymnastique</value></data>
+  <data name="MovementGroupWeightlifting" xml:space="preserve"><value>Haltérophilie</value></data>
+  <data name="MovementGroupBells" xml:space="preserve"><value>Kettlebell et haltère</value></data>
+  <data name="MovementGroupStrongman" xml:space="preserve"><value>Strongman</value></data>
+  <data name="MovementGroupCore" xml:space="preserve"><value>Gainage</value></data>
+  <data name="MovementGroupCardio" xml:space="preserve"><value>Cardio</value></data>
+  <data name="MovementMachine" xml:space="preserve"><value>Machine Concept2</value></data>
+  <data name="MovementChoose" xml:space="preserve"><value>Choisissez un exercice</value></data>
+  <data name="MovementFind" xml:space="preserve"><value>Chercher</value></data>
+  <data name="MovementSearchPlaceholder" xml:space="preserve"><value>Burpee, fente, traîneau, wall ball…</value></data>
+  <data name="MovementNoneFound" xml:space="preserve"><value>Pas dans la liste : écrivez son nom ci-dessous.</value></data>
 </root>

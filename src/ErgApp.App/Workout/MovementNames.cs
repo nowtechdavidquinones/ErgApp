@@ -1,52 +1,41 @@
 using ErgApp.App.Resources.Strings;
+using ErgApp.Domain.Machines;
 using ErgApp.Domain.Workouts;
 
 namespace ErgApp.App.Workout;
 
-/// <summary>A movement of the catalogue as the editor offers it: its stable code and its name in the phone's language.</summary>
-public sealed record MovementChoice(string? Code, string Name)
+/// <summary>
+/// A movement of the catalogue as the editor offers it: its stable code and its name; or one of the Concept2 machines,
+/// for the HYROX and DEKA pieces done on them.
+/// </summary>
+public sealed record MovementChoice(string? Code, string Name, MachineType? Machine = null)
 {
     public override string ToString() => Name;
 }
 
-/// <summary>The catalogue's movements in the phone's language; the code stays the same in every language.</summary>
+/// <summary>The catalogue's names: as boxes say them, in English, whatever the phone's language; the code never changes.</summary>
 public static class MovementNames
 {
-    public static string For(string code) => code switch
-    {
-        Movements.Run => AppResources.ActivityRun,
-        "burpee" => AppResources.MovementBurpee,
-        "pull_up" => AppResources.MovementPullUp,
-        "toes_to_bar" => AppResources.MovementToesToBar,
-        "push_up" => AppResources.MovementPushUp,
-        "sit_up" => AppResources.MovementSitUp,
-        "air_squat" => AppResources.MovementAirSquat,
-        "lunge" => AppResources.MovementLunge,
-        "box_jump" => AppResources.MovementBoxJump,
-        "double_under" => AppResources.MovementDoubleUnder,
-        "single_under" => AppResources.MovementSingleUnder,
-        "handstand_push_up" => AppResources.MovementHandstandPushUp,
-        "muscle_up" => AppResources.MovementMuscleUp,
-        "wall_ball" => AppResources.MovementWallBall,
-        "kettlebell_swing" => AppResources.MovementKettlebellSwing,
-        "snatch" => AppResources.MovementSnatch,
-        "clean" => AppResources.MovementClean,
-        "clean_and_jerk" => AppResources.MovementCleanAndJerk,
-        "thruster" => AppResources.MovementThruster,
-        "deadlift" => AppResources.MovementDeadlift,
-        "front_squat" => AppResources.MovementFrontSquat,
-        "overhead_squat" => AppResources.MovementOverheadSquat,
-        "dumbbell_snatch" => AppResources.MovementDumbbellSnatch,
-        "farmers_carry" => AppResources.MovementFarmersCarry,
-        "sled_push" => AppResources.MovementSledPush,
-        "plank" => AppResources.MovementPlank,
-        _ => code,
-    };
+    public static string For(string code) => code == Movements.Run ? AppResources.ActivityRun : Movements.Find(code)?.Name ?? code;
 
-    /// <summary>What the editor's list offers: first «not in the list», then the catalogue (the run has a button of its own).</summary>
-    public static IReadOnlyList<MovementChoice> Choices() =>
-    [
-        new(null, AppResources.MovementOwn),
-        .. Movements.All.Where(movement => movement.Code != Movements.Run).Select(movement => new MovementChoice(movement.Code, For(movement.Code))),
-    ];
+    /// <summary>A movement that is not in the catalogue: the coach writes its name.</summary>
+    public static MovementChoice Own => new(null, AppResources.MovementOwn);
+
+    public static MovementChoice Of(Movement movement)
+    {
+        ArgumentNullException.ThrowIfNull(movement);
+        return new MovementChoice(movement.Code, For(movement.Code));
+    }
+
+    public static string GroupName(MovementGroup group) => group switch
+    {
+        MovementGroup.Hyrox => "HYROX",
+        MovementGroup.Deka => "DEKA",
+        MovementGroup.Gymnastics => AppResources.MovementGroupGymnastics,
+        MovementGroup.Weightlifting => AppResources.MovementGroupWeightlifting,
+        MovementGroup.KettlebellDumbbell => AppResources.MovementGroupBells,
+        MovementGroup.Strongman => AppResources.MovementGroupStrongman,
+        MovementGroup.Core => AppResources.MovementGroupCore,
+        _ => AppResources.MovementGroupCardio,
+    };
 }

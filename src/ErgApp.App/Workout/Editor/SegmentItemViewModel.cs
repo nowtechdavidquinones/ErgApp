@@ -38,7 +38,7 @@ public sealed partial class SegmentItemViewModel : ObservableObject
 
     public string Activity => Segment.Machine is MachineType machine ? WorkoutFormat.MachineName(machine) : WorkoutFormat.Activity(Segment);
 
-    public string Target => WorkoutFormat.Target(Segment.Target);
+    public string Target => WorkoutFormat.Target(Segment);
 
     public string Rest => Segment.HasRest ? WorkoutFormat.Clock(Segment.RestAfter) : "—";
 

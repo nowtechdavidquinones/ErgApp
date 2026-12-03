@@ -52,7 +52,7 @@ public sealed partial class LiveRowViewModel : ObservableObject
     {
         IsDone = false;
         IsCurrent = false;
-        Target = WorkoutFormat.Target(Segment.Target);
+        Target = WorkoutFormat.Target(Segment);
         Time = NoFigure;
         Pace = NoFigure;
     }
@@ -71,7 +71,7 @@ public sealed partial class LiveRowViewModel : ObservableObject
         SegmentMeasurement measurement = result.Measurement;
         IsCurrent = false;
         IsDone = true;
-        Target = WorkoutFormat.Target(Segment.Target);
+        Target = WorkoutFormat.Target(Segment);
         Time = WorkoutFormat.Time(measurement.ElapsedTime);
         Pace = PaceOf(measurement.Distance, measurement.ElapsedTime);
     }
@@ -83,7 +83,7 @@ public sealed partial class LiveRowViewModel : ObservableObject
         {
             DistanceTarget distance => $"{sample.Distance.Meters.ToString(CultureInfo.CurrentCulture)} / {distance.Distance.Meters.ToString(CultureInfo.CurrentCulture)} m",
             CaloriesTarget calories when sample.Calories is int done => $"{done.ToString(CultureInfo.CurrentCulture)} / {calories.Calories.ToString(CultureInfo.CurrentCulture)} cal",
-            _ => WorkoutFormat.Target(Segment.Target),
+            _ => WorkoutFormat.Target(Segment),
         };
         Time = WorkoutFormat.Time(sample.ElapsedTime);
         Pace = PaceOf(sample.Distance, sample.ElapsedTime);
