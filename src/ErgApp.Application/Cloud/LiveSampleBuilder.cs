@@ -24,6 +24,7 @@ public sealed class LiveSampleBuilder
     private ErgSample? _sample;
     private bool _finished;
     private DateTimeOffset? _startedAt;
+    private DateTimeOffset? _segmentStartedAt;
 
     /// <param name="stationName">What a station off the machines is called on the screen («Burpees · 10 reps»).</param>
     /// <param name="heartRateMaximum">The athlete's maximum heart rate, for the zone the screen colours; none when unknown.</param>
@@ -40,9 +41,14 @@ public sealed class LiveSampleBuilder
 
     public bool HasStarted => _startedAt is not null;
 
-    public void Started(DateTimeOffset at) => _startedAt ??= at;
+    public void Started(DateTimeOffset at)
+    {
+        _startedAt ??= at;
+        _segmentStartedAt ??= at;
+    }
 
-    public void Show(WorkoutProgress progress)
+    /// <param name="at">When it happened, for a station done against the clock (a plank of a minute).</param>
+    public void Show(WorkoutProgress progress, DateTimeOffset? at = null)
     {
         ArgumentNullException.ThrowIfNull(progress);
         if (progress.CompletedSegments > _completed && progress.LastResult is { } done)
@@ -50,6 +56,7 @@ public sealed class LiveSampleBuilder
             _metersDone += done.Measurement.Distance.Meters;
             _caloriesDone += done.Measurement.Calories;
             _sample = null;
+            _segmentStartedAt = at ?? _segmentStartedAt;
         }
 
         _completed = progress.CompletedSegments;
@@ -94,7 +101,8 @@ public sealed class LiveSampleBuilder
             sample?.HeartRate is int heart && heart <= 250 ? heart : null,
             sample?.HeartRate is int beats && _heartRateMaximum is int maximum ? Math.Clamp(HeartRateZones.ZoneOf(beats, maximum), 1, 5) : null,
             Progress(now, segment, sample),
-            overRateCap);
+            overRateCap,
+            _finished ? 1 : _startedAt is null ? 0 : ShareOf(now, segment, sample));
     }
 
     /// <summary>The part of the plan done: segments done and the share of the current one, or the AMRAP's time gone.</summary>
@@ -110,15 +118,25 @@ public sealed class LiveSampleBuilder
             return _startedAt is DateTimeOffset started ? Math.Clamp((now - started) / amrap.Duration, 0, 1) : 0;
         }
 
+        int total = Math.Max(1, _total ?? 1);
+        return Math.Clamp((_completed + ShareOf(now, segment, sample)) / total, 0, 1);
+    }
+
+    /// <summary>
+    /// The share of the current segment done: from the monitor on a machine, from the clock at a station against the
+    /// clock; nothing at a station of repetitions or distance, which nothing measures until the athlete marks it done.
+    /// </summary>
+    private double ShareOf(DateTimeOffset now, WorkoutSegment? segment, ErgSample? sample)
+    {
         double share = (segment?.Target, sample) switch
         {
             (DistanceTarget distance, { } done) => (double)done.Distance.Meters / distance.Distance.Meters,
             (TimeTarget time, { } done) => done.ElapsedTime / time.Duration,
             (CaloriesTarget target, { Calories: int burnt }) => (double)burnt / target.Calories,
+            (TimeTarget time, null) when segment.IsManual && _segmentStartedAt is DateTimeOffset since => (now - since) / time.Duration,
             _ => 0,
         };
-        int total = Math.Max(1, _total ?? 1);
-        return Math.Clamp((_completed + Math.Clamp(share, 0, 1)) / total, 0, 1);
+        return Math.Clamp(share, 0, 1);
     }
 
     private static int? PaceOf(ErgSample? sample, MachineType? machine)

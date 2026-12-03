@@ -320,7 +320,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         _liveSample = liveSample;
         Progress<WorkoutProgress> progress = new(update =>
         {
-            liveSample?.Show(update);
+            liveSample?.Show(update, _timeProvider.GetUtcNow());
             ShowProgress(update);
         });
         Progress<ErgConnectionChange> connectionChanges = new(ShowConnectionChange);

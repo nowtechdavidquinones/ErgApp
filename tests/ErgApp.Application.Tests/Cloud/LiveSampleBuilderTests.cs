@@ -14,6 +14,7 @@ public sealed class LiveSampleBuilderTests
     private static readonly WorkoutSegment s_row = new(MachineType.RowErg, new DistanceTarget(Distance.FromMeters(500)));
     private static readonly WorkoutSegment s_burpees = new(new ManualActivity("Burpees", "burpee"), new RepsTarget(10));
     private static readonly WorkoutSegment s_bike = new(MachineType.BikeErg, new DistanceTarget(Distance.FromMeters(1000)));
+    private static readonly WorkoutSegment s_plank = new(new ManualActivity("Plancha", "plank"), new TimeTarget(TimeSpan.FromSeconds(60)));
 
     [Fact]
     public void BeforeTheFirstStroke_ItSaysSo_AtTheStartOfThePlan()
@@ -61,6 +62,29 @@ public sealed class LiveSampleBuilderTests
         Assert.Equal(("bike", 2, 900), (onBike.Machine, onBike.SegmentIndex, onBike.Meters));
         Assert.Equal(75_188, onBike.PaceMs);
         Assert.Equal((2 + 0.4) / 3, onBike.Progress, 3);
+    }
+
+    [Fact]
+    public void TheShareOfThePiece_ComesFromTheMonitor_OrTheClockAtAStationAgainstIt_AndARepetitionsStationJumpsWhenDone()
+    {
+        LiveSampleBuilder builder = new(Plan(s_row, s_burpees, s_plank), _ => "Station");
+        double beforeStart = builder.Build(s_start).SegmentShare!.Value;
+        builder.Started(s_start);
+
+        builder.Show(new ErgLiveSample(MachineType.RowErg, "PM5", new ErgSample(TimeSpan.FromSeconds(50), Distance.FromMeters(200), 30, 240, null)));
+        double rowing = builder.Build(s_start.AddSeconds(50)).SegmentShare!.Value;
+        builder.Show(new WorkoutProgress(1, 3, Done(s_row, 500, 25), new PlannedSegment(2, 1, 1, s_burpees)), s_start.AddSeconds(100));
+        double atBurpees = builder.Build(s_start.AddSeconds(130)).SegmentShare!.Value;
+        builder.Show(new WorkoutProgress(2, 3, Done(s_burpees, 0, 0), new PlannedSegment(3, 1, 1, s_plank)), s_start.AddSeconds(140));
+        double planking = builder.Build(s_start.AddSeconds(155)).SegmentShare!.Value;
+        builder.Show(new WorkoutProgress(3, 3, Done(s_plank, 0, 0), null), s_start.AddSeconds(200));
+        double finished = builder.Build(s_start.AddSeconds(200)).SegmentShare!.Value;
+
+        Assert.Equal(0, beforeStart);
+        Assert.Equal(0.4, rowing, 3);
+        Assert.Equal(0, atBurpees);
+        Assert.Equal(0.25, planking, 3);
+        Assert.Equal(1, finished);
     }
 
     [Fact]
