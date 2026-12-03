@@ -38,6 +38,7 @@ public sealed partial class AccountViewModel : ObservableObject
         _profiles = profiles;
         _navigator = navigator;
         BirthYearText = string.Empty;
+        NicknameText = string.Empty;
         ProfileStatus = string.Empty;
         Sexes =
         [
@@ -129,6 +130,13 @@ public sealed partial class AccountViewModel : ObservableObject
 
     [ObservableProperty]
     public partial string BirthYearText { get; set; }
+
+    /// <summary>What the box's screen shows instead of the athlete's name; empty for their name.</summary>
+    [ObservableProperty]
+    public partial string NicknameText { get; set; }
+
+    /// <summary>The profile came from the server, so an empty nickname means taking it away, not «unknown».</summary>
+    private bool _profileLoaded;
 
     [ObservableProperty]
     public partial string ProfileStatus { get; private set; }
@@ -531,10 +539,12 @@ public sealed partial class AccountViewModel : ObservableObject
 
         int sex = Sexes.First(option => option.IsSelected).Value;
         int weight = Weights.First(option => option.IsSelected).Value;
+        string nickname = NicknameText.Trim();
         CloudProfile profile = new(
             sex switch { 1 => "female", 2 => "male", _ => null },
             year,
-            weight switch { 1 => "light", 2 => "heavy", _ => null });
+            weight switch { 1 => "light", 2 => "heavy", _ => null },
+            nickname.Length > 0 || _profileLoaded ? nickname : null);
         IsBusy = true;
         try
         {
@@ -568,6 +578,8 @@ public sealed partial class AccountViewModel : ObservableObject
         Pick(Sexes, Sexes[profile.Sex switch { "female" => 1, "male" => 2, _ => 0 }]);
         Pick(Weights, Weights[profile.WeightClass switch { "light" => 1, "heavy" => 2, _ => 0 }]);
         BirthYearText = profile.BirthYear?.ToString(System.Globalization.CultureInfo.CurrentCulture) ?? string.Empty;
+        NicknameText = profile.Nickname ?? string.Empty;
+        _profileLoaded = true;
         _heartRateSettings.BirthYear = profile.BirthYear;
     }
 

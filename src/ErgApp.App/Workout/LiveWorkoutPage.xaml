@@ -48,6 +48,30 @@
                         <Label Grid.Column="1" Text="{Binding Live.CurrentTarget}" Style="{StaticResource Figure}" FontSize="34" VerticalOptions="End" />
                     </Grid>
                     <Label Text="{Binding ConnectionNotice}" Style="{StaticResource Alert}" />
+                    <!-- The box's live session: where the start is, from the coach. -->
+                    <Border IsVisible="{Binding Box.HasBanner}" Style="{StaticResource Card}" Padding="14,10">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding Box.IsAlert}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <Ellipse Grid.Column="0" Fill="{StaticResource BrandRed}" WidthRequest="10" HeightRequest="10" VerticalOptions="Center">
+                                <Ellipse.Triggers>
+                                    <DataTrigger TargetType="Ellipse" Binding="{Binding Box.IsAlert}" Value="True">
+                                        <Setter Property="Fill" Value="{StaticResource White}" />
+                                    </DataTrigger>
+                                </Ellipse.Triggers>
+                            </Ellipse>
+                            <Label Grid.Column="1" Text="{Binding Box.Banner}" FontFamily="BarlowSemiBold" FontSize="18">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding Box.IsAlert}" Value="True">
+                                        <Setter Property="TextColor" Value="{StaticResource White}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                        </Grid>
+                    </Border>
                     <Border IsVisible="{Binding Live.HasNote}" Style="{StaticResource Card}" Padding="14,10">
                         <Label Text="{Binding Live.NoteText}" FontFamily="BarlowSemiBold" FontSize="20" />
                     </Border>

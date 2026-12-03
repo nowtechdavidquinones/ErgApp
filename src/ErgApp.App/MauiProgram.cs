@@ -64,6 +64,7 @@ public static class MauiProgram
         builder.Services.AddTransient<AccountViewModel>();
         builder.Services.AddTransient<AccountPage>();
         builder.Services.AddSingleton<WodSelection>();
+        builder.Services.AddSingleton<Home.LiveSelection>();
         builder.Services.AddTransient<WodViewModel>();
         builder.Services.AddTransient<WodPage>();
         builder.Services.AddSingleton<ChallengeSelection>();
