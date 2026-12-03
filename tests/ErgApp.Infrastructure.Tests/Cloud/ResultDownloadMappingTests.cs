@@ -1,5 +1,8 @@
 using ErgApp.Contracts.V1.Results;
+using ErgApp.Domain.Machines;
+using ErgApp.Domain.Measures;
 using ErgApp.Domain.Results;
+using ErgApp.Domain.Workouts;
 using ErgApp.Infrastructure.Cloud;
 using ErgApp.Infrastructure.Tests.Persistence;
 
@@ -17,6 +20,26 @@ public sealed class ResultDownloadMappingTests
             sent.Id, Guid.NewGuid(), null, null, sent.Name, sent.Origin, sent.Scoring, sent.StartedAt, workout.IsFinished,
             (int)workout.TotalTime.TotalMilliseconds, workout.TotalDistance.Meters, workout.TotalCalories, workout.Results.Count, sent.PlannedSegments, 0, "not_needed", false, null);
         return new ResultResponse(summary, sent.TransitionsIncluded, sent.IsInterrupted, workout.FinishedAt, (int)workout.ActiveTime.TotalMilliseconds, null, null, sent.Segments);
+    }
+
+    [Fact]
+    public void HowTheStrokesWent_GoesUpWithAMachineSegment_AndComesBackToANewPhone()
+    {
+        double[] curve = [.. Enumerable.Range(0, StrokeTechnique.CurvePoints).Select(index => Math.Round(Math.Sin(index / 31.0 * Math.PI), 3))];
+        StrokeTechnique technique = new(42, 1.43, 520.4, 900.2, 990.6, TimeSpan.FromMilliseconds(800), TimeSpan.FromMilliseconds(1920), 745.3, curve);
+        WorkoutSegment row = new(MachineType.RowErg, new DistanceTarget(Distance.FromMeters(500)));
+        WorkoutPlan plan = new(WorkoutPlanId.New(), "500 m", [new WorkoutBlock([row], rounds: 1)], new ForTimeScoring(TransitionTiming.Included));
+        SegmentMeasurement measurement = new(Distance.FromMeters(500), TimeSpan.FromSeconds(98), 30, 28, 320, null) { Details = new SegmentDetails(42, 410, null, 120, technique) };
+        CompletedWorkout workout = new(CompletedWorkoutId.New(), plan, [new SegmentResult(row, s_start, measurement)], s_start);
+
+        string line = ResultUploadMapping.ToRequest(workout, boxId: null).Segments[0].Technique!;
+        StrokeTechnique back = ResultDownloadMapping.ToWorkout(AsServerHasIt(workout))!.Results[0].Measurement.Details.Technique!;
+
+        Assert.StartsWith("1|42|1430|520|900|991|800|1920|745|", line, StringComparison.Ordinal);
+        Assert.Equal((42, 1.43, 520.0, 900.0, 991.0, 745.0), (back.Strokes, back.DriveLengthMeters, back.AverageForceNewtons, back.PeakForceNewtons, back.MaximumForceNewtons, back.WorkJoules));
+        Assert.Equal((TimeSpan.FromMilliseconds(800), TimeSpan.FromMilliseconds(1920)), (back.DriveTime, back.RecoveryTime));
+        Assert.Equal(curve, back.ForceCurve);
+        Assert.All(ResultUploadMapping.ToRequest(StoredWorkouts.ForTime(s_start), boxId: null).Segments, segment => Assert.Null(segment.Technique));
     }
 
     [Theory]

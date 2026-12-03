@@ -55,7 +55,7 @@ internal static class ResultDownloadMapping
                     segment.AverageWatts,
                     segment.AverageHeartRate)
                 {
-                    Details = new SegmentDetails(segment.StrokeCount, segment.MaximumWatts, segment.MaximumHeartRate, segment.DragFactor),
+                    Details = new SegmentDetails(segment.StrokeCount, segment.MaximumWatts, segment.MaximumHeartRate, segment.DragFactor, TechniqueMapping.FromText(segment.Technique)),
                     Repetitions = segment.Repetitions,
                 },
                 segment.IsPartial))];

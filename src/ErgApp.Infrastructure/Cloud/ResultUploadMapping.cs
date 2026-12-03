@@ -85,7 +85,8 @@ internal static class ResultUploadMapping
             (segment.Activity as ManualActivity)?.Movement,
             segment.LoadKilograms,
             segment.Target is RepsTarget ? measurement.Repetitions : null,
-            segment.Machine is null ? null : Persistence.Documents.StrokeTraceText.Of(result.Trace));
+            segment.Machine is null ? null : Persistence.Documents.StrokeTraceText.Of(result.Trace),
+            segment.Machine is null ? null : TechniqueMapping.ToText(details.Technique));
     }
 
     private static string Cut(string text, int length) => text.Length <= length ? text : text[..length].TrimEnd();
