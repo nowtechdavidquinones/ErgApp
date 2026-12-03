@@ -116,7 +116,38 @@ internal static class WodPlanMapping
                 _ => null,
             },
             segment.PaceTarget is PaceTarget pace ? (int)Math.Round(pace.Value.TotalMilliseconds) : null,
-            segment.PaceTarget is PaceTarget margin ? (int)Math.Round(margin.Margin.TotalMilliseconds) : null);
+            segment.PaceTarget is PaceTarget margin ? (int)Math.Round(margin.Margin.TotalMilliseconds) : null,
+            segment.PowerTarget?.Kind switch
+            {
+                PowerTargetKind.Fixed => PowerKinds.Watts,
+                PowerTargetKind.FromFtp => PowerKinds.FromFtp,
+                _ => null,
+            },
+            segment.PowerTarget?.Value,
+            segment.PowerTarget?.MarginPercent);
+    }
+
+    /// <summary>A target power as the server sends it; one this app does not understand is left out (it is only a guide).</summary>
+    private static PowerTarget? PowerOf(WodSegmentDto segment)
+    {
+        if (segment.PowerValue is not int value)
+        {
+            return null;
+        }
+
+        try
+        {
+            return segment.PowerKind switch
+            {
+                PowerKinds.Watts => PowerTarget.Fixed(value, segment.PowerMarginPercent),
+                PowerKinds.FromFtp => PowerTarget.FromFtp(value, segment.PowerMarginPercent),
+                _ => null,
+            };
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return null;
+        }
     }
 
     /// <summary>A target pace as the server sends it; one this app does not understand is left out (it is only a guide).</summary>
@@ -194,13 +225,15 @@ internal static class WodPlanMapping
         WorkoutSegment planned = machine is MachineType erg
             ? new WorkoutSegment(erg, target, rest)
             : !string.IsNullOrWhiteSpace(segment.Activity) ? new WorkoutSegment(new ManualActivity(segment.Activity, Movements.Find(segment.Movement)?.Code), target) : throw new ArgumentException("A segment needs a machine or an activity.", nameof(segment));
+        PaceTarget? pace = machine is null ? null : PaceOf(segment);
         return planned with
         {
             TargetStrokeRate = segment.TargetStrokeRate,
             StrokeRateCap = machine is null ? null : segment.StrokeRateCap,
             Notes = string.IsNullOrWhiteSpace(segment.Note) ? null : segment.Note,
             LoadKilograms = machine is null ? segment.LoadKg : null,
-            PaceTarget = machine is null ? null : PaceOf(segment),
+            PaceTarget = pace,
+            PowerTarget = machine is null || pace is not null ? null : PowerOf(segment),
         };
     }
 }

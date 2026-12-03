@@ -21,4 +21,7 @@ internal sealed record WorkoutSegmentDocument(
     int? StrokeRateCap = null,
     PaceTargetKind? PaceKind = null,
     TimeSpan? PaceValue = null,
-    TimeSpan? PaceMargin = null);
+    TimeSpan? PaceMargin = null,
+    PowerTargetKind? PowerKind = null,
+    int? PowerValue = null,
+    int? PowerMarginPercent = null);

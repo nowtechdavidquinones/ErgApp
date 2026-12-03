@@ -59,6 +59,30 @@ public sealed class WodPlanMappingTests : IDisposable
     }
 
     [Fact]
+    public void ATargetPower_TravelsBothWays_AndOneThisAppDoesNotKnowIsLeftOut()
+    {
+        WodResponse response = Ladder(
+        [
+            new WodSegmentDto(ResultMachines.Bike, null, ResultTargets.Time, 300_000, PowerKind: PowerKinds.FromFtp, PowerValue: 88, PowerMarginPercent: 6),
+            new WodSegmentDto(ResultMachines.Row, null, ResultTargets.Meters, 500, PowerKind: PowerKinds.Watts, PowerValue: 240),
+            new WodSegmentDto(ResultMachines.Ski, null, ResultTargets.Meters, 500, PowerKind: "zona-4", PowerValue: 240),
+            new WodSegmentDto(ResultMachines.Ski, null, ResultTargets.Meters, 500, PowerKind: PowerKinds.Watts, PowerValue: 9_999),
+            new WodSegmentDto(ResultMachines.Row, null, ResultTargets.Meters, 500, PaceKind: PaceKinds.Fixed, PaceMs: 115_000, PowerKind: PowerKinds.Watts, PowerValue: 240),
+        ]);
+
+        WorkoutPlan plan = WodPlanMapping.ToWod(response).Plan!;
+        WodRequest back = WodPlanMapping.ToRequest(new WodDraft(response.Day, response.Title, response.Description, CloudWodKind.Daily, CloudWodAttempts.Best, null, null, plan));
+
+        Assert.Equal(
+            [PowerTarget.FromFtp(88, 6), PowerTarget.Fixed(240), null, null, null],
+            plan.OneRound.Select(planned => planned.Segment.PowerTarget));
+        Assert.Equal(PaceTarget.Fixed(TimeSpan.FromSeconds(115)), plan.OneRound[4].Segment.PaceTarget);
+        Assert.Equal((PowerKinds.FromFtp, 88, 6), (back.Segments[0].PowerKind, back.Segments[0].PowerValue, back.Segments[0].PowerMarginPercent));
+        Assert.Equal((PowerKinds.Watts, 240, 5), (back.Segments[1].PowerKind, back.Segments[1].PowerValue, back.Segments[1].PowerMarginPercent));
+        Assert.All(back.Segments.Skip(2), segment => Assert.Null(segment.PowerKind));
+    }
+
+    [Fact]
     public void ThePlanACoachPicks_GoesToTheServer_AsTheSameWod()
     {
         WodResponse ladder = Ladder();

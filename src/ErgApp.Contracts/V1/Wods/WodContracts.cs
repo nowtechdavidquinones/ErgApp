@@ -30,6 +30,9 @@ public sealed record WodRequest(
 /// machines with a distance, a time, repetitions or nothing, its catalogue code (<see cref="Movement"/>) and load.
 /// A machine segment may carry a target pace (<see cref="PaceKind"/>, see <see cref="PaceKinds"/>): <see cref="PaceMs"/>
 /// is the pace per 500 m (1000 m on the bike) or the milliseconds added to the athlete's 2000 m pace, with a margin.
+/// Or, instead, a target power (<see cref="PowerKind"/>, see <see cref="PowerKinds"/>): <see cref="PowerValue"/> is the
+/// watts or the percentage of the athlete's FTP, with a margin as a percentage of the target. Apps that do not know
+/// these fields leave them out, and an app that does not understand a kind just shows no guide.
 /// </summary>
 public sealed record WodSegmentDto(
     string? Machine,
@@ -44,7 +47,19 @@ public sealed record WodSegmentDto(
     int? StrokeRateCap = null,
     string? PaceKind = null,
     int? PaceMs = null,
-    int? PaceMarginMs = null);
+    int? PaceMarginMs = null,
+    string? PowerKind = null,
+    int? PowerValue = null,
+    int? PowerMarginPercent = null);
+
+public static class PowerKinds
+{
+    /// <summary>Watts written down, the same for everyone.</summary>
+    public const string Watts = "watts";
+
+    /// <summary>A percentage of each athlete's FTP on that machine.</summary>
+    public const string FromFtp = "ftp";
+}
 
 public static class PaceKinds
 {

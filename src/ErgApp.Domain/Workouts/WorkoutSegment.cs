@@ -97,6 +97,31 @@ public sealed record WorkoutSegment
                 throw new ArgumentException("A target pace is for a machine segment.", nameof(PaceTarget));
             }
 
+            if (value is not null && PowerTarget is not null)
+            {
+                throw new ArgumentException("A segment aims at a pace or at a power, not both.", nameof(PaceTarget));
+            }
+
+            field = value;
+        }
+    }
+
+    /// <summary>Optional power to hold on a machine segment, instead of a pace; a guide, never a rule.</summary>
+    public PowerTarget? PowerTarget
+    {
+        get;
+        init
+        {
+            if (value is not null && Machine is null)
+            {
+                throw new ArgumentException("A target power is for a machine segment.", nameof(PowerTarget));
+            }
+
+            if (value is not null && PaceTarget is not null)
+            {
+                throw new ArgumentException("A segment aims at a pace or at a power, not both.", nameof(PowerTarget));
+            }
+
             field = value;
         }
     }

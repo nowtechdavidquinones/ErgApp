@@ -43,7 +43,10 @@ internal static class WorkoutPlanMapper
             segment.StrokeRateCap,
             segment.PaceTarget?.Kind,
             segment.PaceTarget?.Value,
-            segment.PaceTarget?.Margin);
+            segment.PaceTarget?.Margin,
+            segment.PowerTarget?.Kind,
+            segment.PowerTarget?.Value,
+            segment.PowerTarget?.MarginPercent);
     }
 
     public static WorkoutPlan ToPlan(WorkoutPlanDocument document)
@@ -97,6 +100,32 @@ internal static class WorkoutPlanMapper
             _ => throw new InvalidWorkoutDocumentException("A stored target pace needs its kind and its value."),
         };
 
-        return new WorkoutSegment(activity, target, document.RestAfter ?? TimeSpan.Zero) { TargetStrokeRate = document.TargetStrokeRate, StrokeRateCap = document.StrokeRateCap, Split = split, Notes = document.Notes, LoadKilograms = document.LoadKilograms, PaceTarget = pace };
+        return new WorkoutSegment(activity, target, document.RestAfter ?? TimeSpan.Zero) { TargetStrokeRate = document.TargetStrokeRate, StrokeRateCap = document.StrokeRateCap, Split = split, Notes = document.Notes, LoadKilograms = document.LoadKilograms, PaceTarget = pace, PowerTarget = pace is null ? PowerOf(document) : null };
+    }
+
+    /// <summary>
+    /// A target power as it was kept; one this version does not understand is left out, as it is only a guide and a
+    /// later version may have written it.
+    /// </summary>
+    private static PowerTarget? PowerOf(WorkoutSegmentDocument document)
+    {
+        if (document.Machine is null || document.PowerValue is not int value)
+        {
+            return null;
+        }
+
+        try
+        {
+            return document.PowerKind switch
+            {
+                PowerTargetKind.Fixed => PowerTarget.Fixed(value, document.PowerMarginPercent),
+                PowerTargetKind.FromFtp => PowerTarget.FromFtp(value, document.PowerMarginPercent),
+                _ => null,
+            };
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return null;
+        }
     }
 }

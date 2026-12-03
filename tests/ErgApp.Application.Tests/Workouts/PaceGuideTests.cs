@@ -42,6 +42,42 @@ public sealed class PaceGuideTests
     }
 
     [Fact]
+    public void EachSegment_GetsItsPowerBand_FromTheFtpOfItsMachine_AndOneWithoutAnFtpSaysSo()
+    {
+        PaceGuide guide = PaceGuide.None.WithFtps(new Dictionary<MachineType, int> { [MachineType.BikeErg] = 240, [MachineType.RowErg] = 5 });
+        WorkoutSegment bikeFromFtp = new(MachineType.BikeErg, new TimeTarget(TimeSpan.FromMinutes(5))) { PowerTarget = PowerTarget.FromFtp(75) };
+        WorkoutSegment rowFromFtp = new(MachineType.RowErg, new TimeTarget(TimeSpan.FromMinutes(5))) { PowerTarget = PowerTarget.FromFtp(75) };
+        WorkoutSegment rowWatts = rowFromFtp with { PowerTarget = PowerTarget.Fixed(180, 10) };
+
+        Assert.Equal(new PowerBand(180, PowerTarget.DefaultMarginPercent), guide.PowerBandFor(bikeFromFtp));
+        Assert.Equal(240, guide.Ftp(MachineType.BikeErg));
+        Assert.Null(guide.Ftp(MachineType.RowErg));
+        Assert.Null(guide.PowerBandFor(rowFromFtp));
+        Assert.True(guide.LacksFtp(rowFromFtp));
+        Assert.False(guide.LacksFtp(bikeFromFtp));
+        Assert.False(guide.LacksFtp(rowWatts));
+        Assert.Equal(new PowerBand(180, 10), guide.PowerBandFor(rowWatts));
+        Assert.Null(guide.BandFor(rowWatts));
+        Assert.Null(PaceGuide.None.PowerBandFor(bikeFromFtp));
+    }
+
+    [Fact]
+    public void OffPower_IsToldOnceAfterFiveSeconds_NeverWhileGettingGoing()
+    {
+        PowerWatch watch = new(new PowerBand(200, 5));
+
+        bool atStart = watch.Observe(TimeSpan.FromSeconds(5), 150).Tell;
+        (PaceVerdict verdict, bool tooSoon) = watch.Observe(TimeSpan.FromSeconds(12), 150);
+        bool told = watch.Observe(TimeSpan.FromSeconds(17), 150).Tell;
+        PaceVerdict back = watch.Observe(TimeSpan.FromSeconds(18), 205).Verdict;
+
+        Assert.False(atStart);
+        Assert.Equal((PaceVerdict.Slow, false), (verdict, tooSoon));
+        Assert.True(told);
+        Assert.Equal(PaceVerdict.OnPace, back);
+    }
+
+    [Fact]
     public void OffPace_IsToldOnceAfterFiveSeconds_NeverWhileGettingGoing()
     {
         PaceWatch watch = new(new PaceBand(TimeSpan.FromSeconds(115), TimeSpan.FromSeconds(2)));

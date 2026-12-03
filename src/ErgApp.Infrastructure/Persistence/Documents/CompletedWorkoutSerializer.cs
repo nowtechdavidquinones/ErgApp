@@ -108,7 +108,9 @@ internal static class CompletedWorkoutSerializer
                     technique.RecoveryTime,
                     technique.WorkJoules,
                     technique.ForceCurve.Count == 0 ? null : technique.ForceCurve)
-                : null);
+                : null,
+            result.PowerBand?.Target,
+            result.PowerBand?.MarginPercent);
     }
 
 
@@ -141,7 +143,11 @@ internal static class CompletedWorkoutSerializer
         PaceBand? band = document.TargetPace is TimeSpan target && document.PaceMargin is TimeSpan margin && target > TimeSpan.Zero && margin > TimeSpan.Zero && planned.Segment.Machine is not null
             ? new PaceBand(target, margin)
             : null;
-        return new SegmentResult(planned.Segment, document.StartedAt, measurement, document.IsPartial) { Trace = StrokeTraceText.From(document.Trace), PaceBand = band };
+        PowerBand? power = band is null && document.TargetWatts is int watts && document.PowerMarginPercent is int percent && planned.Segment.Machine is not null
+            && watts is >= PowerTarget.LowestWatts and <= PowerTarget.HighestWatts && percent is >= PowerTarget.SmallestMarginPercent and <= PowerTarget.LargestMarginPercent
+            ? new PowerBand(watts, percent)
+            : null;
+        return new SegmentResult(planned.Segment, document.StartedAt, measurement, document.IsPartial) { Trace = StrokeTraceText.From(document.Trace), PaceBand = band, PowerBand = power };
     }
 
     /// <summary>The stored technique; one that no longer reads (a curve of another length) is left out rather than losing the workout.</summary>
