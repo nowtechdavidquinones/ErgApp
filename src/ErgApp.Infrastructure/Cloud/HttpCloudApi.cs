@@ -96,13 +96,13 @@ public sealed partial class HttpCloudApi(HttpClient http, DeviceSigner? signer =
     public Task<CloudProfile> ProfileAsync(Uri server, string accessToken, CancellationToken cancellationToken)
         => SendAsync<object, AthleteProfileDto, CloudProfile>(
             server, HttpMethod.Get, "v1/me/profile", accessToken, null, null, ContractsJsonContext.Default.AthleteProfileDto,
-            profile => new CloudProfile(profile.Sex, profile.BirthYear, profile.WeightClass), cancellationToken);
+            profile => new CloudProfile(profile.Sex, profile.BirthYear, profile.WeightClass, profile.Nickname), cancellationToken);
 
     public async Task SaveProfileAsync(Uri server, string accessToken, CloudProfile profile, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(profile);
         using HttpRequestMessage request = Request(server, HttpMethod.Put, "v1/me/profile", accessToken);
-        request.Content = JsonContent.Create(new AthleteProfileDto(profile.Sex, profile.BirthYear, profile.WeightClass), ContractsJsonContext.Default.AthleteProfileDto);
+        request.Content = JsonContent.Create(new AthleteProfileDto(profile.Sex, profile.BirthYear, profile.WeightClass, profile.Nickname), ContractsJsonContext.Default.AthleteProfileDto);
         using HttpResponseMessage response = await SendAsync(request, cancellationToken);
         await EnsureSuccessAsync(response, cancellationToken);
     }

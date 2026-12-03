@@ -36,7 +36,12 @@ public sealed partial class WorkoutViewModel : ObservableObject
     private readonly ResultSharing _sharing;
     private readonly ICompletedWorkoutRepository _history;
     private readonly IDialogs _dialogs;
+    private readonly BoxLive _boxLive;
+    private readonly LiveBroadcast _broadcast;
     private ManualSteps? _manualSteps;
+    private LiveSampleBuilder? _liveSample;
+    private bool _restartForLive;
+    private bool _stayOnLivePage;
 
     public WorkoutViewModel(
         ErgSearch search,
@@ -53,8 +58,12 @@ public sealed partial class WorkoutViewModel : ObservableObject
         IDialogs dialogs,
         HeartRateSource heartRate,
         IHeartRateSettings heartRateSettings,
+        BoxLive boxLive,
+        LiveBroadcast broadcast,
         ILogger<WorkoutViewModel> logger)
     {
+        _boxLive = boxLive;
+        _broadcast = broadcast;
         _history = history;
         _dialogs = dialogs;
         _sharing = sharing;
@@ -91,6 +100,9 @@ public sealed partial class WorkoutViewModel : ObservableObject
         => Summary.Workout is { } workout ? _sharing.ShareAsync(workout, cancellationToken) : Task.CompletedTask;
 
     public LiveWorkoutViewModel Live { get; } = new();
+
+    /// <summary>The box's live session the athlete joined for this WOD: a line on the live screen and the coach's start.</summary>
+    public BoxLiveViewModel Box { get; } = new();
 
     public WorkoutSummaryViewModel Summary { get; } = new();
 
@@ -158,6 +170,16 @@ public sealed partial class WorkoutViewModel : ObservableObject
         Scaled = scaled;
     }
 
+    /// <summary>The WOD started is done inside the box's live session the athlete joined: the screen shows them as they train.</summary>
+    public void UseLive(CloudLiveState joined)
+    {
+        ArgumentNullException.ThrowIfNull(joined);
+        if (Wod?.WodId == joined.WodId)
+        {
+            Box.Join(joined);
+        }
+    }
+
     /// <summary>A contest between friends, done as its creator set it, straight to the machines; the result goes with it.</summary>
     public void StartContest(CloudContest contest)
     {
@@ -221,6 +243,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
     private void Show(string title)
     {
         Extras.Forget();
+        Box.Forget();
         Wod = null;
         Contest = null;
         Scaled = false;
@@ -293,7 +316,13 @@ public sealed partial class WorkoutViewModel : ObservableObject
     {
         WorkoutPlan plan = Editor.Plan!;
         Dictionary<MachineType, DiscoveredErg> selectedErgs = Machines.Selected();
-        Progress<WorkoutProgress> progress = new(ShowProgress);
+        LiveSampleBuilder? liveSample = Box.IsJoined ? new LiveSampleBuilder(plan, WorkoutFormat.Segment, Extras.HeartRateMaximum()) : null;
+        _liveSample = liveSample;
+        Progress<WorkoutProgress> progress = new(update =>
+        {
+            liveSample?.Show(update);
+            ShowProgress(update);
+        });
         Progress<ErgConnectionChange> connectionChanges = new(ShowConnectionChange);
         Progress<ErgReadinessChange> readiness = new(change =>
         {
@@ -313,6 +342,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
             {
                 StartOnFirstStroke(sample);
                 Live.ShowSample(sample);
+                liveSample?.Show(sample);
             }
         });
         using CancellationTokenSource clock = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -322,11 +352,19 @@ public sealed partial class WorkoutViewModel : ObservableObject
         ManualSteps manual = new() { AskRepetitions = AskRepetitionsAsync };
         _manualSteps = manual;
         // Nothing on a machine marks the start of a segment done off the machines, so it always gets a countdown.
+        // In the box's live session the coach gives the start instead.
         int countdown = _startSettings.CountdownSeconds;
         if (plan.OneRound[0].Segment.IsManual)
         {
             countdown = Math.Max(countdown, MinimumCountdownSeconds);
         }
+
+        if (Box.WaitsForCoach)
+        {
+            countdown = 0;
+        }
+
+        Box.BeginRun();
 
         PaceGuide pace = await new PaceGuides(_history).ForAsync(plan, CancellationToken.None);
         Live.Guides.UsePaceGuide(pace);
@@ -334,12 +372,24 @@ public sealed partial class WorkoutViewModel : ObservableObject
         Live.Guides.UseHeartRateMaximum(Extras.HeartRateMaximum());
         Task<bool> strap = Extras.ConnectStrapAsync(cancellationToken);
         Live.Start(plan, countdown);
+        Live.WaitsForCoach = Box.WaitsForCoach;
         Live.IsTableView = _liveViewSettings.PrefersTable;
         IsRunning = true;
         _feedback.KeepScreenOn(true);
         _keepAlive.Hold();
-        await _navigator.GoToAsync(Routes.Live);
+        if (_stayOnLivePage)
+        {
+            _stayOnLivePage = false;
+        }
+        else
+        {
+            await _navigator.GoToAsync(Routes.Live);
+        }
+
         Task ticking = TickAsync(clock.Token);
+        Task broadcasting = liveSample is not null && Box.Joined is CloudLiveState joined
+            ? _broadcast.RunAsync(joined.SessionId, () => liveSample.Build(_timeProvider.GetUtcNow(), Live.IsOverRateCap), new Progress<CloudLiveReply>(OnLiveReply), clock.Token)
+            : Task.CompletedTask;
         LastResultText = string.Empty;
         ConnectionNotice = plan.UsesMachines ? AppResources.WakeMonitorHint : string.Empty;
         _ = TellIfStrapMissingAsync(strap);
@@ -357,6 +407,11 @@ public sealed partial class WorkoutViewModel : ObservableObject
             CompletedWorkout workout = await _runWorkout.ExecuteAsync(plan, selectedErgs, new WorkoutObservers(progress, connectionChanges, liveSamples, readiness, manual), cancellationToken, _start, (SharedPlanLink?)Wod ?? Contest, Wod is not null && Scaled, pace);
             outcome = AppResources.WorkoutSaved;
             LogWorkoutSaved(_logger, workout.Results.Count);
+            if (liveSample is not null && Box.Joined is CloudLiveState finished)
+            {
+                // The finish on the box's screen at once, not at the next second (which will not come).
+                _ = _boxLive.SendAsync(finished.SessionId, liveSample.Build(_timeProvider.GetUtcNow(), Live.IsOverRateCap), CancellationToken.None);
+            }
             Summary.Show(workout);
             Summary.IsPersonalBest = PersonalBests.IsNewBest(workout, await _history.ListAsync(CancellationToken.None));
         }
@@ -395,7 +450,9 @@ public sealed partial class WorkoutViewModel : ObservableObject
         {
             await clock.CancelAsync();
             await ticking;
+            await broadcasting;
             _manualSteps = null;
+            _liveSample = null;
             IsRunning = false;
             await Extras.DisconnectStrapAsync();
             Live.Clear();
@@ -405,6 +462,15 @@ public sealed partial class WorkoutViewModel : ObservableObject
         }
 
         Status = outcome;
+        if (_restartForLive)
+        {
+            // The coach is repeating the start after a false start: the same WOD again, straight away, on this page.
+            _restartForLive = false;
+            Status = AppResources.LiveBannerRestart;
+            _ = StartAgainAsync();
+            return;
+        }
+
         if (Summary.HasResult)
         {
             await _navigator.GoToAsync($"../{Routes.Summary}");
@@ -471,6 +537,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         if (at is DateTimeOffset startedAt && _start is not null && _start.Go(startedAt))
         {
             Live.StartClock(startedAt);
+            _liveSample?.Started(startedAt);
             LogClockStarted(_logger, startedAt);
         }
     }
@@ -502,6 +569,61 @@ public sealed partial class WorkoutViewModel : ObservableObject
         }
         catch (OperationCanceledException)
         {
+        }
+    }
+
+    /// <summary>What the box's live session answered: ready, the coach's countdown, or a start to do again.</summary>
+    private void OnLiveReply(CloudLiveReply reply)
+    {
+        if (!IsRunning)
+        {
+            return;
+        }
+
+        DateTimeOffset now = _timeProvider.GetUtcNow();
+        BoxLiveStep step = Box.Show(reply, now, _liveSample?.HasStarted == true);
+        if (step.SendReady && Box.Joined is CloudLiveState joined)
+        {
+            _ = _boxLive.ReadyAsync(joined.SessionId, true, CancellationToken.None);
+        }
+
+        if (step.CancelCountdown)
+        {
+            Live.CancelCountdown();
+        }
+
+        if (step.CountdownTo is DateTimeOffset go)
+        {
+            Live.CountDownTo(go, Editor.Plan?.OneRound[0].Segment.IsManual == true, now);
+            if (Live.IsCountingDown)
+            {
+                _feedback.CountdownStep();
+            }
+        }
+
+        if (step.Restart && !_restartForLive)
+        {
+            _restartForLive = true;
+            StartCancelCommand.Execute(null);
+        }
+    }
+
+    /// <summary>Starts the same WOD again once the cancelled run has ended; if it cannot, back to the machines.</summary>
+    private async Task StartAgainAsync()
+    {
+        for (int tries = 0; tries < 50 && StartCommand.IsRunning; tries++)
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(100), _timeProvider);
+        }
+
+        if (StartCommand.CanExecute(null))
+        {
+            _stayOnLivePage = true;
+            StartCommand.Execute(null);
+        }
+        else
+        {
+            await _navigator.GoToAsync("..");
         }
     }
 

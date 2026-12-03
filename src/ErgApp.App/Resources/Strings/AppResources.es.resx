@@ -991,4 +991,31 @@
   <data name="StrokeForceValue" xml:space="preserve"><value>{0} / {1} kg</value></data>
   <data name="GhostGap" xml:space="preserve"><value>{0} m</value></data>
   <data name="GhostGapWithTime" xml:space="preserve"><value>{0} m · {1} s</value></data>
+  <data name="HomeLiveTitle" xml:space="preserve"><value>Directo en el box</value></data>
+  <data name="HomeLiveJoin" xml:space="preserve"><value>Unirme</value></data>
+  <data name="HomeLiveEnter" xml:space="preserve"><value>Entrar</value></data>
+  <data name="HomeLiveText" xml:space="preserve"><value>{0} · {1} · {2} dentro</value></data>
+  <data name="HomeLiveFull" xml:space="preserve"><value>El directo está lleno.</value></data>
+  <data name="HomeLiveGone" xml:space="preserve"><value>El directo acaba de cerrarse.</value></data>
+  <data name="HomeLiveFailed" xml:space="preserve"><value>No se ha podido entrar en el directo.</value></data>
+  <data name="LiveModeFree" xml:space="preserve"><value>cada uno cuando quiere</value></data>
+  <data name="LiveModeTogether" xml:space="preserve"><value>todos a la vez</value></data>
+  <data name="LiveModeHeats" xml:space="preserve"><value>por salidas</value></data>
+  <data name="LiveBannerFree" xml:space="preserve"><value>Directo · la pantalla del box te ve mientras entrenas</value></data>
+  <data name="LiveBannerWaiting" xml:space="preserve"><value>Directo · espera la salida del coach</value></data>
+  <data name="LiveBannerYourHeat" xml:space="preserve"><value>Directo · tu salida es la {0}; ahora va la {1}</value></data>
+  <data name="LiveBannerPreparing" xml:space="preserve"><value>Directo · preparando tu monitor…</value></data>
+  <data name="LiveBannerReady" xml:space="preserve"><value>Directo · ¡listo! Espera la cuenta atrás</value></data>
+  <data name="LiveBannerCountdown" xml:space="preserve"><value>Directo · atentos… no remes antes del ¡YA!</value></data>
+  <data name="LiveBannerRacing" xml:space="preserve"><value>Directo · ¡a por ello!</value></data>
+  <data name="LiveBannerFalseStart" xml:space="preserve"><value>Salida nula · para y espera: el coach repetirá la salida</value></data>
+  <data name="LiveBannerRestart" xml:space="preserve"><value>Se repite la salida · empezamos de nuevo</value></data>
+  <data name="LiveBannerHeatDone" xml:space="preserve"><value>Directo · salida terminada</value></data>
+  <data name="LiveBannerGone" xml:space="preserve"><value>El directo ha terminado · tu entreno sigue y se guarda</value></data>
+  <data name="LiveBannerLeft" xml:space="preserve"><value>Ya no estás en el directo · tu entreno se guarda igual</value></data>
+  <data name="LiveBannerOffline" xml:space="preserve"><value>Directo sin conexión · tu entreno sigue y se guarda</value></data>
+  <data name="WodInLive" xml:space="preserve"><value>Estás en el directo del box: la pantalla te enseña mientras entrenas.</value></data>
+  <data name="ProfileNickname" xml:space="preserve"><value>Apodo</value></data>
+  <data name="ProfileNicknamePlaceholder" xml:space="preserve"><value>Como en la pantalla del box</value></data>
+  <data name="ProfileNicknameHint" xml:space="preserve"><value>Lo que enseña la pantalla del box en el directo. Vacío: tu nombre.</value></data>
 </root>

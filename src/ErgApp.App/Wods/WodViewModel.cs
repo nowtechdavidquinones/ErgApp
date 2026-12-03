@@ -4,6 +4,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using ErgApp.App.Home;
 using ErgApp.App.ManualEntry;
 using ErgApp.App.MyWorkouts;
 using ErgApp.App.Navigation;
@@ -30,10 +31,12 @@ public sealed partial class WodViewModel : ObservableObject
     private readonly INavigator _navigator;
     private readonly TimeProvider _timeProvider;
     private readonly ResultLiking _liking;
+    private readonly LiveSelection _live;
     private CloudWod? _wod;
 
-    public WodViewModel(WodSelection selection, BoxToday box, WorkoutViewModel session, PlanCopies copies, ManualTarget manual, INavigator navigator, TimeProvider timeProvider, ResultLiking liking)
+    public WodViewModel(WodSelection selection, BoxToday box, WorkoutViewModel session, PlanCopies copies, ManualTarget manual, INavigator navigator, TimeProvider timeProvider, ResultLiking liking, LiveSelection live)
     {
+        _live = live;
         _manual = manual;
         _liking = liking;
         _selection = selection;
@@ -155,7 +158,9 @@ public sealed partial class WodViewModel : ObservableObject
         CanStart = _wod.Plan is not null && _wod.IsOpenAt(now);
         CanCopy = _wod.Plan is not null;
         CanTypeIn = CanStart && ManualWod.TakesTypedResult(_wod.Plan!);
-        Notice = _wod.Plan is null ? AppResources.WodCannotRun : string.Empty;
+        Notice = _wod.Plan is null ? AppResources.WodCannotRun
+            : _live.For(_wod.Id) is not null && CanStart ? AppResources.WodInLive
+            : string.Empty;
         await LoadStandingAsync(cancellationToken);
     }
 
@@ -163,6 +168,11 @@ public sealed partial class WodViewModel : ObservableObject
     private Task StartAsync()
     {
         _session.StartWod(_wod!, DoScaled);
+        if (_live.For(_wod!.Id) is CloudLiveState joined)
+        {
+            _session.UseLive(joined);
+        }
+
         return _navigator.GoToAsync(Routes.Machines);
     }
 

@@ -149,6 +149,9 @@
                             </DataTemplate>
                         </BindableLayout.ItemTemplate>
                     </HorizontalStackLayout>
+                    <Label Text="{x:Static strings:AppResources.ProfileNickname}" Style="{StaticResource Hint}" />
+                    <Entry Text="{Binding NicknameText}" MaxLength="20" Placeholder="{x:Static strings:AppResources.ProfileNicknamePlaceholder}" />
+                    <Label Text="{x:Static strings:AppResources.ProfileNicknameHint}" Style="{StaticResource Hint}" FontSize="12" />
                     <Label Text="{x:Static strings:AppResources.ProfileBirthYear}" Style="{StaticResource Hint}" />
                     <Entry Text="{Binding BirthYearText}" Keyboard="Numeric" Placeholder="1990" />
                     <Label Text="{x:Static strings:AppResources.ProfileWeight}" Style="{StaticResource Hint}" />

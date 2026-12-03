@@ -991,4 +991,31 @@
   <data name="StrokeForceValue" xml:space="preserve"><value>{0} / {1} kg</value></data>
   <data name="GhostGap" xml:space="preserve"><value>{0} m</value></data>
   <data name="GhostGapWithTime" xml:space="preserve"><value>{0} m · {1} s</value></data>
+  <data name="HomeLiveTitle" xml:space="preserve"><value>Directe al box</value></data>
+  <data name="HomeLiveJoin" xml:space="preserve"><value>Unir-me</value></data>
+  <data name="HomeLiveEnter" xml:space="preserve"><value>Entrar</value></data>
+  <data name="HomeLiveText" xml:space="preserve"><value>{0} · {1} · {2} dins</value></data>
+  <data name="HomeLiveFull" xml:space="preserve"><value>El directe és ple.</value></data>
+  <data name="HomeLiveGone" xml:space="preserve"><value>El directe s'acaba de tancar.</value></data>
+  <data name="HomeLiveFailed" xml:space="preserve"><value>No s'ha pogut entrar al directe.</value></data>
+  <data name="LiveModeFree" xml:space="preserve"><value>cadascú quan vol</value></data>
+  <data name="LiveModeTogether" xml:space="preserve"><value>tots alhora</value></data>
+  <data name="LiveModeHeats" xml:space="preserve"><value>per sortides</value></data>
+  <data name="LiveBannerFree" xml:space="preserve"><value>Directe · la pantalla del box et veu mentre entrenes</value></data>
+  <data name="LiveBannerWaiting" xml:space="preserve"><value>Directe · espera la sortida del coach</value></data>
+  <data name="LiveBannerYourHeat" xml:space="preserve"><value>Directe · la teva sortida és la {0}; ara va la {1}</value></data>
+  <data name="LiveBannerPreparing" xml:space="preserve"><value>Directe · preparant el teu monitor…</value></data>
+  <data name="LiveBannerReady" xml:space="preserve"><value>Directe · a punt! Espera el compte enrere</value></data>
+  <data name="LiveBannerCountdown" xml:space="preserve"><value>Directe · atents… no remis abans del JA!</value></data>
+  <data name="LiveBannerRacing" xml:space="preserve"><value>Directe · som-hi!</value></data>
+  <data name="LiveBannerFalseStart" xml:space="preserve"><value>Sortida nul·la · para i espera: el coach repetirà la sortida</value></data>
+  <data name="LiveBannerRestart" xml:space="preserve"><value>Es repeteix la sortida · tornem a començar</value></data>
+  <data name="LiveBannerHeatDone" xml:space="preserve"><value>Directe · sortida acabada</value></data>
+  <data name="LiveBannerGone" xml:space="preserve"><value>El directe ha acabat · el teu entrenament continua i es desa</value></data>
+  <data name="LiveBannerLeft" xml:space="preserve"><value>Ja no ets al directe · el teu entrenament es desa igualment</value></data>
+  <data name="LiveBannerOffline" xml:space="preserve"><value>Directe sense connexió · el teu entrenament continua i es desa</value></data>
+  <data name="WodInLive" xml:space="preserve"><value>Ets al directe del box: la pantalla et mostra mentre entrenes.</value></data>
+  <data name="ProfileNickname" xml:space="preserve"><value>Àlies</value></data>
+  <data name="ProfileNicknamePlaceholder" xml:space="preserve"><value>Com a la pantalla del box</value></data>
+  <data name="ProfileNicknameHint" xml:space="preserve"><value>El que mostra la pantalla del box al directe. Buit: el teu nom.</value></data>
 </root>

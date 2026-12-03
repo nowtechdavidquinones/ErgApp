@@ -24,6 +24,7 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
     private int _countdownSeconds;
     private DateTimeOffset? _countdownEndsAt;
     private int _countdownLeft;
+    private bool _countdownStartsClock = true;
     private DateTimeOffset? _noteShownUntil;
     private PlannedSegment? _notedSegment;
     private bool _noteWaitsForStart;
@@ -161,9 +162,14 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
 
     public bool UsesCountdown => _countdownSeconds > 0;
 
-    public bool ShowsStartButton => IsWaitingToStart && UsesCountdown && !IsCountingDown;
+    public bool ShowsStartButton => IsWaitingToStart && UsesCountdown && !IsCountingDown && !WaitsForCoach;
 
-    public bool HasStartHint => IsWaitingToStart && !UsesCountdown;
+    public bool HasStartHint => IsWaitingToStart && !UsesCountdown && !WaitsForCoach;
+
+    /// <summary>In the box's live session the coach gives the start: no button and no hint, their countdown instead.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsStartButton), nameof(HasStartHint))]
+    public partial bool WaitsForCoach { get; set; }
 
     public bool HasReadiness => ReadinessText.Length > 0;
 
@@ -366,6 +372,38 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         IsCountingDown = true;
     }
 
+    /// <summary>
+    /// The coach's countdown, on the phone's clock: the same big numbers as the athlete's own. The clock starts with
+    /// it only when the workout begins off the machines; on a machine it starts with the first stroke, as on the PM5.
+    /// </summary>
+    public void CountDownTo(DateTimeOffset end, bool startsClock, DateTimeOffset now)
+    {
+        if (_clockStartedAt is not null || end <= now)
+        {
+            return;
+        }
+
+        _countdownEndsAt = end;
+        _countdownStartsClock = startsClock;
+        _countdownLeft = (int)Math.Ceiling((end - now).TotalSeconds);
+        CountdownText = _countdownLeft.ToString(CultureInfo.CurrentCulture);
+        IsCountingDown = true;
+    }
+
+    /// <summary>The coach prepared the start again: the countdown that was running stops.</summary>
+    public void CancelCountdown()
+    {
+        if (_clockStartedAt is not null)
+        {
+            return;
+        }
+
+        _countdownEndsAt = null;
+        _countdownStartsClock = true;
+        IsCountingDown = false;
+        CountdownText = string.Empty;
+    }
+
     /// <summary>The workout clock starts now: the countdown ended or the athlete set off.</summary>
     public void StartClock(DateTimeOffset at)
     {
@@ -399,9 +437,16 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         if (_countdownEndsAt is DateTimeOffset countdownEndsAt)
         {
             int left = (int)Math.Ceiling((countdownEndsAt - now).TotalSeconds);
-            if (left <= 0)
+            if (left <= 0 && _countdownStartsClock)
             {
                 StartClock(countdownEndsAt);
+                tick |= LiveTick.CountdownFinished;
+            }
+            else if (left <= 0)
+            {
+                _countdownEndsAt = null;
+                _countdownStartsClock = true;
+                IsCountingDown = false;
                 tick |= LiveTick.CountdownFinished;
             }
             else if (left != _countdownLeft)
@@ -474,8 +519,10 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         IsResting = false;
         RestText = string.Empty;
         _countdownEndsAt = null;
+        _countdownStartsClock = true;
         IsCountingDown = false;
         IsWaitingToStart = false;
+        WaitsForCoach = false;
         EndsByHand = false;
         IsOverRateCap = false;
         RateCapText = string.Empty;

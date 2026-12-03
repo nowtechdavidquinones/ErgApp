@@ -38,6 +38,9 @@ public sealed partial class HomeViewModel : ObservableObject
     private readonly IDialogs _dialogs;
     private readonly CloudConnection _cloud;
     private readonly IResultUploadTrigger _uploads;
+    private readonly BoxLive _live;
+    private readonly LiveSelection _liveSelection;
+    private CloudLiveSession? _liveSession;
 
     public HomeViewModel(
         ICompletedWorkoutRepository repository,
@@ -54,9 +57,15 @@ public sealed partial class HomeViewModel : ObservableObject
         IDialogs dialogs,
         NoticeWatcher notices,
         CloudConnection cloud,
-        IResultUploadTrigger uploads)
+        IResultUploadTrigger uploads,
+        BoxLive live,
+        LiveSelection liveSelection)
     {
         ArgumentNullException.ThrowIfNull(notices);
+        _live = live;
+        _liveSelection = liveSelection;
+        LiveText = LiveStatus = string.Empty;
+        LiveButtonText = AppResources.HomeLiveJoin;
         _cloud = cloud;
         _uploads = uploads;
         _notices = notices;
@@ -101,6 +110,72 @@ public sealed partial class HomeViewModel : ObservableObject
         int unread = _notices.Unread;
         HasUnread = unread > 0;
         BellText = unread > 0 ? $"🔔 {(unread > 99 ? "99+" : unread.ToString(System.Globalization.CultureInfo.CurrentCulture))}" : "🔔";
+    }
+
+    /// <summary>A live session is open in the box for one of today's WODs: «Directo en el box · Unirme».</summary>
+    [ObservableProperty]
+    public partial bool HasLive { get; private set; }
+
+    /// <summary>The WOD, how they start and how many are in.</summary>
+    [ObservableProperty]
+    public partial string LiveText { get; private set; }
+
+    [ObservableProperty]
+    public partial string LiveButtonText { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLiveStatus))]
+    public partial string LiveStatus { get; private set; }
+
+    public bool HasLiveStatus => LiveStatus.Length > 0;
+
+    /// <summary>Joins the box's live session and opens its WOD, to start it from there.</summary>
+    [RelayCommand]
+    private async Task JoinLiveAsync(CancellationToken cancellationToken)
+    {
+        if (_liveSession is not CloudLiveSession live || Wods.Select(card => card.Wod).FirstOrDefault(wod => wod.Id == live.WodId) is not CloudWod wod)
+        {
+            return;
+        }
+
+        CloudLiveReply reply = await _live.JoinAsync(live.Id, cancellationToken);
+        if (reply.State is not CloudLiveState joined)
+        {
+            LiveStatus = reply.Problem switch
+            {
+                CloudLiveProblem.Unreachable => AppResources.AccountProblemUnreachable,
+                CloudLiveProblem.Full => AppResources.HomeLiveFull,
+                CloudLiveProblem.Gone => AppResources.HomeLiveGone,
+                _ => AppResources.HomeLiveFailed,
+            };
+            return;
+        }
+
+        LiveStatus = string.Empty;
+        _liveSelection.Current = joined;
+        await OpenWodAsync(wod);
+    }
+
+    /// <summary>The first live session open in the box whose WOD is among today's, as a card above the WODs.</summary>
+    private async Task LoadLiveAsync(CancellationToken cancellationToken)
+    {
+        IReadOnlyList<CloudLiveSession> sessions = Wods.Count == 0 ? [] : await _live.OpenAsync(cancellationToken);
+        _liveSession = sessions.FirstOrDefault(live => Wods.Any(card => card.Wod.Id == live.WodId));
+        HasLive = _liveSession is not null;
+        LiveStatus = string.Empty;
+        if (_liveSession is not CloudLiveSession shown)
+        {
+            return;
+        }
+
+        string mode = shown.Mode switch
+        {
+            CloudLiveMode.Together => AppResources.LiveModeTogether,
+            CloudLiveMode.Heats => AppResources.LiveModeHeats,
+            _ => AppResources.LiveModeFree,
+        };
+        LiveText = Localized.Format(AppResources.HomeLiveText, shown.WodTitle, mode, shown.Participants);
+        LiveButtonText = shown.Joined ? AppResources.HomeLiveEnter : AppResources.HomeLiveJoin;
     }
 
     /// <summary>The box's WODs open now: the daily one first, then the extras.</summary>
@@ -181,6 +256,7 @@ public sealed partial class HomeViewModel : ObservableObject
 
         HasWorkouts = workouts.Count > 0;
         await LoadWodsAsync(cancellationToken);
+        await LoadLiveAsync(cancellationToken);
         await LoadChallengesAsync(cancellationToken);
         await LoadContestsAsync(cancellationToken);
     }

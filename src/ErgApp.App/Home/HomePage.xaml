@@ -36,6 +36,20 @@
                         <TapGestureRecognizer Command="{Binding SwitchBoxCommand}" />
                     </Label.GestureRecognizers>
                 </Label>
+                <!-- The box's live session for one of today's WODs. -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding HasLive}" Stroke="{StaticResource BrandRed}" StrokeThickness="2">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Grid.Column="0" Spacing="4" VerticalOptions="Center">
+                            <HorizontalStackLayout Spacing="8">
+                                <Ellipse Fill="{StaticResource BrandRed}" WidthRequest="10" HeightRequest="10" VerticalOptions="Center" />
+                                <Label Text="{x:Static strings:AppResources.HomeLiveTitle}" Style="{StaticResource Kicker}" />
+                            </HorizontalStackLayout>
+                            <Label Text="{Binding LiveText}" FontFamily="BarlowSemiBold" FontSize="15" />
+                            <Label Text="{Binding LiveStatus}" Style="{StaticResource Alert}" FontSize="13" IsVisible="{Binding HasLiveStatus}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="{Binding LiveButtonText}" Style="{StaticResource ActionButton}" Command="{Binding JoinLiveCommand}" VerticalOptions="Center" />
+                    </Grid>
+                </Border>
                 <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Wods}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="wods:WodCardViewModel">

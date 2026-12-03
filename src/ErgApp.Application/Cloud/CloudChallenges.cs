@@ -40,7 +40,8 @@ public sealed record CloudChallengeStanding(
     IReadOnlyList<string>? AgeGroups = null);
 
 /// <summary>What the rankings filter by: sex, birth year (for the age group) and weight class, as Concept2 does.</summary>
-public sealed record CloudProfile(string? Sex, int? BirthYear, string? WeightClass);
+/// <summary>What the athlete says about themselves to be ranked, and the nickname the box's screen shows instead of their name.</summary>
+public sealed record CloudProfile(string? Sex, int? BirthYear, string? WeightClass, string? Nickname = null);
 
 public interface ICloudChallenges
 {

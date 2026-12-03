@@ -179,6 +179,27 @@ public sealed class HttpCloudApiTests
     }
 
     [Fact]
+    public async Task TheBoxsLiveSessions_AreRead_AndASampleGoesToItsSession_WithTheAnswerOnTheServersClock()
+    {
+        Guid box = Guid.NewGuid();
+        Guid session = Guid.NewGuid();
+        using ScriptedHandler listed = new(HttpStatusCode.OK, $$"""[{"id":"{{session}}","wodId":"{{Guid.NewGuid()}}","wodTitle":"Regata","mode":"heats","phase":"heat_done","participants":9,"joined":true,"openedAt":"2026-12-03T17:00:00Z"}]""");
+        using HttpClient http = new(listed);
+        CloudLiveSession live = Assert.Single(await new HttpCloudApi(http).SessionsAsync(s_server, "a", box, CancellationToken.None));
+        using ScriptedHandler sent = new(HttpStatusCode.OK, $$"""{"sessionId":"{{session}}","wodId":"{{live.WodId}}","mode":"heats","phase":"countdown","serverNow":"2026-12-03T18:00:02Z","startsAt":"2026-12-03T18:00:10Z","heat":2,"currentHeat":2,"myTurn":true,"ready":true,"falseStart":true}""");
+        using HttpClient other = new(sent);
+
+        CloudLiveState state = await new HttpCloudApi(other).SendAsync(s_server, "a", session, new CloudLiveSample(true, false, "row", 0, 1, null, 900, 4, 0, null, 120, 22, null, null, 0, false), CancellationToken.None);
+
+        Assert.Equal(new Uri($"https://box.splitbox.com/api/v1/boxes/{box}/live"), listed.Request!.RequestUri);
+        Assert.Equal((CloudLiveMode.Heats, CloudLivePhase.HeatDone, 9, true), (live.Mode, live.Phase, live.Participants, live.Joined));
+        Assert.Equal((HttpMethod.Post, new Uri($"https://box.splitbox.com/api/v1/live/{session}/samples")), (sent.Request!.Method, sent.Request.RequestUri));
+        Assert.Contains("\"machine\":\"row\"", sent.Body, StringComparison.Ordinal);
+        Assert.Equal((CloudLivePhase.Countdown, 2, true, true), (state.Phase, state.Heat, state.MyTurn, state.FalseStart));
+        Assert.Equal(TimeSpan.FromSeconds(8), state.StartsAt - state.ServerNow);
+    }
+
+    [Fact]
     public async Task NoNetwork_IsUnreachable()
     {
         using ScriptedHandler handler = new(new HttpRequestException("Sin red."));
