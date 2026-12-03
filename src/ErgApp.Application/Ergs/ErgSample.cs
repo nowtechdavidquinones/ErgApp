@@ -52,6 +52,9 @@ public sealed record ErgSample
     /// <summary>How the last stroke went (drive length and force), when the monitor sends it.</summary>
     public StrokeMetrics? Stroke { get; init; }
 
+    /// <summary>The shape of the last drive, when the monitor sends it.</summary>
+    public ForceCurve? ForceCurve { get; init; }
+
     /// <summary>The same sample with a heart rate from a strap or watch, when the monitor sent none.</summary>
     public ErgSample WithHeartRate(int heartRate) => HeartRate is not null ? this : new ErgSample(ElapsedTime, Distance, StrokeRate, Watts, heartRate, CurrentSpeedMetersPerSecond, Calories)
     {
@@ -60,5 +63,6 @@ public sealed record ErgSample
         ProjectedTime = ProjectedTime,
         ProjectedDistanceMeters = ProjectedDistanceMeters,
         Stroke = Stroke,
+        ForceCurve = ForceCurve,
     };
 }
