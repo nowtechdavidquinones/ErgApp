@@ -25,7 +25,7 @@
 
   <!-- The box screen's page, served by the server itself from inside its own assembly. -->
   <ItemGroup>
-    <EmbeddedResource Include="Tv\index.html;Tv\tv.js;Tv\tv.css" LogicalName="tv/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Tv\index.html;Tv\tv.js;Tv\tv.css;Tv\moves.js;Tv\moves.json" LogicalName="tv/%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

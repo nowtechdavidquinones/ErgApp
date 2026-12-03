@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 
 using ErgApp.Contracts.V1;
 using ErgApp.Contracts.V1.Accounts;
@@ -153,6 +154,8 @@ public sealed class LiveApiTests
 
         HttpResponseMessage page = await client.GetAsync(new Uri("/tv", UriKind.Relative));
         HttpResponseMessage script = await client.GetAsync(new Uri("/tv/tv.js", UriKind.Relative));
+        HttpResponseMessage pictograms = await client.GetAsync(new Uri("/tv/moves.js", UriKind.Relative));
+        HttpResponseMessage poses = await client.GetAsync(new Uri("/tv/moves.json", UriKind.Relative));
         HttpResponseMessage api = await client.GetAsync(new Uri("/health/live", UriKind.Relative));
 
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);
@@ -162,6 +165,13 @@ public sealed class LiveApiTests
         Assert.Contains("script-src 'self'", policy, StringComparison.Ordinal);
         Assert.DoesNotContain("unsafe", policy, StringComparison.Ordinal);
         Assert.Equal("text/javascript", script.Content.Headers.ContentType!.MediaType);
+        Assert.Equal("text/javascript", pictograms.Content.Headers.ContentType!.MediaType);
+        Assert.Equal("application/json", poses.Content.Headers.ContentType!.MediaType);
+        using (JsonDocument moves = JsonDocument.Parse(await poses.Content.ReadAsStringAsync()))
+        {
+            Assert.True(moves.RootElement.GetProperty("moves").TryGetProperty("generic", out _));
+        }
+
         Assert.Equal("default-src 'none'; frame-ancestors 'none'", string.Join(';', api.Headers.GetValues("Content-Security-Policy")));
     }
 
