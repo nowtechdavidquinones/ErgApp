@@ -18,6 +18,8 @@
                             <Label Text="{Binding Figures}" FontFamily="BarlowSemiBold" />
                             <Label Text="{Binding Details}" Style="{StaticResource Hint}" IsVisible="{Binding HasDetails}" />
                             <Label Text="{Binding PaceReport}" FontFamily="BarlowSemiBold" IsVisible="{Binding HasPaceReport}" />
+                            <Label Text="{Binding Technique}" Style="{StaticResource Hint}" IsVisible="{Binding HasTechnique}" />
+                            <GraphicsView Drawable="{Binding ForceCurve}" HeightRequest="64" IsVisible="{Binding HasForceCurve}" SemanticProperties.Description="{x:Static strings:AppResources.ForceCurveTitle}" />
                             <VerticalStackLayout Spacing="2" IsVisible="{Binding HasSplits}" Margin="0,8,0,0">
                                 <Grid ColumnDefinitions="26,*,*,*,38,44,40" ColumnSpacing="4" SemanticProperties.Description="{x:Static strings:AppResources.SplitsTitle}">
                                     <Label Grid.Column="0" Text="#" Style="{StaticResource SectionTitle}" FontSize="12" />

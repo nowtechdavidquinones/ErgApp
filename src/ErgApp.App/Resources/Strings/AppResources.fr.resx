@@ -1073,4 +1073,7 @@
   <data name="LiveControlNotAllReady" xml:space="preserve"><value>{0} pas prêt(s) : {1}</value></data>
   <data name="LiveControlStartAnyway" xml:space="preserve"><value>Donner le départ quand même</value></data>
   <data name="LiveControlStartWithoutThem" xml:space="preserve"><value>Les retirer et donner le départ</value></data>
+  <data name="TechniqueLine" xml:space="preserve"><value>Technique · {0} m par coup · force {1} / {2} kg · poussée {3} s, retour {4} s (1:{5})</value></data>
+  <data name="TechniqueLineShort" xml:space="preserve"><value>Technique · {0} m par coup · force {1} / {2} kg</value></data>
+  <data name="ForceCurveTitle" xml:space="preserve"><value>Courbe de force moyenne</value></data>
 </root>

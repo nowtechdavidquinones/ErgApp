@@ -1073,4 +1073,7 @@
   <data name="LiveControlNotAllReady" xml:space="preserve"><value>{0} sense preparar: {1}</value></data>
   <data name="LiveControlStartAnyway" xml:space="preserve"><value>Donar la sortida igualment</value></data>
   <data name="LiveControlStartWithoutThem" xml:space="preserve"><value>Treure'ls i donar la sortida</value></data>
+  <data name="TechniqueLine" xml:space="preserve"><value>Tècnica · {0} m per palada · força {1} / {2} kg · tracció {3} s, recuperació {4} s (1:{5})</value></data>
+  <data name="TechniqueLineShort" xml:space="preserve"><value>Tècnica · {0} m per palada · força {1} / {2} kg</value></data>
+  <data name="ForceCurveTitle" xml:space="preserve"><value>Corba de força mitjana</value></data>
 </root>

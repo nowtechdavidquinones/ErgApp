@@ -42,6 +42,27 @@ public sealed class CompletedWorkoutSerializerTests
     }
 
     [Fact]
+    public void Deserialize_KeepsHowTheStrokesWent_AndAWorkoutStoredBeforeItReadsAsBefore()
+    {
+        double[] curve = [.. Enumerable.Range(0, StrokeTechnique.CurvePoints).Select(index => Math.Sin(index / 31.0 * Math.PI))];
+        StrokeTechnique technique = new(42, 1.43, 520, 900, 990, TimeSpan.FromSeconds(0.82), TimeSpan.FromSeconds(1.9), 745, curve);
+        WorkoutSegment row = new(MachineType.RowErg, new DistanceTarget(Distance.FromMeters(500)));
+        WorkoutPlan plan = new(WorkoutPlanId.New(), "500 m", [new WorkoutBlock([row], rounds: 1)], new ForTimeScoring(TransitionTiming.Included));
+        SegmentMeasurement measurement = new(Distance.FromMeters(500), TimeSpan.FromSeconds(98), 30, 28, 320, null) { Details = new SegmentDetails(42, 410, null, 120, technique) };
+        CompletedWorkout original = new(CompletedWorkoutId.New(), plan, [new SegmentResult(row, s_evening, measurement)], s_evening);
+
+        CompletedWorkout restored = CompletedWorkoutSerializer.Deserialize(CompletedWorkoutSerializer.Serialize(original));
+        CompletedWorkout older = CompletedWorkoutSerializer.Deserialize(CompletedWorkoutSerializer.Serialize(StoredWorkouts.ForTime(s_evening)));
+
+        StrokeTechnique kept = restored.Results[0].Measurement.Details.Technique!;
+        Assert.Equal((42, 1.43, 520.0, 900.0, 990.0, 745.0), (kept.Strokes, kept.DriveLengthMeters, kept.AverageForceNewtons, kept.PeakForceNewtons, kept.MaximumForceNewtons, kept.WorkJoules));
+        Assert.Equal((TimeSpan.FromSeconds(0.82), TimeSpan.FromSeconds(1.9)), (kept.DriveTime, kept.RecoveryTime));
+        Assert.Equal(curve, kept.ForceCurve);
+        Assert.All(older.Results, result => Assert.Null(result.Measurement.Details.Technique));
+        Assert.DoesNotContain("technique", CompletedWorkoutSerializer.Serialize(StoredWorkouts.ForTime(s_evening)), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public void Deserialize_KeepsWhetherItWasScaledAndHidden()
     {
         CompletedWorkout original = StoredWorkouts.ForTime(s_evening).Scaled(true).Hidden(true);

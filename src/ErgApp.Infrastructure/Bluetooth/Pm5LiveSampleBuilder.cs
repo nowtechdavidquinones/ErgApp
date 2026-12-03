@@ -11,6 +11,7 @@ internal sealed class Pm5LiveSampleBuilder
     private Pm5AdditionalStrokeData? _strokeData;
     private Pm5AdditionalStatus2? _additionalStatus2;
     private StrokeMetrics? _stroke;
+    private ForceCurve? _forceCurve;
 
     public ErgSample? Apply(Pm5GeneralStatus generalStatus)
     {
@@ -38,7 +39,21 @@ internal sealed class Pm5LiveSampleBuilder
 
     public ErgSample? Apply(Pm5StrokeData stroke)
     {
-        _stroke = StrokeMetrics.FromPounds(stroke.DriveLengthMeters, stroke.AverageDriveForcePounds, stroke.PeakDriveForcePounds);
+        _stroke = StrokeMetrics.FromPounds(stroke.DriveLengthMeters, stroke.AverageDriveForcePounds, stroke.PeakDriveForcePounds) is StrokeMetrics measured
+            ? measured with { DriveTime = stroke.DriveTime, RecoveryTime = stroke.RecoveryTime, WorkJoules = stroke.WorkPerStrokeJoules }
+            : null;
+        return Build();
+    }
+
+    /// <summary>A drive's whole force curve; a broken one (a lost message) is left out and the last good one stays.</summary>
+    public ErgSample? Apply(IReadOnlyList<int> forceCurve)
+    {
+        if (ForceCurve.TryFrom(forceCurve) is not ForceCurve curve)
+        {
+            return null;
+        }
+
+        _forceCurve = curve;
         return Build();
     }
 
@@ -63,6 +78,7 @@ internal sealed class Pm5LiveSampleBuilder
             ProjectedTime = _strokeData?.ProjectedWorkTime is { Ticks: > 0 } projectedTime ? projectedTime : null,
             ProjectedDistanceMeters = _strokeData?.ProjectedWorkDistanceMeters is > 0 and int projectedDistance ? projectedDistance : null,
             Stroke = _stroke,
+            ForceCurve = _forceCurve,
         };
     }
 }

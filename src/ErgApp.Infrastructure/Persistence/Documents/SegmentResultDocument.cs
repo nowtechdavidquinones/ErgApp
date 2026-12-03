@@ -17,7 +17,20 @@ internal sealed record SegmentResultDocument(
     int? Repetitions = null,
     string? Trace = null,
     TimeSpan? TargetPace = null,
-    TimeSpan? PaceMargin = null);
+    TimeSpan? PaceMargin = null,
+    TechniqueDocument? Technique = null);
+
+/// <summary>How the strokes went, as stored; older workouts, and segments off the machines, have none.</summary>
+internal sealed record TechniqueDocument(
+    int Strokes,
+    double DriveLengthMeters,
+    double AverageForceNewtons,
+    double PeakForceNewtons,
+    double MaximumForceNewtons,
+    TimeSpan DriveTime,
+    TimeSpan RecoveryTime,
+    double WorkJoules,
+    IReadOnlyList<double>? ForceCurve = null);
 
 /// <summary>A split as stored; older workouts have none.</summary>
 internal sealed record SplitDocument(

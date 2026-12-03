@@ -200,6 +200,11 @@ public sealed partial class Pm5ErgConnection : IErgConnection
             return _sampleBuilder.Apply(Pm5StrokeData.Parse(payload));
         }
 
+        if (characteristicId == Pm5Uuids.ForceCurveData)
+        {
+            return _forceCurves.Add(Pm5ForceCurvePacket.Parse(payload)) is IReadOnlyList<int> curve ? _sampleBuilder.Apply(curve) : null;
+        }
+
         return null;
     }
 
