@@ -59,6 +59,11 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<BoxAthletes>();
         services.AddScoped<BoxWods>();
         services.AddScoped<WodRanking>();
+        services.AddSingleton<Live.LiveSessions>();
+        services.AddScoped<Live.LiveBoard>();
+        services.AddScoped<Live.LiveControl>();
+        services.AddScoped<Live.LiveAthletes>();
+        services.AddScoped<Live.LiveScreenAccess>();
         services.AddScoped<BoxChallenges>();
         services.AddScoped<ChallengeRanking>();
         services.AddScoped<FriendContests>();

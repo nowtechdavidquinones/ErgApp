@@ -107,4 +107,19 @@ public enum AccountError
 
     /// <summary>The session already has a different phone key.</summary>
     DeviceKeyTaken,
+
+    /// <summary>A live session, a sample or the starts cannot be like that; the details say why.</summary>
+    InvalidLive,
+
+    /// <summary>The live session (or the box's, or its screens) has as many as it can take.</summary>
+    LiveFull,
+
+    /// <summary>The live session is not at the step the action needs (for example, starting during a start).</summary>
+    LiveState,
+
+    /// <summary>The live session has closed: nobody joins or sends anything any more.</summary>
+    LiveClosed,
+
+    /// <summary>The athlete is not in the live session (they left or a coach took them out).</summary>
+    LiveNotJoined,
 }
