@@ -1,3 +1,4 @@
+using ErgApp.App.Resources.Strings;
 using ErgApp.App.Tests.Fakes;
 using ErgApp.App.Workout;
 using ErgApp.Application.Ergs;
@@ -110,5 +111,51 @@ public sealed class LiveGuidesViewModelTests
         Assert.False(guides.IsRateOff);
         Assert.False(guides.HasPaceTarget);
         Assert.Empty(guides.HeartRateZoneText);
+    }
+
+    private static PlannedSegment Bike(PowerTarget power)
+    {
+        WorkoutSegment bike = new(MachineType.BikeErg, new TimeTarget(TimeSpan.FromMinutes(5))) { PowerTarget = power };
+        return new WorkoutPlan(WorkoutPlanId.New(), "Bici", [new WorkoutBlock([bike], rounds: 1)], new ForTimeScoring(TransitionTiming.Included)).SegmentAt(1)!;
+    }
+
+    private static ErgSample Watts(int seconds, int watts) => new(TimeSpan.FromSeconds(seconds), Distance.FromMeters(seconds * 8), 80, watts, null);
+
+    [Fact]
+    public void ATargetPower_ShowsItsBand_AndWhetherTheWattsAreInIt()
+    {
+        LiveGuidesViewModel guides = new();
+        guides.UsePaceGuide(PaceGuide.None);
+        guides.Begin(Bike(PowerTarget.Fixed(200)));
+        string before = guides.PaceTargetText;
+
+        guides.Show(Watts(15, 150), MachineType.BikeErg.PaceReferenceDistance());
+        (bool slow, string low) = (guides.IsSlow, guides.PaceTargetText);
+        guides.Show(Watts(16, 205), MachineType.BikeErg.PaceReferenceDistance());
+
+        Assert.True(guides.HasPaceTarget);
+        Assert.Equal("Target 190–210 W", before);
+        Assert.True(slow);
+        Assert.Equal("Target 190–210 W · low -50 W", low);
+        Assert.True(guides.IsOnPace);
+        Assert.Equal("Target 190–210 W · on target", guides.PaceTargetText);
+    }
+
+    [Fact]
+    public void AShareOfTheFtp_TakesTheFtpOfThatMachine_AndWithoutOneSaysWhereToSetIt()
+    {
+        LiveGuidesViewModel guides = new();
+        guides.UsePaceGuide(PaceGuide.None);
+        guides.Begin(Bike(PowerTarget.FromFtp(85)));
+        (bool withoutTarget, string hint) = (guides.HasPaceTarget, guides.PaceHint);
+
+        guides.UsePaceGuide(PaceGuide.None.WithFtps(new Dictionary<MachineType, int> { [MachineType.BikeErg] = 250 }));
+        guides.Begin(Bike(PowerTarget.FromFtp(85)));
+
+        Assert.False(withoutTarget);
+        Assert.Equal(AppResources.PowerNoFtp, hint);
+        Assert.True(guides.HasPaceTarget);
+        Assert.False(guides.HasPaceHint);
+        Assert.Equal("Target 202–224 W", guides.PaceTargetText);
     }
 }

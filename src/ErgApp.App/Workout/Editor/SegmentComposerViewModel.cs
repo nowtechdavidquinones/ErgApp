@@ -179,7 +179,7 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
         RateCapText = segment.StrokeRateCap?.ToString(CultureInfo.CurrentCulture) ?? string.Empty;
         SplitText = segment.Split is SegmentTarget split ? Amount(split) : string.Empty;
         NotesText = segment.Notes ?? string.Empty;
-        PaceForm.Load(segment.PaceTarget);
+        PaceForm.Load(segment.PaceTarget, segment.PowerTarget);
     }
 
     public bool TryBuild([NotNullWhen(true)] out WorkoutSegment? segment, [NotNullWhen(false)] out string? problem)
@@ -202,14 +202,14 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
             || !TryReadRateCap(activity, targetRate, out int? rateCap, out problem)
             || !TryReadSplit(activity, target, out SegmentTarget? split, out problem)
             || !TryReadLoad(out double? load, out problem)
-            || !PaceForm.TryRead(activity, out PaceTarget? pace, out problem))
+            || !PaceForm.TryRead(activity, out PaceTarget? pace, out PowerTarget? power, out problem))
         {
             return false;
         }
 
         try
         {
-            segment = new WorkoutSegment(activity, target, rest) { TargetStrokeRate = targetRate, StrokeRateCap = rateCap, Split = split, Notes = NotesText, LoadKilograms = load, PaceTarget = pace };
+            segment = new WorkoutSegment(activity, target, rest) { TargetStrokeRate = targetRate, StrokeRateCap = rateCap, Split = split, Notes = NotesText, LoadKilograms = load, PaceTarget = pace, PowerTarget = power };
         }
         catch (ArgumentOutOfRangeException exception) when (exception.ParamName == nameof(WorkoutSegment.LoadKilograms))
         {

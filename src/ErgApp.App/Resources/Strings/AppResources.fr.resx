@@ -916,10 +916,10 @@
   <data name="BackupInvalid" xml:space="preserve"><value>Vérifie : {0}.</value></data>
   <data name="BackupNeverReported" xml:space="preserve"><value>Aucune copie signalée pour l'instant.</value></data>
   <data name="BackupLastCopy" xml:space="preserve"><value>Dernière bonne copie : {0}. {1}</value></data>
-  <data name="PaceNone" xml:space="preserve"><value>Sans allure</value></data>
+  <data name="PaceNone" xml:space="preserve"><value>Aucun</value></data>
   <data name="PaceFixed" xml:space="preserve"><value>Allure fixe</value></data>
   <data name="PaceFromBest2K" xml:space="preserve"><value>Selon mon 2000 m</value></data>
-  <data name="PaceTitle" xml:space="preserve"><value>Allure cible (facultatif)</value></data>
+  <data name="PaceTitle" xml:space="preserve"><value>Allure ou puissance cible (facultatif)</value></data>
   <data name="PaceFixedPlaceholder" xml:space="preserve"><value>Allure, m:ss.t (ex. 1:55.0)</value></data>
   <data name="PaceOffsetPlaceholder" xml:space="preserve"><value>Secondes sur ton 2000 m (ex. +5 ou -3)</value></data>
   <data name="PaceOffsetUnit" xml:space="preserve"><value>s</value></data>
@@ -1081,4 +1081,25 @@
   <data name="LiveLastPullHint" xml:space="preserve"><value>En rouge le dernier coup ; en pointillés, la moyenne du segment.</value></data>
   <data name="StrokeRhythmLabel" xml:space="preserve"><value>Poussée / retour</value></data>
   <data name="StrokeRhythmValue" xml:space="preserve"><value>{0} / {1} s · 1:{2}</value></data>
+  <data name="PowerFixed" xml:space="preserve"><value>Watts</value></data>
+  <data name="PowerFromFtp" xml:space="preserve"><value>% de ma FTP</value></data>
+  <data name="PowerWattsPlaceholder" xml:space="preserve"><value>Watts (ex. 200)</value></data>
+  <data name="PowerFtpPlaceholder" xml:space="preserve"><value>% de ta FTP (ex. 85)</value></data>
+  <data name="PowerWattsUnit" xml:space="preserve"><value>W</value></data>
+  <data name="PowerFtpUnit" xml:space="preserve"><value>% FTP</value></data>
+  <data name="PowerMarginUnit" xml:space="preserve"><value>± %</value></data>
+  <data name="ProblemPowerWatts" xml:space="preserve"><value>Écris les watts en nombre entier de {0} à {1}.</value></data>
+  <data name="ProblemPowerFtp" xml:space="preserve"><value>Écris le % de ta FTP en nombre entier de {0} à {1}.</value></data>
+  <data name="ProblemPowerMargin" xml:space="preserve"><value>La marge doit être un nombre entier de {0} à {1} %.</value></data>
+  <data name="PowerRuleFixed" xml:space="preserve"><value>{0} W ±{1} %</value></data>
+  <data name="PowerRuleFromFtp" xml:space="preserve"><value>{0} % FTP ±{1} %</value></data>
+  <data name="PowerTargetLive" xml:space="preserve"><value>Cible {0}–{1} W</value></data>
+  <data name="PowerOnLive" xml:space="preserve"><value>{0} · dans la zone</value></data>
+  <data name="PowerLowLive" xml:space="preserve"><value>{0} · bas {1} W</value></data>
+  <data name="PowerHighLive" xml:space="preserve"><value>{0} · haut {1} W</value></data>
+  <data name="PowerNoFtp" xml:space="preserve"><value>Sans ta FTP sur cette machine, pas de puissance cible. Indique-la dans Réglages.</value></data>
+  <data name="PowerReport" xml:space="preserve"><value>Cible {0}–{1} W · moyenne {2} W</value></data>
+  <data name="PowerReportWithShare" xml:space="preserve"><value>Cible {0}–{1} W · moyenne {2} W · {3} % dans la zone</value></data>
+  <data name="FtpTitle" xml:space="preserve"><value>FTP (PUISSANCE SEUIL)</value></data>
+  <data name="FtpHint" xml:space="preserve"><value>Les watts que tu tiendrais environ une heure sur chaque machine, pour les cibles en % de FTP. Entre {0} et {1} ; laisse vides celles que tu n'utilises pas.</value></data>
 </root>

@@ -95,6 +95,13 @@ public sealed class SegmentResultRow
 
     private static string PaceReportOf(SegmentResult result)
     {
+        if (result.PowerBand is Domain.Workouts.PowerBand power)
+        {
+            return result.ShareOnPower is double onTarget
+                ? Localized.Format(AppResources.PowerReportWithShare, power.Lowest, power.Highest, result.Measurement.AverageWatts, Math.Round(onTarget * 100))
+                : Localized.Format(AppResources.PowerReport, power.Lowest, power.Highest, result.Measurement.AverageWatts);
+        }
+
         if (result.PaceBand is not Domain.Workouts.PaceBand band || result.AveragePace is not Pace average)
         {
             return string.Empty;

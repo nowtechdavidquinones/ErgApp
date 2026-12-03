@@ -11,23 +11,24 @@ using ErgApp.Domain.Workouts;
 namespace ErgApp.App.Workout;
 
 /// <summary>
-/// What the live screen measures the athlete against in each machine segment: the target pace, the cadence, the heart
-/// rate zone and the ghost of an earlier run. Straying from the pace or the cadence for a few seconds raises
-/// <see cref="OffTarget"/>, so the phone can buzz without the athlete looking.
+/// What the live screen measures the athlete against in each machine segment: the target pace or power, the cadence,
+/// the heart rate zone and the ghost of an earlier run. Straying from the pace, the power or the cadence for a few
+/// seconds raises <see cref="OffTarget"/>, so the phone can buzz without the athlete looking.
 /// </summary>
 public sealed partial class LiveGuidesViewModel : ObservableObject
 {
     private PaceGuide _paceGuide = PaceGuide.None;
     private PaceWatch? _paceWatch;
+    private PowerWatch? _powerWatch;
     private RateWatch? _rateWatch;
     private GhostRun? _ghost;
     private int? _maximumHeartRate;
     private int _position;
 
-    /// <summary>The athlete has been off the target pace or cadence for a few seconds: a buzz tells them without looking.</summary>
+    /// <summary>The athlete has been off the target pace, power or cadence for a few seconds: a buzz tells them without looking.</summary>
     public event EventHandler? OffTarget;
 
-    /// <summary>The segment has a target pace worked out for the athlete: shown beside the pace, in colour.</summary>
+    /// <summary>The segment has a target pace or power worked out for the athlete: shown beside the figures, in colour.</summary>
     [ObservableProperty]
     public partial bool HasPaceTarget { get; private set; }
 
@@ -44,7 +45,7 @@ public sealed partial class LiveGuidesViewModel : ObservableObject
 
     public bool IsFast => PaceState == PaceVerdict.Fast;
 
-    /// <summary>The segment asks for the 2000 m pace and there is no 2000 m on that machine yet.</summary>
+    /// <summary>The segment asks for the 2000 m pace with no 2000 m on that machine yet, or for a share of an FTP not given.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasPaceHint))]
     public partial string PaceHint { get; private set; } = string.Empty;
@@ -91,6 +92,7 @@ public sealed partial class LiveGuidesViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(sample);
         WatchPace(sample, reference);
+        WatchPower(sample);
         WatchRate(sample);
         ShowZone(sample.HeartRate);
         ShowGhost(sample);
@@ -113,10 +115,43 @@ public sealed partial class LiveGuidesViewModel : ObservableObject
             _paceWatch = band is null ? null : new PaceWatch(band);
         }
 
-        HasPaceTarget = band is not null;
+        PowerBand? power = segment?.Machine is null ? null : _paceGuide.PowerBandFor(segment);
+        if (_powerWatch?.Band != power || power is null)
+        {
+            _powerWatch = power is null ? null : new PowerWatch(power);
+        }
+
+        HasPaceTarget = band is not null || power is not null;
         PaceState = null;
-        PaceTargetText = band is null ? string.Empty : PaceTargetLine(band, null);
-        PaceHint = segment is not null && _paceGuide.LacksBest2K(segment) ? AppResources.PaceNoBest2K : string.Empty;
+        PaceTargetText = band is not null ? PaceTargetLine(band, null) : power is not null ? PowerTargetLine(power, null) : string.Empty;
+        PaceHint = segment is null ? string.Empty
+            : _paceGuide.LacksBest2K(segment) ? AppResources.PaceNoBest2K
+            : _paceGuide.LacksFtp(segment) ? AppResources.PowerNoFtp
+            : string.Empty;
+    }
+
+    /// <summary>The watts right now against the target, once the athlete is moving.</summary>
+    private void WatchPower(ErgSample sample)
+    {
+        if (_powerWatch is not PowerWatch watch)
+        {
+            return;
+        }
+
+        if (sample.Watts <= 0 || sample.Distance.Meters == 0)
+        {
+            PaceState = null;
+            PaceTargetText = PowerTargetLine(watch.Band, null);
+            return;
+        }
+
+        (PaceVerdict verdict, bool tell) = watch.Observe(sample.ElapsedTime, sample.Watts);
+        PaceState = verdict;
+        PaceTargetText = PowerTargetLine(watch.Band, sample.Watts);
+        if (tell)
+        {
+            OffTarget?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>The pace right now (or the average until the monitor gives one) against the target, once the athlete is moving.</summary>
@@ -185,6 +220,23 @@ public sealed partial class LiveGuidesViewModel : ObservableObject
             ? Localized.Format(AppResources.GhostGapWithTime, Math.Abs(gap), Math.Abs((ghostThere - sample.ElapsedTime).TotalSeconds).ToString("0.0", CultureInfo.CurrentCulture))
             : Localized.Format(AppResources.GhostGap, Math.Abs(gap));
         GhostText = Localized.Format(gap >= 0 ? AppResources.GhostAhead : AppResources.GhostBehind, apart);
+    }
+
+    private static string PowerTargetLine(PowerBand band, int? now)
+    {
+        string target = Localized.Format(AppResources.PowerTargetLive, band.Lowest, band.Highest);
+        if (now is not int watts)
+        {
+            return target;
+        }
+
+        string gap = (watts - band.Target).ToString("+0;-0;0", CultureInfo.CurrentCulture);
+        return band.Judge(watts) switch
+        {
+            PaceVerdict.Slow => Localized.Format(AppResources.PowerLowLive, target, gap),
+            PaceVerdict.Fast => Localized.Format(AppResources.PowerHighLive, target, gap),
+            _ => Localized.Format(AppResources.PowerOnLive, target),
+        };
     }
 
     private static string PaceTargetLine(PaceBand band, TimeSpan? now)

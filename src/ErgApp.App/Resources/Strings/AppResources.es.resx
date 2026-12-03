@@ -916,10 +916,10 @@
   <data name="BackupInvalid" xml:space="preserve"><value>Revisa: {0}.</value></data>
   <data name="BackupNeverReported" xml:space="preserve"><value>Todavía no ha llegado ninguna copia.</value></data>
   <data name="BackupLastCopy" xml:space="preserve"><value>Última copia buena: {0}. {1}</value></data>
-  <data name="PaceNone" xml:space="preserve"><value>Sin ritmo</value></data>
+  <data name="PaceNone" xml:space="preserve"><value>Ninguno</value></data>
   <data name="PaceFixed" xml:space="preserve"><value>Ritmo fijo</value></data>
   <data name="PaceFromBest2K" xml:space="preserve"><value>Según mi 2000 m</value></data>
-  <data name="PaceTitle" xml:space="preserve"><value>Ritmo objetivo (opcional)</value></data>
+  <data name="PaceTitle" xml:space="preserve"><value>Ritmo o potencia objetivo (opcional)</value></data>
   <data name="PaceFixedPlaceholder" xml:space="preserve"><value>Ritmo, m:ss.t (p. ej. 1:55.0)</value></data>
   <data name="PaceOffsetPlaceholder" xml:space="preserve"><value>Segundos sobre tu 2000 m (p. ej. +5 o -3)</value></data>
   <data name="PaceOffsetUnit" xml:space="preserve"><value>s</value></data>
@@ -1081,4 +1081,25 @@
   <data name="LiveLastPullHint" xml:space="preserve"><value>En rojo, la última palada; a trazos, la media del tramo.</value></data>
   <data name="StrokeRhythmLabel" xml:space="preserve"><value>Tracción / recuperación</value></data>
   <data name="StrokeRhythmValue" xml:space="preserve"><value>{0} / {1} s · 1:{2}</value></data>
+  <data name="PowerFixed" xml:space="preserve"><value>Vatios</value></data>
+  <data name="PowerFromFtp" xml:space="preserve"><value>% de mi FTP</value></data>
+  <data name="PowerWattsPlaceholder" xml:space="preserve"><value>Vatios (p. ej. 200)</value></data>
+  <data name="PowerFtpPlaceholder" xml:space="preserve"><value>% de tu FTP (p. ej. 85)</value></data>
+  <data name="PowerWattsUnit" xml:space="preserve"><value>W</value></data>
+  <data name="PowerFtpUnit" xml:space="preserve"><value>% FTP</value></data>
+  <data name="PowerMarginUnit" xml:space="preserve"><value>± %</value></data>
+  <data name="ProblemPowerWatts" xml:space="preserve"><value>Escribe los vatios como un número entero de {0} a {1}.</value></data>
+  <data name="ProblemPowerFtp" xml:space="preserve"><value>Escribe el % de tu FTP como un número entero de {0} a {1}.</value></data>
+  <data name="ProblemPowerMargin" xml:space="preserve"><value>El margen tiene que ser un número entero de {0} a {1} %.</value></data>
+  <data name="PowerRuleFixed" xml:space="preserve"><value>{0} W ±{1} %</value></data>
+  <data name="PowerRuleFromFtp" xml:space="preserve"><value>{0} % FTP ±{1} %</value></data>
+  <data name="PowerTargetLive" xml:space="preserve"><value>Objetivo {0}–{1} W</value></data>
+  <data name="PowerOnLive" xml:space="preserve"><value>{0} · en banda</value></data>
+  <data name="PowerLowLive" xml:space="preserve"><value>{0} · bajo {1} W</value></data>
+  <data name="PowerHighLive" xml:space="preserve"><value>{0} · alto {1} W</value></data>
+  <data name="PowerNoFtp" xml:space="preserve"><value>Sin tu FTP de esta máquina no hay potencia objetivo. Ponlo en Ajustes.</value></data>
+  <data name="PowerReport" xml:space="preserve"><value>Objetivo {0}–{1} W · media {2} W</value></data>
+  <data name="PowerReportWithShare" xml:space="preserve"><value>Objetivo {0}–{1} W · media {2} W · {3} % en banda</value></data>
+  <data name="FtpTitle" xml:space="preserve"><value>FTP (POTENCIA UMBRAL)</value></data>
+  <data name="FtpHint" xml:space="preserve"><value>Los vatios que aguantarías una hora en cada máquina, para los objetivos en % de FTP. Entre {0} y {1}; deja vacías las que no uses.</value></data>
 </root>

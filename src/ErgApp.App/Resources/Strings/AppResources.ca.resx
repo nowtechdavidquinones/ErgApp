@@ -916,10 +916,10 @@
   <data name="BackupInvalid" xml:space="preserve"><value>Revisa: {0}.</value></data>
   <data name="BackupNeverReported" xml:space="preserve"><value>Encara no ha arribat cap còpia.</value></data>
   <data name="BackupLastCopy" xml:space="preserve"><value>Última còpia bona: {0}. {1}</value></data>
-  <data name="PaceNone" xml:space="preserve"><value>Sense ritme</value></data>
+  <data name="PaceNone" xml:space="preserve"><value>Cap</value></data>
   <data name="PaceFixed" xml:space="preserve"><value>Ritme fix</value></data>
   <data name="PaceFromBest2K" xml:space="preserve"><value>Segons el meu 2000 m</value></data>
-  <data name="PaceTitle" xml:space="preserve"><value>Ritme objectiu (opcional)</value></data>
+  <data name="PaceTitle" xml:space="preserve"><value>Ritme o potència objectiu (opcional)</value></data>
   <data name="PaceFixedPlaceholder" xml:space="preserve"><value>Ritme, m:ss.t (p. ex. 1:55.0)</value></data>
   <data name="PaceOffsetPlaceholder" xml:space="preserve"><value>Segons sobre el teu 2000 m (p. ex. +5 o -3)</value></data>
   <data name="PaceOffsetUnit" xml:space="preserve"><value>s</value></data>
@@ -1081,4 +1081,25 @@
   <data name="LiveLastPullHint" xml:space="preserve"><value>En vermell, l'última palada; a ratlles, la mitjana del tram.</value></data>
   <data name="StrokeRhythmLabel" xml:space="preserve"><value>Tracció / recuperació</value></data>
   <data name="StrokeRhythmValue" xml:space="preserve"><value>{0} / {1} s · 1:{2}</value></data>
+  <data name="PowerFixed" xml:space="preserve"><value>Watts</value></data>
+  <data name="PowerFromFtp" xml:space="preserve"><value>% del meu FTP</value></data>
+  <data name="PowerWattsPlaceholder" xml:space="preserve"><value>Watts (p. ex. 200)</value></data>
+  <data name="PowerFtpPlaceholder" xml:space="preserve"><value>% del teu FTP (p. ex. 85)</value></data>
+  <data name="PowerWattsUnit" xml:space="preserve"><value>W</value></data>
+  <data name="PowerFtpUnit" xml:space="preserve"><value>% FTP</value></data>
+  <data name="PowerMarginUnit" xml:space="preserve"><value>± %</value></data>
+  <data name="ProblemPowerWatts" xml:space="preserve"><value>Escriu els watts com un nombre enter de {0} a {1}.</value></data>
+  <data name="ProblemPowerFtp" xml:space="preserve"><value>Escriu el % del teu FTP com un nombre enter de {0} a {1}.</value></data>
+  <data name="ProblemPowerMargin" xml:space="preserve"><value>El marge ha de ser un nombre enter de {0} a {1} %.</value></data>
+  <data name="PowerRuleFixed" xml:space="preserve"><value>{0} W ±{1} %</value></data>
+  <data name="PowerRuleFromFtp" xml:space="preserve"><value>{0} % FTP ±{1} %</value></data>
+  <data name="PowerTargetLive" xml:space="preserve"><value>Objectiu {0}–{1} W</value></data>
+  <data name="PowerOnLive" xml:space="preserve"><value>{0} · dins la banda</value></data>
+  <data name="PowerLowLive" xml:space="preserve"><value>{0} · baix {1} W</value></data>
+  <data name="PowerHighLive" xml:space="preserve"><value>{0} · alt {1} W</value></data>
+  <data name="PowerNoFtp" xml:space="preserve"><value>Sense el teu FTP d'aquesta màquina no hi ha potència objectiu. Posa'l a Ajustos.</value></data>
+  <data name="PowerReport" xml:space="preserve"><value>Objectiu {0}–{1} W · mitjana {2} W</value></data>
+  <data name="PowerReportWithShare" xml:space="preserve"><value>Objectiu {0}–{1} W · mitjana {2} W · {3} % dins la banda</value></data>
+  <data name="FtpTitle" xml:space="preserve"><value>FTP (POTÈNCIA LLINDAR)</value></data>
+  <data name="FtpHint" xml:space="preserve"><value>Els watts que aguantaries una hora a cada màquina, per als objectius en % de FTP. Entre {0} i {1}; deixa buides les que no facis servir.</value></data>
 </root>

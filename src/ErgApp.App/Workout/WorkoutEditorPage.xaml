@@ -284,7 +284,7 @@
                                             <Entry Grid.Column="0" Text="{Binding Composer.PaceForm.Text}" Keyboard="Text" Placeholder="{Binding Composer.PaceForm.Placeholder}" />
                                             <Label Grid.Column="1" Text="{Binding Composer.PaceForm.Unit}" VerticalOptions="Center" Style="{StaticResource Hint}" />
                                             <Entry Grid.Column="2" Text="{Binding Composer.PaceForm.MarginText}" Keyboard="Numeric" HorizontalTextAlignment="Center" />
-                                            <Label Grid.Column="3" Text="{x:Static strings:AppResources.PaceMarginUnit}" VerticalOptions="Center" Style="{StaticResource Hint}" />
+                                            <Label Grid.Column="3" Text="{Binding Composer.PaceForm.MarginUnit}" VerticalOptions="Center" Style="{StaticResource Hint}" />
                                         </Grid>
                                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding Composer.IsMachineActivity}">
                                             <Entry Grid.Column="0" Text="{Binding Composer.SplitText}" Keyboard="{Binding Composer.SplitKeyboard}" Placeholder="{Binding Composer.SplitPlaceholder}" />

@@ -29,6 +29,24 @@ public sealed class SegmentResultRowTests
         Assert.False(before.HasForceCurve);
     }
 
+    [Fact]
+    public void ASegmentAimedAtAPower_SaysItsBand_TheAverageWatts_AndHowMuchWasInIt()
+    {
+        WorkoutSegment bike = new(MachineType.BikeErg, new TimeTarget(TimeSpan.FromSeconds(20))) { PowerTarget = PowerTarget.Fixed(300) };
+        SegmentResult done = new(bike, DateTimeOffset.UnixEpoch, new SegmentMeasurement(Distance.FromMeters(160), TimeSpan.FromSeconds(20), 5, 90, 310, null))
+        {
+            PowerBand = new PowerBand(300, 5),
+            Trace = new StrokeTrace([
+                new TracePoint(TimeSpan.Zero, 0, 0, 90, null),
+                new TracePoint(TimeSpan.FromSeconds(10), 80, 300, 90, null),
+                new TracePoint(TimeSpan.FromSeconds(20), 160, 330, 90, null),
+            ]),
+        };
+
+        Assert.Equal("Target 285–315 W · average 310 W · 50% on target", SegmentResultRow.For(done).PaceReport);
+        Assert.Equal("Target 285–315 W · average 310 W", SegmentResultRow.For(done with { Trace = null }).PaceReport);
+    }
+
     private static SegmentResult Result(StrokeTechnique? technique)
         => new(s_row, DateTimeOffset.UnixEpoch, new SegmentMeasurement(Distance.FromMeters(500), TimeSpan.FromSeconds(98), 30, 28, 320, null) { Details = new SegmentDetails(42, technique: technique) });
 }
