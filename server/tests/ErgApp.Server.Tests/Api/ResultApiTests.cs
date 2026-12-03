@@ -31,6 +31,39 @@ public sealed class ResultApiTests
     }
 
     [Fact]
+    public async Task HowTheStrokesWent_IsKeptWithTheSegment_AndALineThatIsNotOneIsLeftOut()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        string technique = StrokeTechniques.Encode(new StrokeTechniqueValues(90, 1050, 410, 700, 780, 700, 1300, 520, [.. Enumerable.Range(0, StrokeTechniques.CurvePoints).Select(index => index * 30)]));
+        UploadResultRequest result = ThreeMachines(Guid.NewGuid(), null);
+        UploadResultRequest withTechnique = result with { Segments = [result.Segments[0] with { Technique = technique }, result.Segments[1] with { Technique = "1|not|a|technique" }, result.Segments[2]] };
+
+        ResultResponse saved = (await (await Upload(server, box.Athlete, withTechnique)).Content.ReadFromJsonAsync(ContractsJsonContext.Default.ResultResponse))!;
+        ResultsDetailPageResponse history = (await Client(server, box.Athlete).GetFromJsonAsync("/v1/me/results/full", ContractsJsonContext.Default.ResultsDetailPageResponse))!;
+
+        Assert.Equal([technique, null, null], saved.Segments.Select(segment => segment.Technique));
+        Assert.Equal(technique, history.Items.Single().Segments[0].Technique);
+    }
+
+    [Fact]
+    public async Task AResultFromAnOlderApp_WithoutTheFieldsAddedSince_IsTakenAsBefore()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        string at = s_start.ToString("O", System.Globalization.CultureInfo.InvariantCulture);
+        string json = "{\"id\":\"" + Guid.NewGuid() + "\",\"boxId\":null,\"name\":\"500 m\",\"origin\":\"monitor\",\"scoring\":\"for_time\",\"transitionsIncluded\":true,\"plannedSegments\":1,\"isInterrupted\":false,\"startedAt\":\"" + at + "\"," +
+            "\"segments\":[{\"machine\":\"row\",\"activity\":null,\"target\":\"meters\",\"targetValue\":500,\"startedAt\":\"" + at + "\",\"elapsedMs\":100000,\"meters\":500,\"calories\":30,\"averageStrokeRate\":28,\"averageWatts\":280}]}";
+        using StringContent content = new(json, System.Text.Encoding.UTF8, "application/json");
+
+        HttpResponseMessage response = await Client(server, box.Athlete).PostAsync(new Uri("/v1/results", UriKind.Relative), content);
+        ResultResponse saved = (await response.Content.ReadFromJsonAsync(ContractsJsonContext.Default.ResultResponse))!;
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Null(saved.Segments.Single().Technique);
+    }
+
+    [Fact]
     public async Task AnImpossibleResult_IsRefusedWithItsReasons()
     {
         using ServerFactory server = new();

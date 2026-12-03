@@ -50,6 +50,7 @@ internal sealed class ResultSegmentConfiguration : IEntityTypeConfiguration<Resu
         builder.HasKey(segment => new { segment.ResultId, segment.Position });
         builder.Property(segment => segment.Activity).HasMaxLength(ResultSegment.MaximumActivityLength);
         builder.Property(segment => segment.Movement).HasMaxLength(Movements.MaximumCodeLength);
+        builder.Property(segment => segment.Technique).HasMaxLength(ResultSegment.MaximumTechniqueLength);
         builder.Property(segment => segment.Elapsed).HasConversion<long>();
         builder.Ignore(segment => segment.FinishedAt);
     }

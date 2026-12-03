@@ -801,6 +801,10 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                     b.Property<int>("TargetValue")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Technique")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
                     b.HasKey("ResultId", "Position");
 
                     b.ToTable("ResultSegments", (string)null);

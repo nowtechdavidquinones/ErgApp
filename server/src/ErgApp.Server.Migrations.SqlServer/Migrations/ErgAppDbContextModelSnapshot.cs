@@ -802,6 +802,10 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.Property<int>("TargetValue")
                         .HasColumnType("int");
 
+                    b.Property<string>("Technique")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)");
+
                     b.HasKey("ResultId", "Position");
 
                     b.ToTable("ResultSegments", (string)null);
