@@ -77,7 +77,8 @@ public sealed record CloudLiveSample(
     int? HeartRate,
     int? HeartZone,
     double Progress,
-    bool OverRateCap);
+    bool OverRateCap,
+    double? SegmentShare = null);
 
 /// <summary>The live sessions on the server, as an athlete takes part in them.</summary>
 public interface ICloudLive

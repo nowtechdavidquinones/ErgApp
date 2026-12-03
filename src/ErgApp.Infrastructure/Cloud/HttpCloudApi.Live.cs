@@ -32,7 +32,7 @@ public sealed partial class HttpCloudApi : ICloudLive
             server, HttpMethod.Post, $"v1/live/{sessionId}/samples", accessToken,
             new LiveSampleRequest(
                 sample.Started, sample.Finished, sample.Machine, sample.SegmentIndex, sample.SegmentCount, sample.Station, sample.ElapsedMs,
-                sample.Meters, sample.Calories, sample.PaceMs, sample.Watts, sample.StrokeRate, sample.HeartRate, sample.HeartZone, sample.Progress, sample.OverRateCap),
+                sample.Meters, sample.Calories, sample.PaceMs, sample.Watts, sample.StrokeRate, sample.HeartRate, sample.HeartZone, sample.Progress, sample.OverRateCap, sample.SegmentShare),
             ContractsJsonContext.Default.LiveSampleRequest, ContractsJsonContext.Default.LiveMeResponse, ToState, cancellationToken);
     }
 

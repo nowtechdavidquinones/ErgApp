@@ -50,6 +50,7 @@
       rateCap: 'tope de paladas',
       ready: 'listo',
       notReady: 'preparando',
+      connecting: 'conectando máquina',
       finished: 'meta',
       segment: 'Tramo {i}/{n}',
       segShort: '{n} tr.',
@@ -107,6 +108,7 @@
       rateCap: 'rate cap',
       ready: 'ready',
       notReady: 'preparing',
+      connecting: 'connecting machine',
       finished: 'finish',
       segment: 'Piece {i}/{n}',
       segShort: '{n} pcs',
@@ -164,6 +166,7 @@
       rateCap: 'topall de palades',
       ready: 'a punt',
       notReady: 'preparant',
+      connecting: 'connectant màquina',
       finished: 'meta',
       segment: 'Tram {i}/{n}',
       segShort: '{n} tr.',
@@ -221,6 +224,7 @@
       rateCap: 'cadence max',
       ready: 'prêt',
       notReady: 'préparation',
+      connecting: 'connexion machine',
       finished: 'arrivée',
       segment: 'Bloc {i}/{n}',
       segShort: '{n} bl.',
@@ -664,30 +668,125 @@
     stage.append(grid);
   }
 
-  function boatSvg() {
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 68 26');
-    svg.setAttribute('aria-hidden', 'true');
-    const hull = document.createElementNS(ns, 'path');
-    hull.setAttribute('d', 'M2 13 C 14 4, 46 4, 66 13 C 46 22, 14 22, 2 13 Z');
-    const rower = document.createElementNS(ns, 'circle');
-    rower.setAttribute('cx', '30');
-    rower.setAttribute('cy', '13');
-    rower.setAttribute('r', '4.2');
-    rower.setAttribute('fill', '#0b0b0c');
-    const oar = document.createElementNS(ns, 'path');
-    oar.setAttribute('d', 'M30 13 L 22 1 M30 13 L 22 25');
-    oar.setAttribute('stroke', '#ffffff');
-    oar.setAttribute('stroke-width', '2.2');
-    oar.setAttribute('stroke-linecap', 'round');
-    oar.setAttribute('fill', 'none');
-    svg.append(hull, oar, rower);
+  // ---------- the course: each piece of the WOD is a stretch of the lane, on its own surface ----------
+
+  const SVG = 'http://www.w3.org/2000/svg';
+  const MOVING_FOR = 2500;
+  const motions = new Map();
+
+  function svgEl(tag, attributes, className) {
+    const node = document.createElementNS(SVG, tag);
+    Object.entries(attributes || {}).forEach(([name, value]) => node.setAttribute(name, String(value)));
+    if (className) node.setAttribute('class', className);
+    return node;
+  }
+
+  function line(x1, y1, x2, y2, className) {
+    return svgEl('line', { x1, y1, x2, y2 }, className);
+  }
+
+  // What the athlete is doing on a piece: a machine, running, or a station off the machines.
+  function kindOf(machine, movement) {
+    if (machine === 'row' || machine === 'ski' || machine === 'bike') return machine;
+    if (movement === 'run' || movement === 'shuttle_run') return 'run';
+    return 'station';
+  }
+
+  function surfaceOf(kind) {
+    return { row: 'water', ski: 'snow', bike: 'road', run: 'track' }[kind] || 'floor';
+  }
+
+  // A small figure per activity, drawn and moved by the style sheet: the rower pulls, the skier poles, the bike
+  // pedals at the athlete's real rate; the runner runs and a station figure works.
+  function figure(kind) {
+    const svg = svgEl('svg', { viewBox: '0 0 80 40', 'aria-hidden': 'true' }, `figure figure-${kind}`);
+    if (kind === 'row') {
+      svg.append(
+        svgEl('path', { d: 'M3 20 C 16 11, 52 11, 77 20 C 52 29, 16 29, 3 20 Z' }, 'hull'),
+        svgEl('g', {}, 'oars'),
+        svgEl('g', {}, 'body'));
+      svg.querySelector('.oars').append(line(36, 2, 36, 38, 'oar'), svgEl('rect', { x: 31, y: 0, width: 10, height: 5, rx: 2 }, 'blade'), svgEl('rect', { x: 31, y: 35, width: 10, height: 5, rx: 2 }, 'blade'));
+      svg.querySelector('.body').append(svgEl('ellipse', { cx: 44, cy: 20, rx: 7, ry: 5 }, 'torso'), svgEl('circle', { cx: 52, cy: 20, r: 4 }, 'head'));
+    } else if (kind === 'ski') {
+      svg.append(line(18, 36, 66, 36, 'ski'), svgEl('g', {}, 'poles'), svgEl('g', {}, 'person'));
+      svg.querySelector('.person').append(line(40, 34, 40, 14, 'limb'), svgEl('circle', { cx: 40, cy: 8, r: 5 }, 'head'));
+      svg.querySelector('.poles').append(line(40, 16, 54, 34, 'pole'), line(40, 16, 52, 30, 'limb'));
+    } else if (kind === 'bike') {
+      svg.append(
+        svgEl('g', {}, 'wheel wheel-back'), svgEl('g', {}, 'wheel wheel-front'),
+        line(22, 28, 38, 28, 'frame'), line(38, 28, 54, 28, 'frame'), line(30, 16, 38, 28, 'frame'), line(30, 16, 48, 14, 'frame'), line(48, 14, 54, 28, 'frame'),
+        svgEl('g', {}, 'crank'),
+        line(32, 14, 40, 6, 'limb'), line(40, 6, 48, 12, 'limb'), svgEl('circle', { cx: 42, cy: 3, r: 3.5 }, 'head'));
+      ['.wheel-back', '.wheel-front'].forEach((selector, index) => {
+        const cx = index === 0 ? 22 : 56;
+        svg.querySelector(selector).append(svgEl('circle', { cx, cy: 28, r: 9 }, 'tyre'), line(cx - 8, 28, cx + 8, 28, 'spoke'), line(cx, 20, cx, 36, 'spoke'));
+      });
+      svg.querySelector('.crank').append(line(32, 28, 44, 28, 'pedal'));
+    } else if (kind === 'run') {
+      svg.append(svgEl('g', {}, 'leg leg-a'), svgEl('g', {}, 'leg leg-b'), line(40, 22, 44, 10, 'limb'), svgEl('circle', { cx: 46, cy: 5, r: 4.5 }, 'head'), svgEl('g', {}, 'arm arm-a'), svgEl('g', {}, 'arm arm-b'));
+      svg.querySelectorAll('.leg').forEach((leg) => leg.append(line(40, 22, 40, 37, 'limb')));
+      svg.querySelectorAll('.arm').forEach((arm) => arm.append(line(43, 13, 43, 24, 'limb')));
+    } else {
+      svg.append(svgEl('g', {}, 'worker'));
+      const worker = svg.querySelector('.worker');
+      worker.append(line(34, 38, 40, 26, 'limb'), line(46, 38, 40, 26, 'limb'), line(40, 26, 40, 13, 'limb'), line(40, 15, 31, 7, 'limb'), line(40, 15, 49, 7, 'limb'), svgEl('circle', { cx: 40, cy: 8, r: 4.5 }, 'head'));
+    }
+
     return svg;
   }
 
-  // How far along the lane each boat is: the plan done when it is for time; otherwise the work done against the leader's.
-  function positionsOf(snapshot) {
+  // The pieces' shares of the lane by how long each usually takes; even the shortest station gets a visible stretch.
+  function courseOf(snapshot) {
+    const pieces = snapshot.wod.pieces || [];
+    if (snapshot.wod.scoring !== 'for_time' || pieces.length === 0) return null;
+    const minimum = 0.05;
+    const total = pieces.reduce((sum, piece) => sum + piece.estimateMs, 0) || 1;
+    let widths = pieces.map((piece) => Math.max(minimum, piece.estimateMs / total));
+    const sum = widths.reduce((all, width) => all + width, 0);
+    widths = widths.map((width) => width / sum);
+    const starts = [];
+    widths.reduce((at, width) => { starts.push(at); return at + width; }, 0);
+    return { pieces, widths, starts };
+  }
+
+  // Where the athlete is now along the lane, from 0 to 1: their piece and its share, moved on between two answers
+  // with their real speed on a machine (or the clock at a station against the clock), never past their piece.
+  function along(model, now) {
+    if (model.finished) return 1;
+    if (!model.started) return 0;
+    if (!model.course) return model.x;
+    const piece = model.course.pieces[model.segment];
+    if (!piece) return model.x;
+    const share = Math.min(0.999, model.share + model.rate * Math.min(MOVING_FOR, now - model.at));
+    return model.course.starts[model.segment] + model.course.widths[model.segment] * share;
+  }
+
+  function modelOf(athlete, snapshot, course, relative) {
+    const piece = course ? course.pieces[athlete.segmentIndex] : null;
+    let rate = 0;
+    if (piece && athlete.started && !athlete.finished && athlete.segmentShare !== null && athlete.segmentShare !== undefined) {
+      if (athlete.machine && athlete.paceMs && piece.target === 'meters' && piece.targetValue > 0) {
+        rate = (athlete.machine === 'bike' ? 1000 : 500) / athlete.paceMs / piece.targetValue;
+      } else if (piece.target === 'time' && piece.targetValue > 0) {
+        rate = 1 / piece.targetValue;
+      }
+    }
+
+    const hasShare = athlete.segmentShare !== null && athlete.segmentShare !== undefined;
+    return {
+      course: course && hasShare ? course : null,
+      segment: athlete.segmentIndex,
+      share: hasShare ? athlete.segmentShare : 0,
+      rate: snapshot.phase === 'racing' || snapshot.mode === 'free' ? rate : 0,
+      x: relative.get(athlete.lane) || 0,
+      started: athlete.started,
+      finished: athlete.finished,
+      at: performance.now(),
+    };
+  }
+
+  // Without a course (an AMRAP, a max of metres): how far each one is against the leader's work.
+  function relativeOf(snapshot) {
     const athletes = snapshot.athletes;
     if (snapshot.wod.scoring === 'for_time') return new Map(athletes.map((athlete) => [athlete.lane, athlete.finished ? 1 : athlete.progress]));
     const most = Math.max(0, ...athletes.map((athlete) => athlete.meters || athlete.calories));
@@ -695,17 +794,60 @@
     return new Map(athletes.map((athlete) => [athlete.lane, most > 0 ? ((athlete.meters || athlete.calories) / most) * furthest : athlete.progress]));
   }
 
+  // The lane: a start box the size of the figure, then the course (one stretch per piece, buoys between them, the
+  // finish line at the end) with the figure on a rail over it.
+  function trackOf(course) {
+    const track = el('div', 'track');
+    const stretch = el('div', 'course');
+    if (course) {
+      course.pieces.forEach((piece, index) => {
+        const section = el('div', `section surface-${surfaceOf(kindOf(piece.machine, piece.movement))}`);
+        section.style.left = `${(course.starts[index] * 100).toFixed(3)}%`;
+        section.style.width = `${(course.widths[index] * 100).toFixed(3)}%`;
+        stretch.append(section);
+        if (index > 0) {
+          const buoy = el('div', 'buoy');
+          buoy.style.left = `${(course.starts[index] * 100).toFixed(3)}%`;
+          stretch.append(buoy);
+        }
+      });
+    } else {
+      stretch.append(el('div', 'section whole surface-floor'));
+    }
+
+    const rail = el('div', 'rail');
+    rail.append(el('div', 'wake'), el('div', 'racer'));
+    stretch.append(rail);
+    track.append(el('div', 'start'), stretch);
+    return track;
+  }
+
+  function moveRacers() {
+    const now = performance.now();
+    motions.forEach((model, lane) => {
+      const node = stage.querySelector(`.lane[data-lane="${lane}"]`);
+      if (!node) return;
+      const x = Math.max(0, Math.min(1, along(model, now)));
+      node.querySelector('.racer').style.transform = `translateX(${(x * 100).toFixed(3)}%)`;
+      node.querySelector('.wake').style.transform = `scaleX(${x.toFixed(4)})`;
+    });
+    window.requestAnimationFrame(moveRacers);
+  }
+
   function renderRace(snapshot) {
     const lanes = [...snapshot.athletes].sort((left, right) => left.lane - right.lane);
-    const key = `race:${snapshot.id}:${snapshot.currentHeat}:${lanes.map((athlete) => athlete.name).join('|')}`;
+    const course = courseOf(snapshot);
+    const shape = course ? course.pieces.map((piece) => `${piece.machine}/${piece.movement}/${piece.estimateMs}`).join(',') : 'free';
+    const key = `race:${snapshot.id}:${snapshot.currentHeat}:${shape}:${lanes.map((athlete) => athlete.name).join('|')}`;
     if (lanes.length === 0) {
       layoutKey = '';
+      motions.clear();
       clear(stage);
       stage.append(el('div', 'empty', t('noAthletes')));
       return;
     }
 
-    swap(key, () => {
+    if (swap(key, () => {
       const race = el('div', 'race');
       race.style.setProperty('--lanes', String(lanes.length));
       lanes.forEach((athlete) => {
@@ -713,35 +855,47 @@
         lane.dataset.lane = String(athlete.lane);
         const who = el('div', 'lane-who');
         who.append(el('div', 'lane-name', athlete.name), el('div', 'lane-note'));
-        const track = el('div', 'track');
-        const boat = el('div', 'boat');
-        boat.append(boatSvg());
-        track.append(el('div', 'wake'), boat);
         const pace = el('div', 'lane-pace');
         pace.append(el('span', 'value'), el('small', null, ''));
         const gap = el('div', 'lane-gap');
         gap.append(el('span', 'value'), el('small', null, ''));
-        lane.append(el('div', 'lane-number', athlete.lane), who, track, el('div', 'lane-pos'), pace, gap);
+        lane.append(el('div', 'lane-number', athlete.lane), who, trackOf(course), el('div', 'lane-pos'), pace, gap);
         race.append(lane);
       });
       return race;
-    });
+    })) {
+      motions.clear();
+    }
 
-    const along = positionsOf(snapshot);
+    const relative = relativeOf(snapshot);
     lanes.forEach((athlete) => {
       const lane = stage.querySelector(`.lane[data-lane="${athlete.lane}"]`);
       if (!lane) return;
-      lane.style.setProperty('--machine', machineColor(athlete.machine));
+      const piece = course ? course.pieces[Math.min(athlete.segmentIndex, course.pieces.length - 1)] : null;
+      const kind = athlete.started && !athlete.finished ? kindOf(athlete.machine, athlete.machine ? null : piece && piece.movement) : kindOf(piece ? piece.machine : athlete.machine, piece && piece.movement);
+      lane.style.setProperty('--machine', machineColor(athlete.machine || (piece && piece.machine)));
       lane.classList.toggle('false', athlete.falseStart);
       lane.classList.toggle('lost', athlete.started && !athlete.signal);
-      const x = Math.max(0, Math.min(1, along.get(athlete.lane) || 0));
-      lane.querySelector('.boat').style.transform = `translateX(${(x * 100).toFixed(2)}%)`;
-      lane.querySelector('.wake').style.transform = `scaleX(${x.toFixed(4)})`;
+      if (!course) lane.querySelector('.section').className = `section whole surface-${surfaceOf(kind)}`;
+
+      // The figure changes with the activity; it moves at the athlete's own rate, and stands still until they start.
+      const racer = lane.querySelector('.racer');
+      if (racer.dataset.kind !== kind) {
+        clear(racer);
+        racer.append(figure(kind));
+        racer.dataset.kind = kind;
+      }
+
+      const rate = athlete.strokeRate > 0 ? athlete.strokeRate : kind === 'run' ? 85 : kind === 'station' ? 38 : 0;
+      racer.style.setProperty('--beat', `${(60 / Math.max(10, rate)).toFixed(2)}s`);
+      racer.classList.toggle('still', !athlete.started || athlete.finished || !athlete.signal || rate === 0);
+      motions.set(athlete.lane, modelOf(athlete, snapshot, course, relative));
+
       const notes = [];
       if (athlete.falseStart) notes.push(t('falseStart'));
       if (athlete.overRateCap) notes.push(t('rateCap'));
       if (athlete.started && !athlete.signal) notes.push(t('noSignal'));
-      if (!athlete.started && (snapshot.phase === 'preparing' || snapshot.phase === 'waiting')) notes.push(athlete.ready ? `✓ ${t('ready')}` : t('notReady'));
+      if (!athlete.started && (snapshot.phase === 'preparing' || snapshot.phase === 'waiting')) notes.push(athlete.ready ? `✓ ${t('ready')}` : athlete.signal ? t('connecting') : t('notReady'));
       if (athlete.started && notes.length === 0) notes.push(where(athlete));
       if (notes.length === 0) notes.push(category(athlete.sex, athlete.ageGroup));
       lane.querySelector('.lane-note').textContent = notes.join(' · ');
@@ -749,8 +903,8 @@
       position.textContent = athlete.position > 0 ? String(athlete.position) : '';
       position.classList.toggle('first', athlete.position === 1);
       const pace = lane.querySelector('.lane-pace');
-      pace.querySelector('.value').textContent = athlete.finished ? time(athlete.elapsedMs, true) : athlete.started ? paceText(athlete) : '';
-      pace.querySelector('small').textContent = athlete.finished ? t('finished') : athlete.started ? paceUnit(athlete) : '';
+      pace.querySelector('.value').textContent = athlete.finished ? time(athlete.elapsedMs, true) : athlete.started && athlete.machine ? paceText(athlete) : '';
+      pace.querySelector('small').textContent = athlete.finished ? t('finished') : athlete.started && athlete.machine ? paceUnit(athlete) : '';
       const gap = lane.querySelector('.lane-gap');
       let gapText = '';
       if (athlete.gapMs !== null && athlete.gapMs !== undefined) gapText = `+${(athlete.gapMs / 1000).toFixed(1)} s`;
@@ -881,5 +1035,6 @@
   });
 
   window.requestAnimationFrame(frame);
+  window.requestAnimationFrame(moveRacers);
   tick();
 })();
