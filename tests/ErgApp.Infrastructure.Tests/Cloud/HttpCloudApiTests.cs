@@ -200,6 +200,32 @@ public sealed class HttpCloudApiTests
     }
 
     [Fact]
+    public async Task ACoachsStep_GoesToItsOwnPath_AndTheSnapshotComesWithLanesHeatsAndScreens()
+    {
+        Guid box = Guid.NewGuid();
+        Guid session = Guid.NewGuid();
+        Guid ana = Guid.NewGuid();
+        using ScriptedHandler handler = new(HttpStatusCode.OK, $$"""
+            {"id":"{{session}}","mode":"heats","phase":"racing","view":"race","wod":{"id":"{{Guid.NewGuid()}}","title":"Regata","scoring":"for_time","segments":1,"closesAt":"2026-12-03T21:00:00Z","machines":["row"]},
+             "serverNow":"2026-12-03T18:01:00Z","startsAt":"2026-12-03T18:00:10Z","currentHeat":1,"heatCount":2,"lanes":6,"participants":7,
+             "athletes":[{"userId":"{{ana}}","name":"La Rayo","sex":"female","ageGroup":"30-39","heat":1,"lane":2,"position":1,"ready":true,"signal":true,"started":true,"finished":false,"falseStart":false,"overRateCap":false,"machine":"row","segmentIndex":0,"segmentCount":1,"station":null,"elapsedMs":50000,"meters":260,"calories":12,"paceMs":96000,"watts":390,"strokeRate":34,"heartRate":171,"heartZone":5,"progress":0.13,"gapMeters":null,"gapMs":null}],
+             "heats":[{"number":1,"done":false,"athletes":[{"userId":"{{ana}}","name":"La Rayo","lane":2,"ready":true,"sex":"female","ageGroup":"30-39"}]},{"number":2,"done":false,"athletes":[]}],
+             "lastHeat":null,"ranking":[],"rankingHidden":false,"screens":[{"id":"{{Guid.NewGuid()}}","pairedAt":"2026-12-03T17:50:00Z"}]}
+            """);
+        using HttpClient http = new(handler);
+
+        CloudLiveSnapshot snapshot = await new HttpCloudApi(http).LiveStepAsync(s_server, "a", box, session, LiveSteps.Start, CancellationToken.None);
+
+        Assert.Equal((HttpMethod.Post, new Uri($"https://box.splitbox.com/api/v1/boxes/{box}/live/{session}/start")), (handler.Request!.Method, handler.Request.RequestUri));
+        Assert.Equal((CloudLiveMode.Heats, CloudLivePhase.Racing, "Regata", 2, 7), (snapshot.Mode, snapshot.Phase, snapshot.WodTitle, snapshot.HeatCount, snapshot.Participants));
+        CloudLiveAthlete lane = Assert.Single(snapshot.Athletes);
+        Assert.Equal((ana, 2, 1, 260, 96_000), (lane.UserId, lane.Lane, lane.Position, lane.Meters, lane.PaceMs));
+        Assert.Equal(2, snapshot.Heats.Count);
+        Assert.Single(snapshot.Screens);
+        await Assert.ThrowsAsync<ArgumentException>(() => new HttpCloudApi(http).LiveStepAsync(s_server, "a", box, session, "explode", CancellationToken.None));
+    }
+
+    [Fact]
     public async Task NoNetwork_IsUnreachable()
     {
         using ScriptedHandler handler = new(new HttpRequestException("Sin red."));

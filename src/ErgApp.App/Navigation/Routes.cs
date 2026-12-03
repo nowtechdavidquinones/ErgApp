@@ -53,5 +53,8 @@ public static class Routes
 
     public const string Members = "members";
 
+    /// <summary>The box's live session, as its coach runs it.</summary>
+    public const string LiveControl = "livecontrol";
+
     public const string Notices = "notices";
 }

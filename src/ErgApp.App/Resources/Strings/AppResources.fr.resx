@@ -1018,4 +1018,67 @@
   <data name="ProfileNickname" xml:space="preserve"><value>Surnom</value></data>
   <data name="ProfileNicknamePlaceholder" xml:space="preserve"><value>Comme sur l'écran du box</value></data>
   <data name="ProfileNicknameHint" xml:space="preserve"><value>Ce que l'écran du box affiche en direct. Vide : votre nom.</value></data>
+  <data name="AdminLiveHint" xml:space="preserve"><value>L'écran du box en direct : une course, un cours ou le WOD du jour.</value></data>
+  <data name="AdminLiveOpen" xml:space="preserve"><value>Direct</value></data>
+  <data name="LiveControlTitle" xml:space="preserve"><value>Direct</value></data>
+  <data name="LiveControlIntro" xml:space="preserve"><value>Ouvrez un direct pour l'écran du box : avec un WOD ouvert ou un rapide parmi vos entraînements. Les athlètes rejoignent depuis l'Accueil.</value></data>
+  <data name="LiveControlMode" xml:space="preserve"><value>Type de départ</value></data>
+  <data name="LiveOptionFree" xml:space="preserve"><value>Chacun quand il veut</value></data>
+  <data name="LiveOptionTogether" xml:space="preserve"><value>Tous en même temps</value></data>
+  <data name="LiveOptionHeats" xml:space="preserve"><value>Par séries</value></data>
+  <data name="LiveControlLanes" xml:space="preserve"><value>Couloirs par série : {0}</value></data>
+  <data name="LiveControlOpenWod" xml:space="preserve"><value>Ouvrir avec un WOD ouvert</value></data>
+  <data name="LiveControlQuick" xml:space="preserve"><value>Rapide : un de mes entraînements</value></data>
+  <data name="LiveControlQuickHint" xml:space="preserve"><value>« Rapide » crée un WOD extra ouvert 3 heures à partir de maintenant, pour que les résultats comptent.</value></data>
+  <data name="LiveControlChooseWod" xml:space="preserve"><value>Quel WOD ?</value></data>
+  <data name="LiveControlChoosePlan" xml:space="preserve"><value>Quel entraînement ?</value></data>
+  <data name="LiveControlNoWods" xml:space="preserve"><value>Aucun WOD n'est ouvert. Utilisez « Rapide ».</value></data>
+  <data name="LiveControlNoPlans" xml:space="preserve"><value>Vous n'avez pas d'entraînements enregistrés.</value></data>
+  <data name="LiveControlPrepare" xml:space="preserve"><value>Préparer</value></data>
+  <data name="LiveControlStart" xml:space="preserve"><value>Départ</value></data>
+  <data name="LiveControlFinish" xml:space="preserve"><value>Terminer la série</value></data>
+  <data name="LiveControlNext" xml:space="preserve"><value>Série suivante</value></data>
+  <data name="LiveControlClose" xml:space="preserve"><value>Fermer le direct</value></data>
+  <data name="LiveControlCloseConfirm" xml:space="preserve"><value>Fermer le direct ? L'écran affichera le podium.</value></data>
+  <data name="LiveControlNew" xml:space="preserve"><value>Ouvrir un autre direct</value></data>
+  <data name="LiveControlWaiting" xml:space="preserve"><value>En attente du départ</value></data>
+  <data name="LiveControlFreeOpen" xml:space="preserve"><value>Ouvert : chacun commence quand il veut</value></data>
+  <data name="LiveControlPreparing" xml:space="preserve"><value>Préparation des moniteurs</value></data>
+  <data name="LiveControlCountdown" xml:space="preserve"><value>Départ dans {0} s</value></data>
+  <data name="LiveControlRacing" xml:space="preserve"><value>En course</value></data>
+  <data name="LiveControlHeatDone" xml:space="preserve"><value>Série terminée</value></data>
+  <data name="LiveControlClosedText" xml:space="preserve"><value>Fermé : l'écran affiche le podium.</value></data>
+  <data name="LiveControlHeat" xml:space="preserve"><value>Série {0} sur {1}</value></data>
+  <data name="LiveControlPeople" xml:space="preserve"><value>{0} inscrits</value></data>
+  <data name="LiveControlAthletes" xml:space="preserve"><value>Athlètes</value></data>
+  <data name="LiveControlAdd" xml:space="preserve"><value>Ajouter un athlète</value></data>
+  <data name="LiveControlRemove" xml:space="preserve"><value>Retirer</value></data>
+  <data name="LiveControlRemoveConfirm" xml:space="preserve"><value>Retirer {0} du direct ?</value></data>
+  <data name="LiveControlChooseHeat" xml:space="preserve"><value>Vers quelle série ?</value></data>
+  <data name="LiveControlHeatOption" xml:space="preserve"><value>Série {0}</value></data>
+  <data name="LiveControlNobody" xml:space="preserve"><value>Personne pour l'instant : les athlètes rejoignent depuis l'Accueil.</value></data>
+  <data name="LiveControlReady" xml:space="preserve"><value>prêt</value></data>
+  <data name="LiveControlNotReady" xml:space="preserve"><value>pas prêt</value></data>
+  <data name="LiveControlNoSignal" xml:space="preserve"><value>sans signal</value></data>
+  <data name="LiveControlFalseStart" xml:space="preserve"><value>faux départ</value></data>
+  <data name="LiveControlRateCap" xml:space="preserve"><value>au-dessus de la cadence max</value></data>
+  <data name="LiveControlFinished" xml:space="preserve"><value>arrivée {0}</value></data>
+  <data name="LiveControlHeats" xml:space="preserve"><value>Séries</value></data>
+  <data name="LiveControlHeatLine" xml:space="preserve"><value>Série {0} : {1}</value></data>
+  <data name="LiveControlAutoOrder" xml:space="preserve"><value>Répartir par ordre</value></data>
+  <data name="LiveControlAutoCategory" xml:space="preserve"><value>Répartir par catégorie</value></data>
+  <data name="LiveControlLastHeat" xml:space="preserve"><value>Résultat de la série {0}</value></data>
+  <data name="LiveControlScreens" xml:space="preserve"><value>Écrans du box</value></data>
+  <data name="LiveControlNoScreens" xml:space="preserve"><value>Aucun écran associé.</value></data>
+  <data name="LiveControlPairScreen" xml:space="preserve"><value>Associer un écran</value></data>
+  <data name="LiveControlPair" xml:space="preserve"><value>Associer</value></data>
+  <data name="LiveControlPairPrompt" xml:space="preserve"><value>Ouvrez {0}/tv sur la télé ou l'ordinateur et saisissez le code affiché.</value></data>
+  <data name="LiveControlPaired" xml:space="preserve"><value>Écran associé : il ne voit que ce direct.</value></data>
+  <data name="LiveControlBadCode" xml:space="preserve"><value>Ce code ne fonctionne pas : vérifiez celui de l'écran (il dure 10 minutes).</value></data>
+  <data name="LiveControlScreenItem" xml:space="preserve"><value>Écran · depuis {0}</value></data>
+  <data name="LiveControlDisconnect" xml:space="preserve"><value>Déconnecter</value></data>
+  <data name="LiveControlScreensHint" xml:space="preserve"><value>N'importe quel navigateur : une télé, un ordinateur en HDMI ou une tablette. Sans compte, il peut seulement regarder.</value></data>
+  <data name="LiveControlWrongStep" xml:space="preserve"><value>Pas maintenant : regardez l'étape du départ.</value></data>
+  <data name="LiveControlFull" xml:space="preserve"><value>Il n'y a plus de place.</value></data>
+  <data name="LiveControlInvalid" xml:space="preserve"><value>Le direct ne peut pas être ainsi.</value></data>
 </root>

@@ -112,6 +112,8 @@ public static class MauiProgram
         builder.Services.AddTransient<BoxResultsPage>();
         builder.Services.AddTransient<MembersViewModel>();
         builder.Services.AddTransient<MembersPage>();
+        builder.Services.AddTransient<LiveControlViewModel>();
+        builder.Services.AddTransient<LiveControlPage>();
         builder.Services.AddSingleton<NoticeSettings>();
         builder.Services.AddSingleton<INoticeSettings>(provider => provider.GetRequiredService<NoticeSettings>());
         builder.Services.AddSingleton<ErgApp.Application.Cloud.IPushPreferences>(provider => provider.GetRequiredService<NoticeSettings>());

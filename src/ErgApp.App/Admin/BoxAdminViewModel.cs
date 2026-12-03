@@ -130,6 +130,10 @@ public sealed partial class BoxAdminViewModel : ObservableObject
     [RelayCommand]
     private Task MembersAsync() => _navigator.GoToAsync(Routes.Members);
 
+    /// <summary>The box's live session and its screen; coaches and managers run it.</summary>
+    [RelayCommand]
+    private Task LiveAsync() => _navigator.GoToAsync(Routes.LiveControl);
+
     [RelayCommand]
     private Task ResultsAsync() => _navigator.GoToAsync(Routes.BoxResults);
 

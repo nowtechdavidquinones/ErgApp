@@ -1018,4 +1018,67 @@
   <data name="ProfileNickname" xml:space="preserve"><value>Nickname</value></data>
   <data name="ProfileNicknamePlaceholder" xml:space="preserve"><value>As on the box's screen</value></data>
   <data name="ProfileNicknameHint" xml:space="preserve"><value>What the box's screen shows in the live session. Empty: your name.</value></data>
+  <data name="AdminLiveHint" xml:space="preserve"><value>The box's screen, live: a race, a class or the WOD of the day.</value></data>
+  <data name="AdminLiveOpen" xml:space="preserve"><value>Live</value></data>
+  <data name="LiveControlTitle" xml:space="preserve"><value>Live</value></data>
+  <data name="LiveControlIntro" xml:space="preserve"><value>Open a live session for the box's screen: with an open WOD, or a quick one from your workouts. Athletes join from Home.</value></data>
+  <data name="LiveControlMode" xml:space="preserve"><value>How they start</value></data>
+  <data name="LiveOptionFree" xml:space="preserve"><value>Each one when they like</value></data>
+  <data name="LiveOptionTogether" xml:space="preserve"><value>Everybody at once</value></data>
+  <data name="LiveOptionHeats" xml:space="preserve"><value>By heats</value></data>
+  <data name="LiveControlLanes" xml:space="preserve"><value>Lanes per heat: {0}</value></data>
+  <data name="LiveControlOpenWod" xml:space="preserve"><value>Open with an open WOD</value></data>
+  <data name="LiveControlQuick" xml:space="preserve"><value>Quick: one of my workouts</value></data>
+  <data name="LiveControlQuickHint" xml:space="preserve"><value>Quick makes an extra WOD open for 3 hours from now, so the results count.</value></data>
+  <data name="LiveControlChooseWod" xml:space="preserve"><value>Which WOD?</value></data>
+  <data name="LiveControlChoosePlan" xml:space="preserve"><value>Which workout?</value></data>
+  <data name="LiveControlNoWods" xml:space="preserve"><value>No WOD is open now. Use «Quick».</value></data>
+  <data name="LiveControlNoPlans" xml:space="preserve"><value>You have no saved workouts.</value></data>
+  <data name="LiveControlPrepare" xml:space="preserve"><value>Prepare</value></data>
+  <data name="LiveControlStart" xml:space="preserve"><value>Start</value></data>
+  <data name="LiveControlFinish" xml:space="preserve"><value>End the heat</value></data>
+  <data name="LiveControlNext" xml:space="preserve"><value>Next heat</value></data>
+  <data name="LiveControlClose" xml:space="preserve"><value>Close live</value></data>
+  <data name="LiveControlCloseConfirm" xml:space="preserve"><value>Close the live session? The screen will show the podium.</value></data>
+  <data name="LiveControlNew" xml:space="preserve"><value>Open another live session</value></data>
+  <data name="LiveControlWaiting" xml:space="preserve"><value>Waiting for the start</value></data>
+  <data name="LiveControlFreeOpen" xml:space="preserve"><value>Open: each one starts when they like</value></data>
+  <data name="LiveControlPreparing" xml:space="preserve"><value>Preparing the monitors</value></data>
+  <data name="LiveControlCountdown" xml:space="preserve"><value>Start in {0} s</value></data>
+  <data name="LiveControlRacing" xml:space="preserve"><value>Racing</value></data>
+  <data name="LiveControlHeatDone" xml:space="preserve"><value>Heat over</value></data>
+  <data name="LiveControlClosedText" xml:space="preserve"><value>Closed: the screen shows the podium.</value></data>
+  <data name="LiveControlHeat" xml:space="preserve"><value>Heat {0} of {1}</value></data>
+  <data name="LiveControlPeople" xml:space="preserve"><value>{0} in</value></data>
+  <data name="LiveControlAthletes" xml:space="preserve"><value>Athletes</value></data>
+  <data name="LiveControlAdd" xml:space="preserve"><value>Add athlete</value></data>
+  <data name="LiveControlRemove" xml:space="preserve"><value>Take out</value></data>
+  <data name="LiveControlRemoveConfirm" xml:space="preserve"><value>Take {0} out of the live session?</value></data>
+  <data name="LiveControlChooseHeat" xml:space="preserve"><value>To which heat?</value></data>
+  <data name="LiveControlHeatOption" xml:space="preserve"><value>Heat {0}</value></data>
+  <data name="LiveControlNobody" xml:space="preserve"><value>Nobody yet: athletes join from Home.</value></data>
+  <data name="LiveControlReady" xml:space="preserve"><value>ready</value></data>
+  <data name="LiveControlNotReady" xml:space="preserve"><value>not ready</value></data>
+  <data name="LiveControlNoSignal" xml:space="preserve"><value>no signal</value></data>
+  <data name="LiveControlFalseStart" xml:space="preserve"><value>false start</value></data>
+  <data name="LiveControlRateCap" xml:space="preserve"><value>over the rate cap</value></data>
+  <data name="LiveControlFinished" xml:space="preserve"><value>finish {0}</value></data>
+  <data name="LiveControlHeats" xml:space="preserve"><value>Heats</value></data>
+  <data name="LiveControlHeatLine" xml:space="preserve"><value>Heat {0}: {1}</value></data>
+  <data name="LiveControlAutoOrder" xml:space="preserve"><value>Share out in order</value></data>
+  <data name="LiveControlAutoCategory" xml:space="preserve"><value>Share out by category</value></data>
+  <data name="LiveControlLastHeat" xml:space="preserve"><value>Heat {0} result</value></data>
+  <data name="LiveControlScreens" xml:space="preserve"><value>Box screens</value></data>
+  <data name="LiveControlNoScreens" xml:space="preserve"><value>No screen paired.</value></data>
+  <data name="LiveControlPairScreen" xml:space="preserve"><value>Pair a screen</value></data>
+  <data name="LiveControlPair" xml:space="preserve"><value>Pair</value></data>
+  <data name="LiveControlPairPrompt" xml:space="preserve"><value>Open {0}/tv on the TV or laptop and type the code it shows.</value></data>
+  <data name="LiveControlPaired" xml:space="preserve"><value>Screen paired: it only watches this live session.</value></data>
+  <data name="LiveControlBadCode" xml:space="preserve"><value>That code does not work: check the one on the screen (it lasts 10 minutes).</value></data>
+  <data name="LiveControlScreenItem" xml:space="preserve"><value>Screen · since {0}</value></data>
+  <data name="LiveControlDisconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="LiveControlScreensHint" xml:space="preserve"><value>Any browser: a TV, a laptop over HDMI or a tablet. It signs in with no account and can only watch.</value></data>
+  <data name="LiveControlWrongStep" xml:space="preserve"><value>Not now: look at the step the start is at.</value></data>
+  <data name="LiveControlFull" xml:space="preserve"><value>There is no room for more.</value></data>
+  <data name="LiveControlInvalid" xml:space="preserve"><value>The live session cannot be like that.</value></data>
 </root>

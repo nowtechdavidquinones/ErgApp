@@ -29,6 +29,8 @@ public static class CloudServiceCollectionExtensions
         services.AddSingleton<ICloudLive>(provider => provider.GetRequiredService<HttpCloudApi>());
         services.AddTransient<BoxLive>();
         services.AddTransient<LiveBroadcast>();
+        services.AddSingleton<ICloudLiveControl>(provider => provider.GetRequiredService<HttpCloudApi>());
+        services.AddTransient<BoxLiveControl>();
         services.AddSingleton<ICloudChallenges>(provider => provider.GetRequiredService<HttpCloudApi>());
         services.AddTransient<BoxChallenges>();
         services.AddTransient<ResultLiking>();

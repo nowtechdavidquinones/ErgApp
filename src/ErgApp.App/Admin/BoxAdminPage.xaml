@@ -18,6 +18,17 @@
                 <Label Text="{Binding BoxName}" FontFamily="BarlowSemiBold" FontSize="20" />
             </VerticalStackLayout>
 
+            <!-- The box's live session and its screen: for coaches and managers. -->
+            <Border Style="{StaticResource Card}" IsVisible="{Binding HasBox}" Stroke="{StaticResource BrandRed}" StrokeThickness="2">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                        <Label Text="{x:Static strings:AppResources.LiveControlTitle}" Style="{StaticResource SectionTitle}" />
+                        <Label Text="{x:Static strings:AppResources.AdminLiveHint}" Style="{StaticResource Hint}" FontSize="13" />
+                    </VerticalStackLayout>
+                    <Button Grid.Column="1" Text="{x:Static strings:AppResources.AdminLiveOpen}" Style="{StaticResource ActionButton}" Command="{Binding LiveCommand}" VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
             <Border Style="{StaticResource Card}" IsVisible="{Binding IsCoach}">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="{x:Static strings:AppResources.AdminCoachSection}" Style="{StaticResource SectionTitle}" />
