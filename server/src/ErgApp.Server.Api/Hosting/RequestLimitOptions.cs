@@ -16,4 +16,19 @@ public sealed class RequestLimitOptions
 
     /// <summary>Renewing sessions, per address: every phone on the box's wifi renews every few minutes.</summary>
     public int RefreshesPerMinute { get; set; } = 300;
+
+    /// <summary>
+    /// Live sessions, per user, counted apart from everything else: an athlete sends a sample every second and the
+    /// coach's control screen reads the session every second.
+    /// </summary>
+    public int LivePermitsPerMinute { get; set; } = 240;
+
+    /// <summary>The box's screens, per address: each one reads its session every second, and a box may have a few on its wifi.</summary>
+    public int ScreenRequestsPerMinute { get; set; } = 600;
+
+    /// <summary>New screen codes, per address: a screen asks for one every few minutes.</summary>
+    public int ScreenStartsPerMinute { get; set; } = 10;
+
+    /// <summary>Screen codes typed by a coach, per user: enough for mistakes, too few to guess another box's screen.</summary>
+    public int ScreenPairingsPerMinute { get; set; } = 10;
 }

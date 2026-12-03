@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark">
+  <title>Splitbox · Pantalla del box</title>
+  <link rel="stylesheet" href="/tv/tv.css">
+  <script src="/tv/tv.js" defer></script>
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="bar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">Splitbox</span></div>
+      <div class="bar-middle">
+        <div id="wod" class="wod"></div>
+        <div id="sub" class="sub"></div>
+      </div>
+      <div id="clock" class="clock"></div>
+    </header>
+    <main id="stage" class="stage" aria-live="polite"></main>
+    <div id="countdown" class="countdown" hidden></div>
+    <footer class="foot">
+      <span id="status" class="status"></span>
+      <button id="fullscreen" class="fullscreen" type="button"></button>
+    </footer>
+  </div>
+</body>
+</html>

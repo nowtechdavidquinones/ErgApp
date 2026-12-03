@@ -52,6 +52,11 @@ internal static class Problems
             AccountError.ReasonRequired => (StatusCodes.Status400BadRequest, ErrorCodes.ReasonRequired),
             AccountError.InvalidDeviceKey => (StatusCodes.Status400BadRequest, ErrorCodes.InvalidDeviceKey),
             AccountError.DeviceKeyTaken => (StatusCodes.Status409Conflict, ErrorCodes.DeviceKeyTaken),
+            AccountError.InvalidLive => (StatusCodes.Status400BadRequest, ErrorCodes.InvalidLive),
+            AccountError.LiveFull => (StatusCodes.Status409Conflict, ErrorCodes.LiveFull),
+            AccountError.LiveState => (StatusCodes.Status409Conflict, ErrorCodes.LiveState),
+            AccountError.LiveClosed => (StatusCodes.Status409Conflict, ErrorCodes.LiveClosed),
+            AccountError.LiveNotJoined => (StatusCodes.Status409Conflict, ErrorCodes.LiveNotJoined),
             _ => (StatusCodes.Status400BadRequest, "error"),
         };
         return Code(status, code, details);

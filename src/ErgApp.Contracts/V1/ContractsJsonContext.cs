@@ -8,6 +8,7 @@ using ErgApp.Contracts.V1.Challenges;
 using ErgApp.Contracts.V1.Contests;
 using ErgApp.Contracts.V1.GlobalEvents;
 using ErgApp.Contracts.V1.Inbox;
+using ErgApp.Contracts.V1.Live;
 using ErgApp.Contracts.V1.Platform;
 using ErgApp.Contracts.V1.Results;
 using ErgApp.Contracts.V1.Wods;
@@ -85,4 +86,18 @@ namespace ErgApp.Contracts.V1;
 [JsonSerializable(typeof(AssignedManagerResponse))]
 [JsonSerializable(typeof(IReadOnlyList<PlatformAdminResponse>))]
 [JsonSerializable(typeof(GrantPlatformAdminRequest))]
+[JsonSerializable(typeof(OpenLiveRequest))]
+[JsonSerializable(typeof(QuickLiveRequest))]
+[JsonSerializable(typeof(IReadOnlyList<LiveSummaryResponse>))]
+[JsonSerializable(typeof(LiveSampleRequest))]
+[JsonSerializable(typeof(LiveReadyRequest))]
+[JsonSerializable(typeof(LiveMeResponse))]
+[JsonSerializable(typeof(LiveParticipantRequest))]
+[JsonSerializable(typeof(LiveHeatsRequest))]
+[JsonSerializable(typeof(LiveAutoHeatsRequest))]
+[JsonSerializable(typeof(PairScreenRequest))]
+[JsonSerializable(typeof(ScreenResponse))]
+[JsonSerializable(typeof(ScreenPairingResponse))]
+[JsonSerializable(typeof(ScreenStateResponse))]
+[JsonSerializable(typeof(LiveSnapshotResponse))]
 public sealed partial class ContractsJsonContext : JsonSerializerContext;

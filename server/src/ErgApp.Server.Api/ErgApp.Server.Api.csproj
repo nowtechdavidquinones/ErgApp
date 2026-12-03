@@ -23,4 +23,9 @@
     <InternalsVisibleTo Include="ErgApp.Server.Tests" />
   </ItemGroup>
 
+  <!-- The box screen's page, served by the server itself from inside its own assembly. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Tv\index.html;Tv\tv.js;Tv\tv.css" LogicalName="tv/%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>
