@@ -469,6 +469,15 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                     b.Property<int?>("PaceMs")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("PowerKind")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("PowerMarginPercent")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("PowerValue")
+                        .HasColumnType("integer");
+
                     b.Property<long?>("RestAfter")
                         .HasColumnType("bigint");
 
@@ -1048,6 +1057,15 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                         .HasColumnType("integer");
 
                     b.Property<int?>("PaceMs")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("PowerKind")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("PowerMarginPercent")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("PowerValue")
                         .HasColumnType("integer");
 
                     b.Property<long?>("RestAfter")

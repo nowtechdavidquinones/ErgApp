@@ -110,7 +110,10 @@ internal static class WodEndpoints
             segment.StrokeRateCap,
             ToPaceKind(segment.PaceKind),
             segment.PaceMs,
-            segment.PaceMarginMs))],
+            segment.PaceMarginMs,
+            ToPowerKind(segment.PowerKind),
+            segment.PowerValue,
+            segment.PowerMarginPercent))],
         request.Kind switch
         {
             null or "" or WodKinds.Daily => WodKind.Daily,
@@ -131,6 +134,21 @@ internal static class WodEndpoints
         PaceKinds.Fixed => PaceKind.Fixed,
         PaceKinds.FromBest2K => PaceKind.FromBest2K,
         _ => (PaceKind)ResultMapping.Unknown,
+    };
+
+    internal static PowerKind? ToPowerKind(string? kind) => kind switch
+    {
+        null or "" => null,
+        PowerKinds.Watts => PowerKind.Watts,
+        PowerKinds.FromFtp => PowerKind.FromFtp,
+        _ => (PowerKind)ResultMapping.Unknown,
+    };
+
+    internal static string? FromPowerKind(PowerKind? kind) => kind switch
+    {
+        PowerKind.Watts => PowerKinds.Watts,
+        PowerKind.FromFtp => PowerKinds.FromFtp,
+        _ => null,
     };
 
     internal static string? FromPaceKind(PaceKind? kind) => kind switch
@@ -162,7 +180,10 @@ internal static class WodEndpoints
             segment.StrokeRateCap,
             FromPaceKind(segment.PaceKind),
             segment.PaceMs,
-            segment.PaceMarginMs))],
+            segment.PaceMarginMs,
+            FromPowerKind(segment.PowerKind),
+            segment.PowerValue,
+            segment.PowerMarginPercent))],
         wod.OpensAt,
         wod.ClosesAt,
         wod.Kind == WodKind.Extra ? WodKinds.Extra : WodKinds.Daily,

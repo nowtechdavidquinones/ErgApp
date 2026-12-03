@@ -128,6 +128,29 @@ public sealed class WodTests
     }
 
     [Fact]
+    public void ATargetPower_IsForAMachine_WholeAndSensible_NeverWithAPace_AndNeverChangesWhoFollowsTheWod()
+    {
+        WodInput good = ThreeMachines();
+        WodSegmentInput bike = good.Segments[0] with { Machine = ErgMachine.Bike, TargetValue = 1000 };
+        WodInput powered = good with { Segments = [bike with { PowerKind = PowerKind.FromFtp, PowerValue = 90 }, good.Segments[1], good.Segments[2]] };
+
+        Assert.Empty(Wod.Problems(powered));
+        Assert.Empty(Wod.Problems(good with { Segments = [bike with { PowerKind = PowerKind.Watts, PowerValue = 250, PowerMarginPercent = 10 }] }));
+        Assert.Contains("power", Wod.Problems(good with { Segments = [bike with { PowerKind = PowerKind.Watts, PowerValue = 5 }] }));
+        Assert.Contains("power", Wod.Problems(good with { Segments = [bike with { PowerKind = PowerKind.FromFtp, PowerValue = 250 }] }));
+        Assert.Contains("power", Wod.Problems(good with { Segments = [bike with { PowerKind = PowerKind.Watts, PowerValue = 250, PowerMarginPercent = 50 }] }));
+        Assert.Contains("power", Wod.Problems(good with { Segments = [bike with { PowerValue = 250 }] }));
+        Assert.Contains("power", Wod.Problems(good with { Segments = [bike with { PowerKind = (PowerKind)(-1), PowerValue = 250 }] }));
+        Assert.Contains("power", Wod.Problems(good with { Segments = [bike with { PowerKind = PowerKind.Watts, PowerValue = 250, PaceKind = PaceKind.Fixed, PaceMs = 115_000 }] }));
+        Assert.Contains("activity", Wod.Problems(good with { Segments = [good.Segments[2] with { PowerKind = PowerKind.Watts, PowerValue = 250 }] }));
+
+        Wod wod = Wod.Plan(Guid.NewGuid(), new DateOnly(2026, 12, 1), s_opens, s_opens.AddDays(1), powered, Guid.NewGuid(), s_now);
+        Assert.Equal((PowerKind.FromFtp, 90, 5), (wod.Segments[0].PowerKind, wod.Segments[0].PowerValue, wod.Segments[0].PowerMarginPercent));
+        Assert.Null(wod.Segments[1].PowerKind);
+        Assert.True(wod.HasSamePlan(powered with { Segments = [bike with { PowerKind = PowerKind.Watts, PowerValue = 300 }, good.Segments[1], good.Segments[2]] }));
+    }
+
+    [Fact]
     public void AStrokeRateCap_IsForAMachine_NotBelowItsTargetRate_AndARoundAboveItBreaksIt()
     {
         WodInput capped = ThreeMachines(ResultScoring.Amrap, TimeSpan.FromMinutes(10)) is var amrap
