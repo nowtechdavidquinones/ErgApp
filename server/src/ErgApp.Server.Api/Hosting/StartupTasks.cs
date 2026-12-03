@@ -8,10 +8,11 @@ internal static partial class StartupTasks
 {
     public static async Task RunAsync(IServiceProvider services, TextWriter console, CancellationToken cancellationToken)
     {
+        ILogger logger = services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(StartupTasks));
+        LogStarting(logger, ServerVersion.Current);
         await DatabaseInitializer.InitializeAsync(services, cancellationToken);
         await using AsyncServiceScope scope = services.CreateAsyncScope();
         InitialSetupReport report = await scope.ServiceProvider.GetRequiredService<InitialSetup>().RunAsync(cancellationToken);
-        ILogger logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(StartupTasks));
         foreach (string line in report.Done)
         {
             LogSetup(logger, line);
@@ -24,6 +25,9 @@ internal static partial class StartupTasks
             await console.WriteLineAsync($"Temporary password for {generated.Email}, shown only now: {generated.Password} (it must be changed at the first sign-in).");
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Splitbox server {Version} starting")]
+    private static partial void LogStarting(ILogger logger, string version);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Initial setup: {Done}")]
     private static partial void LogSetup(ILogger logger, string done);

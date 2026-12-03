@@ -5,7 +5,9 @@ WORKDIR /repo
 COPY global.json Directory.Build.props .editorconfig ./
 COPY src/ErgApp.Contracts/ src/ErgApp.Contracts/
 COPY server/ server/
-RUN dotnet publish server/src/ErgApp.Server.Api/ErgApp.Server.Api.csproj --configuration Release --output /app
+# The commit the image is built from (CI passes it), so the server can say which build it is.
+ARG SOURCE_REVISION=
+RUN dotnet publish server/src/ErgApp.Server.Api/ErgApp.Server.Api.csproj --configuration Release --output /app -p:SourceRevisionId=${SOURCE_REVISION}
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 # The PostgreSQL driver looks for Kerberos at start; without it, it logs an error on every start.
