@@ -10,6 +10,8 @@ namespace ErgApp.Contracts.V1.Results;
 /// </summary>
 public static class ResultSignatures
 {
+    // A segment's technique is left out on purpose: no score depends on it, and an app that sends it signs the same
+    // content as one that does not.
     public static byte[] ContentOf(UploadResultRequest result)
     {
         ArgumentNullException.ThrowIfNull(result);

@@ -173,7 +173,9 @@ internal static class ResultMapping
         segment.Repetitions,
         segment.Trace is null ? null : new SegmentTrace(segment.Trace, StrokeTraces.TryDecode(segment.Trace, out IReadOnlyList<StrokeTracePoint> points)
             ? [.. points.Select(point => new TraceSample(point.Tenths, point.Meters, point.Watts, point.StrokeRate, point.HeartRate))]
-            : null));
+            : null),
+        // A technique that does not read is left out; the result itself is fine without it.
+        StrokeTechniques.TryDecode(segment.Technique, out StrokeTechniqueValues technique) ? StrokeTechniques.Encode(technique) : null);
 
     private static ResultSegmentDto FromSegment(ResultSegment segment) => new(
         segment.Machine switch
@@ -200,5 +202,6 @@ internal static class ResultMapping
         segment.IsPartial,
         segment.Movement,
         segment.LoadKilograms,
-        segment.Repetitions);
+        segment.Repetitions,
+        Technique: segment.Technique);
 }

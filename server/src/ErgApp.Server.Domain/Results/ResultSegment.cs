@@ -4,6 +4,7 @@ namespace ErgApp.Server.Domain.Results;
 public sealed class ResultSegment
 {
     public const int MaximumActivityLength = 60;
+    public const int MaximumTechniqueLength = 512;
 
     private ResultSegment()
     {
@@ -58,6 +59,12 @@ public sealed class ResultSegment
     /// <summary>The workout ended during this segment (time cap or stopped): only the last one can be.</summary>
     public bool IsPartial { get; private set; }
 
+    /// <summary>
+    /// How the strokes went on a machine (drive length, force, rhythm, the shape of the pull), in the line the app wrote
+    /// once checked; none off the machines, from older apps, or when the line was not one. No score depends on it.
+    /// </summary>
+    public string? Technique { get; private set; }
+
     public DateTimeOffset FinishedAt => StartedAt + Elapsed;
 
     internal static ResultSegment From(Guid resultId, int position, SegmentInput input) => new()
@@ -83,6 +90,7 @@ public sealed class ResultSegment
         Movement = input.Machine is null ? input.Movement : null,
         LoadKilograms = input.Machine is null ? input.LoadKilograms : null,
         Repetitions = input.Machine is null ? input.Repetitions : null,
+        Technique = input.Machine is not null && input.Technique is { Length: > 0 and <= MaximumTechniqueLength } technique ? technique : null,
     };
 }
 
@@ -107,4 +115,5 @@ public sealed record SegmentInput(
     string? Movement = null,
     double? LoadKilograms = null,
     int? Repetitions = null,
-    SegmentTrace? Trace = null);
+    SegmentTrace? Trace = null,
+    string? Technique = null);

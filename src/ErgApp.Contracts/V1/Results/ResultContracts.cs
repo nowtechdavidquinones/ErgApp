@@ -29,7 +29,8 @@ public sealed record UploadResultRequest(
 /// <summary>
 /// A segment as it was done. <see cref="Machine"/> is empty for an activity without a machine, named in
 /// <see cref="Activity"/>, with its catalogue code in <see cref="Movement"/> (burpee, snatch...), its load in kilograms
-/// and, when it is counted in repetitions, how many were done.
+/// and, when it is counted in repetitions, how many were done. <see cref="Technique"/> is how the strokes went on a
+/// machine, as <see cref="StrokeTechniques"/> writes it; older apps send none.
 /// </summary>
 public sealed record ResultSegmentDto(
     string? Machine,
@@ -51,7 +52,8 @@ public sealed record ResultSegmentDto(
     string? Movement = null,
     double? LoadKg = null,
     int? Repetitions = null,
-    string? Trace = null);
+    string? Trace = null,
+    string? Technique = null);
 
 /// <summary>A result in a list: who, what and the score.</summary>
 public sealed record ResultSummaryResponse(
