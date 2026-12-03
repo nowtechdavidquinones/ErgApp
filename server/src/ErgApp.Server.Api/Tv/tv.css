@@ -490,8 +490,9 @@ body.idle { cursor: none; }
 @keyframes crunch { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(4px); } }
 
 .figure-bike .crank { transform-origin: 38px 28px; animation: spin var(--beat, 1s) linear infinite; }
-.figure-bike .wheel-back { transform-origin: 22px 28px; animation: spin calc(var(--beat, 1s) / 2) linear infinite; }
-.figure-bike .wheel-front { transform-origin: 56px 28px; animation: spin calc(var(--beat, 1s) / 2) linear infinite; }
+/* The wheels turn once per pedal turn: any faster and a crossed wheel flickers on a TV, as if it spun backwards. */
+.figure-bike .wheel-back { transform-origin: 22px 28px; animation: spin var(--beat, 1s) linear infinite; }
+.figure-bike .wheel-front { transform-origin: 56px 28px; animation: spin var(--beat, 1s) linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* Legs and arms go in opposite phases: the second of each pair runs half a beat behind. */
