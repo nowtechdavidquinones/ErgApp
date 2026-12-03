@@ -234,6 +234,10 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                     b.Property<int?>("BirthYear")
                         .HasColumnType("int");
 
+                    b.Property<string>("Nickname")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<int?>("Sex")
                         .HasColumnType("int");
 

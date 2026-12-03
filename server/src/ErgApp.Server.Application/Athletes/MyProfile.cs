@@ -19,7 +19,7 @@ public sealed class MyProfile(IAccountStore store, TimeProvider timeProvider)
         return Outcome.Success(await store.FindProfileAsync(caller.UserId, cancellationToken) ?? AthleteProfile.For(caller.UserId));
     }
 
-    public async Task<Outcome<AthleteProfile>> ChangeAsync(Caller caller, Sex? sex, int? birthYear, WeightClass? weightClass, CancellationToken cancellationToken)
+    public async Task<Outcome<AthleteProfile>> ChangeAsync(Caller caller, Sex? sex, int? birthYear, WeightClass? weightClass, CancellationToken cancellationToken, string? nickname = null)
     {
         ArgumentNullException.ThrowIfNull(caller);
         UserAccount? user = await store.FindUserAsync(caller.UserId, cancellationToken);
@@ -34,7 +34,7 @@ public sealed class MyProfile(IAccountStore store, TimeProvider timeProvider)
         }
 
         int year = timeProvider.GetUtcNow().Year;
-        IReadOnlyList<string> problems = AthleteProfile.Problems(sex, birthYear, weightClass, year);
+        IReadOnlyList<string> problems = AthleteProfile.Problems(sex, birthYear, weightClass, year, nickname);
         if (problems.Count > 0)
         {
             return Outcome.Fail<AthleteProfile>(AccountError.InvalidProfile, problems);
@@ -47,7 +47,7 @@ public sealed class MyProfile(IAccountStore store, TimeProvider timeProvider)
             store.Add(profile);
         }
 
-        profile.Change(sex, birthYear, weightClass, year);
+        profile.Change(sex, birthYear, weightClass, year, nickname);
         await store.SaveChangesAsync(cancellationToken);
         return Outcome.Success(profile);
     }

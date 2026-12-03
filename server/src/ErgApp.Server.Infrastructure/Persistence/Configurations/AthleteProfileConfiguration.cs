@@ -12,6 +12,7 @@ internal sealed class AthleteProfileConfiguration : IEntityTypeConfiguration<Ath
     {
         builder.ToTable("AthleteProfiles");
         builder.HasKey(profile => profile.UserId);
+        builder.Property(profile => profile.Nickname).HasMaxLength(AthleteProfile.MaximumNicknameLength);
         builder.HasOne<UserAccount>().WithOne().HasForeignKey<AthleteProfile>(profile => profile.UserId).OnDelete(DeleteBehavior.Cascade);
     }
 }

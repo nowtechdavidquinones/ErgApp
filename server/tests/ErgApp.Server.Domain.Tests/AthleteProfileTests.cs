@@ -24,4 +24,22 @@ public sealed class AthleteProfileTests
         Assert.Equal(["sex", "birth_year", "weight_class"], AthleteProfile.Problems((Sex)7, 2025, (WeightClass)9, 2026));
         Assert.Null(AthleteProfile.For(Guid.NewGuid()).AgeIn(2026));
     }
+
+    [Fact]
+    public void TheNickname_IsTidied_StaysWhenNotSent_GoesWhenSentEmpty_AndCannotBeLong()
+    {
+        AthleteProfile profile = AthleteProfile.For(Guid.NewGuid());
+
+        profile.Change(null, null, null, 2026, "  La   Rayo ");
+        string? tidied = profile.Nickname;
+        profile.Change(Sex.Female, 1990, null, 2026);
+        string? kept = profile.Nickname;
+        profile.Change(Sex.Female, 1990, null, 2026, "   ");
+
+        Assert.Equal("La Rayo", tidied);
+        Assert.Equal("La Rayo", kept);
+        Assert.Null(profile.Nickname);
+        Assert.Equal(["nickname"], AthleteProfile.Problems(null, null, null, 2026, new string('x', AthleteProfile.MaximumNicknameLength + 1)));
+        Assert.Equal(["nickname"], AthleteProfile.Problems(null, null, null, 2026, "Ana\u0007"));
+    }
 }
