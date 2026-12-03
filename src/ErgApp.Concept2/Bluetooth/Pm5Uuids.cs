@@ -20,6 +20,7 @@ public static class Pm5Uuids
     public static readonly Guid SplitIntervalData = For(0x0037);
     public static readonly Guid AdditionalSplitIntervalData = For(0x0038);
     public static readonly Guid EndOfWorkoutSummary = For(0x0039);
+    public static readonly Guid ForceCurveData = For(0x003D);
 
     public static string ShortName(Guid id) => id.ToString("D", CultureInfo.InvariantCulture)[4..8].ToUpperInvariant();
 
