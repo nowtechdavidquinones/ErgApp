@@ -16,6 +16,8 @@ internal static class TvPage
         ["index.html"] = (Read("tv/index.html"), "text/html; charset=utf-8"),
         ["tv.js"] = (Read("tv/tv.js"), "text/javascript; charset=utf-8"),
         ["tv.css"] = (Read("tv/tv.css"), "text/css; charset=utf-8"),
+        ["moves.js"] = (Read("tv/moves.js"), "text/javascript; charset=utf-8"),
+        ["moves.json"] = (Read("tv/moves.json"), "application/json; charset=utf-8"),
     }.ToFrozenDictionary(StringComparer.Ordinal);
 
     public static void Map(IEndpointRouteBuilder endpoints)
@@ -23,6 +25,8 @@ internal static class TvPage
         endpoints.MapGet(Path, () => File("index.html")).AllowAnonymous().ExcludeFromDescription();
         endpoints.MapGet($"{Path}/tv.js", () => File("tv.js")).AllowAnonymous().ExcludeFromDescription();
         endpoints.MapGet($"{Path}/tv.css", () => File("tv.css")).AllowAnonymous().ExcludeFromDescription();
+        endpoints.MapGet($"{Path}/moves.js", () => File("moves.js")).AllowAnonymous().ExcludeFromDescription();
+        endpoints.MapGet($"{Path}/moves.json", () => File("moves.json")).AllowAnonymous().ExcludeFromDescription();
     }
 
     private static IResult File(string name)

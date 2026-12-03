@@ -673,6 +673,22 @@
   const SVG = 'http://www.w3.org/2000/svg';
   const MOVING_FOR = 2500;
   const motions = new Map();
+  const pictograms = new Map();
+  const stillMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let movesLoaded = false;
+
+  // The poses of the movements' pictograms (moves.js draws them); until they come, a plain figure stands in.
+  async function loadMoves() {
+    if (!window.SplitboxMoves) return;
+    try {
+      const response = await fetch('/tv/moves.json', { cache: 'no-cache', credentials: 'omit' });
+      if (!response.ok) return;
+      window.SplitboxMoves.load(await response.json());
+      movesLoaded = true;
+    } catch {
+      // Without them the screen shows the plain figure; nothing else depends on it.
+    }
+  }
 
   function svgEl(tag, attributes, className) {
     const node = document.createElementNS(SVG, tag);
@@ -688,8 +704,17 @@
   // What the athlete is doing on a piece: a machine, running, or a station off the machines.
   function kindOf(machine, movement) {
     if (machine === 'row' || machine === 'ski' || machine === 'bike') return machine;
+    if (movement === 'air_bike') return 'bike';
     if (movement === 'run' || movement === 'shuttle_run') return 'run';
     return 'station';
+  }
+
+  // The figure of a lane: a machine's own drawing, or the pictogram of the movement (the runner for a run, a figure
+  // that just works for a movement without one).
+  function lookOf(kind, movement) {
+    if (kind === 'row' || kind === 'ski' || kind === 'bike') return kind;
+    const move = movesLoaded ? window.SplitboxMoves.of(kind === 'run' ? movement || 'run' : movement) : null;
+    return move ? `move:${move}` : kind;
   }
 
   function surfaceOf(kind) {
@@ -831,6 +856,23 @@
       node.querySelector('.racer').style.transform = `translateX(${(x * 100).toFixed(3)}%)`;
       node.querySelector('.wake').style.transform = `scaleX(${x.toFixed(4)})`;
     });
+
+    // Each pictogram goes round its movement at its own tempo, out of step with the others; a still one rests.
+    pictograms.forEach((pictogram, lane) => {
+      if (!pictogram.svg.isConnected) {
+        pictograms.delete(lane);
+        return;
+      }
+
+      if (pictogram.still || stillMotion) {
+        if (!pictogram.resting) pictogram.paint(pictogram.rest);
+        pictogram.resting = true;
+        return;
+      }
+
+      pictogram.resting = false;
+      pictogram.paint(now / pictogram.beat + pictogram.offset);
+    });
     window.requestAnimationFrame(moveRacers);
   }
 
@@ -842,6 +884,7 @@
     if (lanes.length === 0) {
       layoutKey = '';
       motions.clear();
+      pictograms.clear();
       clear(stage);
       stage.append(el('div', 'empty', t('noAthletes')));
       return;
@@ -865,14 +908,18 @@
       return race;
     })) {
       motions.clear();
+      pictograms.clear();
     }
 
     const relative = relativeOf(snapshot);
     lanes.forEach((athlete) => {
       const lane = stage.querySelector(`.lane[data-lane="${athlete.lane}"]`);
       if (!lane) return;
-      const piece = course ? course.pieces[Math.min(athlete.segmentIndex, course.pieces.length - 1)] : null;
-      const kind = athlete.started && !athlete.finished ? kindOf(athlete.machine, athlete.machine ? null : piece && piece.movement) : kindOf(piece ? piece.machine : athlete.machine, piece && piece.movement);
+      const pieces = snapshot.wod.pieces || [];
+      const piece = pieces.length > 0 ? pieces[Math.max(0, Math.min(athlete.segmentIndex, pieces.length - 1))] : null;
+      const onPiece = athlete.started && !athlete.finished;
+      const kind = onPiece ? kindOf(athlete.machine, athlete.machine ? null : piece && piece.movement) : kindOf(piece ? piece.machine : athlete.machine, piece && piece.movement);
+      const movement = (onPiece && athlete.machine) || !piece ? null : piece.movement;
       lane.style.setProperty('--machine', machineColor(athlete.machine || (piece && piece.machine)));
       lane.classList.toggle('false', athlete.falseStart);
       lane.classList.toggle('lost', athlete.started && !athlete.signal);
@@ -880,15 +927,26 @@
 
       // The figure changes with the activity; it moves at the athlete's own rate, and stands still until they start.
       const racer = lane.querySelector('.racer');
-      if (racer.dataset.kind !== kind) {
+      const look = lookOf(kind, movement);
+      if (racer.dataset.look !== look) {
         clear(racer);
-        racer.append(figure(kind));
-        racer.dataset.kind = kind;
+        pictograms.delete(athlete.lane);
+        const pictogram = look.startsWith('move:') ? window.SplitboxMoves.figure(look.slice(5)) : null;
+        if (pictogram) {
+          racer.append(pictogram.svg);
+          pictograms.set(athlete.lane, { ...pictogram, offset: Math.random(), still: true, resting: false });
+        } else {
+          racer.append(figure(kind));
+        }
+        racer.dataset.look = look;
       }
 
       const rate = athlete.strokeRate > 0 ? athlete.strokeRate : kind === 'run' ? 85 : kind === 'station' ? 38 : 0;
+      const still = !athlete.started || athlete.finished || !athlete.signal || rate === 0;
       racer.style.setProperty('--beat', `${(60 / Math.max(10, rate)).toFixed(2)}s`);
-      racer.classList.toggle('still', !athlete.started || athlete.finished || !athlete.signal || rate === 0);
+      racer.classList.toggle('still', still);
+      const pictogram = pictograms.get(athlete.lane);
+      if (pictogram) pictogram.still = still;
       motions.set(athlete.lane, modelOf(athlete, snapshot, course, relative));
 
       const notes = [];
@@ -1036,5 +1094,7 @@
 
   window.requestAnimationFrame(frame);
   window.requestAnimationFrame(moveRacers);
+  // The poses come on their own: the next answer from the server draws the pictograms once they are in.
+  loadMoves();
   tick();
 })();

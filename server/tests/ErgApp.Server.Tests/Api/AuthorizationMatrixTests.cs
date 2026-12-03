@@ -24,8 +24,10 @@ public sealed class AuthorizationMatrixTests
         "POST /v1/auth/sign-in",
         "POST /v1/auth/refresh",
         "POST /v1/auth/register",
-        // The box screen's page and its own script and style: no data in them.
+        // The box screen's page, its own script and style and the poses of its pictograms: no data in them.
         "GET /tv",
+        "GET /tv/moves.js",
+        "GET /tv/moves.json",
         "GET /tv/tv.css",
         "GET /tv/tv.js",
         // A box screen: a new code (few per address), then only the one session a coach paired it with, by its token.
