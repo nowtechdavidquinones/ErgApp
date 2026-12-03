@@ -1073,4 +1073,7 @@
   <data name="LiveControlNotAllReady" xml:space="preserve"><value>{0} not ready: {1}</value></data>
   <data name="LiveControlStartAnyway" xml:space="preserve"><value>Start anyway</value></data>
   <data name="LiveControlStartWithoutThem" xml:space="preserve"><value>Take them out and start</value></data>
+  <data name="TechniqueLine" xml:space="preserve"><value>Technique · {0} m per stroke · force {1} / {2} kg · drive {3} s, recovery {4} s (1:{5})</value></data>
+  <data name="TechniqueLineShort" xml:space="preserve"><value>Technique · {0} m per stroke · force {1} / {2} kg</value></data>
+  <data name="ForceCurveTitle" xml:space="preserve"><value>Average force curve</value></data>
 </root>

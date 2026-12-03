@@ -1,24 +1,38 @@
 using System.Globalization;
 
 using ErgApp.App.Resources.Strings;
+using ErgApp.Application.Ergs;
 using ErgApp.Domain.Machines;
 using ErgApp.Domain.Measures;
 using ErgApp.Domain.Results;
 
 namespace ErgApp.App.Workout;
 
-/// <summary>One segment of a finished workout as the result viewer shows it: its figures and, when the monitor
-/// closed splits, a table with one row per split.</summary>
+/// <summary>One segment of a finished workout as the result viewer shows it: its figures, how the strokes went (with
+/// the average shape of the pull) and, when the monitor closed splits, a table with one row per split.</summary>
 public sealed class SegmentResultRow
 {
-    private SegmentResultRow(string title, string figures, string details, IReadOnlyList<SplitRow> splits, string paceReport = "")
+    private SegmentResultRow(string title, string figures, string details, IReadOnlyList<SplitRow> splits, string paceReport = "", StrokeTechnique? technique = null)
     {
         Title = title;
         Figures = figures;
         Details = details;
         Splits = splits;
         PaceReport = paceReport;
+        Technique = technique is null ? string.Empty : TechniqueText(technique);
+        HasForceCurve = technique is { ForceCurve.Count: > 0 };
+        ForceCurve = new ForceCurveDrawing(technique?.ForceCurve ?? []);
     }
+
+    /// <summary>How the strokes went: drive length, average and peak force and the rhythm of drive and recovery.</summary>
+    public string Technique { get; }
+
+    public bool HasTechnique => Technique.Length > 0;
+
+    /// <summary>The average shape of the pull, when the monitor sent its force curves.</summary>
+    public ForceCurveDrawing ForceCurve { get; }
+
+    public bool HasForceCurve { get; }
 
     /// <summary>The target pace against how it went: the average and how much of the time was on pace.</summary>
     public string PaceReport { get; }
@@ -56,7 +70,27 @@ public sealed class SegmentResultRow
             WorkoutFormat.Pace(result.AveragePace),
             measurement.AverageStrokeRate,
             measurement.AverageWatts);
-        return new SegmentResultRow(title, figures, WorkoutFormat.Details(measurement), SplitRow.ForAll(measurement.Splits, machine), PaceReportOf(result));
+        return new SegmentResultRow(title, figures, WorkoutFormat.Details(measurement), SplitRow.ForAll(measurement.Splits, machine), PaceReportOf(result), measurement.Details.Technique);
+    }
+
+    private static string TechniqueText(StrokeTechnique technique)
+    {
+        string length = technique.DriveLengthMeters.ToString("0.00", CultureInfo.CurrentCulture);
+        string force = Math.Round(StrokeMetrics.Kilos(technique.AverageForceNewtons)).ToString(CultureInfo.CurrentCulture);
+        string peak = Math.Round(StrokeMetrics.Kilos(technique.PeakForceNewtons)).ToString(CultureInfo.CurrentCulture);
+        if (technique.RecoveryRatio is not double ratio)
+        {
+            return Localized.Format(AppResources.TechniqueLineShort, length, force, peak);
+        }
+
+        return Localized.Format(
+            AppResources.TechniqueLine,
+            length,
+            force,
+            peak,
+            technique.DriveTime.TotalSeconds.ToString("0.00", CultureInfo.CurrentCulture),
+            technique.RecoveryTime.TotalSeconds.ToString("0.00", CultureInfo.CurrentCulture),
+            ratio.ToString("0.0", CultureInfo.CurrentCulture));
     }
 
     private static string PaceReportOf(SegmentResult result)

@@ -60,7 +60,7 @@
     <Compile Include="$(AppSources)Home/*.cs" Exclude="$(AppSources)Home/*Page.xaml.cs" />
     <Compile Include="$(AppSources)Navigation/Routes.cs;$(AppSources)Navigation/INavigator.cs" />
     <Compile Include="$(AppSources)Settings/*.cs" Exclude="$(AppSources)Settings/*Page.xaml.cs;$(AppSources)Settings/LanguageSettings.cs;$(AppSources)Diagnostics/**" />
-    <Compile Include="$(AppSources)Workout/*ViewModel.cs;$(AppSources)Workout/WorkoutFormat.cs;$(AppSources)Workout/MovementNames.cs;$(AppSources)Workout/WorkoutChartDrawing.cs;$(AppSources)Workout/SegmentResultRow.cs;$(AppSources)Workout/IWorkoutFeedback.cs;$(AppSources)Workout/DeviceWorkoutFeedback.cs;$(AppSources)Workout/WorkoutSound.cs;$(AppSources)Workout/LiveTick.cs;$(AppSources)Workout/IWorkoutKeepAlive.cs;$(AppSources)Workout/WorkoutKeepAlive.cs" />
+    <Compile Include="$(AppSources)Workout/*ViewModel.cs;$(AppSources)Workout/WorkoutFormat.cs;$(AppSources)Workout/MovementNames.cs;$(AppSources)Workout/WorkoutChartDrawing.cs;$(AppSources)Workout/SegmentResultRow.cs;$(AppSources)Workout/ForceCurveDrawing.cs;$(AppSources)Workout/IWorkoutFeedback.cs;$(AppSources)Workout/DeviceWorkoutFeedback.cs;$(AppSources)Workout/WorkoutSound.cs;$(AppSources)Workout/LiveTick.cs;$(AppSources)Workout/IWorkoutKeepAlive.cs;$(AppSources)Workout/WorkoutKeepAlive.cs" />
   </ItemGroup>
 
   <ItemGroup>
