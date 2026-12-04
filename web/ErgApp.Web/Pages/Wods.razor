@@ -1,0 +1,135 @@
+@page "/wods"
+@inject Api Api
+@inject Session Session
+@inject NavigationManager Navigation
+@implements IDisposable
+
+<PageTitle>WODs · Splitbox</PageTitle>
+<div class="head">
+    <h1>Planificar WODs</h1>
+    <div class="row week">
+        <button class="ghost" @onclick="() => MoveAsync(-7)">‹ Semana anterior</button>
+        <span class="muted range">@Format.Day(_monday) – @Format.Day(_monday.AddDays(6))</span>
+        <button class="ghost" @onclick="() => MoveAsync(7)">Semana siguiente ›</button>
+    </div>
+</div>
+
+@if (_problem is not null)
+{
+    <p class="error" role="alert">@_problem</p>
+}
+@if (!Session.CanCoach)
+{
+    <p class="notice">En este box no eres coach: puedes ver los WODs, pero no planificarlos.</p>
+}
+
+<div class="week">
+    @for (int offset = 0; offset < 7; offset++)
+    {
+        DateOnly day = _monday.AddDays(offset);
+        List<WodResponse> ofDay = _wods.Where(wod => wod.Day == day).OrderBy(wod => wod.Kind == WodKinds.Daily ? 0 : 1).ThenBy(wod => wod.OpensAt).ToList();
+        bool today = day == DateOnly.FromDateTime(DateTime.Today);
+        <section class="day @(today ? "today" : "")">
+            <header>
+                <h2>@day.ToString("dddd d", CultureInfo.CurrentCulture)</h2>
+                @if (Session.CanCoach)
+                {
+                    <a class="button small" href="@($"wods/new?day={day:yyyy-MM-dd}")">+ WOD</a>
+                }
+            </header>
+            @if (!ofDay.Any(wod => wod.Kind == WodKinds.Daily))
+            {
+                <p class="warn small">Sin WOD diario</p>
+            }
+            @foreach (WodResponse wod in ofDay)
+            {
+                <article class="wod @(wod.Kind == WodKinds.Daily ? "daily" : "")">
+                    <p class="kicker">@(wod.Kind == WodKinds.Daily ? "WOD DEL DÍA" : "EXTRA")@(wod.HideRanking ? " · clasificación oculta" : "")</p>
+                    <h3>@wod.Title</h3>
+                    <p class="muted small">@Plan.Summary(wod) · cierra @Format.Moment(wod.ClosesAt)</p>
+                    @if (Session.CanCoach)
+                    {
+                        <div class="row">
+                            <a class="button ghost small" href="@($"wods/{wod.Id}")">Cambiar</a>
+                            @if (_confirming == wod.Id)
+                            {
+                                <span class="small">¿Borrarlo? No se puede deshacer.</span>
+                                <button class="danger small" @onclick="() => DeleteAsync(wod)">Borrar</button>
+                                <button class="ghost small" @onclick="() => _confirming = null">No</button>
+                            }
+                            else
+                            {
+                                <button class="ghost small" @onclick="() => _confirming = wod.Id">Borrar</button>
+                            }
+                        </div>
+                    }
+                </article>
+            }
+        </section>
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "week")]
+    public string? Week { get; set; }
+
+    private DateOnly _monday;
+    private List<WodResponse> _wods = [];
+    private Guid? _confirming;
+    private string? _problem;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Session.Changed += Reload;
+        DateOnly start = DateOnly.TryParse(Week, CultureInfo.InvariantCulture, out DateOnly asked) ? asked : DateOnly.FromDateTime(DateTime.Today);
+        _monday = start.AddDays(-(((int)start.DayOfWeek + 6) % 7));
+        await LoadAsync();
+    }
+
+    private async Task MoveAsync(int days)
+    {
+        _monday = _monday.AddDays(days);
+        Navigation.NavigateTo($"wods?week={_monday:yyyy-MM-dd}", replace: true);
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        if (Session.Box is not BoxMembershipResponse box)
+        {
+            return;
+        }
+
+        _problem = null;
+        try
+        {
+            _wods = [.. await Api.GetAsync($"v1/boxes/{box.BoxId}/wods?from={_monday:yyyy-MM-dd}&to={_monday.AddDays(6):yyyy-MM-dd}", ContractsJsonContext.Default.IReadOnlyListWodResponse) ?? []];
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            _problem = Texts.Of(exception);
+        }
+    }
+
+    private async Task DeleteAsync(WodResponse wod)
+    {
+        _confirming = null;
+        try
+        {
+            await Api.SendAsync(HttpMethod.Delete, $"v1/boxes/{wod.BoxId}/wods/{wod.Id}");
+            await LoadAsync();
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            _problem = Texts.Of(exception);
+        }
+    }
+
+    private void Reload() => _ = InvokeAsync(async () =>
+    {
+        await LoadAsync();
+        StateHasChanged();
+    });
+
+    public void Dispose() => Session.Changed -= Reload;
+}

@@ -1,0 +1,54 @@
+@page "/login"
+@layout PublicLayout
+@inject Api Api
+@inject Session Session
+@inject NavigationManager Navigation
+
+<PageTitle>Entrar · Splitbox</PageTitle>
+<h1>Entrar</h1>
+<form @onsubmit="SignInAsync" @onsubmit:preventDefault>
+    <label>Correo <input type="email" autocomplete="username" @bind="_email" required maxlength="254" /></label>
+    <label>Contraseña <input type="password" autocomplete="current-password" @bind="_password" required maxlength="256" /></label>
+    @if (_problem is not null)
+    {
+        <p class="error" role="alert">@_problem</p>
+    }
+    <button type="submit" disabled="@_busy">@(_busy ? "Entrando…" : "Entrar")</button>
+</form>
+<p><a href="forgot">¿Olvidaste la contraseña?</a></p>
+<p class="muted small">Solo para coaches y gestores. Los atletas entrenan desde la app.</p>
+
+@code {
+    private string _email = string.Empty;
+    private string _password = string.Empty;
+    private string? _problem;
+    private bool _busy;
+
+    protected override void OnInitialized()
+    {
+        if (Session.IsSignedIn)
+        {
+            Navigation.NavigateTo(Session.MustChangePassword ? "password" : "wods", replace: true);
+        }
+    }
+
+    private async Task SignInAsync()
+    {
+        _busy = true;
+        _problem = null;
+        try
+        {
+            await Api.SignInAsync(_email.Trim(), _password);
+            _password = string.Empty;
+            Navigation.NavigateTo(Session.MustChangePassword ? "password" : "wods", replace: true);
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            _problem = Texts.Of(exception);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

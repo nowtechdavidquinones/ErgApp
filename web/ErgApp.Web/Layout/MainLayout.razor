@@ -1,0 +1,111 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject Session Session
+@inject Api Api
+@inject NavigationManager Navigation
+
+@if (Session.IsSignedIn && !Session.MustChangePassword)
+{
+    <header class="top">
+        <a class="brand" href="wods">SPLITBOX <span class="muted">coach</span></a>
+        <nav>
+            <NavLink href="wods" Match="NavLinkMatch.Prefix">WODs</NavLink>
+            <NavLink href="live" Match="NavLinkMatch.Prefix">Directo</NavLink>
+        </nav>
+        <div class="who">
+            @if (Session.StaffBoxes.Count > 1)
+            {
+                <select aria-label="Box" value="@Session.Box?.BoxId" @onchange="ChooseBox">
+                    @foreach (BoxMembershipResponse box in Session.StaffBoxes)
+                    {
+                        <option value="@box.BoxId">@box.Name</option>
+                    }
+                </select>
+            }
+            else
+            {
+                <span>@Session.Box?.Name</span>
+            }
+            <span class="muted">@Session.Account?.DisplayName</span>
+            <button class="ghost" @onclick="SignOutAsync">Salir</button>
+        </div>
+    </header>
+    <main class="page">
+        @if (Session.Box is null)
+        {
+            <p class="notice">No eres coach ni gestor de ningún box en uso. El panel web solo sirve para eso.</p>
+        }
+        else
+        {
+            @Body
+        }
+    </main>
+}
+
+@code {
+    private static readonly TimeSpan IdleLimit = TimeSpan.FromMinutes(60);
+    private DateTimeOffset _lastActivity = DateTimeOffset.UtcNow;
+    private Timer? _idle;
+
+    protected override void OnInitialized()
+    {
+        Session.Changed += Refresh;
+        Navigation.LocationChanged += Touched;
+        _idle = new Timer(_ => _ = InvokeAsync(CheckIdleAsync), null, TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1));
+        Guard();
+    }
+
+    protected override void OnParametersSet() => Guard();
+
+    /// <summary>Signed out goes to the sign-in; a temporary password, to change it first.</summary>
+    private void Guard()
+    {
+        if (!Session.IsSignedIn)
+        {
+            Navigation.NavigateTo("login", replace: true);
+        }
+        else if (Session.MustChangePassword)
+        {
+            Navigation.NavigateTo("password", replace: true);
+        }
+    }
+
+    /// <summary>An hour without touching the panel signs out (a live session on screen counts as being used).</summary>
+    private async Task CheckIdleAsync()
+    {
+        bool onLive = Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith("live", StringComparison.Ordinal);
+        if (Session.IsSignedIn && !onLive && DateTimeOffset.UtcNow - _lastActivity > IdleLimit)
+        {
+            await Api.SignOutAsync();
+        }
+    }
+
+    private void Touched(object? sender, LocationChangedEventArgs e) => _lastActivity = DateTimeOffset.UtcNow;
+
+    private void ChooseBox(ChangeEventArgs e)
+    {
+        if (Guid.TryParse(e.Value?.ToString(), out Guid boxId))
+        {
+            Session.Choose(boxId);
+        }
+    }
+
+    private async Task SignOutAsync()
+    {
+        await Api.SignOutAsync();
+        Navigation.NavigateTo("login", replace: true);
+    }
+
+    private void Refresh() => _ = InvokeAsync(() =>
+    {
+        Guard();
+        StateHasChanged();
+    });
+
+    public void Dispose()
+    {
+        Session.Changed -= Refresh;
+        Navigation.LocationChanged -= Touched;
+        _idle?.Dispose();
+    }
+}

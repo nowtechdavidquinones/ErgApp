@@ -11,7 +11,7 @@
   const TEXTS = {
     es: {
       pairTitle: 'Empareja esta pantalla',
-      pairHelp: 'En la app: Gestión › Directo › Pantalla, y escribe este código.',
+      pairHelp: 'En la app (Gestión › Directo › Pantalla) o en el panel web (Directo › Pantallas del box), escribe este código.',
       pairExpires: 'El código cambia en {time}',
       offline: 'Sin conexión con el servidor · reintentando',
       busy: 'Demasiadas pantallas esperando · reintentando',
@@ -69,7 +69,7 @@
     },
     en: {
       pairTitle: 'Pair this screen',
-      pairHelp: 'In the app: Manage › Live › Screen, and type this code.',
+      pairHelp: 'In the app (Manage › Live › Screen) or the web panel (Live › Box screens), type this code.',
       pairExpires: 'The code changes in {time}',
       offline: 'No connection to the server · retrying',
       busy: 'Too many screens waiting · retrying',
@@ -127,7 +127,7 @@
     },
     ca: {
       pairTitle: 'Aparella aquesta pantalla',
-      pairHelp: "A l'app: Gestió › Directe › Pantalla, i escriu aquest codi.",
+      pairHelp: "A l'app (Gestió › Directe › Pantalla) o al panell web (Directe › Pantalles del box), escriu aquest codi.",
       pairExpires: 'El codi canvia en {time}',
       offline: 'Sense connexió amb el servidor · reintentant',
       busy: 'Massa pantalles esperant · reintentant',
@@ -185,7 +185,7 @@
     },
     fr: {
       pairTitle: 'Associez cet écran',
-      pairHelp: "Dans l'app : Gestion › Direct › Écran, et saisissez ce code.",
+      pairHelp: "Dans l'app (Gestion › Direct › Écran) ou le panneau web (Direct › Écrans du box), saisissez ce code.",
       pairExpires: 'Le code change dans {time}',
       offline: 'Pas de connexion au serveur · nouvel essai',
       busy: "Trop d'écrans en attente · nouvel essai",
