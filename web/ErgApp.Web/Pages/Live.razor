@@ -1,0 +1,507 @@
+@page "/live"
+@inject Api Api
+@inject Session Session
+@implements IAsyncDisposable
+
+<PageTitle>Directo · Splitbox</PageTitle>
+<div class="head">
+    <h1>Directo</h1>
+    @if (_live is not null)
+    {
+        <span class="pill phase-@_live.Phase">@PhaseText(_live)</span>
+    }
+</div>
+
+@if (_problem is not null)
+{
+    <p class="error" role="alert">@_problem</p>
+}
+
+@if (_notice is not null)
+{
+    <p class="notice" role="status">@_notice</p>
+}
+
+@if (!Session.CanCoach)
+{
+    <p class="notice">En este box no eres coach: no puedes llevar el directo.</p>
+}
+else if (_live is null)
+{
+    @if (_open.Count > 0)
+    {
+        <section class="card">
+            <h2>Directos abiertos</h2>
+            @foreach (LiveSummaryResponse summary in _open)
+            {
+                <div class="row between">
+                    <span><strong>@summary.WodTitle</strong> · @ModeText(summary.Mode) · @summary.Participants dentro</span>
+                    <button @onclick="() => FollowAsync(summary.Id)">Llevarlo</button>
+                </div>
+            }
+        </section>
+    }
+
+    <section class="card">
+        <h2>Abrir un directo</h2>
+        <div class="grid">
+            <label>Forma de salir
+                <select @bind="_mode">
+                    <option value="@LiveModes.Free">Cada uno cuando quiere</option>
+                    <option value="@LiveModes.Together">Todos a la vez</option>
+                    <option value="@LiveModes.Heats">Por salidas</option>
+                </select>
+            </label>
+            @if (_mode == LiveModes.Heats)
+            {
+                <label>Calles por salida <input type="number" min="1" max="12" @bind="_lanes" /></label>
+            }
+        </div>
+        <h3>Con un WOD abierto ahora</h3>
+        @if (_openWods.Count == 0)
+        {
+            <p class="muted">No hay ningún WOD abierto ahora mismo.</p>
+        }
+        @foreach (WodResponse wod in _openWods)
+        {
+            <div class="row between">
+                <span><strong>@wod.Title</strong> · <span class="muted">@Plan.Summary(wod)</span></span>
+                <button @onclick="() => OpenAsync(wod)" disabled="@_busy">Abrir</button>
+            </div>
+        }
+        <h3>Rápida: el entreno de otro WOD</h3>
+        <p class="muted small">Crea un WOD extra abierto 3 horas desde ahora con ese entreno, para que los resultados cuenten.</p>
+        <div class="row">
+            <select @bind="_quickFrom">
+                <option value="">Elige un WOD de las últimas semanas…</option>
+                @foreach (WodResponse wod in _recent)
+                {
+                    <option value="@wod.Id">@wod.Day.ToString("d MMM", CultureInfo.CurrentCulture) · @wod.Title</option>
+                }
+            </select>
+            <button @onclick="QuickAsync" disabled="@(_busy || string.IsNullOrEmpty(_quickFrom))">Abrir rápida</button>
+        </div>
+    </section>
+}
+else
+{
+    LiveSnapshotResponse live = _live;
+    bool racing = live.Mode != LiveModes.Free;
+    List<LiveAthleteResponse> notReady = [.. live.Athletes.Where(athlete => athlete.Heat == live.CurrentHeat && !athlete.Ready)];
+
+    <section class="card">
+        <div class="row spread wrap">
+            <div>
+                <h2>@live.Wod.Title</h2>
+                <p class="muted">@ModeText(live.Mode) · @live.Participants dentro@(live.Mode == LiveModes.Heats ? $" · salida {live.CurrentHeat} de {live.HeatCount}" : string.Empty)</p>
+            </div>
+            <div class="row wrap">
+                @if (racing)
+                {
+                    <button disabled="@(!Can(live, "prepare") || _busy)" @onclick='() => StepAsync("prepare")'>Preparar</button>
+                    @if (Can(live, "start") && notReady.Count > 0)
+                    {
+                        <button class="warn" disabled="@_busy" @onclick='() => StepAsync("start")'>Dar la salida igualmente</button>
+                        <button class="ghost" disabled="@_busy" @onclick="() => DropAndStartAsync(notReady)">Quitar a los @notReady.Count no listos y salir</button>
+                    }
+                    else
+                    {
+                        <button disabled="@(!Can(live, "start") || _busy)" @onclick='() => StepAsync("start")'>Salida</button>
+                    }
+                    <button class="ghost" disabled="@(!Can(live, "finish") || _busy)" @onclick='() => StepAsync("finish")'>Terminar salida</button>
+                    @if (live.Mode == LiveModes.Heats)
+                    {
+                        <button class="ghost" disabled="@(!Can(live, "next") || _busy)" @onclick='() => StepAsync("next")'>Siguiente salida</button>
+                    }
+                }
+                @if (_confirmClose)
+                {
+                    <span class="small">¿Cerrar? La tele pasa al podio.</span>
+                    <button class="danger" @onclick='() => StepAsync("close")'>Cerrar directo</button>
+                    <button class="ghost" @onclick="() => _confirmClose = false">No</button>
+                }
+                else
+                {
+                    <button class="danger ghost" @onclick="() => _confirmClose = true">Cerrar directo</button>
+                }
+            </div>
+        </div>
+        @if (live.Phase == LivePhases.Countdown && live.StartsAt is DateTimeOffset starts)
+        {
+            <p class="countdown">Salida en @Math.Max(0, (int)Math.Ceiling((starts - live.ServerNow).TotalSeconds)) s</p>
+        }
+    </section>
+
+    <section class="card">
+        <h2>Atletas</h2>
+        <div class="table">
+            <table>
+                <thead><tr><th>#</th><th>Atleta</th>@if (live.Mode == LiveModes.Heats){<th>Salida</th>}<th>Calle</th><th>Estado</th><th>Dónde</th><th>Ritmo</th><th>Tiempo</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (LiveAthleteResponse athlete in live.Athletes.OrderBy(athlete => athlete.Position == 0 ? int.MaxValue : athlete.Position))
+                    {
+                        <tr class="@(athlete.FalseStart || athlete.OverRateCap ? "flag" : "")">
+                            <td>@(athlete.Position > 0 ? athlete.Position : "–")</td>
+                            <td>@athlete.Name</td>
+                            @if (live.Mode == LiveModes.Heats)
+                            {
+                                <td>
+                                    @if (athlete.UserId is Guid user)
+                                    {
+                                        <select value="@athlete.Heat" @onchange="e => MoveToHeatAsync(user, e)">
+                                            @for (int heat = 1; heat <= Math.Max(live.HeatCount, 1) + 1; heat++)
+                                            {
+                                                <option value="@heat">@heat</option>
+                                            }
+                                        </select>
+                                    }
+                                </td>
+                            }
+                            <td>@athlete.Lane</td>
+                            <td>@StateText(athlete)</td>
+                            <td>@(athlete.Station ?? (athlete.Machine is string machine ? $"{Plan.MachineName(machine)} · {athlete.Meters} m" : $"{athlete.Meters} m"))</td>
+                            <td>@(athlete.PaceMs is int pace ? Format.Pace(pace) : "–")</td>
+                            <td>@(athlete.ElapsedMs > 0 ? Format.Time(athlete.ElapsedMs) : "–")</td>
+                            <td>@if (athlete.UserId is Guid id){<button class="ghost small" @onclick="() => RemoveAsync(id)">Quitar</button>}</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (live.Athletes.Count == 0)
+        {
+            <p class="muted">Aún no hay nadie. Los atletas se unen desde Inicio en la app («Directo en el box · Unirme»).</p>
+        }
+        <div class="row wrap">
+            @if (live.Mode == LiveModes.Heats)
+            {
+                <button class="ghost" @onclick='() => AutoHeatsAsync(LiveHeatOrders.Order)'>Repartir por orden</button>
+                <button class="ghost" @onclick='() => AutoHeatsAsync(LiveHeatOrders.Category)'>Repartir por categoría</button>
+            }
+            @if (_members.Count > 0)
+            {
+                <select @bind="_addUser">
+                    <option value="">Añadir a alguien sin el móvil a mano…</option>
+                    @foreach (MemberResponse member in _members.Where(member => !member.IsSuspended && !member.IsPending && !InSession(live, member.UserId)))
+                    {
+                        <option value="@member.UserId">@member.DisplayName</option>
+                    }
+                </select>
+                <button class="ghost" disabled="@string.IsNullOrEmpty(_addUser)" @onclick="AddAsync">Añadir</button>
+            }
+        </div>
+    </section>
+
+    @if (live.Mode == LiveModes.Heats && live.Heats.Count > 0)
+    {
+        <section class="card">
+            <h2>Salidas</h2>
+            <div class="heats">
+                @foreach (LiveHeatResponse heat in live.Heats)
+                {
+                    <div class="heat @(heat.Number == live.CurrentHeat ? "current" : "") @(heat.Done ? "done" : "")">
+                        <h3>Salida @heat.Number@(heat.Done ? " · hecha" : heat.Number == live.CurrentHeat ? " · ahora" : string.Empty)</h3>
+                        <ul>
+                            @foreach (LiveHeatEntryResponse entry in heat.Athletes.OrderBy(entry => entry.Lane))
+                            {
+                                <li>
+                                    <span class="lane">@entry.Lane</span>
+                                    <span class="grow">@entry.Name@(entry.Ready ? " ✓" : string.Empty)</span>
+                                    @if (!heat.Done && entry.UserId is Guid user)
+                                    {
+                                        <select value="@heat.Number" aria-label="Mover de salida" @onchange="e => MoveToHeatAsync(user, e)">
+                                            @for (int number = 1; number <= live.HeatCount + 1; number++)
+                                            {
+                                                <option value="@number">Salida @number</option>
+                                            }
+                                        </select>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    @if (live.LastHeat is LiveHeatResultResponse last)
+    {
+        <section class="card">
+            <h2>Resultado de la salida @last.Number</h2>
+            <ol>
+                @foreach (LiveHeatPlaceResponse place in last.Places)
+                {
+                    <li>@place.Name · @(place.Finished ? Format.Time(place.ElapsedMs) : $"{place.Meters} m")@(place.FalseStart ? " · salida nula" : string.Empty)</li>
+                }
+            </ol>
+        </section>
+    }
+
+    <section class="card">
+        <h2>Pantallas del box</h2>
+        <p class="muted small">Abre <code>@Api.ScreenAddress</code> en la tele o el portátil y escribe aquí el código que sale (dura 10 minutos).</p>
+        <div class="row">
+            <input @bind="_screenCode" @bind:event="oninput" maxlength="9" placeholder="Código de la tele" autocomplete="off" />
+            <button class="ghost" disabled="@string.IsNullOrWhiteSpace(_screenCode)" @onclick="PairAsync">Emparejar pantalla</button>
+        </div>
+        @foreach (ScreenResponse screen in live.Screens)
+        {
+            <div class="row between">
+                <span>Pantalla emparejada @Format.Moment(screen.PairedAt)</span>
+                <button class="ghost small" @onclick="() => DisconnectAsync(screen.Id)">Desconectar</button>
+            </div>
+        }
+    </section>
+}
+
+@code {
+    private LiveSnapshotResponse? _live;
+    private List<LiveSummaryResponse> _open = [];
+    private List<WodResponse> _openWods = [];
+    private List<WodResponse> _recent = [];
+    private List<MemberResponse> _members = [];
+    private string _mode = LiveModes.Free;
+    private int _lanes = 6;
+    private string _quickFrom = string.Empty;
+    private string _addUser = string.Empty;
+    private string _screenCode = string.Empty;
+    private string? _problem;
+    private string? _notice;
+    private bool _busy;
+    private bool _confirmClose;
+    private CancellationTokenSource _polling = new();
+
+    private Guid BoxId => Session.Box!.BoxId;
+
+    private string Base => $"v1/boxes/{BoxId}/live";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Session.Box is null || !Session.CanCoach)
+        {
+            return;
+        }
+
+        await LoadListsAsync();
+        if (_open.Count == 1)
+        {
+            await FollowAsync(_open[0].Id);
+        }
+    }
+
+    private async Task LoadListsAsync()
+    {
+        await RunAsync(async () =>
+        {
+            _open = [.. (await Api.GetAsync(Base, ContractsJsonContext.Default.IReadOnlyListLiveSummaryResponse) ?? []).Where(summary => summary.Phase != LivePhases.Closed)];
+            _openWods = [.. await Api.GetAsync($"v1/boxes/{BoxId}/wods/open", ContractsJsonContext.Default.IReadOnlyListWodResponse) ?? []];
+            DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+            _recent = [.. (await Api.GetAsync($"v1/boxes/{BoxId}/wods?from={today.AddDays(-42):yyyy-MM-dd}&to={today.AddDays(14):yyyy-MM-dd}", ContractsJsonContext.Default.IReadOnlyListWodResponse) ?? []).OrderByDescending(wod => wod.Day)];
+            if (Session.Box is { CanManage: true })
+            {
+                _members = [.. (await Api.GetAsync($"v1/boxes/{BoxId}/members", ContractsJsonContext.Default.IReadOnlyListMemberResponse) ?? []).OrderBy(member => member.DisplayName, StringComparer.CurrentCulture)];
+            }
+        });
+    }
+
+    private Task OpenAsync(WodResponse wod) => ShowAsync(() => Api.SendAsync(HttpMethod.Post, Base, new OpenLiveRequest(wod.Id, _mode, _mode == LiveModes.Heats ? _lanes : null), ContractsJsonContext.Default.OpenLiveRequest, ContractsJsonContext.Default.LiveSnapshotResponse));
+
+    private Task QuickAsync()
+    {
+        WodResponse? from = _recent.FirstOrDefault(wod => wod.Id.ToString() == _quickFrom);
+        if (from is null)
+        {
+            return Task.CompletedTask;
+        }
+
+        WodRequest wod = new(DateOnly.FromDateTime(DateTime.Today), from.Title, from.Description, from.Scoring, from.TransitionsIncluded, from.TimeCapMs, from.Segments, Kind: WodKinds.Extra, Attempts: from.Attempts);
+        return ShowAsync(() => Api.SendAsync(HttpMethod.Post, $"{Base}/quick", new QuickLiveRequest(wod, _mode, _mode == LiveModes.Heats ? _lanes : null), ContractsJsonContext.Default.QuickLiveRequest, ContractsJsonContext.Default.LiveSnapshotResponse));
+    }
+
+    private Task FollowAsync(Guid sessionId) => ShowAsync(() => Api.GetAsync($"{Base}/{sessionId}", ContractsJsonContext.Default.LiveSnapshotResponse));
+
+    private async Task StepAsync(string step)
+    {
+        _confirmClose = false;
+        _notice = null;
+        await ShowAsync(() => Api.SendAsync<object, LiveSnapshotResponse>(HttpMethod.Post, $"{Base}/{_live!.Id}/{step}", null, null, ContractsJsonContext.Default.LiveSnapshotResponse));
+        await LeaveIfClosedAsync();
+    }
+
+    /// <summary>A closed live session has nothing left to run: back to the list, saying so.</summary>
+    private async Task LeaveIfClosedAsync()
+    {
+        if (_live?.Phase == LivePhases.Closed)
+        {
+            _notice = $"Directo «{_live.Wod.Title}» cerrado: los resultados quedan en el WOD.";
+            _live = null;
+            await LoadListsAsync();
+        }
+    }
+
+    private async Task DropAndStartAsync(List<LiveAthleteResponse> notReady)
+    {
+        foreach (LiveAthleteResponse athlete in notReady.Where(athlete => athlete.UserId is not null))
+        {
+            await ShowAsync(() => Api.SendAsync<object, LiveSnapshotResponse>(HttpMethod.Delete, $"{Base}/{_live!.Id}/participants/{athlete.UserId}", null, null, ContractsJsonContext.Default.LiveSnapshotResponse));
+        }
+
+        await StepAsync("start");
+    }
+
+    private Task RemoveAsync(Guid userId) => ShowAsync(() => Api.SendAsync<object, LiveSnapshotResponse>(HttpMethod.Delete, $"{Base}/{_live!.Id}/participants/{userId}", null, null, ContractsJsonContext.Default.LiveSnapshotResponse));
+
+    private Task AddAsync()
+    {
+        if (!Guid.TryParse(_addUser, out Guid userId))
+        {
+            return Task.CompletedTask;
+        }
+
+        _addUser = string.Empty;
+        return ShowAsync(() => Api.SendAsync(HttpMethod.Post, $"{Base}/{_live!.Id}/participants", new LiveParticipantRequest(userId), ContractsJsonContext.Default.LiveParticipantRequest, ContractsJsonContext.Default.LiveSnapshotResponse));
+    }
+
+    private Task AutoHeatsAsync(string by) => ShowAsync(() => Api.SendAsync(HttpMethod.Post, $"{Base}/{_live!.Id}/heats/auto", new LiveAutoHeatsRequest(by), ContractsJsonContext.Default.LiveAutoHeatsRequest, ContractsJsonContext.Default.LiveSnapshotResponse));
+
+    private static bool InSession(LiveSnapshotResponse live, Guid userId)
+        => live.Athletes.Any(athlete => athlete.UserId == userId) || live.Heats.Any(heat => heat.Athletes.Any(entry => entry.UserId == userId));
+
+    private Task MoveToHeatAsync(Guid userId, ChangeEventArgs e)
+    {
+        if (!int.TryParse(e.Value?.ToString(), out int heat))
+        {
+            return Task.CompletedTask;
+        }
+
+        return ShowAsync(() => Api.SendAsync(HttpMethod.Put, $"{Base}/{_live!.Id}/heats", new LiveHeatsRequest([new LiveHeatAssignment(userId, heat)]), ContractsJsonContext.Default.LiveHeatsRequest, ContractsJsonContext.Default.LiveSnapshotResponse));
+    }
+
+    private async Task PairAsync()
+    {
+        string code = _screenCode.Trim();
+        _screenCode = string.Empty;
+        await RunAsync(async () =>
+        {
+            await Api.SendAsync<PairScreenRequest, ScreenResponse>(HttpMethod.Post, $"{Base}/{_live!.Id}/screens", new PairScreenRequest(code), ContractsJsonContext.Default.PairScreenRequest, ContractsJsonContext.Default.ScreenResponse);
+            await FollowAsync(_live!.Id);
+        });
+    }
+
+    private Task DisconnectAsync(Guid screenId) => RunAsync(async () =>
+    {
+        await Api.SendAsync(HttpMethod.Delete, $"{Base}/{_live!.Id}/screens/{screenId}");
+        await FollowAsync(_live!.Id);
+    });
+
+    /// <summary>Shows what the server answers and, while a session is open, follows it every second.</summary>
+    private async Task ShowAsync(Func<Task<LiveSnapshotResponse?>> call)
+    {
+        await RunAsync(async () =>
+        {
+            LiveSnapshotResponse? snapshot = await call();
+            bool wasFollowing = _live is not null;
+            _live = snapshot;
+            if (!wasFollowing && _live is not null)
+            {
+                _ = PollAsync(_polling.Token);
+            }
+        });
+    }
+
+    private async Task PollAsync(CancellationToken cancellationToken)
+    {
+        using PeriodicTimer timer = new(TimeSpan.FromSeconds(1));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                if (_live is null || _busy)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    _live = await Api.GetAsync($"{Base}/{_live.Id}", ContractsJsonContext.Default.LiveSnapshotResponse, cancellationToken);
+                    _problem = null;
+                    await LeaveIfClosedAsync();
+                }
+                catch (ApiException problem) when (problem.Code is ErrorCodes.NotFound or ErrorCodes.LiveClosed)
+                {
+                    _live = null;
+                }
+                catch (Exception exception) when (exception is ApiException or HttpRequestException)
+                {
+                    _problem = "Sin conexión con el directo: reintentando…";
+                }
+
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        _busy = true;
+        _problem = null;
+        try
+        {
+            await action();
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            _problem = Texts.Of(exception);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    /// <summary>Each step only when it makes sense, as in the app.</summary>
+    private static bool Can(LiveSnapshotResponse live, string step) => step switch
+    {
+        "prepare" => live.Phase is LivePhases.Waiting or LivePhases.HeatDone && live.Mode != LiveModes.Free && live.Athletes.Any(athlete => athlete.Heat == live.CurrentHeat),
+        "start" => live.Phase == LivePhases.Preparing,
+        "finish" => live.Phase is LivePhases.Racing,
+        "next" => live.Phase == LivePhases.HeatDone && live.CurrentHeat < live.HeatCount,
+        _ => false,
+    };
+
+    private static string ModeText(string mode) => mode switch
+    {
+        LiveModes.Together => "Todos a la vez",
+        LiveModes.Heats => "Por salidas",
+        _ => "Cada uno cuando quiere",
+    };
+
+    private static string PhaseText(LiveSnapshotResponse live) => live.Phase switch
+    {
+        LivePhases.Preparing => "Preparando",
+        LivePhases.Countdown => "Cuenta atrás",
+        LivePhases.Racing => "En carrera",
+        LivePhases.HeatDone => "Salida terminada",
+        LivePhases.Closed => "Cerrado",
+        _ => live.Mode == LiveModes.Free ? "Abierto" : "Esperando",
+    };
+
+    private static string StateText(LiveAthleteResponse athlete)
+        => athlete.FalseStart ? "Salida nula"
+            : athlete.OverRateCap ? "Pasa del tope"
+            : !athlete.Signal ? "Sin señal"
+            : athlete.Finished ? "Terminado"
+            : athlete.Started ? "Entrenando"
+            : athlete.Ready ? "Listo"
+            : "Sin preparar";
+
+    public async ValueTask DisposeAsync()
+    {
+        await _polling.CancelAsync();
+        _polling.Dispose();
+    }
+}
