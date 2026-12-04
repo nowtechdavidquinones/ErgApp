@@ -63,6 +63,8 @@ namespace ErgApp.Contracts.V1;
 [JsonSerializable(typeof(ContestResponse))]
 [JsonSerializable(typeof(IReadOnlyList<ContestResponse>))]
 [JsonSerializable(typeof(JoinContestRequest))]
+[JsonSerializable(typeof(ShareWorkoutRequest))]
+[JsonSerializable(typeof(JoinSharedRequest))]
 [JsonSerializable(typeof(ContestRankingResponse))]
 [JsonSerializable(typeof(UploadResultRequest))]
 [JsonSerializable(typeof(ResultResponse))]

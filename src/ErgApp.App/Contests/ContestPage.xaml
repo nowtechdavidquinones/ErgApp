@@ -31,7 +31,17 @@
                     </Border>
                 </Grid>
 
-                <Border Style="{StaticResource Card}">
+                <Border Style="{StaticResource Card}" IsVisible="{Binding IsShared}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="{x:Static strings:AppResources.SharedLinkTitle}" Style="{StaticResource SectionTitle}" />
+                        <Label Text="{Binding PeopleText}" Style="{StaticResource Hint}" FontSize="13" />
+                        <Label Text="{x:Static strings:AppResources.SharedWorkoutRules}" Style="{StaticResource Hint}" FontSize="13" />
+                        <Button Text="{x:Static strings:AppResources.ShareWorkoutSendLink}" Style="{StaticResource SecondaryButton}" Command="{Binding SendLinkCommand}" IsVisible="{Binding IsMine}" />
+                        <Label Text="{Binding LinkText}" Style="{StaticResource Hint}" FontSize="12" IsVisible="{Binding IsMine}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource Card}" IsVisible="{Binding IsNotShared}">
                     <VerticalStackLayout Spacing="8">
                         <Label Text="{x:Static strings:AppResources.ContestCodeTitle}" Style="{StaticResource SectionTitle}" />
                         <Label Text="{Binding Code}" Style="{StaticResource Figure}" FontSize="32" />
@@ -99,7 +109,7 @@
                 <Label Text="{Binding Notice}" Style="{StaticResource Hint}" IsVisible="{Binding HasNotice}" />
 
                 <VerticalStackLayout Spacing="8" IsVisible="{Binding IsMine}">
-                    <Button Text="{x:Static strings:AppResources.ContestEdit}" Style="{StaticResource SecondaryButton}" Command="{Binding EditCommand}" />
+                    <Button Text="{x:Static strings:AppResources.ContestEdit}" Style="{StaticResource SecondaryButton}" Command="{Binding EditCommand}" IsVisible="{Binding IsNotShared}" />
                     <Button Text="{x:Static strings:AppResources.Delete}" Style="{StaticResource SecondaryButton}" Command="{Binding DeleteCommand}" />
                 </VerticalStackLayout>
                 <Button Text="{x:Static strings:AppResources.ContestLeave}" Style="{StaticResource SecondaryButton}" Command="{Binding LeaveCommand}" IsVisible="{Binding IsNotMine}" />

@@ -80,6 +80,7 @@ public static class MauiProgram
         builder.Services.AddTransient<ContestEditPage>();
         builder.Services.AddSingleton<IDialogs, ShellDialogs>();
         builder.Services.AddTransient<MyWorkouts.PlanCopies>();
+        builder.Services.AddTransient<Contests.WorkoutShare>();
         builder.Services.AddSingleton<ManagementAccess>();
         builder.Services.AddSingleton<AccountSwitchWatcher>();
         builder.Services.AddSingleton<AdminSelection>();

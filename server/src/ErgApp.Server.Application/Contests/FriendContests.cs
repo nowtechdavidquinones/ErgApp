@@ -75,6 +75,106 @@ public sealed class FriendContests(IContestStore contests, IAccountStore account
         return Outcome.Success(contest);
     }
 
+    /// <summary>
+    /// Shares a workout: a contest open from now for seven days, the best attempt counting, with a link for a day.
+    /// It counts among the open contests its creator has.
+    /// </summary>
+    public async Task<Outcome<Contest>> ShareAsync(Caller caller, WodInput plan, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(caller);
+        ArgumentNullException.ThrowIfNull(plan);
+        if (await access.CallerProblemAsync(caller, cancellationToken) is AccountError problem)
+        {
+            return Outcome.Fail<Contest>(problem);
+        }
+
+        DateTimeOffset now = timeProvider.GetUtcNow();
+        List<string> problems = [.. Wod.Problems(plan)];
+        if (await contests.OpenOwnedByAsync(caller.UserId, now, cancellationToken) >= MaximumOpenOwned)
+        {
+            problems.Add("too_many");
+        }
+
+        if (problems.Count > 0)
+        {
+            return Outcome.Fail<Contest>(AccountError.InvalidContest, [.. problems.Distinct()]);
+        }
+
+        Contest contest = Contest.CreateShared(caller.UserId, await FreeCodeAsync(cancellationToken), await FreeInviteAsync(cancellationToken), plan, now);
+        contests.Add(contest);
+        Audit(caller, now, "contest_shared", contest.Id);
+        await contests.SaveChangesAsync(cancellationToken);
+        return Outcome.Success(contest);
+    }
+
+    /// <summary>A new link for a shared workout, only by its creator and while it is open: the last link stops working.</summary>
+    public async Task<Outcome<Contest>> RenewInviteAsync(Caller caller, Guid contestId, CancellationToken cancellationToken)
+    {
+        Outcome<Contest> owned = await OwnedAsync(caller, contestId, cancellationToken);
+        if (!owned.Succeeded)
+        {
+            return owned;
+        }
+
+        Contest contest = owned.Value!;
+        DateTimeOffset now = timeProvider.GetUtcNow();
+        if (!contest.IsShared)
+        {
+            return Outcome.Fail<Contest>(AccountError.Forbidden);
+        }
+
+        if (contest.IsClosedAt(now))
+        {
+            return Outcome.Fail<Contest>(AccountError.ContestClosed);
+        }
+
+        contest.Renew(await FreeInviteAsync(cancellationToken), now);
+        Audit(caller, now, "contest_link_renewed", contestId);
+        await contests.SaveChangesAsync(cancellationToken);
+        return Outcome.Success(contest);
+    }
+
+    /// <summary>
+    /// Joins a shared workout through its link; a link that is wrong, replaced or run out is simply not found or
+    /// closed, never a hint about others.
+    /// </summary>
+    public async Task<Outcome<Contest>> JoinByInviteAsync(Caller caller, string? invite, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(caller);
+        if (await access.CallerProblemAsync(caller, cancellationToken) is AccountError problem)
+        {
+            return Outcome.Fail<Contest>(problem);
+        }
+
+        string normalized = NormalizeInvite(invite);
+        Contest? contest = normalized.Length == Contest.InviteLength ? await contests.FindByInviteAsync(normalized, cancellationToken) : null;
+        if (contest is null)
+        {
+            return Outcome.Fail<Contest>(AccountError.NotFound);
+        }
+
+        DateTimeOffset now = timeProvider.GetUtcNow();
+        if (contest.HasMember(caller.UserId))
+        {
+            return Outcome.Success(contest);
+        }
+
+        if (!contest.Admits(normalized, now))
+        {
+            return Outcome.Fail<Contest>(AccountError.ContestClosed);
+        }
+
+        return await AddMemberAsync(caller, contest, now, cancellationToken);
+    }
+
+    /// <summary>What the link page may say about a link without anyone signed in: the workout's title, while it lets people in.</summary>
+    public async Task<string?> TitleOfInviteAsync(string? invite, CancellationToken cancellationToken)
+    {
+        string normalized = NormalizeInvite(invite);
+        Contest? contest = normalized.Length == Contest.InviteLength ? await contests.FindByInviteAsync(normalized, cancellationToken) : null;
+        return contest is not null && contest.Admits(normalized, timeProvider.GetUtcNow()) ? contest.Title : null;
+    }
+
     public async Task<Outcome<Contest>> ChangeAsync(Caller caller, Guid contestId, WodInput plan, DateTimeOffset opensAt, DateTimeOffset closesAt, CancellationToken cancellationToken)
     {
         Outcome<Contest> owned = await OwnedAsync(caller, contestId, cancellationToken);
@@ -84,10 +184,20 @@ public sealed class FriendContests(IContestStore contests, IAccountStore account
         }
 
         Contest contest = owned.Value!;
-        IReadOnlyList<string> problems = Contest.Problems(plan, opensAt, closesAt);
+        List<string> problems = [.. Contest.Problems(plan, opensAt, closesAt)];
+        if (!contest.KeepsSharedWindow(opensAt, closesAt))
+        {
+            problems.Add("window");
+        }
+
         if (problems.Count > 0)
         {
-            return Outcome.Fail<Contest>(AccountError.InvalidContest, problems);
+            return Outcome.Fail<Contest>(AccountError.InvalidContest, [.. problems.Distinct()]);
+        }
+
+        if (contest.IsShared)
+        {
+            plan = plan with { Attempts = WodAttempts.Best };
         }
 
         IReadOnlyList<WorkoutResult> done = await contests.ResultsOfAsync(contestId, cancellationToken);
@@ -128,7 +238,7 @@ public sealed class FriendContests(IContestStore contests, IAccountStore account
 
         string normalized = Normalize(code);
         Contest? contest = normalized.Length == Contest.CodeLength ? await contests.FindByCodeAsync(normalized, cancellationToken) : null;
-        if (contest is null)
+        if (contest is null || contest.IsShared)
         {
             return Outcome.Fail<Contest>(AccountError.NotFound);
         }
@@ -144,6 +254,11 @@ public sealed class FriendContests(IContestStore contests, IAccountStore account
             return Outcome.Fail<Contest>(AccountError.ContestClosed);
         }
 
+        return await AddMemberAsync(caller, contest, now, cancellationToken);
+    }
+
+    private async Task<Outcome<Contest>> AddMemberAsync(Caller caller, Contest contest, DateTimeOffset now, CancellationToken cancellationToken)
+    {
         if (!contest.Join(caller.UserId, now))
         {
             return Outcome.Fail<Contest>(AccountError.ContestFull);
@@ -212,6 +327,25 @@ public sealed class FriendContests(IContestStore contests, IAccountStore account
                 return code;
             }
         }
+    }
+
+    private async Task<string> FreeInviteAsync(CancellationToken cancellationToken)
+    {
+        while (true)
+        {
+            string invite = RandomNumberGenerator.GetString(CodeAlphabet, Contest.InviteLength);
+            if (await contests.FindByInviteAsync(invite, cancellationToken) is null)
+            {
+                return invite;
+            }
+        }
+    }
+
+    /// <summary>A link's letters as they reach the server; anything but its alphabet makes it not found.</summary>
+    private static string NormalizeInvite(string? invite)
+    {
+        string text = (invite ?? string.Empty).Trim().ToUpperInvariant();
+        return text.Length == Contest.InviteLength && text.All(letter => CodeAlphabet.Contains(letter, StringComparison.Ordinal)) ? text : string.Empty;
     }
 
     /// <summary>Codes are read out and typed in: case, spaces and dashes do not matter.</summary>

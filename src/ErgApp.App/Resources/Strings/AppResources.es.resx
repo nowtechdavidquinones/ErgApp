@@ -570,15 +570,15 @@
   <data name="AdminRemoveQuestion" xml:space="preserve"><value>¿Quitar a este miembro del box? Conserva sus resultados, pero sale de las clasificaciones del box.</value></data>
   <data name="Close" xml:space="preserve"><value>Cerrar</value></data>
   <data name="ContestsTitle" xml:space="preserve"><value>COMPETICIONES</value></data>
-  <data name="ContestsNone" xml:space="preserve"><value>Crea una competición y comparte el código.</value></data>
+  <data name="ContestsNone" xml:space="preserve"><value>Comparte un entreno tuyo (+ Compartir, o desde Mis entrenos y el historial), o únete con un código.</value></data>
   <data name="ContestsOffline" xml:space="preserve"><value>Sin conexión: datos guardados en el móvil.</value></data>
   <data name="ContestsSignIn" xml:space="preserve"><value>Inicia sesión para competir con amigos.</value></data>
   <data name="ContestJoin" xml:space="preserve"><value>Unirme</value></data>
-  <data name="ContestCreate" xml:space="preserve"><value>+ Crear</value></data>
+  <data name="ContestCreate" xml:space="preserve"><value>+ Compartir</value></data>
   <data name="ContestJoinTitle" xml:space="preserve"><value>Unirme a una competición</value></data>
   <data name="ContestJoinMessage" xml:space="preserve"><value>Código de la competición (p. ej. ABCD-2345).</value></data>
   <data name="ContestNotFound" xml:space="preserve"><value>No hay ninguna competición con ese código.</value></data>
-  <data name="ContestFull" xml:space="preserve"><value>Competición completa (máximo 12 personas).</value></data>
+  <data name="ContestFull" xml:space="preserve"><value>Está completo (máximo 50 personas).</value></data>
   <data name="ContestClosedToJoin" xml:space="preserve"><value>Esta competición ya ha cerrado.</value></data>
   <data name="ContestHasResults" xml:space="preserve"><value>Ya tiene resultados: solo se puede cambiar el título, las notas o cerrarla más tarde.</value></data>
   <data name="ContestTooMany" xml:space="preserve"><value>Ya tienes 20 competiciones abiertas: espera a que cierre alguna.</value></data>
@@ -1102,4 +1102,17 @@
   <data name="PowerReportWithShare" xml:space="preserve"><value>Objetivo {0}–{1} W · media {2} W · {3} % en banda</value></data>
   <data name="FtpTitle" xml:space="preserve"><value>FTP (POTENCIA UMBRAL)</value></data>
   <data name="FtpHint" xml:space="preserve"><value>Los vatios que aguantarías una hora en cada máquina, para los objetivos en % de FTP. Entre {0} y {1}; deja vacías las que no uses.</value></data>
+  <data name="ShareWorkout" xml:space="preserve"><value>Compartir entreno</value></data>
+  <data name="ShareWorkoutShort" xml:space="preserve"><value>Compartir</value></data>
+  <data name="ShareWorkoutNotAllowed" xml:space="preserve"><value>Este entreno viene de un WOD, una competición o un entreno compartido (o es una copia): se puede hacer, pero no compartir.</value></data>
+  <data name="ShareWorkoutText" xml:space="preserve"><value>Haz conmigo «{0}» en Splitbox y sal en la clasificación. Abierto 7 días; el enlace dura 24 h: {1}</value></data>
+  <data name="ShareWorkoutSendLink" xml:space="preserve"><value>Enviar enlace</value></data>
+  <data name="ShareWorkoutNoneOfYours" xml:space="preserve"><value>No tienes ningún entreno tuyo para compartir. Crea uno en Mis entrenos, o comparte uno de tu historial.</value></data>
+  <data name="ShareWorkoutPick" xml:space="preserve"><value>¿Qué entreno?</value></data>
+  <data name="SharedLinkTitle" xml:space="preserve"><value>ENTRENO COMPARTIDO</value></data>
+  <data name="SharedLinkGone" xml:space="preserve"><value>Este enlace ya no sirve: ha caducado o lo han cambiado. Pide uno nuevo a quien te lo pasó.</value></data>
+  <data name="SharedLinkSignIn" xml:space="preserve"><value>Inicia sesión en Ajustes › Cuenta y vuelve a abrir el enlace.</value></data>
+  <data name="SharedLinkUntil" xml:space="preserve"><value>El enlace enviado sirve hasta el {0}.</value></data>
+  <data name="SharedLinkExpired" xml:space="preserve"><value>El enlace ha caducado: «Enviar enlace» crea uno nuevo.</value></data>
+  <data name="SharedWorkoutRules" xml:space="preserve"><value>Abierto 7 días desde que se compartió · cuenta el mejor intento · solo resultados del monitor. Solo quien lo compartió envía el enlace.</value></data>
 </root>

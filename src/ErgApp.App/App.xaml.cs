@@ -12,10 +12,14 @@ public partial class App : Microsoft.Maui.Controls.Application
 	private readonly NoticeWatcher _notices;
 	private readonly ErgApp.Application.Cloud.PushRegistration _push;
 	private readonly ManagementAccess _management;
+	private readonly ErgApp.App.Contests.WorkoutShare _workoutShare;
 
-	public App(IThemeSettings themeSettings, ILanguageSettings languageSettings, IResultUploadTrigger uploads, NoticeWatcher notices, ErgApp.Application.Cloud.PushRegistration push, ManagementAccess management, AccountSwitchWatcher accounts)
+	public App(IThemeSettings themeSettings, ILanguageSettings languageSettings, IResultUploadTrigger uploads, NoticeWatcher notices, ErgApp.Application.Cloud.PushRegistration push, ManagementAccess management, AccountSwitchWatcher accounts, ErgApp.App.Contests.WorkoutShare workoutShare)
 	{
 		ArgumentNullException.ThrowIfNull(accounts);
+		_workoutShare = workoutShare;
+		// A shared workout's link opened the app: it is joined as soon as the app is on screen.
+		ErgApp.App.Contests.SharedLinkInbox.Arrived += (_, _) => MainThread.BeginInvokeOnMainThread(OpenSharedLink);
 		_management = management;
 		// Somebody else (or nobody) signed in: every tab starts again, so nothing of the previous person stays open.
 		accounts.Changed += (_, _) => MainThread.BeginInvokeOnMainThread(ShowNewShell);
@@ -33,6 +37,7 @@ public partial class App : Microsoft.Maui.Controls.Application
 		_uploads.Kick();
 		_notices.Kick();
 		_push.Kick();
+		OpenSharedLink();
 	}
 
 	protected override void OnResume()
@@ -40,6 +45,25 @@ public partial class App : Microsoft.Maui.Controls.Application
 		_uploads.Kick();
 		_notices.Kick();
 		_push.Kick();
+		OpenSharedLink();
+	}
+
+	/// <summary>Joins the shared workout whose link the phone opened, once the tabs are there to show it.</summary>
+	private async void OpenSharedLink()
+	{
+		if (Shell.Current is null || ErgApp.App.Contests.SharedLinkInbox.Take() is not string invite)
+		{
+			return;
+		}
+
+		try
+		{
+			await _workoutShare.JoinAsync(invite, CancellationToken.None);
+		}
+		catch (Exception exception) when (exception is not OutOfMemoryException)
+		{
+			System.Diagnostics.Debug.WriteLine($"The shared link could not be opened: {exception.Message}");
+		}
 	}
 
 	protected override Window CreateWindow(IActivationState? activationState)

@@ -15,6 +15,9 @@ internal sealed class EfContestStore(ErgAppDbContext database) : IContestStore
     public Task<Contest?> FindByCodeAsync(string code, CancellationToken cancellationToken)
         => Contests().FirstOrDefaultAsync(contest => contest.Code == code, cancellationToken);
 
+    public Task<Contest?> FindByInviteAsync(string invite, CancellationToken cancellationToken)
+        => Contests().FirstOrDefaultAsync(contest => contest.Invite == invite, cancellationToken);
+
     public async Task<IReadOnlyList<Contest>> OfMemberAsync(Guid userId, DateTimeOffset closedAfter, CancellationToken cancellationToken)
     {
         List<Guid> ids = await database.Set<ContestMember>().AsNoTracking()

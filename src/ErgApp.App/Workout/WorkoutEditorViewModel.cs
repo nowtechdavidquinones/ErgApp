@@ -17,6 +17,9 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
     private bool _isLoading;
     private WorkoutPlanId _planId = WorkoutPlanId.New();
 
+    /// <summary>The workout being edited is somebody else's (or a copy of one): it stays so, whatever is changed.</summary>
+    private bool _isBorrowed;
+
     public WorkoutEditorViewModel()
     {
         Name = string.Empty;
@@ -77,6 +80,7 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
         try
         {
             _planId = plan.Id;
+            _isBorrowed = plan.IsBorrowed;
             Name = plan.Name;
             Blocks.Clear();
             foreach (WorkoutBlock block in plan.Blocks)
@@ -207,6 +211,7 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
         {
             ((IBlockHost)this).StopComposing();
             _planId = WorkoutPlanId.New();
+            _isBorrowed = false;
             Name = string.Empty;
             Mode = ScoringMode.ForTime;
             TimeCapMinutesText = string.Empty;
@@ -277,7 +282,7 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
         }
 
         string name = string.IsNullOrWhiteSpace(Name) ? AppResources.PlanDefaultName : Name.Trim();
-        WorkoutPlan plan = new(_planId, name, blocks, BuildScoring());
+        WorkoutPlan plan = new(_planId, name, blocks, BuildScoring()) { IsBorrowed = _isBorrowed };
         if (plan.Segments.Any(segment => segment.Split is not null) && (plan.IsAmrap || plan.OneRound.Count > 1))
         {
             throw new FormatException(AppResources.SplitOnlyOnItsOwn);

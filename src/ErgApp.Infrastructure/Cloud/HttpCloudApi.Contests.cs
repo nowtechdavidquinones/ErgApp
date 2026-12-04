@@ -27,6 +27,20 @@ public sealed partial class HttpCloudApi : ICloudContests
             server, HttpMethod.Post, "v1/contests/join", accessToken, new JoinContestRequest(code),
             ContractsJsonContext.Default.JoinContestRequest, ContractsJsonContext.Default.ContestResponse, WodPlanMapping.ToContest, cancellationToken);
 
+    public Task<CloudContest> ShareWorkoutAsync(Uri server, string accessToken, Domain.Workouts.WorkoutPlan plan, CancellationToken cancellationToken)
+        => SendAsync(
+            server, HttpMethod.Post, "v1/contests/share", accessToken, WodPlanMapping.ToShareRequest(plan),
+            ContractsJsonContext.Default.ShareWorkoutRequest, ContractsJsonContext.Default.ContestResponse, WodPlanMapping.ToContest, cancellationToken);
+
+    public Task<CloudContest> RenewLinkAsync(Uri server, string accessToken, Guid contestId, CancellationToken cancellationToken)
+        => SendAsync<object, ContestResponse, CloudContest>(
+            server, HttpMethod.Post, $"v1/contests/{contestId}/link", accessToken, null, null, ContractsJsonContext.Default.ContestResponse, WodPlanMapping.ToContest, cancellationToken);
+
+    public Task<CloudContest> JoinSharedAsync(Uri server, string accessToken, string invite, CancellationToken cancellationToken)
+        => SendAsync(
+            server, HttpMethod.Post, "v1/contests/join-shared", accessToken, new JoinSharedRequest(invite),
+            ContractsJsonContext.Default.JoinSharedRequest, ContractsJsonContext.Default.ContestResponse, WodPlanMapping.ToContest, cancellationToken);
+
     public Task LeaveContestAsync(Uri server, string accessToken, Guid contestId, CancellationToken cancellationToken)
         => SendBodyAsync(server, HttpMethod.Post, $"v1/contests/{contestId}/leave", accessToken, null, cancellationToken);
 

@@ -380,7 +380,17 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
+                    b.Property<string>("Invite")
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)");
+
+                    b.Property<DateTimeOffset?>("InviteExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<bool>("IsGlobal")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsShared")
                         .HasColumnType("boolean");
 
                     b.Property<DateTimeOffset>("OpensAt")
@@ -409,6 +419,9 @@ namespace ErgApp.Server.Migrations.PostgreSql.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("Invite")
                         .IsUnique();
 
                     b.HasIndex("OwnerId");

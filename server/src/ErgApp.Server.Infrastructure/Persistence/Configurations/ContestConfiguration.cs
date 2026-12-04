@@ -24,7 +24,9 @@ internal sealed class ContestConfiguration : IEntityTypeConfiguration<Contest>
         builder.HasMany(contest => contest.Members).WithOne().HasForeignKey(member => member.ContestId).OnDelete(DeleteBehavior.Cascade);
         builder.Navigation(contest => contest.Members).HasField("_members").UsePropertyAccessMode(PropertyAccessMode.Field);
         builder.HasOne<UserAccount>().WithMany().HasForeignKey(contest => contest.OwnerId).OnDelete(DeleteBehavior.Cascade);
+        builder.Property(contest => contest.Invite).HasMaxLength(Contest.InviteLength);
         builder.HasIndex(contest => contest.Code).IsUnique();
+        builder.HasIndex(contest => contest.Invite).IsUnique();
         builder.HasIndex(contest => contest.OwnerId);
     }
 }

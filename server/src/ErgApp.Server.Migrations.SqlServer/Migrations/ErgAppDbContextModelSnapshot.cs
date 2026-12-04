@@ -381,7 +381,17 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
+                    b.Property<string>("Invite")
+                        .HasMaxLength(12)
+                        .HasColumnType("nvarchar(12)");
+
+                    b.Property<DateTimeOffset?>("InviteExpiresAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<bool>("IsGlobal")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsShared")
                         .HasColumnType("bit");
 
                     b.Property<DateTimeOffset>("OpensAt")
@@ -411,6 +421,10 @@ namespace ErgApp.Server.Migrations.SqlServer.Migrations
 
                     b.HasIndex("Code")
                         .IsUnique();
+
+                    b.HasIndex("Invite")
+                        .IsUnique()
+                        .HasFilter("[Invite] IS NOT NULL");
 
                     b.HasIndex("OwnerId");
 

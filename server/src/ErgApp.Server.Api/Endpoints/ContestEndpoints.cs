@@ -26,7 +26,7 @@ internal static class ContestEndpoints
             Caller caller = context.Caller();
             Outcome<IReadOnlyList<Contest>> outcome = await friendContests.MineAsync(caller, cancellationToken);
             return outcome.Succeeded
-                ? Http.Ok<IReadOnlyList<ContestResponse>>([.. outcome.Value!.Select(contest => ToResponse(contest, caller.UserId))])
+                ? Http.Ok<IReadOnlyList<ContestResponse>>([.. outcome.Value!.Select(contest => ToResponse(contest, caller.UserId, Clock(context)))])
                 : Problems.For(outcome.Error!.Value);
         });
 
@@ -37,7 +37,7 @@ internal static class ContestEndpoints
         {
             Outcome<Contest> outcome = await friendContests.CreateAsync(context.Caller(), ToPlan(request), request.OpensAt, request.ClosesAt, cancellationToken);
             return outcome.Succeeded
-                ? Http.Created($"/v1/contests/{outcome.Value!.Id}", ToResponse(outcome.Value, context.Caller().UserId))
+                ? Http.Created($"/v1/contests/{outcome.Value!.Id}", ToResponse(outcome.Value, context.Caller().UserId, Clock(context)))
                 : Problems.For(outcome.Error!.Value, outcome.Details);
         });
 
@@ -46,6 +46,21 @@ internal static class ContestEndpoints
 
         contests.MapDelete("/{contestId:guid}", async (Guid contestId, HttpContext context, FriendContests friendContests, CancellationToken cancellationToken) =>
             AccountEndpoints.Done(await friendContests.DeleteAsync(context.Caller(), contestId, cancellationToken)));
+
+        contests.MapPost("/share", async (ShareWorkoutRequest request, HttpContext context, FriendContests friendContests, CancellationToken cancellationToken) =>
+        {
+            Outcome<Contest> outcome = await friendContests.ShareAsync(context.Caller(), ToPlan(request), cancellationToken);
+            return outcome.Succeeded
+                ? Http.Created($"/v1/contests/{outcome.Value!.Id}", ToResponse(outcome.Value, context.Caller().UserId, Clock(context)))
+                : Problems.For(outcome.Error!.Value, outcome.Details);
+        });
+
+        contests.MapPost("/{contestId:guid}/link", async (Guid contestId, HttpContext context, FriendContests friendContests, CancellationToken cancellationToken) =>
+            Answer(await friendContests.RenewInviteAsync(context.Caller(), contestId, cancellationToken), context));
+
+        contests.MapPost("/join-shared", async (JoinSharedRequest request, HttpContext context, FriendContests friendContests, CancellationToken cancellationToken) =>
+            Answer(await friendContests.JoinByInviteAsync(context.Caller(), request.Invite, cancellationToken), context))
+            .RequireRateLimiting(AccountEndpoints.CredentialsLimit);
 
         contests.MapPost("/join", async (JoinContestRequest request, HttpContext context, FriendContests friendContests, CancellationToken cancellationToken) =>
             Answer(await friendContests.JoinAsync(context.Caller(), request.Code, cancellationToken), context))
@@ -65,7 +80,7 @@ internal static class ContestEndpoints
 
             ContestStanding standing = outcome.Value!;
             return Http.Ok(new ContestRankingResponse(
-                ToResponse(standing.Contest, caller.UserId),
+                ToResponse(standing.Contest, caller.UserId, Clock(context)),
                 [.. standing.Rows.Select(row => ToRow(row, standing.LikesOf(row.Result.Id)))],
                 standing.Mine is null ? null : ToRow(standing.Mine, standing.LikesOf(standing.Mine.Result.Id)),
                 standing.Waiting));
@@ -74,8 +89,10 @@ internal static class ContestEndpoints
         return endpoints;
     }
 
+    private static TimeProvider Clock(HttpContext context) => context.RequestServices.GetRequiredService<TimeProvider>();
+
     private static IResult Answer(Outcome<Contest> outcome, HttpContext context)
-        => outcome.Succeeded ? Http.Ok(ToResponse(outcome.Value!, context.Caller().UserId)) : Problems.For(outcome.Error!.Value, outcome.Details);
+        => outcome.Succeeded ? Http.Ok(ToResponse(outcome.Value!, context.Caller().UserId, Clock(context))) : Problems.For(outcome.Error!.Value, outcome.Details);
 
     internal static WodInput ToPlan(ContestRequest request) => WodEndpoints.ToInput(new WodRequest(
         new DateOnly(2000, 1, 1),
@@ -88,7 +105,32 @@ internal static class ContestEndpoints
         Kind: WodKinds.Daily,
         Attempts: request.Attempts));
 
-    internal static ContestResponse ToResponse(Contest contest, Guid caller) => new(
+    internal static WodInput ToPlan(ShareWorkoutRequest request) => ToPlan(new ContestRequest(
+        request.Title,
+        request.Description,
+        request.Scoring,
+        request.TransitionsIncluded,
+        request.TimeCapMs,
+        request.Segments,
+        DateTimeOffset.MinValue,
+        DateTimeOffset.MinValue,
+        WodAttemptRules.Best));
+
+    /// <summary>The link goes only to the creator of a shared workout, and only while it lets people in.</summary>
+    internal static ContestResponse ToResponse(Contest contest, Guid caller, TimeProvider? clock = null)
+    {
+        DateTimeOffset now = (clock ?? TimeProvider.System).GetUtcNow();
+        string? invite = contest.IsOwnedBy(caller) ? contest.InviteAt(now) : null;
+        return Respond(contest, caller) with
+        {
+            Code = contest.IsShared ? string.Empty : contest.Code,
+            IsShared = contest.IsShared,
+            Invite = invite,
+            InviteExpiresAt = invite is null ? null : contest.InviteExpiresAt,
+        };
+    }
+
+    private static ContestResponse Respond(Contest contest, Guid caller) => new(
         contest.Id,
         contest.Code,
         contest.Title,

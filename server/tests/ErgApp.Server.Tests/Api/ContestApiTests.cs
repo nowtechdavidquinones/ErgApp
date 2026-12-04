@@ -162,6 +162,80 @@ public sealed class ContestApiTests
         Assert.Equal(ErrorCodes.ContestClosed, await ApiClient.CodeOfAsync(late));
     }
 
+    private static ShareWorkoutRequest Shared() => new("Ladder <3", null, ResultScorings.ForTime, false, null,
+        [new WodSegmentDto(ResultMachines.Row, null, ResultTargets.Meters, 2000)]);
+
+    [Fact]
+    public async Task ASharedWorkout_OnlyItsLinkLetsPeopleIn_AndOnlyItsCreatorSeesAndRenewsIt()
+    {
+        FakeTimeProvider clock = new(DateTimeOffset.UtcNow);
+        using ServerFactory server = new(clock: clock);
+        Friends friends = await Friends.CreateAsync(server);
+        DateTimeOffset now = clock.GetUtcNow();
+
+        HttpResponseMessage created = await Client(server, friends.Ana).PostAsJsonAsync("/v1/contests/share", Shared(), ContractsJsonContext.Default.ShareWorkoutRequest);
+        ContestResponse shared = (await created.Content.ReadFromJsonAsync(ContractsJsonContext.Default.ContestResponse))!;
+        string invite = shared.Invite!;
+        HttpResponseMessage page = await server.CreateClient().GetAsync(new Uri($"/s/{invite.ToLowerInvariant()}", UriKind.Relative));
+        string html = await page.Content.ReadAsStringAsync();
+        HttpResponseMessage beaJoins = await JoinSharedAsync(server, friends.Bea, invite);
+        ContestResponse asBea = (await beaJoins.Content.ReadFromJsonAsync(ContractsJsonContext.Default.ContestResponse))!;
+        HttpResponseMessage beaRenews = await Client(server, friends.Bea).PostAsync(new Uri($"/v1/contests/{shared.Id}/link", UriKind.Relative), null);
+        HttpResponseMessage longer = await Client(server, friends.Ana).PutAsJsonAsync($"/v1/contests/{shared.Id}",
+            Duel(shared.OpensAt, shared.ClosesAt.AddDays(3)) with { Title = shared.Title }, ContractsJsonContext.Default.ContestRequest);
+        HttpResponseMessage renamed = await Client(server, friends.Ana).PutAsJsonAsync($"/v1/contests/{shared.Id}",
+            Duel(shared.OpensAt, shared.ClosesAt) with { Title = "Ladder" }, ContractsJsonContext.Default.ContestRequest);
+
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        Assert.Equal((true, string.Empty, 12, WodAttemptRules.Best), (shared.IsShared, shared.Code, invite.Length, shared.Attempts));
+        Assert.Equal(now.AddDays(7), shared.ClosesAt, TimeSpan.FromSeconds(2));
+        Assert.Equal(now.AddHours(24), shared.InviteExpiresAt!.Value, TimeSpan.FromSeconds(2));
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        Assert.Contains("Ladder &lt;3", html, StringComparison.Ordinal);
+        Assert.Contains($"intent://share/{invite}", html, StringComparison.Ordinal);
+        Assert.Contains("style-src 'unsafe-inline'", page.Headers.GetValues("Content-Security-Policy").Single(), StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.OK, beaJoins.StatusCode);
+        Assert.Equal((null, 2), (asBea.Invite, asBea.MemberCount));
+        Assert.Equal(HttpStatusCode.Forbidden, beaRenews.StatusCode);
+        Assert.Equal(ErrorCodes.InvalidContest, await ApiClient.CodeOfAsync(longer));
+        Assert.Equal(HttpStatusCode.OK, renamed.StatusCode);
+    }
+
+    [Fact]
+    public async Task ASharedWorkoutsLink_RunsOutInADay_AndTheCreatorsNewOneReplacesIt_WhileTheWeekLasts()
+    {
+        FakeTimeProvider clock = new(DateTimeOffset.UtcNow);
+        using ServerFactory server = new(new Dictionary<string, string?> { ["Tokens:AccessTokenLifetime"] = "10.00:00:00" }, clock);
+        Friends friends = await Friends.CreateAsync(server);
+        ContestResponse shared = (await (await Client(server, friends.Ana).PostAsJsonAsync("/v1/contests/share", Shared(), ContractsJsonContext.Default.ShareWorkoutRequest))
+            .Content.ReadFromJsonAsync(ContractsJsonContext.Default.ContestResponse))!;
+        clock.Advance(TimeSpan.FromHours(25));
+
+        HttpResponseMessage late = await JoinSharedAsync(server, friends.Bea, shared.Invite!);
+        HttpResponseMessage gonePage = await server.CreateClient().GetAsync(new Uri($"/s/{shared.Invite}", UriKind.Relative));
+        ContestResponse? mine = (await Client(server, friends.Ana).GetFromJsonAsync("/v1/contests", ContractsJsonContext.Default.IReadOnlyListContestResponse))!.Single();
+        HttpResponseMessage renewed = await Client(server, friends.Ana).PostAsync(new Uri($"/v1/contests/{shared.Id}/link", UriKind.Relative), null);
+        ContestResponse fresh = (await renewed.Content.ReadFromJsonAsync(ContractsJsonContext.Default.ContestResponse))!;
+        HttpResponseMessage oldLink = await JoinSharedAsync(server, friends.Carla, shared.Invite!);
+        HttpResponseMessage newLink = await JoinSharedAsync(server, friends.Bea, fresh.Invite!);
+        HttpResponseMessage byCode = await Client(server, friends.Carla).PostAsJsonAsync("/v1/contests/join", new JoinContestRequest(shared.Invite![..8]), ContractsJsonContext.Default.JoinContestRequest);
+        clock.Advance(TimeSpan.FromDays(7));
+        HttpResponseMessage afterTheWeek = await Client(server, friends.Ana).PostAsync(new Uri($"/v1/contests/{shared.Id}/link", UriKind.Relative), null);
+
+        Assert.Equal(ErrorCodes.ContestClosed, await ApiClient.CodeOfAsync(late));
+        Assert.Equal(HttpStatusCode.NotFound, gonePage.StatusCode);
+        Assert.Contains("ya no sirve", await gonePage.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Null(mine!.Invite);
+        Assert.NotEqual(shared.Invite, fresh.Invite);
+        Assert.Equal(HttpStatusCode.NotFound, oldLink.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, newLink.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, byCode.StatusCode);
+        Assert.Equal(ErrorCodes.ContestClosed, await ApiClient.CodeOfAsync(afterTheWeek));
+    }
+
+    private static Task<HttpResponseMessage> JoinSharedAsync(ServerFactory server, string token, string invite)
+        => Client(server, token).PostAsJsonAsync("/v1/contests/join-shared", new JoinSharedRequest(invite), ContractsJsonContext.Default.JoinSharedRequest);
+
     private static UploadResultRequest Result(Guid contestId, DateTimeOffset at, int seconds, int meters = 2000)
         => new(Guid.NewGuid(), null, "Duelo 2k", ResultOrigins.Monitor, ResultScorings.ForTime, false, 1, false, at,
             [new ResultSegmentDto(ResultMachines.Row, null, ResultTargets.Meters, meters, at, seconds * 1000, meters, 200, 28, 250)], ContestId: contestId);

@@ -232,7 +232,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
     public void StartFrom(WorkoutPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        Editor.Load(new WorkoutPlan(WorkoutPlanId.New(), plan.Name, plan.Blocks, plan.Scoring));
+        Editor.Load(plan.CopyAs(WorkoutPlanId.New(), plan.Name));
         Show(AppResources.EditorNewTitle);
     }
 

@@ -71,6 +71,7 @@
                     <SwipeView>
                         <SwipeView.RightItems>
                             <SwipeItems Mode="Reveal">
+                                <SwipeItem Text="{x:Static strings:AppResources.ShareWorkoutShort}" BackgroundColor="{StaticResource RestBlue}" Command="{Binding ShareCommand}" IsVisible="{Binding CanShare}" />
                                 <SwipeItem Text="{x:Static strings:AppResources.Delete}" BackgroundColor="{StaticResource BrandRed}" Command="{Binding DeleteCommand}" />
                             </SwipeItems>
                         </SwipeView.RightItems>

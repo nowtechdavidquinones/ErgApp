@@ -24,6 +24,20 @@ public sealed record CloudContest(
     bool IsGlobal = false,
     bool IsMember = true)
 {
+    /// <summary>A shared workout: seven days, joined only through its link, which only its creator renews.</summary>
+    public bool IsShared { get; init; }
+
+    /// <summary>The link's letters, for its creator while it lets people in.</summary>
+    public string? Invite { get; init; }
+
+    public DateTimeOffset? InviteExpiresAt { get; init; }
+
+    /// <summary>The link to send while it lets people in; none once it has run out, or for anyone but its creator.</summary>
+    public Uri? LinkAt(Uri server, DateTimeOffset moment)
+        => Invite is string invite && InviteExpiresAt is DateTimeOffset expires && moment < expires
+            ? new Uri(server, $"s/{invite}")
+            : null;
+
     public bool IsOpenAt(DateTimeOffset moment) => moment >= OpensAt && moment < ClosesAt;
 
     public bool IsClosedAt(DateTimeOffset moment) => moment >= ClosesAt;
@@ -45,6 +59,15 @@ public interface ICloudContests
     Task DeleteContestAsync(Uri server, string accessToken, Guid contestId, CancellationToken cancellationToken);
 
     Task<CloudContest> JoinContestAsync(Uri server, string accessToken, string code, CancellationToken cancellationToken);
+
+    /// <summary>Shares one of the athlete's workouts: a contest of seven days with a link for a day.</summary>
+    Task<CloudContest> ShareWorkoutAsync(Uri server, string accessToken, WorkoutPlan plan, CancellationToken cancellationToken);
+
+    /// <summary>A new link for a shared workout of the athlete's: the last one stops working.</summary>
+    Task<CloudContest> RenewLinkAsync(Uri server, string accessToken, Guid contestId, CancellationToken cancellationToken);
+
+    /// <summary>Joins a shared workout through the link someone sent.</summary>
+    Task<CloudContest> JoinSharedAsync(Uri server, string accessToken, string invite, CancellationToken cancellationToken);
 
     Task LeaveContestAsync(Uri server, string accessToken, Guid contestId, CancellationToken cancellationToken);
 
@@ -141,4 +164,17 @@ public sealed partial class FriendContests(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "The contests come from the phone this time ({Failure} {Code}).")]
     private static partial void LogFromPhone(ILogger logger, CloudFailure failure, string? code);
+}
+
+/// <summary>
+/// What may be shared by link: only the athlete's own workouts, never a WOD's, a contest's or a shared workout's (nor
+/// a copy of one), so no ranking is ever opened on somebody else's workout.
+/// </summary>
+public static class WorkoutSharing
+{
+    public static bool CanShare(WorkoutPlan plan, CompletedWorkout? done = null)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        return !plan.IsBorrowed && done?.DoneForLink is null;
+    }
 }

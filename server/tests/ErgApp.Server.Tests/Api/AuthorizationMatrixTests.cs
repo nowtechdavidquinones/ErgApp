@@ -24,6 +24,8 @@ public sealed class AuthorizationMatrixTests
         "POST /v1/auth/sign-in",
         "POST /v1/auth/refresh",
         "POST /v1/auth/register",
+        // A shared workout's link page: only its title while the link lets people in (few tries per address).
+        "GET /s/{invite}",
         // The box screen's page, its own script and style and the poses of its pictograms: no data in them.
         "GET /tv",
         "GET /tv/moves.js",

@@ -30,7 +30,8 @@ public sealed partial class HistoryViewModel(
     CloudHistory cloudHistory,
     HistorySelection selection,
     HistoryCalendarViewModel calendar,
-    IShare share) : ObservableObject, IHistoryActions
+    IShare share,
+    Contests.WorkoutShare workoutShare) : ObservableObject, IHistoryActions
 {
     private readonly List<HistoryItemViewModel> _all = [];
     private bool _listening;
@@ -222,10 +223,16 @@ public sealed partial class HistoryViewModel(
         await navigator.GoToAsync(Routes.Machines);
     }
 
+    public Task ShareWorkoutAsync(CompletedWorkout workout)
+    {
+        ArgumentNullException.ThrowIfNull(workout);
+        return workoutShare.ShareAsync(workout.Plan, workout, CancellationToken.None);
+    }
+
     public async Task SaveAsMineAsync(CompletedWorkout workout)
     {
         ArgumentNullException.ThrowIfNull(workout);
-        if (await copies.SaveAsMineAsync(workout.Plan, CancellationToken.None) is string name)
+        if (await copies.SaveAsMineAsync(workout.Plan, CancellationToken.None, borrowed: !WorkoutSharing.CanShare(workout.Plan, workout)) is string name)
         {
             Status = Localized.Format(AppResources.HistorySavedAsMine, name);
         }

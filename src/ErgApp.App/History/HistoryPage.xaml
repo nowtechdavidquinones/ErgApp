@@ -157,6 +157,7 @@
                                         <Button Grid.Row="1" Grid.Column="0" Text="{x:Static strings:AppResources.Share}" Style="{StaticResource SecondaryButton}" Command="{Binding ShareCommand}" />
                                         <Button Grid.Row="1" Grid.Column="1" Text="{x:Static strings:AppResources.SameWorkoutOpen}" Style="{StaticResource SecondaryButton}" Command="{Binding SameWorkoutCommand}" />
                                     </Grid>
+                                    <Button Text="{x:Static strings:AppResources.ShareWorkout}" Style="{StaticResource SecondaryButton}" Command="{Binding ShareWorkoutCommand}" IsVisible="{Binding CanShareWorkout}" Margin="0,4,0,0" />
                                     <Button Text="{Binding HideText}" Style="{StaticResource SecondaryButton}" Command="{Binding HideCommand}" IsVisible="{Binding CanHide}" Margin="0,4,0,0" />
                                 </VerticalStackLayout>
                             </VerticalStackLayout>
