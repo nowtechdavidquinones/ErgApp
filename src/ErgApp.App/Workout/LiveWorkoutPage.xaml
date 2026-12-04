@@ -86,7 +86,7 @@
                         <Label Text="{Binding Live.NoteText}" FontFamily="BarlowSemiBold" FontSize="20" />
                     </Border>
                     <Border IsVisible="{Binding Live.IsFinished}" BackgroundColor="{StaticResource BrandRed}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,22">
-                        <Label Text="{x:Static strings:AppResources.WorkoutOver}" TextColor="{StaticResource White}" FontFamily="BarlowBold" FontSize="40" HorizontalTextAlignment="Center" />
+                        <Label Text="{x:Static strings:AppResources.WorkoutOver}" TextColor="{StaticResource White}" FontFamily="BarlowSemiBold" FontSize="40" HorizontalTextAlignment="Center" />
                     </Border>
                     <Button Text="{x:Static strings:AppResources.StartButton}" Style="{StaticResource ActionButton}" FontSize="30" HeightRequest="76" Command="{Binding BeginCountdownCommand}" IsVisible="{Binding Live.ShowsStartButton}" IsEnabled="{Binding Live.CanPressStart}" />
                     <Label Text="{x:Static strings:AppResources.StartPressHint}" Style="{StaticResource Hint}" IsVisible="{Binding Live.ShowsStartButton}" />
@@ -96,7 +96,7 @@
                     <Label Text="{x:Static strings:AppResources.StartOnFirstStroke}" Style="{StaticResource Hint}" IsVisible="{Binding Live.HasStartHint}" />
                     <Button Text="{x:Static strings:AppResources.StationDone}" Style="{StaticResource ActionButton}" FontSize="40" HeightRequest="120" CornerRadius="20" Command="{Binding DoneCommand}" IsVisible="{Binding Live.ShowsDone}" />
                     <Border IsVisible="{Binding Live.IsOverRateCap}" BackgroundColor="{StaticResource WaitAmber}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,12">
-                        <Label Text="{Binding Live.RateCapText}" TextColor="{StaticResource BrandBlack}" FontFamily="BarlowBold" FontSize="22" HorizontalTextAlignment="Center" />
+                        <Label Text="{Binding Live.RateCapText}" TextColor="{StaticResource BrandBlack}" FontFamily="BarlowSemiBold" FontSize="22" HorizontalTextAlignment="Center" />
                     </Border>
                     <Border IsVisible="{Binding Live.Guides.HasPaceTarget}" BackgroundColor="{StaticResource ReadyGreen}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,10">
                         <Border.Triggers>
@@ -107,7 +107,7 @@
                                 <Setter Property="BackgroundColor" Value="{StaticResource RestBlue}" />
                             </DataTrigger>
                         </Border.Triggers>
-                        <Label Text="{Binding Live.Guides.PaceTargetText}" TextColor="{StaticResource White}" FontFamily="BarlowBold" FontSize="22" HorizontalTextAlignment="Center">
+                        <Label Text="{Binding Live.Guides.PaceTargetText}" TextColor="{StaticResource White}" FontFamily="BarlowSemiBold" FontSize="22" HorizontalTextAlignment="Center">
                             <Label.Triggers>
                                 <DataTrigger TargetType="Label" Binding="{Binding Live.Guides.IsSlow}" Value="True">
                                     <Setter Property="TextColor" Value="{StaticResource BrandBlack}" />
@@ -125,19 +125,19 @@
                                 <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
                             </DataTrigger>
                         </Border.Triggers>
-                        <Label Text="{Binding Live.Guides.GhostText}" TextColor="{StaticResource White}" FontFamily="BarlowBold" FontSize="22" HorizontalTextAlignment="Center" />
+                        <Label Text="{Binding Live.Guides.GhostText}" TextColor="{StaticResource White}" FontFamily="BarlowSemiBold" FontSize="22" HorizontalTextAlignment="Center" />
                     </Border>
                     <Border IsVisible="{Binding Live.IsResting}" BackgroundColor="{StaticResource RestBlue}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,18">
-                        <Label Text="{Binding Live.RestText}" TextColor="{StaticResource White}" FontFamily="BarlowBold" FontSize="34" HorizontalTextAlignment="Center" />
+                        <Label Text="{Binding Live.RestText}" TextColor="{StaticResource White}" FontFamily="BarlowSemiBold" FontSize="34" HorizontalTextAlignment="Center" />
                     </Border>
                     <Border IsVisible="{Binding Live.IsWaitingForMachine}" BackgroundColor="{StaticResource WaitAmber}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,14">
-                        <Label Text="{Binding Live.ReadinessText}" TextColor="{StaticResource BrandBlack}" FontFamily="BarlowBold" FontSize="22" />
+                        <Label Text="{Binding Live.ReadinessText}" TextColor="{StaticResource BrandBlack}" FontFamily="BarlowSemiBold" FontSize="22" />
                     </Border>
                     <Border IsVisible="{Binding Live.IsMachineReady}" BackgroundColor="{StaticResource ReadyGreen}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,14">
-                        <Label Text="{Binding Live.ReadinessText}" TextColor="{StaticResource White}" FontFamily="BarlowBold" FontSize="26" />
+                        <Label Text="{Binding Live.ReadinessText}" TextColor="{StaticResource White}" FontFamily="BarlowSemiBold" FontSize="26" />
                     </Border>
                     <Border IsVisible="{Binding Live.MustStopMachine}" BackgroundColor="{StaticResource BrandRed}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,14">
-                        <Label Text="{Binding Live.ReadinessText}" TextColor="{StaticResource White}" FontFamily="BarlowBold" FontSize="22" />
+                        <Label Text="{Binding Live.ReadinessText}" TextColor="{StaticResource White}" FontFamily="BarlowSemiBold" FontSize="22" />
                     </Border>
                     <VerticalStackLayout Spacing="16" IsVisible="{Binding Live.IsCardView}">
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="10" IsVisible="{Binding Live.IsOnMachine}">

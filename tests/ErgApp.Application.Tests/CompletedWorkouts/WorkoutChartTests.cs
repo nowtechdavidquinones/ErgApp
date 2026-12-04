@@ -70,6 +70,30 @@ public sealed class WorkoutChartTests
     }
 
     [Fact]
+    public void OfASegment_WithItsTrace_IsItsOwnWattsAndPulseFromItsStart()
+    {
+        WorkoutSegment row = new(MachineType.RowErg, new DistanceTarget(Distance.FromMeters(300)), TimeSpan.FromMinutes(1));
+        StrokeTrace trace = new(Enumerable.Range(0, 65).Select(second => new TracePoint(TimeSpan.FromSeconds(second), second * 5, 240 + (second % 7), 29, 150)));
+        SegmentResult result = new(row, s_start.AddMinutes(5), new SegmentMeasurement(Distance.FromMeters(300), TimeSpan.FromSeconds(65.5), 20, 29, 245, 150)) { Trace = trace };
+
+        WorkoutChart chart = WorkoutChart.OfSegment(result);
+
+        Assert.True(chart.HasLines);
+        Assert.Equal(TimeSpan.FromSeconds(65.5), chart.Duration);
+        Assert.Equal(TimeSpan.Zero, chart.Samples[0].At);
+        Assert.Equal(245, chart.AverageWatts);
+    }
+
+    [Fact]
+    public void OfASegment_WithoutATrace_IsEmpty()
+    {
+        WorkoutSegment row = new(MachineType.RowErg, new DistanceTarget(Distance.FromMeters(300)));
+        SegmentResult result = new(row, s_start, new SegmentMeasurement(Distance.FromMeters(300), TimeSpan.FromSeconds(65.5), 20, 29, 245, 150));
+
+        Assert.False(WorkoutChart.OfSegment(result).HasData);
+    }
+
+    [Fact]
     public void ASinglePieceWithoutSplitsOrTrace_HasNothingToCompare_SoNoChart()
     {
         WorkoutSegment piece = new(MachineType.RowErg, new DistanceTarget(Distance.FromMeters(2000)));

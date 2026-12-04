@@ -1116,4 +1116,9 @@
   <data name="SharedLinkExpired" xml:space="preserve"><value>The link has expired: «Send link» makes a new one.</value></data>
   <data name="SharedWorkoutRules" xml:space="preserve"><value>Open 7 days from when it was shared · best attempt counts · only results from the monitor. Only whoever shared it sends the link.</value></data>
   <data name="LiveControlInsideIdle" xml:space="preserve"><value>Inside, not training yet: {0}</value></data>
+  <data name="DetailIntervalsTotal" xml:space="preserve"><value>total {0}</value></data>
+  <data name="ChartLegendLines" xml:space="preserve"><value>Red line: watts, second by second · short mark: each segment's average · dashed: the workout's average · each band is a segment and the gaps are rests</value></data>
+  <data name="ChartLegendBars" xml:space="preserve"><value>Each bar is a segment, as high as its watts · dashed: the workout's average · the gaps are rests</value></data>
+  <data name="ChartLegendHeart" xml:space="preserve"><value> · blue: heart rate</value></data>
+  <data name="SegmentChartTitle" xml:space="preserve"><value>Watts and heart rate in this segment</value></data>
 </root>

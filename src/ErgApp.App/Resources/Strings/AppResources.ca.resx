@@ -1116,4 +1116,9 @@
   <data name="SharedLinkExpired" xml:space="preserve"><value>L'enllaç ha caducat: «Enviar enllaç» en crea un de nou.</value></data>
   <data name="SharedWorkoutRules" xml:space="preserve"><value>Obert 7 dies des que es va compartir · compta el millor intent · només resultats del monitor. Només qui el va compartir envia l'enllaç.</value></data>
   <data name="LiveControlInsideIdle" xml:space="preserve"><value>A dins, encara sense començar: {0}</value></data>
+  <data name="DetailIntervalsTotal" xml:space="preserve"><value>total {0}</value></data>
+  <data name="ChartLegendLines" xml:space="preserve"><value>Línia vermella: watts, segon a segon · ratlla curta: mitjana de cada tram · discontínua: mitjana de l'entrenament · cada franja és un tram i els buits, descansos</value></data>
+  <data name="ChartLegendBars" xml:space="preserve"><value>Cada barra és un tram, tan alta com els seus watts · discontínua: mitjana de l'entrenament · els buits són descansos</value></data>
+  <data name="ChartLegendHeart" xml:space="preserve"><value> · blau: pols</value></data>
+  <data name="SegmentChartTitle" xml:space="preserve"><value>Watts i pols en aquest tram</value></data>
 </root>

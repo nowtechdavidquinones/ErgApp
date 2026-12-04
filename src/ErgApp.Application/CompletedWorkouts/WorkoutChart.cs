@@ -111,6 +111,30 @@ public sealed record WorkoutChart(IReadOnlyList<WorkoutChartBar> Bars, TimeSpan 
         }
     }
 
+    /// <summary>
+    /// One segment on its own, from the moments the phone kept of it: its watts and pulse second by second, with its average.
+    /// Empty without enough of them, since its figures already say the rest.
+    /// </summary>
+    public static WorkoutChart OfSegment(SegmentResult result)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        if (result.Machine is null || result.Trace is not { Points.Count: >= FewestSamplesForLines } trace)
+        {
+            return Empty;
+        }
+
+        SegmentMeasurement measurement = result.Measurement;
+        WorkoutChartBar bar = new(
+            TimeSpan.Zero,
+            measurement.ElapsedTime,
+            measurement.AverageWatts > 0 ? measurement.AverageWatts : null,
+            measurement.AverageHeartRate,
+            IsOnMachine: true);
+        List<WorkoutChartSample> samples = [.. trace.Points.Select(point => new WorkoutChartSample(point.At, point.Watts, point.HeartRate))];
+        TimeSpan duration = samples.Max(sample => sample.At) is TimeSpan last && last > measurement.ElapsedTime ? last : measurement.ElapsedTime;
+        return new WorkoutChart([bar], duration > TimeSpan.Zero ? duration : TimeSpan.FromSeconds(1), samples);
+    }
+
     public static WorkoutChart Of(CompletedWorkout workout)
     {
         ArgumentNullException.ThrowIfNull(workout);

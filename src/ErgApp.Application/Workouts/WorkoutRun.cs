@@ -106,22 +106,33 @@ internal sealed partial class WorkoutRun
 
             MachineType machine = current.Segment.Machine!.Value;
             await FinishProgrammingAsync(machine);
+            IErgConnection erg = _ergs.For(machine);
+            PlannedSegment? next = _plan.SegmentAt(position + 1);
+            MachineRest rest = new(this, next, current.Segment.HasRest ? current.Segment.RestAfter : TimeSpan.Zero);
             SegmentMeasurement measurement;
+            erg.RestStarted += rest.OnStarted;
             try
             {
-                measurement = await _ergs.For(machine).WaitForSegmentMeasurementAsync(stopWaiting.Token);
+                measurement = await erg.WaitForSegmentMeasurementAsync(stopWaiting.Token);
             }
             catch (OperationCanceledException) when (timeCap?.IsCancellationRequested == true && !cancellationToken.IsCancellationRequested)
             {
                 await StopAtTimeCapAsync(current, cancellationToken);
                 return;
             }
+            finally
+            {
+                erg.RestStarted -= rest.OnStarted;
+            }
 
             bool pieceGoesOn = TakeFinished(machine);
-            DateTimeOffset finishedAt = _timeProvider.GetUtcNow();
+
+            // A machine that counted the rest itself sends the segment when the rest is over: the work ended when the rest began,
+            // and there is no rest left for the phone to count.
+            DateTimeOffset? restStartedAt = rest.StartedAt;
+            DateTimeOffset finishedAt = restStartedAt ?? _timeProvider.GetUtcNow();
             Record(current, measurement, finishedAt, isPartial: false);
-            PlannedSegment? next = _plan.SegmentAt(position + 1);
-            _restEndsAt = next is not null && current.Segment.HasRest ? finishedAt + current.Segment.RestAfter : null;
+            _restEndsAt = restStartedAt is null && next is not null && current.Segment.HasRest ? finishedAt + current.Segment.RestAfter : null;
             Report(next, _restEndsAt);
             await KeepSoFarAsync();
             if (pieceGoesOn)
@@ -418,12 +429,56 @@ internal sealed partial class WorkoutRun
         return null;
     }
 
+    /// <summary>
+    /// The rest a machine counts itself after the segment the run is waiting for: when it starts, the phone shows it at
+    /// once with the next segment, instead of learning of it when the machine sends the segment at its end.
+    /// </summary>
+    private sealed class MachineRest(WorkoutRun run, PlannedSegment? next, TimeSpan length)
+    {
+        private readonly Lock _lock = new();
+        private DateTimeOffset? _startedAt;
+
+        public DateTimeOffset? StartedAt
+        {
+            get
+            {
+                lock (_lock)
+                {
+                    return _startedAt;
+                }
+            }
+        }
+
+        public void OnStarted(object? sender, EventArgs e)
+        {
+            DateTimeOffset now = run._timeProvider.GetUtcNow();
+            lock (_lock)
+            {
+                if (_startedAt is not null)
+                {
+                    return;
+                }
+
+                _startedAt = now;
+            }
+
+            LogMachineRestStarted(run._logger, length);
+            if (next is not null && length > TimeSpan.Zero)
+            {
+                run.Report(next, now + length);
+            }
+        }
+    }
+
     private void Report(PlannedSegment? next, DateTimeOffset? restEndsAt = null)
     {
         int? totalSegments = _plan.IsAmrap ? null : _plan.OneRound.Count;
         int completedSegments = _results.Count(result => !result.IsPartial);
         _progress?.Report(new WorkoutProgress(completedSegments, totalSegments, _results.LastOrDefault(), next, restEndsAt));
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "The machine started a rest of {Rest} that it counts itself; the segment's work is over.")]
+    private static partial void LogMachineRestStarted(ILogger logger, TimeSpan rest);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Could not keep the workout done so far; it goes on.")]
     private static partial void LogKeepSoFarFailed(ILogger logger, Exception exception);

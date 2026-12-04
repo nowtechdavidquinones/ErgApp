@@ -177,7 +177,12 @@ public sealed partial class Pm5ErgConnection : IErgConnection
         if (characteristicId == Pm5Uuids.GeneralStatus)
         {
             _latestGeneralStatus = Pm5GeneralStatus.Parse(payload);
-            _intervals.OnGeneralStatus(_latestGeneralStatus, _latestAdditionalStatus2);
+            if (_intervals.OnGeneralStatus(_latestGeneralStatus, _latestAdditionalStatus2) && _hasSegmentInProgress)
+            {
+                LogRestStarted(_logger, SerialNumber, _intervals.Remaining);
+                RestStarted?.Invoke(this, EventArgs.Empty);
+            }
+
             ReleaseStatusWaiters(_latestGeneralStatus);
             NoticeDroppedWorkout(_latestGeneralStatus);
             CloseSegmentFinishedWhileDisconnected();

@@ -56,6 +56,14 @@ internal sealed class FakeErgConnection(
         _scriptedSegments.Enqueue(new ScriptedSegment(measurement, restBefore));
     }
 
+    /// <summary>Like a PM5 in a piece: when the work is done it starts the rest, and sends the segment when the rest is over.</summary>
+    public void WillCompleteAfterItsRest(SegmentMeasurement measurement, TimeSpan rest)
+    {
+        _scriptedSegments.Enqueue(new ScriptedSegment(measurement, TimeSpan.Zero, RestOnTheMachine: rest));
+    }
+
+    public event EventHandler? RestStarted;
+
     public void WillNeverFinish()
     {
         _scriptedSegments.Enqueue(new ScriptedSegment(null, TimeSpan.Zero));
@@ -163,6 +171,12 @@ internal sealed class FakeErgConnection(
 
         _pendingSegments--;
         _clock.Advance(scripted.RestBefore + scripted.Measurement!.ElapsedTime);
+        if (scripted.RestOnTheMachine > TimeSpan.Zero)
+        {
+            RestStarted?.Invoke(this, EventArgs.Empty);
+            _clock.Advance(scripted.RestOnTheMachine);
+        }
+
         _activityLog.Add($"{Machine} finished");
         return scripted.Measurement;
     }
@@ -202,5 +216,5 @@ internal sealed class FakeErgConnection(
         StateChanged?.Invoke(this, state);
     }
 
-    private sealed record ScriptedSegment(SegmentMeasurement? Measurement, TimeSpan RestBefore, bool LosesConnection = false);
+    private sealed record ScriptedSegment(SegmentMeasurement? Measurement, TimeSpan RestBefore, bool LosesConnection = false, TimeSpan RestOnTheMachine = default);
 }

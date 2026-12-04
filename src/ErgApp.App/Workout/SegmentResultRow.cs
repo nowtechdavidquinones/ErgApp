@@ -1,6 +1,7 @@
 using System.Globalization;
 
 using ErgApp.App.Resources.Strings;
+using ErgApp.Application.CompletedWorkouts;
 using ErgApp.Application.Ergs;
 using ErgApp.Domain.Machines;
 using ErgApp.Domain.Measures;
@@ -9,11 +10,13 @@ using ErgApp.Domain.Results;
 namespace ErgApp.App.Workout;
 
 /// <summary>One segment of a finished workout as the result viewer shows it: its figures, how the strokes went (with
-/// the average shape of the pull) and, when the monitor closed splits, a table with one row per split.</summary>
+/// the average shape of the pull), its watts and pulse second by second when the phone kept them and, when the monitor
+/// closed splits, a table with one row per split.</summary>
 public sealed class SegmentResultRow
 {
-    private SegmentResultRow(string title, string figures, string details, IReadOnlyList<SplitRow> splits, string paceReport = "", StrokeTechnique? technique = null)
+    private SegmentResultRow(string title, string figures, string details, IReadOnlyList<SplitRow> splits, string paceReport = "", StrokeTechnique? technique = null, WorkoutChart? chart = null)
     {
+        Chart = chart is { HasData: true, HasLines: true } ? new WorkoutChartDrawing(chart) : null;
         Title = title;
         Figures = figures;
         Details = details;
@@ -33,6 +36,11 @@ public sealed class SegmentResultRow
     public ForceCurveDrawing ForceCurve { get; }
 
     public bool HasForceCurve { get; }
+
+    /// <summary>The segment's own watts and pulse in time.</summary>
+    public WorkoutChartDrawing? Chart { get; }
+
+    public bool HasChart => Chart is not null;
 
     /// <summary>The target pace against how it went: the average and how much of the time was on pace.</summary>
     public string PaceReport { get; }
@@ -70,7 +78,7 @@ public sealed class SegmentResultRow
             WorkoutFormat.Pace(result.AveragePace),
             measurement.AverageStrokeRate,
             measurement.AverageWatts);
-        return new SegmentResultRow(title, figures, WorkoutFormat.Details(measurement), SplitRow.ForAll(measurement.Splits, machine), PaceReportOf(result), measurement.Details.Technique);
+        return new SegmentResultRow(title, figures, WorkoutFormat.Details(measurement), SplitRow.ForAll(measurement.Splits, machine), PaceReportOf(result), measurement.Details.Technique, WorkoutChart.OfSegment(result));
     }
 
     private static string TechniqueText(StrokeTechnique technique)

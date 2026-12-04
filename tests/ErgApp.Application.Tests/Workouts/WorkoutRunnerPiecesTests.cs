@@ -156,6 +156,33 @@ public sealed class WorkoutRunnerPiecesTests
     }
 
     [Fact]
+    public async Task RunAsync_ARestTheMachineCounts_IsShownWhenItStarts_AndTheSegmentEndsThen()
+    {
+        WorkoutSegment interval = new(MachineType.RowErg, new DistanceTarget(Distance.FromMeters(300)), TimeSpan.FromMinutes(1));
+        WorkoutPlan plan = new(WorkoutPlanId.New(), "3 x 300", [new WorkoutBlock([interval], rounds: 3)], new ForTimeScoring(TransitionTiming.Included));
+        await using FakeErgConnection row = Erg(MachineType.RowErg);
+        row.WillCompleteAfterItsRest(Measurement(300), TimeSpan.FromMinutes(1));
+        row.WillCompleteAfterItsRest(Measurement(300), TimeSpan.FromMinutes(1));
+        row.WillComplete(Measurement(300));
+        RecordingProgress<WorkoutProgress> progress = new();
+
+        CompletedWorkout workout = await Runner().RunAsync(plan, [row], progress, CancellationToken.None);
+
+        // The rest is shown the moment the machine starts it, with the next segment, before the segment arrives.
+        WorkoutProgress firstRest = progress.Reports.First(report => report.RestEndsAt is not null);
+        Assert.Equal(0, firstRest.CompletedSegments);
+        Assert.Equal(workout.Results[0].FinishedAt + TimeSpan.FromMinutes(1), firstRest.RestEndsAt);
+
+        // Each segment ends when its work did, not when the machine sent it a minute later, and the phone adds no rest of its own.
+        Assert.Equal([TimeSpan.FromSeconds(75), TimeSpan.FromSeconds(75), TimeSpan.FromSeconds(75)], workout.Results.Select(result => result.FinishedAt - result.StartedAt));
+        Assert.Equal(TimeSpan.FromMinutes(1), workout.Results[1].StartedAt - workout.Results[0].FinishedAt);
+        Assert.Equal(TimeSpan.FromMinutes(1), workout.Results[2].StartedAt - workout.Results[1].FinishedAt);
+        Assert.Equal(
+            [workout.Results[0].FinishedAt + TimeSpan.FromMinutes(1), workout.Results[1].FinishedAt + TimeSpan.FromMinutes(1)],
+            progress.Reports.Where(report => report.RestEndsAt is not null).Select(report => report.RestEndsAt!.Value));
+    }
+
+    [Fact]
     public async Task RunAsync_AManualSegmentAfterARest_StartsWhenTheRestEnds()
     {
         WorkoutSegment ski = new(MachineType.SkiErg, new DistanceTarget(Distance.FromMeters(250)), TimeSpan.FromSeconds(30));

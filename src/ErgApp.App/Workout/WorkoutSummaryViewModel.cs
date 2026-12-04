@@ -40,6 +40,10 @@ public sealed partial class WorkoutSummaryViewModel : ObservableObject
 
     public bool HasChart => Chart is not null;
 
+    /// <summary>What the lines, marks and gaps of the chart are, in words under it.</summary>
+    [ObservableProperty]
+    public partial string ChartLegend { get; private set; } = string.Empty;
+
     /// <summary>A machine segment went above its cadence cap: out of the WOD's or contest's ranking.</summary>
     [ObservableProperty]
     public partial bool BrokeRateCap { get; private set; }
@@ -59,6 +63,7 @@ public sealed partial class WorkoutSummaryViewModel : ObservableObject
         BrokeRateCap = workout.BrokeRateCap;
         WorkoutChart chart = WorkoutChart.Of(workout);
         Chart = chart.HasData ? new WorkoutChartDrawing(chart) : null;
+        ChartLegend = chart.HasData ? LegendOf(chart) : string.Empty;
         WorkoutScore score = workout.Score;
         Kicker = workout.IsInterrupted ? AppResources.WorkoutIncomplete : score.IsFinished ? AppResources.WorkoutCompleted : AppResources.TimeCapReached;
         Headline = score.IsFinished && workout.Plan.IsIntervals
@@ -73,6 +78,7 @@ public sealed partial class WorkoutSummaryViewModel : ObservableObject
             [
                 Localized.Format(workout.Plan.IsIntervals ? AppResources.DetailWork : AppResources.DetailTotal, WorkoutFormat.Time(workout.TotalTime)),
                 Localized.Format(workout.Plan.IsIntervals ? AppResources.DetailRests : AppResources.DetailTransitions, WorkoutFormat.Time(workout.TransitionTime)),
+                .. workout.Plan.IsIntervals ? [Localized.Format(AppResources.DetailIntervalsTotal, WorkoutFormat.Time(workout.ElapsedTime))] : Array.Empty<string>(),
                 $"{workout.TotalDistance.Meters} m",
                 $"{workout.TotalCalories} cal",
             ]);
@@ -103,7 +109,15 @@ public sealed partial class WorkoutSummaryViewModel : ObservableObject
         Kicker = string.Empty;
         Headline = string.Empty;
         Detail = string.Empty;
+        Chart = null;
+        ChartLegend = string.Empty;
         Machines.Clear();
         Segments.Clear();
+    }
+
+    private static string LegendOf(WorkoutChart chart)
+    {
+        string legend = chart.HasLines ? AppResources.ChartLegendLines : AppResources.ChartLegendBars;
+        return chart.MaximumHeartRate > 0 ? legend + AppResources.ChartLegendHeart : legend;
     }
 }

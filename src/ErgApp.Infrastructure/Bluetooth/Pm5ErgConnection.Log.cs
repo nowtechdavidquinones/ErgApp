@@ -53,6 +53,9 @@ public sealed partial class Pm5ErgConnection : IErgConnection
     [LoggerMessage(Level = LogLevel.Information, Message = "Programming a {WorkoutType} of {Segments} segment(s) on PM5 {SerialNumber}.")]
     private static partial void LogProgramming(ILogger logger, string serialNumber, Pm5WorkoutType workoutType, int segments);
 
+    [LoggerMessage(Level = LogLevel.Information, Message = "PM5 {SerialNumber} ended the work of an interval and counts its rest; {Remaining} interval(s) still open.")]
+    private static partial void LogRestStarted(ILogger logger, string serialNumber, int remaining);
+
     [LoggerMessage(Level = LogLevel.Information, Message = "PM5 {SerialNumber} closed {Count} interval(s); {Remaining} still to go.")]
     private static partial void LogIntervalsClosed(ILogger logger, string serialNumber, int count, int remaining);
 
