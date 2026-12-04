@@ -79,7 +79,7 @@
                         <DataTemplate x:DataType="admin:LiveLaneViewModel">
                             <Border Style="{StaticResource Card}" Padding="12,10">
                                 <Grid ColumnDefinitions="28,*,Auto,Auto" ColumnSpacing="10">
-                                    <Label Grid.Column="0" Text="{Binding LaneText}" Style="{StaticResource Hint}" FontFamily="BarlowBold" FontSize="18" VerticalOptions="Center" />
+                                    <Label Grid.Column="0" Text="{Binding LaneText}" Style="{StaticResource Hint}" FontFamily="BarlowSemiBold" FontSize="18" VerticalOptions="Center" />
                                     <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
                                         <Label Text="{Binding Name}" FontFamily="BarlowSemiBold" FontSize="17" />
                                         <Label Text="{Binding Detail}" Style="{StaticResource Hint}" FontSize="13">

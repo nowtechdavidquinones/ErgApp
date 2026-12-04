@@ -1116,4 +1116,9 @@
   <data name="SharedLinkExpired" xml:space="preserve"><value>El enlace ha caducado: «Enviar enlace» crea uno nuevo.</value></data>
   <data name="SharedWorkoutRules" xml:space="preserve"><value>Abierto 7 días desde que se compartió · cuenta el mejor intento · solo resultados del monitor. Solo quien lo compartió envía el enlace.</value></data>
   <data name="LiveControlInsideIdle" xml:space="preserve"><value>Dentro, aún sin empezar: {0}</value></data>
+  <data name="DetailIntervalsTotal" xml:space="preserve"><value>total {0}</value></data>
+  <data name="ChartLegendLines" xml:space="preserve"><value>Línea roja: vatios, segundo a segundo · raya corta: media de cada tramo · discontinua: media del entreno · cada franja es un tramo y los huecos, descansos</value></data>
+  <data name="ChartLegendBars" xml:space="preserve"><value>Cada barra es un tramo, tan alta como sus vatios · discontinua: media del entreno · los huecos son descansos</value></data>
+  <data name="ChartLegendHeart" xml:space="preserve"><value> · azul: pulso</value></data>
+  <data name="SegmentChartTitle" xml:space="preserve"><value>Vatios y pulso en este tramo</value></data>
 </root>
