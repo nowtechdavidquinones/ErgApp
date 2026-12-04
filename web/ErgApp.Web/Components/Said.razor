@@ -1,0 +1,17 @@
+@* What the server refused, and what was just done, at the top of a screen. *@
+@if (Problem is not null)
+{
+    <p class="error" role="alert">@Problem</p>
+}
+@if (Notice is not null)
+{
+    <p class="ok" role="status">@Notice</p>
+}
+
+@code {
+    [Parameter]
+    public string? Problem { get; set; }
+
+    [Parameter]
+    public string? Notice { get; set; }
+}
