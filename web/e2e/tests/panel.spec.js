@@ -25,9 +25,9 @@ async function closeLive(page) {
 }
 
 test('el coach entra con la contraseña temporal y la cambia antes de nada', async ({ page }) => {
-  await signIn(page, COACH, server.bootstrapPassword());
+  await signIn(page, COACH, server.bootstrapPassword(COACH));
   await expect(page).toHaveURL(/\/password$/);
-  await page.getByLabel('Contraseña actual').fill(server.bootstrapPassword());
+  await page.getByLabel('Contraseña actual').fill(server.bootstrapPassword(COACH));
   await page.getByLabel('Nueva (10 caracteres o más)').fill(PASSWORD);
   await page.getByLabel('Repite la nueva').fill(PASSWORD);
   await page.getByRole('button', { name: 'Guardar' }).click();
@@ -65,27 +65,37 @@ test('el panel habla el idioma elegido y lo recuerda', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Planificar WODs' })).toBeVisible();
 });
 
-test('planifica un WOD con vatios y vueltas, lo cambia y borra otro', async ({ page }) => {
+test('planifica un WOD por bloques con vatios, lo cambia, ve su clasificación y borra otro', async ({ page }) => {
   await signIn(page);
   const today = page.locator('section.day.today');
   await today.getByRole('link', { name: '+ WOD' }).click();
-  await page.getByLabel('Título').fill('Web 3 vueltas');
-  await page.getByRole('button', { name: '+ Remo 500 m' }).click();
-  await page.getByRole('button', { name: '+ Sin máquina' }).click();
-  await page.getByLabel('Ritmo o potencia').selectOption('watts');
-  await page.getByLabel('Vatios', { exact: true }).fill('200');
-  await page.getByLabel('Vueltas').fill('3');
-  await page.getByRole('button', { name: 'Repetir todo' }).click();
-  await expect(page.getByText(/^Tramo \d+$/)).toHaveCount(6);
+  await page.getByLabel('Título').fill('Web por bloques');
+  await page.getByRole('button', { name: '+ Bici 1000 m' }).click();
+  await page.getByRole('button', { name: '+ Añadir bloque' }).click();
+  const second = page.locator('.block').nth(1);
+  await second.getByRole('button', { name: '+ Remo 500 m' }).click();
+  await second.getByRole('button', { name: '+ Ski 250 m' }).click();
+  await second.getByLabel('Ritmo o potencia').first().selectOption('watts');
+  await second.getByLabel('Vatios', { exact: true }).fill('200');
+  await second.getByLabel('Vueltas de este bloque').fill('2');
+  await page.getByRole('button', { name: '+ Añadir bloque' }).click();
+  await page.locator('.block').nth(2).getByRole('button', { name: '+ Bici 1000 m' }).click();
+  await expect(page.getByText(/^En total: 6 tramos/)).toBeVisible();
   await page.getByRole('button', { name: 'Guardar' }).click();
 
-  await expect(today.getByRole('heading', { name: 'Web 3 vueltas' })).toBeVisible();
-  await expect(today).toContainText('Remo 500 m + Correr 400 m + Remo 500 m');
+  await expect(today.getByRole('heading', { name: 'Web por bloques' })).toBeVisible();
+  await expect(today).toContainText('Bici 1.000 m + Remo 500 m + Ski 250 m + Remo 500 m + Ski 250 m + Bici 1.000 m');
   await today.getByRole('link', { name: 'Cambiar' }).first().click();
-  await expect(page.getByLabel('Vatios', { exact: true }).first()).toHaveValue('200');
-  await page.getByLabel('Título').fill('Web 3 vueltas (cambiado)');
+  await expect(page.locator('.block')).toHaveCount(1);
+  await expect(page.getByLabel('Vatios', { exact: true })).toHaveCount(2);
+  await page.getByLabel('Título').fill('Web por bloques (cambiado)');
   await page.getByRole('button', { name: 'Guardar' }).click();
-  await expect(today.getByRole('heading', { name: 'Web 3 vueltas (cambiado)' })).toBeVisible();
+  await expect(today.getByRole('heading', { name: 'Web por bloques (cambiado)' })).toBeVisible();
+
+  await today.getByRole('link', { name: 'Clasificación' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Web por bloques (cambiado)' })).toBeVisible();
+  await expect(page.getByText('Aún no hay resultados.')).toBeVisible();
+  await page.getByRole('link', { name: 'Volver' }).click();
 
   const tomorrow = page.locator('section.day.today + section.day');
   if (await tomorrow.count()) {
@@ -154,6 +164,101 @@ test('directo por salidas: reparte, sale, termina y pasa a la siguiente', async 
   await page.getByRole('button', { name: 'Siguiente salida' }).click();
   await expect(page.locator('.heat.current h3')).toContainText('Salida 2');
   await closeLive(page);
+});
+
+test('el gestor lleva los miembros: código, alta a mano con contraseña temporal y roles', async ({ page }) => {
+  await signIn(page);
+  await page.getByRole('link', { name: 'Miembros' }).click();
+  await expect(page.getByRole('heading', { name: 'Miembros' })).toBeVisible();
+  await page.getByRole('button', { name: 'Crear código' }).click();
+  await expect(page.locator('.join-code')).toHaveText(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/);
+
+  await page.getByLabel('Correo', { exact: true }).fill(`nuevo.${Date.now()}@prueba.com`);
+  await page.getByLabel('Nombre (opcional)').fill('Dani Nuevo');
+  await page.getByRole('button', { name: 'Añadir', exact: true }).click();
+  await expect(page.locator('.password code')).not.toBeEmpty();
+  await page.getByRole('button', { name: 'Hecho' }).click();
+  await expect(page.locator('.password')).toHaveCount(0);
+
+  await page.getByLabel('Buscar por nombre o correo').fill('Dani');
+  const dani = page.locator('article.member', { hasText: 'Dani Nuevo' });
+  await dani.getByLabel('Coach').check();
+  await expect(dani.getByLabel('Coach')).toBeChecked();
+  await page.getByLabel('Todos').selectOption('coaches');
+  await expect(page.locator('article.member', { hasText: 'Dani Nuevo' })).toHaveCount(1);
+});
+
+test('el gestor cambia los datos del box', async ({ page }) => {
+  await signIn(page);
+  await page.getByRole('link', { name: 'Box', exact: true }).click();
+  await page.getByLabel(/Tramos de edad/).fill('19, 30, 40, 50');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByRole('status')).toHaveText('Guardado.');
+  await page.reload();
+  await expect(page.getByLabel(/Tramos de edad/)).toHaveValue('19, 30, 40, 50');
+});
+
+test('el coach crea un reto, ve su clasificación y lo borra', async ({ page }) => {
+  await signIn(page);
+  await page.getByRole('link', { name: 'Retos' }).click();
+  await page.getByRole('link', { name: '+ Nuevo reto' }).click();
+  await page.getByLabel('Nombre', { exact: true }).fill('Metros de diciembre');
+  await page.getByRole('button', { name: 'Este mes' }).click();
+  await page.getByLabel('Objetivo por atleta').fill('20000');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  const challenge = page.locator('article', { hasText: 'Metros de diciembre' });
+  await expect(challenge).toContainText('20.000 m');
+  await challenge.getByRole('link', { name: 'Clasificación' }).click();
+  await expect(page.getByText('Aún no ha sumado nadie.')).toBeVisible();
+  await page.getByRole('link', { name: 'Volver' }).click();
+  await challenge.getByRole('button', { name: 'Borrar' }).click();
+  await challenge.locator('button.danger').click();
+  await expect(page.locator('article', { hasText: 'Metros de diciembre' })).toHaveCount(0);
+});
+
+test('revisar y resultados del box se abren aunque no haya nada', async ({ page }) => {
+  await signIn(page);
+  await page.getByRole('link', { name: 'Revisar resultados' }).click();
+  await expect(page.getByText('Nada por revisar.')).toBeVisible();
+  await page.getByRole('link', { name: 'Resultados', exact: true }).click();
+  await expect(page.getByText('Aún no hay resultados.')).toBeVisible();
+});
+
+test('el admin de plataforma sin box entra a la plataforma, crea un box y un reto global', async ({ page }) => {
+  const admin = process.env.ADMIN_EMAIL ?? 'admin@prueba.com';
+  await signIn(page, admin, server.bootstrapPassword(admin));
+  await page.getByLabel('Contraseña actual').fill(server.bootstrapPassword(admin));
+  await page.getByLabel('Nueva (10 caracteres o más)').fill(PASSWORD);
+  await page.getByLabel('Repite la nueva').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByRole('heading', { name: 'Plataforma', exact: true })).toBeVisible();
+
+  await page.getByLabel('Motivo').fill('Alta de prueba');
+  await page.getByLabel('Nombre del box').fill('Box Nuevo');
+  await page.getByLabel('Correo del gestor').fill(`gestor.${Date.now()}@prueba.com`);
+  await page.getByLabel(/Nombre del gestor/).fill('Gestora Nueva');
+  await page.getByRole('button', { name: 'Crear box' }).click();
+  await expect(page.locator('.password code')).not.toBeEmpty();
+  await expect(page.locator('article.member', { hasText: 'Box Nuevo' })).toHaveCount(1);
+
+  await page.getByPlaceholder('Correo', { exact: true }).fill(athletes[0].email);
+  await page.getByRole('button', { name: 'Buscar' }).click();
+  await expect(page.getByText(athletes[0].name)).toBeVisible();
+  await page.getByLabel('Motivo').fill('Prueba de cierre');
+  await page.getByRole('button', { name: 'Cerrar todas sus sesiones' }).click();
+  await expect(page.locator('p.ok[role=status]')).toHaveText('Sesiones cerradas en todos los dispositivos.');
+
+  await page.getByRole('link', { name: 'Eventos globales' }).first().click();
+  await page.getByRole('link', { name: 'Nuevo reto global' }).click();
+  await page.getByLabel('Nombre', { exact: true }).fill('Global de prueba');
+  await page.getByLabel('Motivo').fill('Evento de prueba');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  const global = page.locator('article', { hasText: 'Global de prueba' });
+  await expect(global).toHaveCount(1);
+  await page.getByLabel('Motivo').fill('Fin de la prueba');
+  await global.getByRole('button', { name: 'Borrar' }).click();
+  await global.locator('button.danger').click();
+  await expect(page.locator('article', { hasText: 'Global de prueba' })).toHaveCount(0);
 });
 
 test('quien olvida la contraseña la cambia con el código del correo', async ({ page }) => {

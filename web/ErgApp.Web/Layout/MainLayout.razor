@@ -10,8 +10,26 @@
     <header class="top">
         <a class="brand" href="">SPLITBOX <span class="muted">coach</span></a>
         <nav>
-            <NavLink href="wods" Match="NavLinkMatch.Prefix">@WebTexts.LayoutNavWods</NavLink>
-            <NavLink href="live" Match="NavLinkMatch.Prefix">@WebTexts.LayoutNavLive</NavLink>
+            @if (Session.Box is not null)
+            {
+                <NavLink href="wods" Match="NavLinkMatch.Prefix">@WebTexts.LayoutNavWods</NavLink>
+                <NavLink href="live" Match="NavLinkMatch.Prefix">@WebTexts.LayoutNavLive</NavLink>
+                <NavLink href="challenges" Match="NavLinkMatch.Prefix">@WebTexts.LayoutNavChallenges</NavLink>
+                @if (Session.CanCoach)
+                {
+                    <NavLink href="review" Match="NavLinkMatch.Prefix">@WebTexts.LayoutNavReview</NavLink>
+                    <NavLink href="results" Match="NavLinkMatch.Prefix">@WebTexts.LayoutNavResults</NavLink>
+                }
+                @if (Session.CanManage)
+                {
+                    <NavLink href="members" Match="NavLinkMatch.Prefix">@WebTexts.LayoutNavMembers</NavLink>
+                    <NavLink href="box" Match="NavLinkMatch.All">@WebTexts.LayoutNavBox</NavLink>
+                }
+            }
+            @if (Session.IsPlatformAdmin)
+            {
+                <NavLink href="platform" Match="NavLinkMatch.Prefix">@WebTexts.LayoutNavPlatform</NavLink>
+            }
         </nav>
         <div class="who">
             @if (Session.StaffBoxes.Count > 1)
@@ -33,7 +51,7 @@
         </div>
     </header>
     <main class="page">
-        @if (Session.Box is null)
+        @if (Session.Box is null && !OnPlatform)
         {
             <p class="notice">@WebTexts.LayoutNoStaffBox</p>
         }
@@ -81,6 +99,9 @@
             await Api.SignOutAsync();
         }
     }
+
+    /// <summary>A platform admin without a box still has the platform's pages.</summary>
+    private bool OnPlatform => Session.IsPlatformAdmin && Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith("platform", StringComparison.Ordinal);
 
     private void Touched(object? sender, LocationChangedEventArgs e) => _lastActivity = DateTimeOffset.UtcNow;
 

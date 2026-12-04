@@ -1,7 +1,8 @@
 name: Web
 
 # The coach panel: built with warnings as errors, its tests, and then the panel driven in a real browser against a
-# real server (empty database, development mode) behind the same nginx policy as in production.
+# real server (empty database with a box and a platform admin, development mode) behind the same nginx policy as in
+# production.
 on:
   push:
     paths:
@@ -64,6 +65,8 @@ jobs:
           Bootstrap__Box__Name="Box Prueba" \
           Bootstrap__Box__Admin__Email=coach@prueba.com \
           Bootstrap__Box__Admin__Name="Coach Prueba" \
+          Bootstrap__PlatformAdmin__Email=admin@prueba.com \
+          Bootstrap__PlatformAdmin__Name="Admin Prueba" \
           BreachedPasswords__Enabled=false \
           nohup dotnet run --project server/src/ErgApp.Server.Api --configuration Release --no-build --no-launch-profile > "$SERVER_LOG" 2>&1 &
           for i in $(seq 1 90); do curl -fs http://localhost:5000/health/live && break; sleep 1; done
