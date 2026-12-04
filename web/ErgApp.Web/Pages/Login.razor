@@ -3,20 +3,21 @@
 @inject Api Api
 @inject Session Session
 @inject NavigationManager Navigation
+@* Signing in to the panel: only coaches, managers and platform admins get in; a temporary password goes on to change it. *@
 
-<PageTitle>Entrar · Splitbox</PageTitle>
-<h1>Entrar</h1>
+<PageTitle>@WebTexts.LoginTitle · Splitbox</PageTitle>
+<h1>@WebTexts.LoginTitle</h1>
 <form @onsubmit="SignInAsync" @onsubmit:preventDefault>
-    <label>Correo <input type="email" autocomplete="username" @bind="_email" required maxlength="254" /></label>
-    <label>Contraseña <input type="password" autocomplete="current-password" @bind="_password" required maxlength="256" /></label>
+    <label>@WebTexts.CommonEmail <input type="email" autocomplete="username" @bind="_email" required maxlength="254" /></label>
+    <label>@WebTexts.LoginPassword <input type="password" autocomplete="current-password" @bind="_password" required maxlength="256" /></label>
     @if (_problem is not null)
     {
         <p class="error" role="alert">@_problem</p>
     }
-    <button type="submit" disabled="@_busy">@(_busy ? "Entrando…" : "Entrar")</button>
+    <button type="submit" disabled="@_busy">@(_busy ? WebTexts.LoginSigningIn : WebTexts.LoginTitle)</button>
 </form>
-<p><a href="forgot">¿Olvidaste la contraseña?</a></p>
-<p class="muted small">Solo para coaches y gestores. Los atletas entrenan desde la app.</p>
+<p><a href="forgot">@WebTexts.LoginForgot</a></p>
+<p class="muted small">@WebTexts.LoginStaffOnly</p>
 
 @code {
     private string _email = string.Empty;
@@ -28,7 +29,7 @@
     {
         if (Session.IsSignedIn)
         {
-            Navigation.NavigateTo(Session.MustChangePassword ? "password" : "wods", replace: true);
+            Navigation.NavigateTo(Session.Home, replace: true);
         }
     }
 
@@ -40,11 +41,11 @@
         {
             await Api.SignInAsync(_email.Trim(), _password);
             _password = string.Empty;
-            Navigation.NavigateTo(Session.MustChangePassword ? "password" : "wods", replace: true);
+            Navigation.NavigateTo(Session.Home, replace: true);
         }
         catch (Exception exception) when (exception is ApiException or HttpRequestException)
         {
-            _problem = Texts.Of(exception);
+            _problem = Problems.Of(exception);
         }
         finally
         {

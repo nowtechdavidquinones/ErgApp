@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppLoading" xml:space="preserve"><value>Cargando el panel del coach…</value></data>
+  <data name="AppPanelName" xml:space="preserve"><value>Panel del coach</value></data>
+  <data name="CommonAdd" xml:space="preserve"><value>Añadir</value></data>
+  <data name="CommonBack" xml:space="preserve"><value>Volver</value></data>
+  <data name="CommonCancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="CommonDelete" xml:space="preserve"><value>Borrar</value></data>
+  <data name="CommonEdit" xml:space="preserve"><value>Cambiar</value></data>
+  <data name="CommonEmail" xml:space="preserve"><value>Correo</value></data>
+  <data name="CommonLanguage" xml:space="preserve"><value>Idioma</value></data>
+  <data name="CommonLoading" xml:space="preserve"><value>Cargando…</value></data>
+  <data name="CommonNo" xml:space="preserve"><value>No</value></data>
+  <data name="CommonOptional" xml:space="preserve"><value>opcional</value></data>
+  <data name="CommonRemove" xml:space="preserve"><value>Quitar</value></data>
+  <data name="CommonSave" xml:space="preserve"><value>Guardar</value></data>
+  <data name="CommonSaving" xml:space="preserve"><value>Guardando…</value></data>
+  <data name="CommonSignOut" xml:space="preserve"><value>Salir</value></data>
+  <data name="DraftAmrapMinutes" xml:space="preserve"><value>Escribe los minutos del AMRAP como m:ss.</value></data>
+  <data name="DraftAmrapNeedsMinutes" xml:space="preserve"><value>Un AMRAP necesita sus minutos (m:ss).</value></data>
+  <data name="DraftCloseAfterOpen" xml:space="preserve"><value>El cierre tiene que ser después de la apertura.</value></data>
+  <data name="DraftNoSegments" xml:space="preserve"><value>Añade al menos un tramo.</value></data>
+  <data name="DraftNoTitle" xml:space="preserve"><value>Ponle un título.</value></data>
+  <data name="DraftSegmentBest2k" xml:space="preserve"><value>escribe los segundos sobre el 2000 m (+5, -3).</value></data>
+  <data name="DraftSegmentFtp" xml:space="preserve"><value>escribe el % del FTP como número entero.</value></data>
+  <data name="DraftSegmentLoad" xml:space="preserve"><value>el peso es un número de kilos.</value></data>
+  <data name="DraftSegmentMovement" xml:space="preserve"><value>elige un movimiento o escribe su nombre.</value></data>
+  <data name="DraftSegmentNumber" xml:space="preserve"><value>escribe un número entero mayor que cero.</value></data>
+  <data name="DraftSegmentPace" xml:space="preserve"><value>escribe el ritmo como m:ss.t.</value></data>
+  <data name="DraftSegmentProblem" xml:space="preserve"><value>Tramo {0}: {1}</value></data>
+  <data name="DraftSegmentRates" xml:space="preserve"><value>la cadencia y el tope son números enteros.</value></data>
+  <data name="DraftSegmentRest" xml:space="preserve"><value>escribe el descanso como m:ss.</value></data>
+  <data name="DraftSegmentTime" xml:space="preserve"><value>escribe el tiempo como m:ss.</value></data>
+  <data name="DraftSegmentWatts" xml:space="preserve"><value>escribe los vatios como número entero.</value></data>
+  <data name="DraftTimeCap" xml:space="preserve"><value>Escribe el tiempo límite como m:ss.</value></data>
+  <data name="EditorAddBike" xml:space="preserve"><value>+ Bici 1000 m</value></data>
+  <data name="EditorAddMovement" xml:space="preserve"><value>+ Sin máquina</value></data>
+  <data name="EditorAddRow" xml:space="preserve"><value>+ Remo 500 m</value></data>
+  <data name="EditorAddSki" xml:space="preserve"><value>+ Ski 250 m</value></data>
+  <data name="EditorAllDay" xml:space="preserve"><value>Abierto todo el día</value></data>
+  <data name="EditorAmrapMinutes" xml:space="preserve"><value>Minutos del AMRAP</value></data>
+  <data name="EditorAttempts" xml:space="preserve"><value>Intentos</value></data>
+  <data name="EditorAttemptsBest" xml:space="preserve"><value>Cuenta el mejor intento</value></data>
+  <data name="EditorAttemptsFirst" xml:space="preserve"><value>Un solo intento</value></data>
+  <data name="EditorCloses" xml:space="preserve"><value>Cierra</value></data>
+  <data name="EditorDay" xml:space="preserve"><value>Día</value></data>
+  <data name="EditorDown" xml:space="preserve"><value>Bajar</value></data>
+  <data name="EditorDuplicate" xml:space="preserve"><value>Duplicar</value></data>
+  <data name="EditorEdit" xml:space="preserve"><value>Cambiar WOD</value></data>
+  <data name="EditorHideRanking" xml:space="preserve"><value>Ocultar la clasificación hasta que cierre (los atletas solo ven su resultado)</value></data>
+  <data name="EditorKind" xml:space="preserve"><value>Tipo</value></data>
+  <data name="EditorKindDaily" xml:space="preserve"><value>WOD del día</value></data>
+  <data name="EditorKindExtra" xml:space="preserve"><value>Extra</value></data>
+  <data name="EditorNew" xml:space="preserve"><value>Nuevo WOD</value></data>
+  <data name="EditorNotCoach" xml:space="preserve"><value>En este box no eres coach: no puedes planificar WODs.</value></data>
+  <data name="EditorNotes" xml:space="preserve"><value>Notas para los atletas</value></data>
+  <data name="EditorOpens" xml:space="preserve"><value>Abre</value></data>
+  <data name="EditorRepeatAll" xml:space="preserve"><value>Repetir todo</value></data>
+  <data name="EditorRounds" xml:space="preserve"><value>Vueltas</value></data>
+  <data name="EditorRoundsRange" xml:space="preserve"><value>Las vueltas van de 2 a 20.</value></data>
+  <data name="EditorRoundsTotal" xml:space="preserve"><value>vueltas en total</value></data>
+  <data name="EditorScoring" xml:space="preserve"><value>Puntuación</value></data>
+  <data name="EditorSegment" xml:space="preserve"><value>Tramo {0}</value></data>
+  <data name="EditorTimeCap" xml:space="preserve"><value>Tiempo límite</value></data>
+  <data name="EditorTimeCapHint" xml:space="preserve"><value>m:ss (opcional)</value></data>
+  <data name="EditorTitle" xml:space="preserve"><value>Título</value></data>
+  <data name="EditorTransitions" xml:space="preserve"><value>El tiempo incluye los cambios de máquina</value></data>
+  <data name="EditorUp" xml:space="preserve"><value>Subir</value></data>
+  <data name="EditorWorkout" xml:space="preserve"><value>Entreno</value></data>
+  <data name="FieldActivity" xml:space="preserve"><value>un tramo sin máquina</value></data>
+  <data name="FieldAttempts" xml:space="preserve"><value>los intentos</value></data>
+  <data name="FieldDailyTaken" xml:space="preserve"><value>ese día ya tiene WOD del día</value></data>
+  <data name="FieldDay" xml:space="preserve"><value>el día</value></data>
+  <data name="FieldDescription" xml:space="preserve"><value>las notas</value></data>
+  <data name="FieldKind" xml:space="preserve"><value>si es diario o extra</value></data>
+  <data name="FieldMachine" xml:space="preserve"><value>la máquina de un tramo</value></data>
+  <data name="FieldNote" xml:space="preserve"><value>una nota (máximo 200 caracteres)</value></data>
+  <data name="FieldPace" xml:space="preserve"><value>el ritmo objetivo</value></data>
+  <data name="FieldPower" xml:space="preserve"><value>la potencia objetivo</value></data>
+  <data name="FieldRest" xml:space="preserve"><value>un descanso</value></data>
+  <data name="FieldScoring" xml:space="preserve"><value>la puntuación</value></data>
+  <data name="FieldSegmentCount" xml:space="preserve"><value>el número de tramos</value></data>
+  <data name="FieldSegments" xml:space="preserve"><value>los tramos</value></data>
+  <data name="FieldStrokeRate" xml:space="preserve"><value>la cadencia objetivo</value></data>
+  <data name="FieldStrokeRateCap" xml:space="preserve"><value>el tope de cadencia</value></data>
+  <data name="FieldTarget" xml:space="preserve"><value>el objetivo de un tramo</value></data>
+  <data name="FieldTimeCap" xml:space="preserve"><value>el tiempo límite</value></data>
+  <data name="FieldTitle" xml:space="preserve"><value>el título</value></data>
+  <data name="FieldWindow" xml:space="preserve"><value>cuándo abre y cierra</value></data>
+  <data name="ForgotBackToSignIn" xml:space="preserve"><value>Volver a entrar</value></data>
+  <data name="ForgotChange" xml:space="preserve"><value>Cambiar la contraseña</value></data>
+  <data name="ForgotCode" xml:space="preserve"><value>Código</value></data>
+  <data name="ForgotDone" xml:space="preserve"><value>Contraseña cambiada. Ya puedes entrar con ella.</value></data>
+  <data name="ForgotIntro" xml:space="preserve"><value>Te mandamos un código al correo para poner una nueva.</value></data>
+  <data name="ForgotNewPassword" xml:space="preserve"><value>Contraseña nueva (10 caracteres o más)</value></data>
+  <data name="ForgotPageTitle" xml:space="preserve"><value>Recuperar la contraseña</value></data>
+  <data name="ForgotSend" xml:space="preserve"><value>Enviar el código</value></data>
+  <data name="ForgotSent" xml:space="preserve"><value>Si ese correo tiene cuenta, le ha llegado un código (mira también en spam). Vale 15 minutos.</value></data>
+  <data name="FormatDayPattern" xml:space="preserve"><value>dddd d 'de' MMMM</value></data>
+  <data name="FormatMomentPattern" xml:space="preserve"><value>ddd d MMM, HH:mm</value></data>
+  <data name="LayoutBox" xml:space="preserve"><value>Box</value></data>
+  <data name="LayoutNavLive" xml:space="preserve"><value>Directo</value></data>
+  <data name="LayoutNavWods" xml:space="preserve"><value>WODs</value></data>
+  <data name="LayoutNoStaffBox" xml:space="preserve"><value>No eres coach ni gestor de ningún box en uso. El panel web solo sirve para eso.</value></data>
+  <data name="LiveAddByHand" xml:space="preserve"><value>Añadir a alguien sin el móvil a mano…</value></data>
+  <data name="LiveAllSessions" xml:space="preserve"><value>‹ Todos los directos</value></data>
+  <data name="LiveAthletes" xml:space="preserve"><value>Atletas</value></data>
+  <data name="LiveAutoByCategory" xml:space="preserve"><value>Repartir por categoría</value></data>
+  <data name="LiveAutoByOrder" xml:space="preserve"><value>Repartir por orden</value></data>
+  <data name="LiveClose" xml:space="preserve"><value>Cerrar directo</value></data>
+  <data name="LiveCloseQuestion" xml:space="preserve"><value>¿Cerrar? La tele pasa al podio.</value></data>
+  <data name="LiveClosedNotice" xml:space="preserve"><value>Directo «{0}» cerrado: los resultados quedan en el WOD. La tele enseña el podio y pasa sola al próximo directo que abras.</value></data>
+  <data name="LiveColAthlete" xml:space="preserve"><value>Atleta</value></data>
+  <data name="LiveColHeat" xml:space="preserve"><value>Salida</value></data>
+  <data name="LiveColLane" xml:space="preserve"><value>Calle</value></data>
+  <data name="LiveColPace" xml:space="preserve"><value>Ritmo</value></data>
+  <data name="LiveColState" xml:space="preserve"><value>Estado</value></data>
+  <data name="LiveColTime" xml:space="preserve"><value>Tiempo</value></data>
+  <data name="LiveColWhere" xml:space="preserve"><value>Dónde</value></data>
+  <data name="LiveCountdown" xml:space="preserve"><value>Salida en {0} s</value></data>
+  <data name="LiveDisconnect" xml:space="preserve"><value>Desconectar</value></data>
+  <data name="LiveDropAndStart" xml:space="preserve"><value>Quitar a los {0} no listos y salir</value></data>
+  <data name="LiveFalseStartMark" xml:space="preserve"><value> · salida nula</value></data>
+  <data name="LiveFinish" xml:space="preserve"><value>Terminar salida</value></data>
+  <data name="LiveHeatDoneMark" xml:space="preserve"><value> · hecha</value></data>
+  <data name="LiveHeatNowMark" xml:space="preserve"><value> · ahora</value></data>
+  <data name="LiveHeatOf" xml:space="preserve"><value> · salida {0} de {1}</value></data>
+  <data name="LiveHeatResult" xml:space="preserve"><value>Resultado de la salida {0}</value></data>
+  <data name="LiveHeatTitle" xml:space="preserve"><value>Salida {0}</value></data>
+  <data name="LiveHeats" xml:space="preserve"><value>Salidas</value></data>
+  <data name="LiveIdle" xml:space="preserve"><value>Dentro, sin empezar</value></data>
+  <data name="LiveInside" xml:space="preserve"><value>{0} · {1} dentro</value></data>
+  <data name="LiveLanes" xml:space="preserve"><value>Calles por salida</value></data>
+  <data name="LiveMode" xml:space="preserve"><value>Forma de salir</value></data>
+  <data name="LiveModeFree" xml:space="preserve"><value>Cada uno cuando quiere</value></data>
+  <data name="LiveModeHeats" xml:space="preserve"><value>Por salidas</value></data>
+  <data name="LiveModeTogether" xml:space="preserve"><value>Todos a la vez</value></data>
+  <data name="LiveMoveHeat" xml:space="preserve"><value>Mover de salida</value></data>
+  <data name="LiveNext" xml:space="preserve"><value>Siguiente salida</value></data>
+  <data name="LiveNoOpenWod" xml:space="preserve"><value>No hay ningún WOD abierto ahora mismo.</value></data>
+  <data name="LiveNobody" xml:space="preserve"><value>Aún no hay nadie. Los atletas se unen desde Inicio en la app («Directo en el box · Unirme»).</value></data>
+  <data name="LiveNotCoach" xml:space="preserve"><value>En este box no eres coach: no puedes llevar el directo.</value></data>
+  <data name="LiveOpen" xml:space="preserve"><value>Abrir</value></data>
+  <data name="LiveOpenSessions" xml:space="preserve"><value>Directos abiertos</value></data>
+  <data name="LiveOpenSessionsHint" xml:space="preserve"><value>Puede haber hasta 3 a la vez en el box, cada uno con su WOD. Abrir uno que ya está abierto te lleva a él.</value></data>
+  <data name="LiveOpenTitle" xml:space="preserve"><value>Abrir un directo</value></data>
+  <data name="LivePair" xml:space="preserve"><value>Emparejar pantalla</value></data>
+  <data name="LivePairedAt" xml:space="preserve"><value>Pantalla emparejada {0}</value></data>
+  <data name="LivePhaseClosed" xml:space="preserve"><value>Cerrado</value></data>
+  <data name="LivePhaseCountdown" xml:space="preserve"><value>Cuenta atrás</value></data>
+  <data name="LivePhaseHeatDone" xml:space="preserve"><value>Salida terminada</value></data>
+  <data name="LivePhaseOpen" xml:space="preserve"><value>Abierto</value></data>
+  <data name="LivePhasePreparing" xml:space="preserve"><value>Preparando</value></data>
+  <data name="LivePhaseRacing" xml:space="preserve"><value>En carrera</value></data>
+  <data name="LivePhaseWaiting" xml:space="preserve"><value>Esperando</value></data>
+  <data name="LivePrepare" xml:space="preserve"><value>Preparar</value></data>
+  <data name="LiveQuickChoose" xml:space="preserve"><value>Elige un WOD de las últimas semanas…</value></data>
+  <data name="LiveQuickHint" xml:space="preserve"><value>Crea un WOD extra abierto 3 horas desde ahora con ese entreno, para que los resultados cuenten.</value></data>
+  <data name="LiveQuickOpen" xml:space="preserve"><value>Abrir rápida</value></data>
+  <data name="LiveQuickTitle" xml:space="preserve"><value>Rápida: el entreno de otro WOD</value></data>
+  <data name="LiveReconnecting" xml:space="preserve"><value>Sin conexión con el directo: reintentando…</value></data>
+  <data name="LiveScreenCode" xml:space="preserve"><value>Código de la tele</value></data>
+  <data name="LiveScreens" xml:space="preserve"><value>Pantallas del box</value></data>
+  <data name="LiveScreensHint" xml:space="preserve"><value>Abre {0} en la tele o el portátil y escribe aquí el código que sale (dura 10 minutos). Una pantalla emparejada pasa sola al siguiente directo del box.</value></data>
+  <data name="LiveStart" xml:space="preserve"><value>Salida</value></data>
+  <data name="LiveStartAnyway" xml:space="preserve"><value>Dar la salida igualmente</value></data>
+  <data name="LiveStateFalseStart" xml:space="preserve"><value>Salida nula</value></data>
+  <data name="LiveStateFinished" xml:space="preserve"><value>Terminado</value></data>
+  <data name="LiveStateNoSignal" xml:space="preserve"><value>Sin señal</value></data>
+  <data name="LiveStateNotReady" xml:space="preserve"><value>Sin preparar</value></data>
+  <data name="LiveStateOverCap" xml:space="preserve"><value>Pasa del tope</value></data>
+  <data name="LiveStateReady" xml:space="preserve"><value>Listo</value></data>
+  <data name="LiveStateTraining" xml:space="preserve"><value>Entrenando</value></data>
+  <data name="LiveSummaryLine" xml:space="preserve"><value>{0} · {1} dentro</value></data>
+  <data name="LiveTake" xml:space="preserve"><value>Llevarlo</value></data>
+  <data name="LiveTitle" xml:space="preserve"><value>Directo</value></data>
+  <data name="LiveWithOpenWod" xml:space="preserve"><value>Con un WOD abierto ahora</value></data>
+  <data name="LoginForgot" xml:space="preserve"><value>¿Olvidaste la contraseña?</value></data>
+  <data name="LoginPassword" xml:space="preserve"><value>Contraseña</value></data>
+  <data name="LoginSigningIn" xml:space="preserve"><value>Entrando…</value></data>
+  <data name="LoginStaffOnly" xml:space="preserve"><value>Solo para coaches y gestores. Los atletas entrenan desde la app.</value></data>
+  <data name="LoginTitle" xml:space="preserve"><value>Entrar</value></data>
+  <data name="NotFoundBack" xml:space="preserve"><value>Volver a los WODs</value></data>
+  <data name="NotFoundText" xml:space="preserve"><value>Esa página no está.</value></data>
+  <data name="NotFoundTitle" xml:space="preserve"><value>No existe</value></data>
+  <data name="PasswordAgain" xml:space="preserve"><value>Repite la nueva</value></data>
+  <data name="PasswordCurrent" xml:space="preserve"><value>Contraseña actual</value></data>
+  <data name="PasswordMismatch" xml:space="preserve"><value>Las dos contraseñas nuevas no coinciden.</value></data>
+  <data name="PasswordNew" xml:space="preserve"><value>Nueva (10 caracteres o más)</value></data>
+  <data name="PasswordPageTitle" xml:space="preserve"><value>Contraseña</value></data>
+  <data name="PasswordTemporary" xml:space="preserve"><value>Has entrado con una contraseña temporal: pon una tuya antes de seguir. Se cerrarán tus otras sesiones.</value></data>
+  <data name="PasswordTitle" xml:space="preserve"><value>Cambia la contraseña</value></data>
+  <data name="PlanAmrap" xml:space="preserve"><value>AMRAP {0}</value></data>
+  <data name="PlanBike" xml:space="preserve"><value>Bici</value></data>
+  <data name="PlanCalories" xml:space="preserve"><value>{0} cal</value></data>
+  <data name="PlanForTime" xml:space="preserve"><value>Por tiempo</value></data>
+  <data name="PlanGroupCardio" xml:space="preserve"><value>Cardio</value></data>
+  <data name="PlanGroupCore" xml:space="preserve"><value>Core</value></data>
+  <data name="PlanGroupDeka" xml:space="preserve"><value>DEKA</value></data>
+  <data name="PlanGroupGymnastics" xml:space="preserve"><value>Gimnásticos</value></data>
+  <data name="PlanGroupHyrox" xml:space="preserve"><value>HYROX</value></data>
+  <data name="PlanGroupKettlebell" xml:space="preserve"><value>Kettlebell y mancuerna</value></data>
+  <data name="PlanGroupStrongman" xml:space="preserve"><value>Strongman</value></data>
+  <data name="PlanGroupWeightlifting" xml:space="preserve"><value>Halterofilia</value></data>
+  <data name="PlanIntervals" xml:space="preserve"><value>Intervalos</value></data>
+  <data name="PlanMovement" xml:space="preserve"><value>Movimiento</value></data>
+  <data name="PlanRow" xml:space="preserve"><value>Remo</value></data>
+  <data name="PlanRun" xml:space="preserve"><value>Correr</value></data>
+  <data name="PlanSki" xml:space="preserve"><value>Ski</value></data>
+  <data name="PlanTargetCalories" xml:space="preserve"><value>Calorías</value></data>
+  <data name="PlanTargetMeters" xml:space="preserve"><value>Metros</value></data>
+  <data name="PlanTargetRepetitions" xml:space="preserve"><value>Repeticiones</value></data>
+  <data name="PlanTargetTime" xml:space="preserve"><value>Tiempo (m:ss)</value></data>
+  <data name="ProblemBlocked" xml:space="preserve"><value>Esta cuenta está bloqueada.</value></data>
+  <data name="ProblemBoxSuspended" xml:space="preserve"><value>Este box está suspendido.</value></data>
+  <data name="ProblemExpired" xml:space="preserve"><value>La sesión ha caducado. Vuelve a entrar.</value></data>
+  <data name="ProblemForbidden" xml:space="preserve"><value>No tienes permiso para hacer esto en este box.</value></data>
+  <data name="ProblemInvalidCode" xml:space="preserve"><value>Ese código no es válido o ha caducado.</value></data>
+  <data name="ProblemInvalidCredentials" xml:space="preserve"><value>Correo o contraseña incorrectos.</value></data>
+  <data name="ProblemInvalidLive" xml:space="preserve"><value>Ese directo no se puede abrir así. Revisa el WOD y la forma de salir.</value></data>
+  <data name="ProblemInvalidWod" xml:space="preserve"><value>Revisa el WOD: {0}.</value></data>
+  <data name="ProblemLiveClosed" xml:space="preserve"><value>Este directo ya está cerrado.</value></data>
+  <data name="ProblemLiveFull" xml:space="preserve"><value>El directo está lleno (o el box ya tiene 3 abiertos).</value></data>
+  <data name="ProblemLiveState" xml:space="preserve"><value>Ese paso no toca ahora en el directo.</value></data>
+  <data name="ProblemLockedOut" xml:space="preserve"><value>Demasiados intentos. Espera unos minutos y vuelve a probar.</value></data>
+  <data name="ProblemMustChangePassword" xml:space="preserve"><value>Primero cambia la contraseña temporal.</value></data>
+  <data name="ProblemNoConnection" xml:space="preserve"><value>No hay conexión con el servidor. Revisa la red y vuelve a probar.</value></data>
+  <data name="ProblemNotFound" xml:space="preserve"><value>No existe o ya no está.</value></data>
+  <data name="ProblemReasonRequired" xml:space="preserve"><value>Hace falta un motivo.</value></data>
+  <data name="ProblemRefused" xml:space="preserve"><value>El servidor no lo ha aceptado ({0}).</value></data>
+  <data name="ProblemSuspendedInBox" xml:space="preserve"><value>Estás suspendido en este box.</value></data>
+  <data name="ProblemTooMany" xml:space="preserve"><value>Demasiadas peticiones seguidas. Espera un momento.</value></data>
+  <data name="ProblemUnknown" xml:space="preserve"><value>Algo ha fallado. Vuelve a probar.</value></data>
+  <data name="ProblemWeakPassword" xml:space="preserve"><value>La contraseña nueva tiene que tener al menos 10 caracteres y no ser fácil de adivinar.</value></data>
+  <data name="ProblemWebStaffOnly" xml:space="preserve"><value>El panel web es para coaches y gestores de un box. Los atletas entrenan desde la app.</value></data>
+  <data name="ProblemWodHasResults" xml:space="preserve"><value>Alguien ya ha hecho este WOD: solo se pueden cambiar el título, las notas o alargar el cierre.</value></data>
+  <data name="SegmentAmount" xml:space="preserve"><value>Cantidad</value></data>
+  <data name="SegmentFtpPercent" xml:space="preserve"><value>% del FTP</value></data>
+  <data name="SegmentGuide" xml:space="preserve"><value>Ritmo o potencia</value></data>
+  <data name="SegmentGuideBest2k" xml:space="preserve"><value>Según su 2000 m</value></data>
+  <data name="SegmentGuideFtp" xml:space="preserve"><value>% de su FTP</value></data>
+  <data name="SegmentGuideNone" xml:space="preserve"><value>Ninguno</value></data>
+  <data name="SegmentGuidePace" xml:space="preserve"><value>Ritmo fijo</value></data>
+  <data name="SegmentGuideWatts" xml:space="preserve"><value>Vatios</value></data>
+  <data name="SegmentLoad" xml:space="preserve"><value>Peso (kg)</value></data>
+  <data name="SegmentMargin" xml:space="preserve"><value>Margen ({0})</value></data>
+  <data name="SegmentMeasure" xml:space="preserve"><value>Medida</value></data>
+  <data name="SegmentMovement" xml:space="preserve"><value>Movimiento</value></data>
+  <data name="SegmentName" xml:space="preserve"><value>Nombre</value></data>
+  <data name="SegmentNameHint" xml:space="preserve"><value>p. ej. Toes to bar</value></data>
+  <data name="SegmentNotInList" xml:space="preserve"><value>No está en la lista…</value></data>
+  <data name="SegmentNote" xml:space="preserve"><value>Nota</value></data>
+  <data name="SegmentNoteHint" xml:space="preserve"><value>opcional, sale al empezar el tramo</value></data>
+  <data name="SegmentNumberHint" xml:space="preserve"><value>número</value></data>
+  <data name="SegmentOffMachines" xml:space="preserve"><value>Sin máquina (correr, movimiento…)</value></data>
+  <data name="SegmentPace1000" xml:space="preserve"><value>Ritmo /1000 m</value></data>
+  <data name="SegmentPace500" xml:space="preserve"><value>Ritmo /500 m</value></data>
+  <data name="SegmentRate" xml:space="preserve"><value>Cadencia objetivo</value></data>
+  <data name="SegmentRateCap" xml:space="preserve"><value>Tope de cadencia</value></data>
+  <data name="SegmentRest" xml:space="preserve"><value>Descanso después</value></data>
+  <data name="SegmentSecondsOver2k" xml:space="preserve"><value>Segundos sobre su 2000 m</value></data>
+  <data name="SegmentWhat" xml:space="preserve"><value>Qué</value></data>
+  <data name="WodsAdd" xml:space="preserve"><value>+ WOD</value></data>
+  <data name="WodsCloses" xml:space="preserve"><value>{0} · cierra {1}</value></data>
+  <data name="WodsConfirmDelete" xml:space="preserve"><value>¿Borrarlo? No se puede deshacer.</value></data>
+  <data name="WodsDaily" xml:space="preserve"><value>WOD DEL DÍA</value></data>
+  <data name="WodsExtra" xml:space="preserve"><value>EXTRA</value></data>
+  <data name="WodsNextWeek" xml:space="preserve"><value>Semana siguiente ›</value></data>
+  <data name="WodsNoDaily" xml:space="preserve"><value>Sin WOD diario</value></data>
+  <data name="WodsNotCoach" xml:space="preserve"><value>En este box no eres coach: puedes ver los WODs, pero no planificarlos.</value></data>
+  <data name="WodsPageTitle" xml:space="preserve"><value>WODs</value></data>
+  <data name="WodsPreviousWeek" xml:space="preserve"><value>‹ Semana anterior</value></data>
+  <data name="WodsRanking" xml:space="preserve"><value>Clasificación</value></data>
+  <data name="WodsRankingHidden" xml:space="preserve"><value> · clasificación oculta</value></data>
+  <data name="WodsTitle" xml:space="preserve"><value>Planificar WODs</value></data>
+</root>

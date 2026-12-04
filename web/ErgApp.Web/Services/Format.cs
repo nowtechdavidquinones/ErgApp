@@ -1,5 +1,7 @@
 using System.Globalization;
 
+using ErgApp.Web.Resources;
+
 namespace ErgApp.Web.Services;
 
 /// <summary>Times as the box writes them: m:ss (h:mm:ss past the hour), and paces with tenths, m:ss.t.</summary>
@@ -52,7 +54,9 @@ public static class Format
         return milliseconds > 0;
     }
 
-    public static string Day(DateOnly day) => day.ToString("dddd d 'de' MMMM", CultureInfo.CurrentCulture);
+    /// <summary>A day as the panel's language writes it: «jueves 4 de diciembre», «Thursday, 4 December».</summary>
+    public static string Day(DateOnly day) => day.ToString(WebTexts.FormatDayPattern, CultureInfo.CurrentCulture);
 
-    public static string Moment(DateTimeOffset moment) => moment.ToLocalTime().ToString("ddd d MMM, HH:mm", CultureInfo.CurrentCulture);
+    /// <summary>A moment in this computer's time, short: «jue 4 dic, 18:30».</summary>
+    public static string Moment(DateTimeOffset moment) => moment.ToLocalTime().ToString(WebTexts.FormatMomentPattern, CultureInfo.CurrentCulture);
 }
