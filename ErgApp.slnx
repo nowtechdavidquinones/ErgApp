@@ -9,6 +9,7 @@
   </Folder>
   <Folder Name="/web/">
     <Project Path="web/ErgApp.Web/ErgApp.Web.csproj" />
+    <Project Path="web/ErgApp.Web.Tests/ErgApp.Web.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ErgApp.App.Tests/ErgApp.App.Tests.csproj" />
