@@ -1,0 +1,85 @@
+@* The workout of a WOD in blocks, as the phone's editor: each block its segments and its rounds; in total, the list the athlete will do. *@
+<p class="muted small">@WebTexts.EditorBlocksHint</p>
+
+@for (int b = 0; b < Draft.Blocks.Count; b++)
+{
+    int blockAt = b;
+    BlockDraft block = Draft.Blocks[blockAt];
+    <div class="block">
+        <div class="block-head">
+            <strong>@Text.Format(WebTexts.EditorBlock, blockAt + 1)</strong>
+            <label class="rounds">@WebTexts.EditorRounds
+                <input type="number" min="@BlockDraft.LeastRounds" max="@BlockDraft.MostRounds" @bind="block.Rounds" @bind:after="Changed" />
+            </label>
+            <span class="row">
+                <button type="button" class="ghost small" disabled="@(blockAt == 0)" @onclick="() => Act(() => Draft.MoveBlock(blockAt, -1))" aria-label="@WebTexts.EditorUp">↑</button>
+                <button type="button" class="ghost small" disabled="@(blockAt == Draft.Blocks.Count - 1)" @onclick="() => Act(() => Draft.MoveBlock(blockAt, 1))" aria-label="@WebTexts.EditorDown">↓</button>
+                <button type="button" class="ghost small" @onclick="() => Act(() => Draft.DuplicateBlock(blockAt))">@WebTexts.EditorDuplicateBlock</button>
+                @if (Draft.Blocks.Count > 1)
+                {
+                    <button type="button" class="ghost small" @onclick="() => Act(() => Draft.RemoveBlock(blockAt))">@WebTexts.EditorRemoveBlock</button>
+                }
+            </span>
+        </div>
+
+        @for (int index = 0; index < block.Segments.Count; index++)
+        {
+            int at = index;
+            SegmentDraft segment = block.Segments[at];
+            <div class="segment-row">
+                <div class="segment-head">
+                    <strong>@Text.Format(WebTexts.EditorSegment, at + 1)</strong>
+                    <span class="row">
+                        <button type="button" class="ghost small" disabled="@(at == 0)" @onclick="() => Act(() => Draft.Move(blockAt, at, -1))" aria-label="@WebTexts.EditorUp">↑</button>
+                        <button type="button" class="ghost small" disabled="@(at == block.Segments.Count - 1)" @onclick="() => Act(() => Draft.Move(blockAt, at, 1))" aria-label="@WebTexts.EditorDown">↓</button>
+                        <button type="button" class="ghost small" @onclick="() => Act(() => Draft.Duplicate(blockAt, at))">@WebTexts.EditorDuplicate</button>
+                        <button type="button" class="ghost small" @onclick="() => Act(() => Draft.Remove(blockAt, at))">@WebTexts.CommonRemove</button>
+                    </span>
+                </div>
+                <SegmentEditor Segment="segment" OnChange="Changed" />
+            </div>
+        }
+
+        <div class="row wrap">
+            <button type="button" class="ghost" @onclick="() => Act(() => Draft.AddMachine(ResultMachines.Row, 500, blockAt))">@WebTexts.EditorAddRow</button>
+            <button type="button" class="ghost" @onclick="() => Act(() => Draft.AddMachine(ResultMachines.Ski, 250, blockAt))">@WebTexts.EditorAddSki</button>
+            <button type="button" class="ghost" @onclick="() => Act(() => Draft.AddMachine(ResultMachines.Bike, 1000, blockAt))">@WebTexts.EditorAddBike</button>
+            <button type="button" class="ghost" @onclick="() => Act(() => Draft.AddMovement(blockAt))">@WebTexts.EditorAddMovement</button>
+        </div>
+    </div>
+}
+
+<div class="row wrap">
+    <button type="button" class="ghost" @onclick="() => Act(Draft.AddBlock)">@WebTexts.EditorAddBlock</button>
+    @if (Draft.SegmentCount > 0)
+    {
+        <span class="muted small">@Text.Format(WebTexts.EditorInTotal, Draft.SegmentCount, Summary)</span>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public WodDraft Draft { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback OnChange { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (Draft.Blocks.Count == 0)
+        {
+            Draft.AddBlock();
+        }
+    }
+
+    /// <summary>The whole list in a few words, segments that cannot be read yet left out.</summary>
+    private string Summary => string.Join(" + ", Draft.Sequence.Select(segment => segment.TryBuild(out WodSegmentDto? built, out _) ? Plan.Segment(built!) : "…"));
+
+    private Task Act(Action change)
+    {
+        change();
+        return Changed();
+    }
+
+    private Task Changed() => OnChange.InvokeAsync();
+}

@@ -41,7 +41,16 @@ public sealed class WodDraft
 
     public bool HideRanking { get; set; }
 
-    public List<SegmentDraft> Segments { get; } = [];
+    /// <summary>
+    /// The workout as the phone's editor writes it: blocks of segments, each done so many rounds. A WOD travels as
+    /// one list, so the blocks are spread out when it is sent (<see cref="Sequence"/>).
+    /// </summary>
+    public List<BlockDraft> Blocks { get; } = [];
+
+    /// <summary>Every segment in the order the athlete does them, rounds spread out.</summary>
+    public IEnumerable<SegmentDraft> Sequence => Blocks.SelectMany(block => Enumerable.Range(0, block.Rounds).SelectMany(_ => block.Segments));
+
+    public int SegmentCount => Blocks.Sum(block => block.Segments.Count * block.Rounds);
 
     public static WodDraft From(WodResponse wod)
     {
@@ -62,51 +71,41 @@ public sealed class WodDraft
             ClosesAt = wod.ClosesAt.LocalDateTime,
             HideRanking = wod.HideRanking,
         };
-        draft.Segments.AddRange(wod.Segments.Select(SegmentDraft.From));
+        // As the phone opens a WOD: its list as one block of one round.
+        BlockDraft block = new();
+        block.Segments.AddRange(wod.Segments.Select(SegmentDraft.From));
+        draft.Blocks.Add(block);
         return draft;
     }
 
-    /// <summary>A machine segment of so many meters, as the editor's quick buttons add.</summary>
-    public void AddMachine(string machine, int meters)
-        => Segments.Add(new SegmentDraft { Kind = SegmentDraft.MachineKind, Machine = machine, Target = ResultTargets.Meters, Value = meters.ToString(CultureInfo.InvariantCulture) });
+    /// <summary>A machine segment of so many meters, as the editor's quick buttons add, at the end of that block (the last one by default).</summary>
+    public void AddMachine(string machine, int meters, int? block = null)
+        => BlockFor(block).Segments.Add(new SegmentDraft { Kind = SegmentDraft.MachineKind, Machine = machine, Target = ResultTargets.Meters, Value = meters.ToString(CultureInfo.InvariantCulture) });
 
     /// <summary>A segment off the machines, running 400 m to start with.</summary>
-    public void AddMovement()
-        => Segments.Add(new SegmentDraft { Kind = SegmentDraft.MovementKind, Movement = Movements.Run, Target = ResultTargets.Meters, Value = "400" });
+    public void AddMovement(int? block = null)
+        => BlockFor(block).Segments.Add(new SegmentDraft { Kind = SegmentDraft.MovementKind, Movement = Movements.Run, Target = ResultTargets.Meters, Value = "400" });
 
-    public void Duplicate(int at) => Segments.Insert(at + 1, Segments[at].Copy());
+    public void AddBlock() => Blocks.Add(new BlockDraft());
 
-    public void Move(int at, int by)
+    public void DuplicateBlock(int at) => Blocks.Insert(at + 1, Blocks[at].Copy());
+
+    public void MoveBlock(int at, int by) => MoveWithin(Blocks, at, by);
+
+    public void RemoveBlock(int at) => Blocks.RemoveAt(at);
+
+    public void Duplicate(int block, int at) => Blocks[block].Segments.Insert(at + 1, Blocks[block].Segments[at].Copy());
+
+    public void Move(int block, int at, int by) => MoveWithin(Blocks[block].Segments, at, by);
+
+    /// <summary>Takes a segment out; a block left empty goes too, unless it is the only one.</summary>
+    public void Remove(int block, int at)
     {
-        int to = at + by;
-        if (to < 0 || to >= Segments.Count)
+        Blocks[block].Segments.RemoveAt(at);
+        if (Blocks[block].Segments.Count == 0 && Blocks.Count > 1)
         {
-            return;
+            Blocks.RemoveAt(block);
         }
-
-        SegmentDraft segment = Segments[at];
-        Segments.RemoveAt(at);
-        Segments.Insert(to, segment);
-    }
-
-    /// <summary>
-    /// The whole list again until it makes that many rounds in total (a WOD is one list of segments, as in the app);
-    /// false when the rounds are not 2 to 20.
-    /// </summary>
-    public bool RepeatAll(int rounds)
-    {
-        if (rounds is < 2 or > 20)
-        {
-            return false;
-        }
-
-        List<SegmentDraft> round = [.. Segments];
-        for (int lap = 1; lap < rounds; lap++)
-        {
-            Segments.AddRange(round.Select(segment => segment.Copy()));
-        }
-
-        return true;
     }
 
     /// <summary>A new WOD for that day, open all day; the window, if wanted, from 6:00 to 23:59.</summary>
@@ -116,6 +115,29 @@ public sealed class WodDraft
         OpensAt = day.ToDateTime(new TimeOnly(6, 0)),
         ClosesAt = day.ToDateTime(new TimeOnly(23, 59)),
     };
+
+    private BlockDraft BlockFor(int? index)
+    {
+        if (Blocks.Count == 0)
+        {
+            Blocks.Add(new BlockDraft());
+        }
+
+        return Blocks[Math.Clamp(index ?? Blocks.Count - 1, 0, Blocks.Count - 1)];
+    }
+
+    private static void MoveWithin<T>(List<T> list, int at, int by)
+    {
+        int to = at + by;
+        if (to < 0 || to >= list.Count)
+        {
+            return;
+        }
+
+        T item = list[at];
+        list.RemoveAt(at);
+        list.Insert(to, item);
+    }
 
     /// <summary>The request for the server, or what to fix first.</summary>
     public bool TryBuild(out WodRequest? request, out string? problem)
@@ -128,7 +150,7 @@ public sealed class WodDraft
             return false;
         }
 
-        if (Segments.Count == 0)
+        if (SegmentCount == 0)
         {
             problem = WebTexts.DraftNoSegments;
             return false;
@@ -151,16 +173,40 @@ public sealed class WodDraft
             return false;
         }
 
-        List<WodSegmentDto> segments = [];
-        for (int index = 0; index < Segments.Count; index++)
+        List<WodSegmentDto> written = [];
+        int number = 0;
+        foreach (BlockDraft block in Blocks)
         {
-            if (!Segments[index].TryBuild(out WodSegmentDto? segment, out string? segmentProblem))
+            if (block.Rounds is < BlockDraft.LeastRounds or > BlockDraft.MostRounds)
             {
-                problem = Text.Format(WebTexts.DraftSegmentProblem, index + 1, segmentProblem);
+                problem = WebTexts.EditorRoundsRange;
                 return false;
             }
 
-            segments.Add(segment!);
+            foreach (SegmentDraft draft in block.Segments)
+            {
+                number++;
+                if (!draft.TryBuild(out WodSegmentDto? segment, out string? segmentProblem))
+                {
+                    problem = Text.Format(WebTexts.DraftSegmentProblem, number, segmentProblem);
+                    return false;
+                }
+
+                written.Add(segment!);
+            }
+        }
+
+        // Each block's segments, round after round, as the phone sends a WOD.
+        List<WodSegmentDto> segments = [];
+        int at = 0;
+        foreach (BlockDraft block in Blocks)
+        {
+            List<WodSegmentDto> round = written.GetRange(at, block.Segments.Count);
+            at += block.Segments.Count;
+            for (int lap = 0; lap < block.Rounds; lap++)
+            {
+                segments.AddRange(round);
+            }
         }
 
         DateTimeOffset? opens = AllDay ? null : new DateTimeOffset(OpensAt);
@@ -185,6 +231,24 @@ public sealed class WodDraft
             Attempts,
             HideRanking);
         return true;
+    }
+}
+
+/// <summary>A block of the workout: its segments, done so many rounds (1 to 100, as in the phone's editor).</summary>
+public sealed class BlockDraft
+{
+    public const int LeastRounds = 1;
+    public const int MostRounds = 100;
+
+    public List<SegmentDraft> Segments { get; } = [];
+
+    public int Rounds { get; set; } = 1;
+
+    public BlockDraft Copy()
+    {
+        BlockDraft copy = new() { Rounds = Rounds };
+        copy.Segments.AddRange(Segments.Select(segment => segment.Copy()));
+        return copy;
     }
 }
 

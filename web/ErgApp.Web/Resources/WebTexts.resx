@@ -4,8 +4,153 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AdminAddHint" xml:space="preserve"><value>Without an account, one is created with a temporary password.</value></data>
+  <data name="AdminAddMember" xml:space="preserve"><value>Add member</value></data>
+  <data name="AdminAgeGroups" xml:space="preserve"><value>Age groups (ages where each one starts)</value></data>
+  <data name="AdminAgeGroupsHint" xml:space="preserve"><value>Concept2 default: 19, 30, 40, 50, 60, 70.</value></data>
+  <data name="AdminAlreadyMember" xml:space="preserve"><value>That person is already in the box.</value></data>
+  <data name="AdminApprove" xml:space="preserve"><value>Approve</value></data>
+  <data name="AdminArchive" xml:space="preserve"><value>Archive</value></data>
+  <data name="AdminArchiveQuestion" xml:space="preserve"><value>«{0}» by {1} will leave every ranking and challenge of the box. You can put it back later.</value></data>
+  <data name="AdminBadGoal" xml:space="preserve"><value>The goal has to be a number above zero.</value></data>
+  <data name="AdminBadWindow" xml:space="preserve"><value>It must close after it opens.</value></data>
+  <data name="AdminBoxName" xml:space="preserve"><value>Box name</value></data>
+  <data name="AdminBoxResults" xml:space="preserve"><value>Box results</value></data>
+  <data name="AdminChallengeFrozenHint" xml:space="preserve"><value>Once started, only the name, the notes or a later end can change.</value></data>
+  <data name="AdminChallengeMachines" xml:space="preserve"><value>Machines</value></data>
+  <data name="AdminChallengeMetric" xml:space="preserve"><value>What counts</value></data>
+  <data name="AdminChallengeName" xml:space="preserve"><value>Name</value></data>
+  <data name="AdminChallengeOver" xml:space="preserve"><value>Finished</value></data>
+  <data name="AdminChallengeStarted" xml:space="preserve"><value>The challenge has started: you can only change the name, the notes or end it later.</value></data>
+  <data name="AdminChallengeTitle" xml:space="preserve"><value>Challenge</value></data>
+  <data name="AdminCopy" xml:space="preserve"><value>Copy</value></data>
+  <data name="AdminDailyTaken" xml:space="preserve"><value>That day already has a daily WOD. Make it an extra or pick another day.</value></data>
+  <data name="AdminDeleteChallengeQuestion" xml:space="preserve"><value>Delete this challenge and its ranking? It cannot be undone.</value></data>
+  <data name="AdminDisqualify" xml:space="preserve"><value>Disqualify</value></data>
+  <data name="AdminExistingAccountAdded" xml:space="preserve"><value>Added: they already had an account and keep their password.</value></data>
+  <data name="AdminExportCsv" xml:space="preserve"><value>Export to a spreadsheet (CSV)</value></data>
+  <data name="AdminFlagArchived" xml:space="preserve"><value>Archived</value></data>
+  <data name="AdminFlagDisqualified" xml:space="preserve"><value>Out of the rankings</value></data>
+  <data name="AdminFlagHidden" xml:space="preserve"><value>Hidden by the athlete</value></data>
+  <data name="AdminFlagManual" xml:space="preserve"><value>Typed in by hand</value></data>
+  <data name="AdminFlagRateCap" xml:space="preserve"><value>Above the cadence cap</value></data>
+  <data name="AdminFlaggedHint" xml:space="preserve"><value>Results with unusual data. They count until you decide.</value></data>
+  <data name="AdminFlaggedTitle" xml:space="preserve"><value>Flagged results</value></data>
+  <data name="AdminFrom" xml:space="preserve"><value>From</value></data>
+  <data name="AdminGoal" xml:space="preserve"><value>Goal per athlete</value></data>
+  <data name="AdminGoalHint" xml:space="preserve"><value>Optional, in the challenge's unit.</value></data>
+  <data name="AdminHideRankingChallenge" xml:space="preserve"><value>Hide the ranking until it ends</value></data>
+  <data name="AdminHideRankingHint" xml:space="preserve"><value>Athletes only see their own result.</value></data>
+  <data name="AdminHideRankingsDefault" xml:space="preserve"><value>Rankings hidden until the close</value></data>
+  <data name="AdminHideRankingsDefaultHint" xml:space="preserve"><value>Default for new WODs and challenges.</value></data>
+  <data name="AdminInOtherBoxes" xml:space="preserve"><value>This account belongs to other boxes too: only a platform admin can reset its password.</value></data>
+  <data name="AdminInvalidAgeGroups" xml:space="preserve"><value>The age groups must be up to 10 ages, from 10 to 99, each older than the one before.</value></data>
+  <data name="AdminInvalidChallenge" xml:space="preserve"><value>The challenge couldn't be saved ({0}).</value></data>
+  <data name="AdminInvalidEmail" xml:space="preserve"><value>Invalid email.</value></data>
+  <data name="AdminInvalidName" xml:space="preserve"><value>Invalid name.</value></data>
+  <data name="AdminInvalidTimeZone" xml:space="preserve"><value>Unknown time zone: write it like Europe/Madrid.</value></data>
+  <data name="AdminLastManager" xml:space="preserve"><value>The box needs at least one manager: give the role to someone else first.</value></data>
+  <data name="AdminLoadMore" xml:space="preserve"><value>Show older</value></data>
+  <data name="AdminMemberCoach" xml:space="preserve"><value>Coach</value></data>
+  <data name="AdminMemberManager" xml:space="preserve"><value>Manager</value></data>
+  <data name="AdminMemberName" xml:space="preserve"><value>Name (optional)</value></data>
+  <data name="AdminMetricCalories" xml:space="preserve"><value>Calories</value></data>
+  <data name="AdminMetricMeters" xml:space="preserve"><value>Meters</value></data>
+  <data name="AdminMetricTime" xml:space="preserve"><value>Time</value></data>
+  <data name="AdminNewChallenge" xml:space="preserve"><value>+ New challenge</value></data>
+  <data name="AdminNextSevenDays" xml:space="preserve"><value>Next 7 days</value></data>
+  <data name="AdminNextThirtyDays" xml:space="preserve"><value>Next 30 days</value></data>
+  <data name="AdminNoChallenges" xml:space="preserve"><value>No challenges yet.</value></data>
+  <data name="AdminNoGoal" xml:space="preserve"><value>no goal</value></data>
+  <data name="AdminNoResults" xml:space="preserve"><value>No results yet.</value></data>
+  <data name="AdminNotFound" xml:space="preserve"><value>It no longer exists. Refresh.</value></data>
+  <data name="AdminNotPending" xml:space="preserve"><value>Another coach has already reviewed it.</value></data>
+  <data name="AdminNothingPending" xml:space="preserve"><value>Nothing waiting for review.</value></data>
+  <data name="AdminOwnResult" xml:space="preserve"><value>It is yours: another coach reviews it.</value></data>
+  <data name="AdminPasswordCopied" xml:space="preserve"><value>Copied.</value></data>
+  <data name="AdminPasswordDone" xml:space="preserve"><value>Done</value></data>
+  <data name="AdminPasswordFor" xml:space="preserve"><value>Temporary password for {0}</value></data>
+  <data name="AdminPasswordHint" xml:space="preserve"><value>Shown only once. They must change it when signing in.</value></data>
+  <data name="AdminPeriod" xml:space="preserve"><value>Period</value></data>
+  <data name="AdminPhotoMissing" xml:space="preserve"><value>The photo could not be loaded.</value></data>
+  <data name="AdminReactivate" xml:space="preserve"><value>Reactivate</value></data>
+  <data name="AdminReject" xml:space="preserve"><value>Reject</value></data>
+  <data name="AdminRejectNeedsNote" xml:space="preserve"><value>Write a note so the athlete knows why.</value></data>
+  <data name="AdminRemoveMember" xml:space="preserve"><value>Remove from box</value></data>
+  <data name="AdminRemoveQuestion" xml:space="preserve"><value>Remove this member from the box? They keep their results, but leave the box rankings.</value></data>
+  <data name="AdminResetPassword" xml:space="preserve"><value>Reset password</value></data>
+  <data name="AdminResetQuestion" xml:space="preserve"><value>Give a new temporary password? Their current one and their sessions stop working.</value></data>
+  <data name="AdminRestore" xml:space="preserve"><value>Put back</value></data>
+  <data name="AdminResultValid" xml:space="preserve"><value>It's valid</value></data>
+  <data name="AdminReviewHint" xml:space="preserve"><value>Check the photo before approving.</value></data>
+  <data name="AdminReviewNote" xml:space="preserve"><value>Note (required to reject)</value></data>
+  <data name="AdminRoleCoach" xml:space="preserve"><value>Coach</value></data>
+  <data name="AdminRoleManager" xml:space="preserve"><value>Manager</value></data>
+  <data name="AdminSaved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="AdminShowPhoto" xml:space="preserve"><value>See photo</value></data>
+  <data name="AdminSuspend" xml:space="preserve"><value>Suspend</value></data>
+  <data name="AdminSuspendQuestion" xml:space="preserve"><value>Suspend this member? Their sessions end and they cannot use the box until reactivated.</value></data>
+  <data name="AdminSuspended" xml:space="preserve"><value>Suspended</value></data>
+  <data name="AdminThisMonth" xml:space="preserve"><value>This month</value></data>
+  <data name="AdminThisWeek" xml:space="preserve"><value>This week</value></data>
+  <data name="AdminThisYear" xml:space="preserve"><value>This year</value></data>
+  <data name="AdminTimeZone" xml:space="preserve"><value>Time zone (e.g. Europe/Madrid)</value></data>
+  <data name="AdminTo" xml:space="preserve"><value>To</value></data>
+  <data name="AdminTransfer" xml:space="preserve"><value>Reassign…</value></data>
+  <data name="AdminTransferAthlete" xml:space="preserve"><value>That person isn't an active member of the box.</value></data>
+  <data name="AdminTransferContest" xml:space="preserve"><value>Contest results can't be reassigned.</value></data>
+  <data name="AdminTransferNobody" xml:space="preserve"><value>No other active members.</value></data>
+  <data name="AdminTransferQuestion" xml:space="preserve"><value>«{0}» will go from {1} to {2}. Both will be notified.</value></data>
+  <data name="AdminTransferTitle" xml:space="preserve"><value>Who did it?</value></data>
+  <data name="AdminTransferred" xml:space="preserve"><value>Now it's {0}'s.</value></data>
+  <data name="AdminWodHasResultsAdmin" xml:space="preserve"><value>It already has results: you can only change the title, the notes or close it later.</value></data>
+  <data name="AdminYou" xml:space="preserve"><value>you</value></data>
   <data name="AppLoading" xml:space="preserve"><value>Loading the coach panel…</value></data>
   <data name="AppPanelName" xml:space="preserve"><value>Coach panel</value></data>
+  <data name="BackupAddressS3" xml:space="preserve"><value>Endpoint (https://s3.…)</value></data>
+  <data name="BackupAddressSftp" xml:space="preserve"><value>Server (host or host:port)</value></data>
+  <data name="BackupAddressWebDav" xml:space="preserve"><value>Address (https://…)</value></data>
+  <data name="BackupBadDays" xml:space="preserve"><value>The days to keep must be a whole number, 1 or more.</value></data>
+  <data name="BackupDestination" xml:space="preserve"><value>Destination</value></data>
+  <data name="BackupEnabled" xml:space="preserve"><value>Send the copies to the cloud</value></data>
+  <data name="BackupHint" xml:space="preserve"><value>Daily encrypted copy of the database. The saved password is never shown; leave it empty to keep it.</value></data>
+  <data name="BackupInvalid" xml:space="preserve"><value>Check: {0}.</value></data>
+  <data name="BackupKeepDays" xml:space="preserve"><value>Days to keep</value></data>
+  <data name="BackupLastAttempt" xml:space="preserve"><value>Last attempt: {0}. {1}</value></data>
+  <data name="BackupLastCopy" xml:space="preserve"><value>Last good copy: {0}. {1}</value></data>
+  <data name="BackupNeverReported" xml:space="preserve"><value>No copy has been reported yet.</value></data>
+  <data name="BackupNoAddress" xml:space="preserve"><value>the address</value></data>
+  <data name="BackupPath" xml:space="preserve"><value>Folder (or bucket/folder)</value></data>
+  <data name="BackupRegion" xml:space="preserve"><value>Region (optional)</value></data>
+  <data name="BackupS3" xml:space="preserve"><value>S3 (Backblaze, Wasabi…)</value></data>
+  <data name="BackupSecret" xml:space="preserve"><value>Password</value></data>
+  <data name="BackupSecretKept" xml:space="preserve"><value> (saved: empty keeps it)</value></data>
+  <data name="BackupSecretS3" xml:space="preserve"><value>Secret access key</value></data>
+  <data name="BackupSftp" xml:space="preserve"><value>SFTP</value></data>
+  <data name="BackupTitle" xml:space="preserve"><value>Backups</value></data>
+  <data name="BackupUser" xml:space="preserve"><value>User</value></data>
+  <data name="BackupUserS3" xml:space="preserve"><value>Access key ID</value></data>
+  <data name="BackupWebDav" xml:space="preserve"><value>WebDAV (Nextcloud, NAS…)</value></data>
+  <data name="BoxMembersCount" xml:space="preserve"><value>{0} members · since {1}</value></data>
+  <data name="BoxNotManager" xml:space="preserve"><value>You do not manage this box: its data are for its managers.</value></data>
+  <data name="BoxTitle" xml:space="preserve"><value>Box data</value></data>
+  <data name="ChallengeDays" xml:space="preserve"><value>{0} – {1}</value></data>
+  <data name="ChallengeDaysLeft" xml:space="preserve"><value>{0} days left</value></data>
+  <data name="ChallengeDescription" xml:space="preserve"><value>Notes</value></data>
+  <data name="ChallengeEditTitle" xml:space="preserve"><value>Challenge</value></data>
+  <data name="ChallengeEnded" xml:space="preserve"><value>That challenge has already ended.</value></data>
+  <data name="ChallengeHidden" xml:space="preserve"><value> · ranking hidden</value></data>
+  <data name="ChallengeHours" xml:space="preserve"><value>{0} h {1:00} min</value></data>
+  <data name="ChallengeHowItCounts" xml:space="preserve"><value>Everything you do on these machines during the challenge counts.</value></data>
+  <data name="ChallengeLastBeforeFirst" xml:space="preserve"><value>The last day cannot be before the first.</value></data>
+  <data name="ChallengeNeedsMachine" xml:space="preserve"><value>Choose at least one machine.</value></data>
+  <data name="ChallengeNeedsName" xml:space="preserve"><value>Give the challenge a name.</value></data>
+  <data name="ChallengeNobodyYet" xml:space="preserve"><value>Nobody has added anything yet.</value></data>
+  <data name="ChallengeNotStarted" xml:space="preserve"><value>Not started yet</value></data>
+  <data name="ChallengeRankingHidden" xml:space="preserve"><value>Ranking hidden until the challenge ends.</value></data>
+  <data name="ChallengeTotal" xml:space="preserve"><value>Total</value></data>
+  <data name="ChallengeWorkouts" xml:space="preserve"><value>Workouts</value></data>
+  <data name="ChallengesTitle" xml:space="preserve"><value>Box challenges</value></data>
   <data name="CommonAdd" xml:space="preserve"><value>Add</value></data>
   <data name="CommonBack" xml:space="preserve"><value>Back</value></data>
   <data name="CommonCancel" xml:space="preserve"><value>Cancel</value></data>
@@ -20,6 +165,13 @@
   <data name="CommonSave" xml:space="preserve"><value>Save</value></data>
   <data name="CommonSaving" xml:space="preserve"><value>Saving…</value></data>
   <data name="CommonSignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="CsvAthlete" xml:space="preserve"><value>Athlete</value></data>
+  <data name="CsvDate" xml:space="preserve"><value>Date</value></data>
+  <data name="CsvFlags" xml:space="preserve"><value>Notes</value></data>
+  <data name="CsvTotalCalories" xml:space="preserve"><value>Total calories</value></data>
+  <data name="CsvTotalMeters" xml:space="preserve"><value>Total meters</value></data>
+  <data name="CsvTotalTime" xml:space="preserve"><value>Total time</value></data>
+  <data name="CsvWorkout" xml:space="preserve"><value>Workout</value></data>
   <data name="DraftAmrapMinutes" xml:space="preserve"><value>Write the AMRAP's minutes as m:ss.</value></data>
   <data name="DraftAmrapNeedsMinutes" xml:space="preserve"><value>An AMRAP needs its minutes (m:ss).</value></data>
   <data name="DraftCloseAfterOpen" xml:space="preserve"><value>The close has to be after the opening.</value></data>
@@ -38,6 +190,7 @@
   <data name="DraftSegmentWatts" xml:space="preserve"><value>write the watts as a whole number.</value></data>
   <data name="DraftTimeCap" xml:space="preserve"><value>Write the time cap as m:ss.</value></data>
   <data name="EditorAddBike" xml:space="preserve"><value>+ Bike 1000 m</value></data>
+  <data name="EditorAddBlock" xml:space="preserve"><value>+ Add block</value></data>
   <data name="EditorAddMovement" xml:space="preserve"><value>+ Off the machines</value></data>
   <data name="EditorAddRow" xml:space="preserve"><value>+ Row 500 m</value></data>
   <data name="EditorAddSki" xml:space="preserve"><value>+ Ski 250 m</value></data>
@@ -46,23 +199,28 @@
   <data name="EditorAttempts" xml:space="preserve"><value>Attempts</value></data>
   <data name="EditorAttemptsBest" xml:space="preserve"><value>The best attempt counts</value></data>
   <data name="EditorAttemptsFirst" xml:space="preserve"><value>A single attempt</value></data>
+  <data name="EditorBlock" xml:space="preserve"><value>Block {0}</value></data>
+  <data name="EditorBlocksHint" xml:space="preserve"><value>Write the workout in blocks, each with its rounds, as on the phone: the athlete does each block's segments that many times, then the next block.</value></data>
   <data name="EditorCloses" xml:space="preserve"><value>Closes</value></data>
   <data name="EditorDay" xml:space="preserve"><value>Day</value></data>
   <data name="EditorDown" xml:space="preserve"><value>Down</value></data>
   <data name="EditorDuplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="EditorDuplicateBlock" xml:space="preserve"><value>Duplicate block</value></data>
   <data name="EditorEdit" xml:space="preserve"><value>Edit WOD</value></data>
   <data name="EditorHideRanking" xml:space="preserve"><value>Hide the ranking until it closes (athletes only see their own result)</value></data>
+  <data name="EditorInTotal" xml:space="preserve"><value>In total: {0} segments · {1}</value></data>
   <data name="EditorKind" xml:space="preserve"><value>Kind</value></data>
   <data name="EditorKindDaily" xml:space="preserve"><value>Daily WOD</value></data>
   <data name="EditorKindExtra" xml:space="preserve"><value>Extra</value></data>
   <data name="EditorNew" xml:space="preserve"><value>New WOD</value></data>
   <data name="EditorNotCoach" xml:space="preserve"><value>You are not a coach in this box: you cannot plan WODs.</value></data>
   <data name="EditorNotes" xml:space="preserve"><value>Notes for the athletes</value></data>
+  <data name="EditorOneRound" xml:space="preserve"><value>1 round</value></data>
   <data name="EditorOpens" xml:space="preserve"><value>Opens</value></data>
-  <data name="EditorRepeatAll" xml:space="preserve"><value>Repeat everything</value></data>
-  <data name="EditorRounds" xml:space="preserve"><value>Rounds</value></data>
-  <data name="EditorRoundsRange" xml:space="preserve"><value>Rounds go from 2 to 20.</value></data>
-  <data name="EditorRoundsTotal" xml:space="preserve"><value>rounds in total</value></data>
+  <data name="EditorRemoveBlock" xml:space="preserve"><value>Remove block</value></data>
+  <data name="EditorRounds" xml:space="preserve"><value>Rounds of this block</value></data>
+  <data name="EditorRoundsCount" xml:space="preserve"><value>{0} rounds</value></data>
+  <data name="EditorRoundsRange" xml:space="preserve"><value>Rounds go from 1 to 100.</value></data>
   <data name="EditorScoring" xml:space="preserve"><value>Scoring</value></data>
   <data name="EditorSegment" xml:space="preserve"><value>Segment {0}</value></data>
   <data name="EditorTimeCap" xml:space="preserve"><value>Time cap</value></data>
@@ -102,8 +260,26 @@
   <data name="ForgotSent" xml:space="preserve"><value>If that email has an account, it has received a code (check spam too). It lasts 15 minutes.</value></data>
   <data name="FormatDayPattern" xml:space="preserve"><value>dddd, d MMMM</value></data>
   <data name="FormatMomentPattern" xml:space="preserve"><value>ddd d MMM, HH:mm</value></data>
+  <data name="GlobalChallengeEditTitle" xml:space="preserve"><value>Global challenge</value></data>
+  <data name="GlobalChallengesTitle" xml:space="preserve"><value>Challenges</value></data>
+  <data name="GlobalDeleteQuestion" xml:space="preserve"><value>It will be removed for everyone. Athletes keep their results.</value></data>
+  <data name="GlobalEventsNone" xml:space="preserve"><value>No active events.</value></data>
+  <data name="GlobalEventsTitle" xml:space="preserve"><value>Global events</value></data>
+  <data name="GlobalGoal" xml:space="preserve"><value>Goal: {0}</value></data>
+  <data name="GlobalMembers" xml:space="preserve"><value>{0} signed up</value></data>
+  <data name="GlobalNewChallenge" xml:space="preserve"><value>New global challenge</value></data>
+  <data name="GlobalNewWod" xml:space="preserve"><value>New global WOD</value></data>
+  <data name="GlobalWindow" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="GlobalWodEditTitle" xml:space="preserve"><value>Global WOD</value></data>
+  <data name="GlobalWodsTitle" xml:space="preserve"><value>WODs</value></data>
   <data name="LayoutBox" xml:space="preserve"><value>Box</value></data>
+  <data name="LayoutNavBox" xml:space="preserve"><value>Box</value></data>
+  <data name="LayoutNavChallenges" xml:space="preserve"><value>Challenges</value></data>
   <data name="LayoutNavLive" xml:space="preserve"><value>Live</value></data>
+  <data name="LayoutNavMembers" xml:space="preserve"><value>Members</value></data>
+  <data name="LayoutNavPlatform" xml:space="preserve"><value>Platform</value></data>
+  <data name="LayoutNavResults" xml:space="preserve"><value>Results</value></data>
+  <data name="LayoutNavReview" xml:space="preserve"><value>Review results</value></data>
   <data name="LayoutNavWods" xml:space="preserve"><value>WODs</value></data>
   <data name="LayoutNoStaffBox" xml:space="preserve"><value>You are not a coach or manager of any box in use. The web panel is only for that.</value></data>
   <data name="LiveAddByHand" xml:space="preserve"><value>Add someone without the phone by hand…</value></data>
@@ -184,6 +360,36 @@
   <data name="LoginSigningIn" xml:space="preserve"><value>Signing in…</value></data>
   <data name="LoginStaffOnly" xml:space="preserve"><value>Only for coaches and managers. Athletes train from the app.</value></data>
   <data name="LoginTitle" xml:space="preserve"><value>Sign in</value></data>
+  <data name="MembersAccept" xml:space="preserve"><value>Accept</value></data>
+  <data name="MembersAddToggle" xml:space="preserve"><value>Add someone by hand</value></data>
+  <data name="MembersAll" xml:space="preserve"><value>All</value></data>
+  <data name="MembersCoaches" xml:space="preserve"><value>Coaches</value></data>
+  <data name="MembersCodeCopied" xml:space="preserve"><value>Code copied.</value></data>
+  <data name="MembersConfirm" xml:space="preserve"><value>Confirm</value></data>
+  <data name="MembersCount" xml:space="preserve"><value>{0} members</value></data>
+  <data name="MembersCountFiltered" xml:space="preserve"><value>{0} of {1} members</value></data>
+  <data name="MembersJoinClose" xml:space="preserve"><value>Close</value></data>
+  <data name="MembersJoinCloseQuestion" xml:space="preserve"><value>Nobody will be able to join with a code until you create another. Close it?</value></data>
+  <data name="MembersJoinClosed" xml:space="preserve"><value>Closed: nobody can join with a code.</value></data>
+  <data name="MembersJoinCodeIs" xml:space="preserve"><value>Code: {0}</value></data>
+  <data name="MembersJoinHint" xml:space="preserve"><value>Share it with your athletes: they create their account in the app and show up here for you to accept.</value></data>
+  <data name="MembersJoinNew" xml:space="preserve"><value>New code</value></data>
+  <data name="MembersJoinNewQuestion" xml:space="preserve"><value>The current code will stop working. Create a new one?</value></data>
+  <data name="MembersJoinOpen" xml:space="preserve"><value>Create code</value></data>
+  <data name="MembersJoinTitle" xml:space="preserve"><value>Join code</value></data>
+  <data name="MembersManagers" xml:space="preserve"><value>Managers</value></data>
+  <data name="MembersNoneMatch" xml:space="preserve"><value>Nobody matches.</value></data>
+  <data name="MembersNotManager" xml:space="preserve"><value>You do not manage this box: members are for its managers.</value></data>
+  <data name="MembersPending" xml:space="preserve"><value>Waiting since {0}</value></data>
+  <data name="MembersReject" xml:space="preserve"><value>Reject</value></data>
+  <data name="MembersRejectQuestion" xml:space="preserve"><value>Reject their request to join the box?</value></data>
+  <data name="MembersRequests" xml:space="preserve"><value>Requests ({0})</value></data>
+  <data name="MembersRoles" xml:space="preserve"><value>Roles</value></data>
+  <data name="MembersSearch" xml:space="preserve"><value>Search by name or email</value></data>
+  <data name="MembersSince" xml:space="preserve"><value>Since {0}</value></data>
+  <data name="MembersSuspended" xml:space="preserve"><value>Suspended</value></data>
+  <data name="MembersTitle" xml:space="preserve"><value>Members</value></data>
+  <data name="MembersYouHint" xml:space="preserve"><value>(you)</value></data>
   <data name="NotFoundBack" xml:space="preserve"><value>Back to the WODs</value></data>
   <data name="NotFoundText" xml:space="preserve"><value>That page is not here.</value></data>
   <data name="NotFoundTitle" xml:space="preserve"><value>It does not exist</value></data>
@@ -215,6 +421,52 @@
   <data name="PlanTargetMeters" xml:space="preserve"><value>Meters</value></data>
   <data name="PlanTargetRepetitions" xml:space="preserve"><value>Repetitions</value></data>
   <data name="PlanTargetTime" xml:space="preserve"><value>Time (m:ss)</value></data>
+  <data name="PlatformAccount" xml:space="preserve"><value>Account</value></data>
+  <data name="PlatformActive" xml:space="preserve"><value>active</value></data>
+  <data name="PlatformAdminEmail" xml:space="preserve"><value>Email of the new admin</value></data>
+  <data name="PlatformAdmins" xml:space="preserve"><value>Platform admins</value></data>
+  <data name="PlatformAssignManager" xml:space="preserve"><value>Name manager</value></data>
+  <data name="PlatformBlock" xml:space="preserve"><value>Block account</value></data>
+  <data name="PlatformBlocked" xml:space="preserve"><value>blocked</value></data>
+  <data name="PlatformBoxDetail" xml:space="preserve"><value>{0} members · managers: {1}</value></data>
+  <data name="PlatformBoxName" xml:space="preserve"><value>Box name</value></data>
+  <data name="PlatformBoxes" xml:space="preserve"><value>Boxes</value></data>
+  <data name="PlatformCloseSessions" xml:space="preserve"><value>Close all its sessions</value></data>
+  <data name="PlatformCreateBox" xml:space="preserve"><value>Create box</value></data>
+  <data name="PlatformExistingManager" xml:space="preserve"><value>{0} already had an account: they keep their password.</value></data>
+  <data name="PlatformFind" xml:space="preserve"><value>Find</value></data>
+  <data name="PlatformGrantAdmin" xml:space="preserve"><value>Make admin</value></data>
+  <data name="PlatformHint" xml:space="preserve"><value>Every action asks for a reason and is logged.</value></data>
+  <data name="PlatformIsAdmin" xml:space="preserve"><value>platform admin</value></data>
+  <data name="PlatformLastAdmin" xml:space="preserve"><value>There must be at least one platform admin.</value></data>
+  <data name="PlatformLockedUntil" xml:space="preserve"><value>locked out until {0} (failed sign-ins)</value></data>
+  <data name="PlatformManagerEmail" xml:space="preserve"><value>Manager's email</value></data>
+  <data name="PlatformManagerEmailQuestion" xml:space="preserve"><value>Email of the new manager. Without an account, one is created with a temporary password.</value></data>
+  <data name="PlatformManagerName" xml:space="preserve"><value>Manager's name (needed if they have no account)</value></data>
+  <data name="PlatformNavAccounts" xml:space="preserve"><value>Accounts and boxes</value></data>
+  <data name="PlatformNavBackup" xml:space="preserve"><value>Copies</value></data>
+  <data name="PlatformNavEvents" xml:space="preserve"><value>Global events</value></data>
+  <data name="PlatformNewBox" xml:space="preserve"><value>New box</value></data>
+  <data name="PlatformNoManager" xml:space="preserve"><value>nobody</value></data>
+  <data name="PlatformNotAdmin" xml:space="preserve"><value>You are not a platform admin.</value></data>
+  <data name="PlatformNotFound" xml:space="preserve"><value>There is no account with that email.</value></data>
+  <data name="PlatformReactivateBox" xml:space="preserve"><value>Reactivate</value></data>
+  <data name="PlatformReason" xml:space="preserve"><value>Reason</value></data>
+  <data name="PlatformReasonGo" xml:space="preserve"><value>Confirm</value></data>
+  <data name="PlatformReasonHint" xml:space="preserve"><value>Why (it is recorded)</value></data>
+  <data name="PlatformReasonMessage" xml:space="preserve"><value>State the reason. It is logged.</value></data>
+  <data name="PlatformReasonRequired" xml:space="preserve"><value>A reason is required.</value></data>
+  <data name="PlatformResetPassword" xml:space="preserve"><value>Give a temporary password</value></data>
+  <data name="PlatformRevokeAdmin" xml:space="preserve"><value>Remove</value></data>
+  <data name="PlatformRevokeAdminQuestion" xml:space="preserve"><value>Remove this platform admin? They keep their account and boxes.</value></data>
+  <data name="PlatformSessionsClosed" xml:space="preserve"><value>Sessions closed on every device.</value></data>
+  <data name="PlatformSuspendBox" xml:space="preserve"><value>Suspend</value></data>
+  <data name="PlatformSuspendQuestion" xml:space="preserve"><value>Suspend this box? Its members lose access until it's reactivated. Nothing is deleted.</value></data>
+  <data name="PlatformSuspendedBox" xml:space="preserve"><value>suspended</value></data>
+  <data name="PlatformTemporaryPassword" xml:space="preserve"><value>Temporary password for {0}: {1}</value></data>
+  <data name="PlatformTitle" xml:space="preserve"><value>Platform</value></data>
+  <data name="PlatformUnblock" xml:space="preserve"><value>Unblock account</value></data>
+  <data name="ProblemAdmin" xml:space="preserve"><value>It could not be done ({0}).</value></data>
   <data name="ProblemBlocked" xml:space="preserve"><value>This account is blocked.</value></data>
   <data name="ProblemBoxSuspended" xml:space="preserve"><value>This box is suspended.</value></data>
   <data name="ProblemExpired" xml:space="preserve"><value>The session has expired. Sign in again.</value></data>
@@ -238,6 +490,38 @@
   <data name="ProblemWeakPassword" xml:space="preserve"><value>The new password needs at least 10 characters and must not be easy to guess.</value></data>
   <data name="ProblemWebStaffOnly" xml:space="preserve"><value>The web panel is for coaches and managers of a box. Athletes train from the app.</value></data>
   <data name="ProblemWodHasResults" xml:space="preserve"><value>Someone has already done this WOD: only the title, the notes or a later close can change.</value></data>
+  <data name="RankingAge" xml:space="preserve"><value>Age</value></data>
+  <data name="RankingAllAges" xml:space="preserve"><value>All ages</value></data>
+  <data name="RankingAllDivisions" xml:space="preserve"><value>Rx + scaled</value></data>
+  <data name="RankingAllOrigins" xml:space="preserve"><value>Monitor and by hand</value></data>
+  <data name="RankingByHand" xml:space="preserve"><value>By hand</value></data>
+  <data name="RankingColPlace" xml:space="preserve"><value>#</value></data>
+  <data name="RankingColResult" xml:space="preserve"><value>Result</value></data>
+  <data name="RankingColWhen" xml:space="preserve"><value>Origin</value></data>
+  <data name="RankingDivision" xml:space="preserve"><value>Division</value></data>
+  <data name="RankingEmpty" xml:space="preserve"><value>No results yet.</value></data>
+  <data name="RankingEverybody" xml:space="preserve"><value>Everybody</value></data>
+  <data name="RankingHiddenForStaff" xml:space="preserve"><value>Athletes do not see this ranking until the WOD closes; you do.</value></data>
+  <data name="RankingLikes" xml:space="preserve"><value>♥ {0}</value></data>
+  <data name="RankingMen" xml:space="preserve"><value>Men</value></data>
+  <data name="RankingMonitor" xml:space="preserve"><value>Monitor</value></data>
+  <data name="RankingOrigin" xml:space="preserve"><value>How</value></data>
+  <data name="RankingRx" xml:space="preserve"><value>Rx</value></data>
+  <data name="RankingScaled" xml:space="preserve"><value>Scaled</value></data>
+  <data name="RankingScaledTag" xml:space="preserve"><value>(sc.)</value></data>
+  <data name="RankingSegments" xml:space="preserve"><value>{0} segments</value></data>
+  <data name="RankingSex" xml:space="preserve"><value>Who</value></data>
+  <data name="RankingTitle" xml:space="preserve"><value>Ranking</value></data>
+  <data name="RankingWomen" xml:space="preserve"><value>Women</value></data>
+  <data name="ResultsArchived" xml:space="preserve"><value>Archived</value></data>
+  <data name="ResultsChooseAthlete" xml:space="preserve"><value>Choose who did it…</value></data>
+  <data name="ResultsConfirmArchive" xml:space="preserve"><value>Archive</value></data>
+  <data name="ResultsMove" xml:space="preserve"><value>Move</value></data>
+  <data name="ResultsTitle" xml:space="preserve"><value>Box results</value></data>
+  <data name="ResultsWhen" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="ReviewNotCoach" xml:space="preserve"><value>You are not a coach in this box: reviewing is for coaches.</value></data>
+  <data name="ReviewPending" xml:space="preserve"><value>Typed in by hand</value></data>
+  <data name="ReviewTitle" xml:space="preserve"><value>Review results</value></data>
   <data name="SegmentAmount" xml:space="preserve"><value>Amount</value></data>
   <data name="SegmentFtpPercent" xml:space="preserve"><value>% of FTP</value></data>
   <data name="SegmentGuide" xml:space="preserve"><value>Pace or power</value></data>
@@ -264,6 +548,16 @@
   <data name="SegmentRest" xml:space="preserve"><value>Rest after</value></data>
   <data name="SegmentSecondsOver2k" xml:space="preserve"><value>Seconds over their 2000 m</value></data>
   <data name="SegmentWhat" xml:space="preserve"><value>What</value></data>
+  <data name="SuspicionBadSignature" xml:space="preserve"><value>The phone's signature doesn't match the result</value></data>
+  <data name="SuspicionHeartRate" xml:space="preserve"><value>Maximum heart rate below the average</value></data>
+  <data name="SuspicionMaximumWatts" xml:space="preserve"><value>Maximum watts below the average</value></data>
+  <data name="SuspicionRecordPace" xml:space="preserve"><value>Faster than the world record</value></data>
+  <data name="SuspicionStrokeLength" xml:space="preserve"><value>Too many metres per stroke</value></data>
+  <data name="SuspicionStrokes" xml:space="preserve"><value>More strokes than the rate allows</value></data>
+  <data name="SuspicionTrace" xml:space="preserve"><value>What the monitor said second by second doesn't add up to the totals</value></data>
+  <data name="SuspicionUnsigned" xml:space="preserve"><value>Sent without the signature of the phone that signed in</value></data>
+  <data name="SuspicionWattsPace" xml:space="preserve"><value>Too few watts for that pace</value></data>
+  <data name="WodRankingHiddenNote" xml:space="preserve"><value>Ranking hidden until the WOD closes.</value></data>
   <data name="WodsAdd" xml:space="preserve"><value>+ WOD</value></data>
   <data name="WodsCloses" xml:space="preserve"><value>{0} · closes {1}</value></data>
   <data name="WodsConfirmDelete" xml:space="preserve"><value>Delete it? It cannot be undone.</value></data>

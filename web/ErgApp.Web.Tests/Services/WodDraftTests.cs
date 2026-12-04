@@ -9,27 +9,43 @@ namespace ErgApp.Web.Tests.Services;
 public sealed class WodDraftTests
 {
     [Fact]
-    public void AWodWrittenInThePanel_BecomesTheSameRequestTheAppSends()
+    public void BlocksWithTheirRounds_AreSpreadOut_AsThePhoneSendsAWod()
     {
         using Panel panel = new();
         WodDraft draft = WodDraft.ForDay(new DateOnly(2026, 12, 5));
-        draft.Title = "  Web 3 vueltas ";
+        draft.Title = "  Bici, remo y ski ";
+        draft.AddMachine(ResultMachines.Bike, 1000);
+        draft.AddBlock();
         draft.AddMachine(ResultMachines.Row, 500);
-        draft.Segments[0].Guide = SegmentDraft.GuideWatts;
-        draft.Segments[0].GuideValue = "200";
-        draft.Segments[0].GuideMargin = "5";
-        draft.AddMovement();
-        draft.Segments[1].Movement = Movements.All.First(movement => movement.Measure == MovementMeasure.Repetitions).Code;
-        draft.Segments[1].Target = ResultTargets.Repetitions;
-        draft.Segments[1].Value = "15";
+        draft.AddMachine(ResultMachines.Ski, 500);
+        draft.Blocks[1].Rounds = 2;
+        draft.Blocks[1].Segments[0].Guide = SegmentDraft.GuideWatts;
+        draft.Blocks[1].Segments[0].GuideValue = "200";
+        draft.Blocks[1].Segments[0].GuideMargin = "5";
+        draft.AddBlock();
+        draft.AddMachine(ResultMachines.Bike, 1000);
 
-        Assert.True(draft.RepeatAll(3));
         Assert.True(draft.TryBuild(out WodRequest? request, out string? problem), problem);
 
-        Assert.Equal(("Web 3 vueltas", 6, WodKinds.Daily), (request!.Title, request.Segments.Count, request.Kind));
-        Assert.Equal((PowerKinds.Watts, 200, 5), (request.Segments[0].PowerKind, request.Segments[0].PowerValue, request.Segments[0].PowerMarginPercent));
-        Assert.Equal(request.Segments[1], request.Segments[3]);
+        Assert.Equal(("Bici, remo y ski", 6, WodKinds.Daily), (request!.Title, request.Segments.Count, request.Kind));
+        Assert.Equal(
+            [ResultMachines.Bike, ResultMachines.Row, ResultMachines.Ski, ResultMachines.Row, ResultMachines.Ski, ResultMachines.Bike],
+            request.Segments.Select(segment => segment.Machine));
+        Assert.Equal((PowerKinds.Watts, 200, 5), (request.Segments[3].PowerKind, request.Segments[3].PowerValue, request.Segments[3].PowerMarginPercent));
+        Assert.Equal(6, draft.SegmentCount);
         Assert.Null(request.OpensAt);
+    }
+
+    [Fact]
+    public void ABlocksRounds_GoFromOneToAHundred()
+    {
+        using Panel panel = new();
+        WodDraft draft = new() { Title = "Muchas" };
+        draft.AddMachine(ResultMachines.Row, 250);
+        draft.Blocks[0].Rounds = 101;
+
+        Assert.False(draft.TryBuild(out _, out string? problem));
+        Assert.Equal("Las vueltas van de 1 a 100.", problem);
     }
 
     [Fact]
@@ -46,7 +62,9 @@ public sealed class WodDraftTests
         Assert.True(draft.TryBuild(out WodRequest? request, out _));
 
         Assert.Equal(wod.Segments, request!.Segments);
-        Assert.Equal((SegmentDraft.GuideBest2K, "+5", "2:00", "0:30"), (draft.Segments[0].Guide, draft.Segments[0].GuideValue, draft.Segments[0].Value, draft.Segments[0].Rest));
+        BlockDraft opened = Assert.Single(draft.Blocks);
+        Assert.Equal(1, opened.Rounds);
+        Assert.Equal((SegmentDraft.GuideBest2K, "+5", "2:00", "0:30"), (draft.Blocks[0].Segments[0].Guide, draft.Blocks[0].Segments[0].GuideValue, draft.Blocks[0].Segments[0].Value, draft.Blocks[0].Segments[0].Rest));
     }
 
     [Theory]
@@ -57,7 +75,7 @@ public sealed class WodDraftTests
         using Panel panel = new();
         WodDraft draft = new() { Title = title };
         draft.AddMachine(ResultMachines.Row, 500);
-        draft.Segments[0].Value = "quinientos";
+        draft.Blocks[0].Segments[0].Value = "quinientos";
 
         Assert.False(draft.TryBuild(out _, out string? problem));
         Assert.Equal(expected, problem);
@@ -79,19 +97,33 @@ public sealed class WodDraftTests
     }
 
     [Fact]
-    public void Segments_MoveDuplicateAndRepeat_WithinTheirLimits()
+    public void SegmentsAndBlocks_MoveDuplicateAndGo_WithinTheirLimits()
     {
         WodDraft draft = new();
         draft.AddMachine(ResultMachines.Row, 500);
         draft.AddMachine(ResultMachines.Ski, 250);
-        draft.Move(0, -1);
-        draft.Move(1, -1);
-        draft.Duplicate(0);
+        draft.Move(0, 0, -1);
+        draft.Move(0, 1, -1);
+        draft.Duplicate(0, 0);
+        draft.AddBlock();
+        draft.AddMachine(ResultMachines.Bike, 1000);
+        draft.Blocks[1].Rounds = 3;
+        draft.DuplicateBlock(1);
+        draft.MoveBlock(0, 1);
 
-        Assert.Equal([ResultMachines.Ski, ResultMachines.Ski, ResultMachines.Row], draft.Segments.Select(segment => segment.Machine));
-        Assert.False(draft.RepeatAll(21));
-        Assert.Equal(3, draft.Segments.Count);
-        Assert.NotSame(draft.Segments[0], draft.Segments[1]);
+        Assert.Equal([ResultMachines.Bike, ResultMachines.Ski, ResultMachines.Ski, ResultMachines.Row, ResultMachines.Bike], draft.Blocks.SelectMany(block => block.Segments).Select(segment => segment.Machine));
+        Assert.Equal(3 + 3 + 3, draft.SegmentCount);
+        Assert.NotSame(draft.Blocks[0], draft.Blocks[2]);
+        Assert.NotSame(draft.Blocks[0].Segments[0], draft.Blocks[2].Segments[0]);
+
+        draft.Remove(0, 0);
+        Assert.Equal(2, draft.Blocks.Count);
+        draft.RemoveBlock(1);
+        draft.Remove(0, 0);
+        draft.Remove(0, 0);
+        draft.Remove(0, 0);
+        Assert.Single(draft.Blocks);
+        Assert.Equal(0, draft.SegmentCount);
     }
 
     [Fact]

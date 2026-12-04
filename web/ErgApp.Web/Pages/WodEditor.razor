@@ -70,37 +70,7 @@ else
                 }
             </div>
 
-            @for (int index = 0; index < _draft.Segments.Count; index++)
-            {
-                int at = index;
-                SegmentDraft segment = _draft.Segments[at];
-                <div class="segment-row">
-                    <div class="segment-head">
-                        <strong>@Text.Format(WebTexts.EditorSegment, at + 1)</strong>
-                        <span class="row">
-                            <button type="button" class="ghost small" disabled="@(at == 0)" @onclick="() => _draft.Move(at, -1)" aria-label="@WebTexts.EditorUp">↑</button>
-                            <button type="button" class="ghost small" disabled="@(at == _draft.Segments.Count - 1)" @onclick="() => _draft.Move(at, 1)" aria-label="@WebTexts.EditorDown">↓</button>
-                            <button type="button" class="ghost small" @onclick="() => _draft.Duplicate(at)">@WebTexts.EditorDuplicate</button>
-                            <button type="button" class="ghost small" @onclick="() => _draft.Segments.RemoveAt(at)">@WebTexts.CommonRemove</button>
-                        </span>
-                    </div>
-                    <SegmentEditor Segment="segment" OnChange="StateHasChanged" />
-                </div>
-            }
-
-            <div class="row wrap">
-                <button type="button" class="ghost" @onclick="() => _draft.AddMachine(ResultMachines.Row, 500)">@WebTexts.EditorAddRow</button>
-                <button type="button" class="ghost" @onclick="() => _draft.AddMachine(ResultMachines.Ski, 250)">@WebTexts.EditorAddSki</button>
-                <button type="button" class="ghost" @onclick="() => _draft.AddMachine(ResultMachines.Bike, 1000)">@WebTexts.EditorAddBike</button>
-                <button type="button" class="ghost" @onclick="_draft.AddMovement">@WebTexts.EditorAddMovement</button>
-                @if (_draft.Segments.Count > 0)
-                {
-                    <span class="row">
-                        <button type="button" class="ghost" @onclick="RepeatAll">@WebTexts.EditorRepeatAll</button>
-                        <input class="tiny" type="number" min="2" max="20" @bind="_rounds" aria-label="@WebTexts.EditorRounds" /> <span class="muted small">@WebTexts.EditorRoundsTotal</span>
-                    </span>
-                }
-            </div>
+            <WorkoutBlocks Draft="_draft" OnChange="StateHasChanged" />
         </section>
 
         @if (_problem is not null)
@@ -124,7 +94,6 @@ else
     private WodDraft _draft = new();
     private bool _loading;
     private bool _busy;
-    private int _rounds = 2;
     private string? _problem;
 
     protected override async Task OnInitializedAsync()
@@ -151,8 +120,6 @@ else
             _draft = WodDraft.ForDay(day);
         }
     }
-
-    private void RepeatAll() => _problem = _draft.RepeatAll(_rounds) ? null : WebTexts.EditorRoundsRange;
 
     private async Task SaveAsync()
     {
