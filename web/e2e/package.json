@@ -1,0 +1,12 @@
+{
+  "name": "splitbox-web-e2e",
+  "private": true,
+  "description": "The coach panel driven in a real browser against a real server: sign-in, WODs and live sessions, as a coach does them.",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
