@@ -62,7 +62,8 @@ internal static class ServerHosting
     private static void AddWebPanel(WebApplicationBuilder builder)
     {
         string? origin = builder.Configuration["Web:Origin"]?.Trim().TrimEnd('/');
-        bool valid = Uri.TryCreate(origin, UriKind.Absolute, out Uri? parsed) && parsed.Scheme == Uri.UriSchemeHttps && parsed.AbsolutePath == "/";
+        bool valid = Uri.TryCreate(origin, UriKind.Absolute, out Uri? parsed) && parsed.AbsolutePath == "/"
+            && (parsed.Scheme == Uri.UriSchemeHttps || (builder.Environment.IsDevelopment() && parsed.IsLoopback));
         builder.Services.AddCors(cors => cors.AddPolicy(Endpoints.WebEndpoints.CorsPolicy, policy =>
         {
             if (valid)

@@ -88,6 +88,32 @@ public sealed class WebPanelApiTests
     }
 
     [Fact]
+    public async Task ATemporaryPassword_IsChangedFromThePanel_WhichKeepsItsCookie()
+    {
+        using ServerFactory server = Server();
+        (Guid boxId, TokensResponse manager) = await server.BoxWithAdminAsync("Box Splitbox", "admin@box.com");
+        CreatedMemberResponse coach = await server.AddMemberAsync(boxId, manager.AccessToken, "coach@box.com", isCoach: true);
+
+        HttpResponseMessage first = await SignInAsync(server, "coach@box.com", coach.TemporaryPassword!);
+        WebSessionResponse temporary = (await first.Content.ReadFromJsonAsync(ContractsJsonContext.Default.WebSessionResponse))!;
+        using HttpRequestMessage change = new(HttpMethod.Put, "/v1/web/password")
+        {
+            Content = JsonContent.Create(new ChangePasswordRequest(coach.TemporaryPassword!, ApiClient.GoodPassword), ContractsJsonContext.Default.ChangePasswordRequest),
+        };
+        change.Headers.Add("X-Splitbox-Web", "1");
+        change.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", temporary.AccessToken);
+        HttpResponseMessage changed = await server.CreateClient().SendAsync(change);
+        WebSessionResponse after = (await changed.Content.ReadFromJsonAsync(ContractsJsonContext.Default.WebSessionResponse))!;
+        HttpResponseMessage renewed = await RefreshAsync(server, CookieOf(changed));
+
+        Assert.True(temporary.MustChangePassword);
+        Assert.Equal(HttpStatusCode.OK, changed.StatusCode);
+        Assert.False(after.MustChangePassword);
+        Assert.DoesNotContain("refreshToken", await changed.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(HttpStatusCode.OK, renewed.StatusCode);
+    }
+
+    [Fact]
     public async Task OnlyThePanelsOrigin_MayCallTheApiFromABrowser()
     {
         using ServerFactory server = Server();

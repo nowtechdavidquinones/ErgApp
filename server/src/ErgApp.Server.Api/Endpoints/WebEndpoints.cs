@@ -48,6 +48,19 @@ internal static class WebEndpoints
             .AllowAnonymous()
             .RequireRateLimiting(AccountEndpoints.RefreshLimit);
 
+        // Changing the password (the temporary one too) closes every session and opens a new one: its cookie, here.
+        web.MapPut("/password", async (Contracts.V1.Accounts.ChangePasswordRequest request, HttpContext context, ChangePassword change, MyAccount account, MySessions sessions, CancellationToken cancellationToken) =>
+            {
+                if (!FromThePanel(context))
+                {
+                    return Results.StatusCode(StatusCodes.Status403Forbidden);
+                }
+
+                Outcome<SignedIn> outcome = await change.ExecuteAsync(context.Caller(), request.CurrentPassword, request.NewPassword, cancellationToken);
+                return await AnswerAsync(outcome, context, account, sessions, cancellationToken);
+            })
+            .RequireRateLimiting(AccountEndpoints.CredentialsLimit);
+
         web.MapPost("/sign-out", async (HttpContext context, MySessions sessions, CancellationToken cancellationToken) =>
             {
                 if (!FromThePanel(context))
