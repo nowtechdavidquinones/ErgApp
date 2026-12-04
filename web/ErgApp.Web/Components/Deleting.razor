@@ -1,0 +1,25 @@
+@using ErgApp.Web.Features.Platform
+@* Deleting a global event: asked first, as it goes for everyone (athletes keep their results). *@
+<div class="row wrap">
+    @if (Desk.Confirming == Id)
+    {
+        <span class="small">@WebTexts.GlobalDeleteQuestion</span>
+        <button class="danger small" @onclick="OnDelete">@WebTexts.CommonDelete</button>
+        <button class="ghost small" @onclick="() => Desk.Confirming = null">@WebTexts.CommonNo</button>
+    }
+    else
+    {
+        <button class="ghost small" @onclick="() => Desk.Confirming = Id">@WebTexts.CommonDelete</button>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public Guid Id { get; set; }
+
+    [Parameter, EditorRequired]
+    public GlobalEventsDesk Desk { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback OnDelete { get; set; }
+}

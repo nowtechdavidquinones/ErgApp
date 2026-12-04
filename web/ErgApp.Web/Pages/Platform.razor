@@ -1,0 +1,93 @@
+@page "/platform"
+@using ErgApp.Web.Features.Platform
+@using ErgApp.Contracts.V1.Platform
+@inject PlatformDesk Desk
+@* The platform for its admins: an account by email, the boxes and the admins. Every action carries a reason. *@
+
+<PageTitle>@WebTexts.PlatformTitle · Splitbox</PageTitle>
+<div class="head"><h1>@WebTexts.PlatformTitle</h1></div>
+
+@if (!Desk.IsAdmin)
+{
+    <p class="notice">@WebTexts.PlatformNotAdmin</p>
+}
+else
+{
+    <PlatformNav />
+    <p class="muted small">@WebTexts.PlatformHint</p>
+    <Said Problem="@Desk.Problem" Notice="@Desk.Notice" />
+    @if (Desk.Password is (string who, string password))
+    {
+        <TemporaryPassword For="@who" Password="@password" OnDone="Desk.ForgetPassword" />
+    }
+    <section class="card sticky-reason">
+        <ReasonBox @bind-Value="Desk.Reason" />
+    </section>
+
+    <section class="card">
+        <h2>@WebTexts.PlatformAccount</h2>
+        <form class="row wrap" @onsubmit="Desk.FindAsync" @onsubmit:preventDefault>
+            <input class="grow" type="email" @bind="Desk.FindEmail" placeholder="@WebTexts.CommonEmail" aria-label="@WebTexts.CommonEmail" required />
+            <button type="submit" disabled="@Desk.Busy">@WebTexts.PlatformFind</button>
+        </form>
+        @if (Desk.Account is PlatformAccountResponse account)
+        {
+            <p class="result-line"><strong>@account.DisplayName</strong> <span class="muted">· @account.Email · @(account.IsBlocked ? WebTexts.PlatformBlocked : WebTexts.PlatformActive)@(account.IsPlatformAdmin ? " · " + WebTexts.PlatformIsAdmin : string.Empty)@(account.LockedUntil is DateTimeOffset until && until > DateTimeOffset.UtcNow ? " · " + Text.Format(WebTexts.PlatformLockedUntil, Format.Moment(until)) : string.Empty)</span></p>
+            <div class="row wrap">
+                <button class="ghost small" @onclick="() => Desk.BlockAsync(!account.IsBlocked)">@(account.IsBlocked ? WebTexts.PlatformUnblock : WebTexts.PlatformBlock)</button>
+                <button class="ghost small" @onclick="Desk.CloseSessionsAsync">@WebTexts.PlatformCloseSessions</button>
+                <button class="ghost small" @onclick="Desk.ResetPasswordAsync">@WebTexts.PlatformResetPassword</button>
+            </div>
+        }
+    </section>
+
+    <section class="card">
+        <h2>@WebTexts.PlatformBoxes</h2>
+        @foreach (PlatformBoxResponse box in Desk.Boxes)
+        {
+            <article class="member @(box.IsSuspended ? "archived" : "")">
+                <p class="result-line"><strong>@box.Name</strong>@(box.IsSuspended ? " · " + WebTexts.PlatformSuspendedBox : string.Empty)
+                    <span class="muted small">· @Text.Format(WebTexts.PlatformBoxDetail, box.MemberCount, box.ManagerEmails.Count == 0 ? WebTexts.PlatformNoManager : string.Join(", ", box.ManagerEmails))</span></p>
+                <div class="row wrap">
+                    @if (Desk.NamingFor == box.Id)
+                    {
+                        <input type="email" @bind="Desk.ManagerEmail" placeholder="@WebTexts.PlatformManagerEmail" aria-label="@WebTexts.PlatformManagerEmail" />
+                        <button class="small" @onclick="() => Desk.NameManagerAsync(box)">@WebTexts.PlatformAssignManager</button>
+                        <button class="ghost small" @onclick="() => Desk.NamingFor = null">@WebTexts.CommonCancel</button>
+                    }
+                    else
+                    {
+                        <button class="ghost small" @onclick="() => { Desk.NamingFor = box.Id; Desk.ManagerEmail = string.Empty; }">@WebTexts.PlatformAssignManager</button>
+                    }
+                    <button class="ghost small" @onclick="() => Desk.SuspendBoxAsync(box)">@(box.IsSuspended ? WebTexts.PlatformReactivateBox : WebTexts.PlatformSuspendBox)</button>
+                </div>
+            </article>
+        }
+        <h3>@WebTexts.PlatformNewBox</h3>
+        <form class="grid" @onsubmit="Desk.CreateBoxAsync" @onsubmit:preventDefault>
+            <label>@WebTexts.PlatformBoxName <input @bind="Desk.NewBoxName" maxlength="80" required /></label>
+            <label>@WebTexts.PlatformManagerEmail <input type="email" @bind="Desk.NewManagerEmail" maxlength="254" required /></label>
+            <label>@WebTexts.PlatformManagerName <input @bind="Desk.NewManagerName" maxlength="60" /></label>
+            <div><button type="submit" disabled="@Desk.Busy">@WebTexts.PlatformCreateBox</button></div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>@WebTexts.PlatformAdmins</h2>
+        @foreach (PlatformAdminResponse admin in Desk.Admins)
+        {
+            <div class="row between">
+                <span>@admin.DisplayName <span class="muted small">· @admin.Email</span></span>
+                <button class="ghost small" @onclick="() => Desk.RevokeAdminAsync(admin)">@WebTexts.PlatformRevokeAdmin</button>
+            </div>
+        }
+        <form class="row wrap" @onsubmit="Desk.GrantAdminAsync" @onsubmit:preventDefault>
+            <input class="grow" type="email" @bind="Desk.NewAdminEmail" placeholder="@WebTexts.PlatformAdminEmail" aria-label="@WebTexts.PlatformAdminEmail" required />
+            <button type="submit" disabled="@Desk.Busy">@WebTexts.PlatformGrantAdmin</button>
+        </form>
+    </section>
+}
+
+@code {
+    protected override Task OnInitializedAsync() => Desk.LoadAsync();
+}

@@ -1,0 +1,73 @@
+@page "/platform/events/wod"
+@using ErgApp.Web.Features.Platform
+@inject GlobalEventsDesk Desk
+@inject NavigationManager Navigation
+@* A new global WOD: a workout written in blocks, open from one moment to another for every box. *@
+
+<PageTitle>@WebTexts.GlobalWodEditTitle · Splitbox</PageTitle>
+<div class="head">
+    <h1>@WebTexts.GlobalWodEditTitle</h1>
+    <a class="button ghost" href="platform/events">@WebTexts.CommonBack</a>
+</div>
+<Said Problem="@Desk.Problem" />
+
+@if (!Desk.IsAdmin)
+{
+    <p class="notice">@WebTexts.PlatformNotAdmin</p>
+}
+else
+{
+    <form class="stack" @onsubmit="SaveAsync" @onsubmit:preventDefault>
+        <section class="card">
+            <div class="grid">
+                <label class="wide">@WebTexts.EditorTitle <input @bind="_draft.Title" maxlength="80" required /></label>
+                <label class="wide">@WebTexts.EditorNotes <textarea @bind="_draft.Description" maxlength="1000" rows="3"></textarea></label>
+                <label>@WebTexts.EditorOpens <input type="datetime-local" @bind="_draft.OpensAt" /></label>
+                <label>@WebTexts.EditorCloses <input type="datetime-local" @bind="_draft.ClosesAt" /></label>
+                <label>@WebTexts.EditorAttempts
+                    <select @bind="_draft.Attempts">
+                        <option value="@WodAttemptRules.Best">@WebTexts.EditorAttemptsBest</option>
+                        <option value="@WodAttemptRules.First">@WebTexts.EditorAttemptsFirst</option>
+                    </select>
+                </label>
+                <label>@WebTexts.EditorScoring
+                    <select @bind="_draft.Scoring">
+                        <option value="@ResultScorings.ForTime">@WebTexts.PlanForTime</option>
+                        <option value="@ResultScorings.Amrap">AMRAP</option>
+                        <option value="@ResultScorings.Intervals">@WebTexts.PlanIntervals</option>
+                    </select>
+                </label>
+                @if (_draft.Scoring != ResultScorings.Intervals)
+                {
+                    <label>@(_draft.Scoring == ResultScorings.Amrap ? WebTexts.EditorAmrapMinutes : WebTexts.EditorTimeCap) <input @bind="_draft.TimeCap" placeholder="@WebTexts.EditorTimeCapHint" /></label>
+                }
+            </div>
+        </section>
+        <section class="card">
+            <h2>@WebTexts.EditorWorkout</h2>
+            <WorkoutBlocks Draft="_draft" OnChange="StateHasChanged" />
+        </section>
+        <section class="card"><ReasonBox @bind-Value="Desk.Reason" /></section>
+        <div class="row">
+            <button type="submit" disabled="@Desk.Busy">@WebTexts.CommonSave</button>
+            <a class="button ghost" href="platform/events">@WebTexts.CommonCancel</a>
+        </div>
+    </form>
+}
+
+@code {
+    private readonly WodDraft _draft = new()
+    {
+        AllDay = false,
+        OpensAt = DateTime.Today.AddDays(1).AddHours(6),
+        ClosesAt = DateTime.Today.AddDays(8).AddHours(23).AddMinutes(59),
+    };
+
+    private async Task SaveAsync()
+    {
+        if (await Desk.SaveWodAsync(_draft))
+        {
+            Navigation.NavigateTo("platform/events");
+        }
+    }
+}

@@ -1,0 +1,41 @@
+@page "/platform/events/challenge"
+@using ErgApp.Web.Features.Platform
+@using ErgApp.Web.Features.Challenges
+@inject GlobalEventsDesk Desk
+@inject NavigationManager Navigation
+@* A new global challenge, for every box. *@
+
+<PageTitle>@WebTexts.GlobalChallengeEditTitle · Splitbox</PageTitle>
+<div class="head">
+    <h1>@WebTexts.GlobalChallengeEditTitle</h1>
+    <a class="button ghost" href="platform/events">@WebTexts.CommonBack</a>
+</div>
+<Said Problem="@Desk.Problem" />
+
+@if (!Desk.IsAdmin)
+{
+    <p class="notice">@WebTexts.PlatformNotAdmin</p>
+}
+else
+{
+    <form class="stack" @onsubmit="SaveAsync" @onsubmit:preventDefault>
+        <section class="card"><ChallengeForm Draft="_draft" /></section>
+        <section class="card"><ReasonBox @bind-Value="Desk.Reason" /></section>
+        <div class="row">
+            <button type="submit" disabled="@Desk.Busy">@WebTexts.CommonSave</button>
+            <a class="button ghost" href="platform/events">@WebTexts.CommonCancel</a>
+        </div>
+    </form>
+}
+
+@code {
+    private readonly ChallengeDraft _draft = new();
+
+    private async Task SaveAsync()
+    {
+        if (await Desk.SaveChallengeAsync(_draft))
+        {
+            Navigation.NavigateTo("platform/events");
+        }
+    }
+}

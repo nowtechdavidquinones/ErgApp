@@ -1,0 +1,58 @@
+@page "/platform/backup"
+@using ErgApp.Web.Features.Platform
+@using ErgApp.Contracts.V1.Platform
+@inject BackupForm Form
+@* Where the daily encrypted copies go; the saved password is never shown. *@
+
+<PageTitle>@WebTexts.BackupTitle · Splitbox</PageTitle>
+<div class="head"><h1>@WebTexts.BackupTitle</h1></div>
+
+@if (!Form.IsAdmin)
+{
+    <p class="notice">@WebTexts.PlatformNotAdmin</p>
+}
+else
+{
+    <PlatformNav />
+    <Said Problem="@Form.Problem" Notice="@Form.Notice" />
+    @if (Form.Current is BackupSettingsResponse current)
+    {
+        <p class="muted small">
+            @(current.LastSuccessAt is DateTimeOffset good ? Text.Format(WebTexts.BackupLastCopy, Format.Moment(good), current.LastMessage ?? string.Empty) : WebTexts.BackupNeverReported)
+            @if (current.LastAttemptAt is DateTimeOffset tried && tried != current.LastSuccessAt)
+            {
+                <br />@Text.Format(WebTexts.BackupLastAttempt, Format.Moment(tried), current.LastMessage ?? string.Empty)
+            }
+        </p>
+    }
+    <form class="stack" @onsubmit="Form.SaveAsync" @onsubmit:preventDefault>
+        <section class="card">
+            <p class="muted small">@WebTexts.BackupHint</p>
+            <label class="check"><input type="checkbox" @bind="Form.Enabled" /> @WebTexts.BackupEnabled</label>
+            <div class="grid">
+                <label>@WebTexts.BackupDestination
+                    <select @bind="Form.Destination">
+                        <option value="@BackupDestinations.WebDav">@WebTexts.BackupWebDav</option>
+                        <option value="@BackupDestinations.S3">@WebTexts.BackupS3</option>
+                        <option value="@BackupDestinations.Sftp">@WebTexts.BackupSftp</option>
+                    </select>
+                </label>
+                <label class="wide">@Form.AddressLabel <input @bind="Form.Address" maxlength="300" autocomplete="off" /></label>
+                <label>@Form.UserLabel <input @bind="Form.User" maxlength="200" autocomplete="off" /></label>
+                <label>@Form.SecretLabel <input type="password" @bind="Form.Secret" maxlength="500" autocomplete="new-password" /></label>
+                <label>@WebTexts.BackupPath <input @bind="Form.Path" maxlength="300" autocomplete="off" /></label>
+                @if (Form.Destination == BackupDestinations.S3)
+                {
+                    <label>@WebTexts.BackupRegion <input @bind="Form.Region" maxlength="60" autocomplete="off" /></label>
+                }
+                <label>@WebTexts.BackupKeepDays <input @bind="Form.KeepDays" inputmode="numeric" /></label>
+            </div>
+            <ReasonBox @bind-Value="Form.Reason" />
+        </section>
+        <div><button type="submit" disabled="@Form.Busy">@WebTexts.CommonSave</button></div>
+    </form>
+}
+
+@code {
+    protected override Task OnInitializedAsync() => Form.LoadAsync();
+}

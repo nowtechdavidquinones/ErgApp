@@ -1,0 +1,12 @@
+@* The reason every platform action carries, recorded by the server. *@
+<label class="wide reason">@WebTexts.PlatformReason
+    <input value="@Value" @onchange="e => ValueChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)" maxlength="200" placeholder="@WebTexts.PlatformReasonHint" />
+</label>
+
+@code {
+    [Parameter]
+    public string Value { get; set; } = string.Empty;
+
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+}
