@@ -246,7 +246,8 @@ internal static class LiveEndpoints
                 row.TotalMeters,
                 row.TotalCalories))],
             snapshot.RankingHidden,
-            forScreen ? [] : [.. snapshot.Screens.Select(screen => new ScreenResponse(screen.Id, screen.PairedAt))]);
+            forScreen ? [] : [.. snapshot.Screens.Select(screen => new ScreenResponse(screen.Id, screen.PairedAt))],
+            forScreen ? [] : [.. session.Inside.Select(entry => new LiveHeatEntryResponse(entry.UserId, entry.Name, entry.Lane, entry.Ready, AthleteMapping.From(entry.Sex), entry.AgeBand))]);
     }
 
     private static LiveSample ToSample(LiveSampleRequest request) => new(

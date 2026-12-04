@@ -116,7 +116,8 @@ public sealed record ScreenStateResponse(bool Paired, string? Code, DateTimeOffs
 
 /// <summary>
 /// What the box's screen shows of a live session at this moment. The user ids, and the screens paired with it, are
-/// only for the app: a screen gets names and numbers.
+/// only for the app: a screen gets names and numbers. <see cref="Inside"/> (newer servers, for the coach only) is
+/// everyone in the session, training yet or not; older servers leave it out.
 /// </summary>
 public sealed record LiveSnapshotResponse(
     Guid Id,
@@ -135,7 +136,8 @@ public sealed record LiveSnapshotResponse(
     LiveHeatResultResponse? LastHeat,
     IReadOnlyList<LiveRankingRowResponse> Ranking,
     bool RankingHidden,
-    IReadOnlyList<ScreenResponse> Screens);
+    IReadOnlyList<ScreenResponse> Screens,
+    IReadOnlyList<LiveHeatEntryResponse>? Inside = null);
 
 /// <summary>The session's WOD: <see cref="Scoring"/> as in <see cref="ErgApp.Contracts.V1.Results.ResultScorings"/>, its machines as in results.</summary>
 public sealed record LiveWodResponse(Guid Id, string Title, string Scoring, int Segments, DateTimeOffset ClosesAt, IReadOnlyList<string> Machines, IReadOnlyList<LivePieceResponse> Pieces);

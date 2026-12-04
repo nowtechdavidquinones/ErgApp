@@ -20,6 +20,9 @@ public sealed record CloudLiveSnapshot(
     bool RankingHidden)
 {
     public bool IsClosed => Phase == CloudLivePhase.Closed;
+
+    /// <summary>Everyone in the session, training yet or not (newer servers; empty from older ones).</summary>
+    public IReadOnlyList<CloudLiveEntry> Inside { get; init; } = [];
 }
 
 /// <summary>An athlete of the start (or training now, in a free session) with their live numbers.</summary>

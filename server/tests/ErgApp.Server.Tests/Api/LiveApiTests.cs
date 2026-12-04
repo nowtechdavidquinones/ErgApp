@@ -124,6 +124,35 @@ public sealed class LiveApiTests
     }
 
     [Fact]
+    public async Task TheCoachSeesWhoIsInsideBeforeTheyTrain_AndAPairedScreen_MovesOnToTheBoxsNextDirecto()
+    {
+        using ServerFactory server = new();
+        Box box = await Box.CreateAsync(server);
+        WodResponse wod = await CreateWodAsync(server, box);
+        HttpClient coach = Client(server, box.Coach);
+        LiveSnapshotResponse first = await OpenAsync(server, box, wod.Id, LiveModes.Free);
+        (await Client(server, box.Athlete).PostAsync(new Uri($"/v1/live/{first.Id}/join", UriKind.Relative), null)).EnsureSuccessStatusCode();
+        ScreenPairingResponse screen = await ReadAsync(await server.CreateClient().PostAsync(new Uri("/v1/tv", UriKind.Relative), null), ContractsJsonContext.Default.ScreenPairingResponse);
+        (await coach.PostAsJsonAsync($"/v1/boxes/{box.Id}/live/{first.Id}/screens", new PairScreenRequest(screen.Code), ContractsJsonContext.Default.PairScreenRequest)).EnsureSuccessStatusCode();
+
+        LiveSnapshotResponse coachView = (await coach.GetFromJsonAsync($"/v1/boxes/{box.Id}/live/{first.Id}", ContractsJsonContext.Default.LiveSnapshotResponse))!;
+        ScreenStateResponse onScreen = await ScreenAsync(server, screen.Token);
+        (await coach.PostAsync(new Uri($"/v1/boxes/{box.Id}/live/{first.Id}/close", UriKind.Relative), null)).EnsureSuccessStatusCode();
+        ScreenStateResponse afterClosing = await ScreenAsync(server, screen.Token);
+        LiveSnapshotResponse second = await OpenAsync(server, box, wod.Id, LiveModes.Free);
+        ScreenStateResponse followed = await ScreenAsync(server, screen.Token);
+
+        Assert.Empty(coachView.Athletes);
+        LiveHeatEntryResponse inside = Assert.Single(coachView.Inside!);
+        Assert.NotNull(inside.UserId);
+        Assert.Empty(onScreen.Live!.Inside!);
+        Assert.Equal(LivePhases.Closed, afterClosing.Live!.Phase);
+        Assert.NotEqual(first.Id, second.Id);
+        Assert.Single(second.Screens);
+        Assert.Equal((second.Id, LivePhases.Waiting), (followed.Live!.Id, followed.Live.Phase));
+    }
+
+    [Fact]
     public async Task Quick_CreatesAnExtraWodOpenFromNow_AndItsDirecto_AndASecondOpenGivesTheSameDirecto()
     {
         using ServerFactory server = new();

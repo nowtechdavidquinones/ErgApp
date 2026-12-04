@@ -467,7 +467,12 @@ public sealed class LiveSession
             rows,
             Mode == LiveMode.Free ? [] : heats,
             _results.Count == 0 ? null : _results[^1],
-            _participants.Count);
+            _participants.Count)
+        {
+            Inside = Mode == LiveMode.Free
+                ? [.. _participants.Values.OrderBy(participant => participant.Order).Select(participant => EntryOf(participant, 0))]
+                : [.. heats.SelectMany(heat => heat.Athletes)],
+        };
     }
 
     /// <summary>The start new people join: the current one until it starts, the next one after.</summary>

@@ -222,7 +222,27 @@ public sealed class HttpCloudApiTests
         Assert.Equal((ana, 2, 1, 260, 96_000), (lane.UserId, lane.Lane, lane.Position, lane.Meters, lane.PaceMs));
         Assert.Equal(2, snapshot.Heats.Count);
         Assert.Single(snapshot.Screens);
+        Assert.Empty(snapshot.Inside);
         await Assert.ThrowsAsync<ArgumentException>(() => new HttpCloudApi(http).LiveStepAsync(s_server, "a", box, session, "explode", CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task AFreeSession_FromANewerServer_SaysWhoIsInsideBeforeTheyTrain()
+    {
+        Guid ana = Guid.NewGuid();
+        using ScriptedHandler handler = new(HttpStatusCode.OK, $$"""
+            {"id":"{{Guid.NewGuid()}}","mode":"free","phase":"waiting","view":"free","wod":{"id":"{{Guid.NewGuid()}}","title":"Libre","scoring":"for_time","segments":1,"closesAt":"2026-12-03T21:00:00Z","machines":["row"]},
+             "serverNow":"2026-12-03T18:01:00Z","startsAt":null,"currentHeat":1,"heatCount":1,"lanes":0,"participants":1,
+             "athletes":[],"heats":[],"lastHeat":null,"ranking":[],"rankingHidden":false,"screens":[],
+             "inside":[{"userId":"{{ana}}","name":"Ana","lane":0,"ready":false,"sex":null,"ageGroup":null}],"somethingNewer":true}
+            """);
+        using HttpClient http = new(handler);
+
+        CloudLiveSnapshot snapshot = await new HttpCloudApi(http).LiveAsync(s_server, "a", Guid.NewGuid(), Guid.NewGuid(), CancellationToken.None);
+
+        Assert.Empty(snapshot.Athletes);
+        CloudLiveEntry inside = Assert.Single(snapshot.Inside);
+        Assert.Equal((ana, "Ana"), (inside.UserId, inside.Name));
     }
 
     [Fact]

@@ -114,5 +114,8 @@ public sealed partial class HttpCloudApi : ICloudLiveControl
             live.LastHeat.Number,
             [.. live.LastHeat.Places.Select(place => new CloudLivePlace(place.Position, place.Name, place.Finished, place.FalseStart, place.ElapsedMs, place.Meters))]),
         [.. live.Screens.Select(screen => new CloudLiveScreen(screen.Id, screen.PairedAt))],
-        live.RankingHidden);
+        live.RankingHidden)
+    {
+        Inside = [.. (live.Inside ?? []).Select(entry => new CloudLiveEntry(entry.UserId ?? Guid.Empty, entry.Name, entry.Lane, entry.Ready, entry.Sex, entry.AgeGroup))],
+    };
 }

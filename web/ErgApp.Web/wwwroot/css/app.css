@@ -98,3 +98,4 @@ td select { width: auto; padding: 4px 6px; }
 .heat .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .heat select { width: auto; padding: 4px 6px; font-size: 12px; }
 h1:focus { outline: none; }
+tr.idle td { color: var(--soft); }
