@@ -11,6 +11,15 @@ public sealed record TokensResponse(string AccessToken, DateTimeOffset AccessTok
 
 public sealed record RevokeAllSessionsRequest(string Password);
 
+/// <summary>
+/// The coach's web panel after signing in or renewing: only the short access token, which the page keeps in memory.
+/// The long session stays in a cookie the page cannot read.
+/// </summary>
+public sealed record WebSessionResponse(string AccessToken, DateTimeOffset AccessTokenExpiresAt, bool MustChangePassword);
+
+/// <summary>Signing in to the coach's web panel.</summary>
+public sealed record WebSignInRequest(string Email, string Password);
+
 public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
 
 public sealed record SessionResponse(Guid Id, string Device, DateTimeOffset CreatedAt, DateTimeOffset LastUsedAt, bool IsCurrent);
@@ -58,6 +67,9 @@ public static class ErrorCodes
     public const string LockedOut = "locked_out";
     public const string Blocked = "blocked";
     public const string InvalidRefreshToken = "invalid_refresh_token";
+
+    /// <summary>The coach's web panel is for coaches, managers and platform admins only.</summary>
+    public const string WebStaffOnly = "web_staff_only";
     public const string NotFound = "not_found";
     public const string Forbidden = "forbidden";
     public const string MustChangePassword = "must_change_password";

@@ -45,6 +45,7 @@ internal static class ServerHosting
         builder.Services.AddSingleton<BackupGate>();
         AddReverseProxy(builder);
         AddRequestLimits(builder);
+        AddWebPanel(builder);
         builder.Services.AddHsts(hsts =>
         {
             hsts.MaxAge = TimeSpan.FromDays(365);
@@ -52,6 +53,32 @@ internal static class ServerHosting
         });
 
         return builder;
+    }
+
+    /// <summary>
+    /// The coach's web panel lives on its own origin (Web:Origin, e.g. https://coach.splitbox.example.com): only that
+    /// origin may call the API from a browser, with its cookie and its header. Without it, no browser origin may.
+    /// </summary>
+    private static void AddWebPanel(WebApplicationBuilder builder)
+    {
+        string? origin = builder.Configuration["Web:Origin"]?.Trim().TrimEnd('/');
+        bool valid = Uri.TryCreate(origin, UriKind.Absolute, out Uri? parsed) && parsed.Scheme == Uri.UriSchemeHttps && parsed.AbsolutePath == "/";
+        builder.Services.AddCors(cors => cors.AddPolicy(Endpoints.WebEndpoints.CorsPolicy, policy =>
+        {
+            if (valid)
+            {
+                policy.WithOrigins(origin!)
+                    .AllowCredentials()
+                    .WithHeaders("Authorization", "Content-Type", Endpoints.WebEndpoints.HeaderName, "Accept-Language")
+                    .WithMethods("GET", "POST", "PUT", "DELETE")
+                    .SetPreflightMaxAge(TimeSpan.FromMinutes(10));
+            }
+            else
+            {
+                policy.WithOrigins("https://web-panel.invalid");
+            }
+        }));
+        builder.Services.Configure<Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions>(options => options.DefaultPolicyName = Endpoints.WebEndpoints.CorsPolicy);
     }
 
     public static WebApplication UseServer(this WebApplication app)
@@ -68,6 +95,7 @@ internal static class ServerHosting
         }
 
         app.UseMiddleware<SecurityHeadersMiddleware>();
+        app.UseCors();
         app.UseAuthentication();
         app.UseRateLimiter();
         app.UseAuthorization();
@@ -94,6 +122,7 @@ internal static class ServerHosting
         app.MapNoticeEndpoints();
         app.MapChallengeEndpoints();
         app.MapLiveEndpoints();
+        app.MapWebEndpoints();
 
         return app;
     }

@@ -15,6 +15,6 @@ public sealed class SessionStarter(IAccountStore store, ITokenService tokens, IO
         Session session = Session.Start(user.Id, device, refresh.Hash, timeProvider.GetUtcNow(), options.Value.SessionLifetime);
         store.Add(session);
         AccessToken access = tokens.IssueAccessToken(user, session);
-        return new SignedIn(access.Value, access.ExpiresAt, refresh.Value, session.Id, user.MustChangePassword);
+        return new SignedIn(access.Value, access.ExpiresAt, refresh.Value, session.Id, user.MustChangePassword) { UserId = user.Id };
     }
 }

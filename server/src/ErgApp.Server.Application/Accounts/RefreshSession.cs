@@ -39,7 +39,7 @@ public sealed class RefreshSession(IAccountStore store, ITokenService tokens, IS
             case RefreshOutcome.Renewed:
                 await store.SaveChangesAsync(cancellationToken);
                 AccessToken access = tokens.IssueAccessToken(user, session);
-                return Outcome.Success(new SignedIn(access.Value, access.ExpiresAt, next.Value, session.Id, user.MustChangePassword));
+                return Outcome.Success(new SignedIn(access.Value, access.ExpiresAt, next.Value, session.Id, user.MustChangePassword) { UserId = user.Id });
 
             case RefreshOutcome.ReuseDetected:
                 store.Add(AuditEntry.Record(now, "refresh_token_reused", user.Id, ipAddress: client.IpAddress, device: client.Device, detail: $"session {session.Id}"));
