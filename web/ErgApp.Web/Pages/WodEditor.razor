@@ -1,0 +1,224 @@
+@page "/wods/new"
+@page "/wods/{WodId:guid}"
+@inject Api Api
+@inject Session Session
+@inject NavigationManager Navigation
+
+<PageTitle>@(WodId is null ? "Nuevo WOD" : "Cambiar WOD") · Splitbox</PageTitle>
+<div class="head">
+    <h1>@(WodId is null ? "Nuevo WOD" : "Cambiar WOD")</h1>
+    <a class="button ghost" href="@($"wods?week={_draft.Day:yyyy-MM-dd}")">Volver</a>
+</div>
+
+@if (!Session.CanCoach)
+{
+    <p class="notice">En este box no eres coach: no puedes planificar WODs.</p>
+}
+else if (_loading)
+{
+    <p class="muted">Cargando…</p>
+}
+else
+{
+    <form @onsubmit="SaveAsync" @onsubmit:preventDefault class="stack">
+        <section class="card">
+            <div class="grid">
+                <label class="wide">Título <input @bind="_draft.Title" maxlength="80" required /></label>
+                <label class="wide">Notas para los atletas <textarea @bind="_draft.Description" maxlength="1000" rows="3"></textarea></label>
+                <label>Día <input type="date" @bind="_draft.Day" /></label>
+                <label>Tipo
+                    <select @bind="_draft.Kind">
+                        <option value="@WodKinds.Daily">WOD del día</option>
+                        <option value="@WodKinds.Extra">Extra</option>
+                    </select>
+                </label>
+                <label>Intentos
+                    <select @bind="_draft.Attempts">
+                        <option value="@WodAttemptRules.Best">Cuenta el mejor intento</option>
+                        <option value="@WodAttemptRules.First">Un solo intento</option>
+                    </select>
+                </label>
+                <label class="check"><input type="checkbox" @bind="_draft.AllDay" /> Abierto todo el día</label>
+                @if (!_draft.AllDay)
+                {
+                    <label>Abre <input type="datetime-local" @bind="_draft.OpensAt" /></label>
+                    <label>Cierra <input type="datetime-local" @bind="_draft.ClosesAt" /></label>
+                }
+                <label class="check wide"><input type="checkbox" @bind="_draft.HideRanking" /> Ocultar la clasificación hasta que cierre (los atletas solo ven su resultado)</label>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Entreno</h2>
+            <div class="grid">
+                <label>Puntuación
+                    <select @bind="_draft.Scoring">
+                        <option value="@ResultScorings.ForTime">Por tiempo</option>
+                        <option value="@ResultScorings.Amrap">AMRAP</option>
+                        <option value="@ResultScorings.Intervals">Intervalos</option>
+                    </select>
+                </label>
+                @if (_draft.Scoring == ResultScorings.ForTime)
+                {
+                    <label class="check"><input type="checkbox" @bind="_draft.TransitionsIncluded" /> El tiempo incluye los cambios de máquina</label>
+                    <label>Tiempo límite <input @bind="_draft.TimeCap" placeholder="m:ss (opcional)" /></label>
+                }
+                else if (_draft.Scoring == ResultScorings.Amrap)
+                {
+                    <label>Minutos del AMRAP <input @bind="_draft.TimeCap" placeholder="12:00" /></label>
+                }
+            </div>
+
+            @for (int index = 0; index < _draft.Segments.Count; index++)
+            {
+                int at = index;
+                SegmentDraft segment = _draft.Segments[at];
+                <div class="segment-row">
+                    <div class="segment-head">
+                        <strong>Tramo @(at + 1)</strong>
+                        <span class="row">
+                            <button type="button" class="ghost small" disabled="@(at == 0)" @onclick="() => Move(at, -1)" aria-label="Subir">↑</button>
+                            <button type="button" class="ghost small" disabled="@(at == _draft.Segments.Count - 1)" @onclick="() => Move(at, 1)" aria-label="Bajar">↓</button>
+                            <button type="button" class="ghost small" @onclick="() => Duplicate(at)">Duplicar</button>
+                            <button type="button" class="ghost small" @onclick="() => _draft.Segments.RemoveAt(at)">Quitar</button>
+                        </span>
+                    </div>
+                    <SegmentEditor Segment="segment" OnChange="StateHasChanged" />
+                </div>
+            }
+
+            <div class="row wrap">
+                <button type="button" class="ghost" @onclick="() => Add(ResultMachines.Row, 500)">+ Remo 500 m</button>
+                <button type="button" class="ghost" @onclick="() => Add(ResultMachines.Ski, 250)">+ Ski 250 m</button>
+                <button type="button" class="ghost" @onclick="() => Add(ResultMachines.Bike, 1000)">+ Bici 1000 m</button>
+                <button type="button" class="ghost" @onclick="AddMovement">+ Sin máquina</button>
+                @if (_draft.Segments.Count > 0)
+                {
+                    <span class="row">
+                        <button type="button" class="ghost" @onclick="RepeatAll">Repetir todo</button>
+                        <input class="tiny" type="number" min="2" max="20" @bind="_rounds" aria-label="Vueltas" /> <span class="muted small">vueltas en total</span>
+                    </span>
+                }
+            </div>
+        </section>
+
+        @if (_problem is not null)
+        {
+            <p class="error" role="alert">@_problem</p>
+        }
+        <div class="row">
+            <button type="submit" disabled="@_busy">@(_busy ? "Guardando…" : "Guardar")</button>
+            <a class="button ghost" href="@($"wods?week={_draft.Day:yyyy-MM-dd}")">Cancelar</a>
+        </div>
+    </form>
+}
+
+@code {
+    [Parameter]
+    public Guid? WodId { get; set; }
+
+    [SupplyParameterFromQuery(Name = "day")]
+    public string? DayText { get; set; }
+
+    private WodDraft _draft = new();
+    private bool _loading;
+    private bool _busy;
+    private int _rounds = 2;
+    private string? _problem;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (WodId is Guid id && Session.Box is BoxMembershipResponse box)
+        {
+            _loading = true;
+            try
+            {
+                WodResponse wod = await Api.GetAsync($"v1/boxes/{box.BoxId}/wods/{id}", ContractsJsonContext.Default.WodResponse) ?? throw new ApiException(404, ErrorCodes.NotFound, []);
+                _draft = WodDraft.From(wod);
+            }
+            catch (Exception exception) when (exception is ApiException or HttpRequestException)
+            {
+                _problem = Texts.Of(exception);
+            }
+            finally
+            {
+                _loading = false;
+            }
+        }
+        else if (DateOnly.TryParse(DayText, CultureInfo.InvariantCulture, out DateOnly day))
+        {
+            _draft.Day = day;
+            _draft.OpensAt = day.ToDateTime(new TimeOnly(6, 0));
+            _draft.ClosesAt = day.ToDateTime(new TimeOnly(23, 59));
+        }
+    }
+
+    private void Add(string machine, int meters)
+        => _draft.Segments.Add(new SegmentDraft { Kind = SegmentDraft.MachineKind, Machine = machine, Target = ResultTargets.Meters, Value = meters.ToString(CultureInfo.InvariantCulture) });
+
+    private void AddMovement()
+        => _draft.Segments.Add(new SegmentDraft { Kind = SegmentDraft.MovementKind, Movement = ErgApp.Domain.Workouts.Movements.Run, Target = ResultTargets.Meters, Value = "400" });
+
+    private void Duplicate(int at) => _draft.Segments.Insert(at + 1, _draft.Segments[at].Copy());
+
+    private void Move(int at, int by)
+    {
+        SegmentDraft segment = _draft.Segments[at];
+        _draft.Segments.RemoveAt(at);
+        _draft.Segments.Insert(at + by, segment);
+    }
+
+    /// <summary>The whole list again until it makes that many rounds (a WOD is one list of segments, as in the app).</summary>
+    private void RepeatAll()
+    {
+        if (_rounds is < 2 or > 20)
+        {
+            _problem = "Las vueltas van de 2 a 20.";
+            return;
+        }
+
+        List<SegmentDraft> round = [.. _draft.Segments];
+        for (int lap = 1; lap < _rounds; lap++)
+        {
+            _draft.Segments.AddRange(round.Select(segment => segment.Copy()));
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        _problem = null;
+        if (Session.Box is not BoxMembershipResponse box)
+        {
+            return;
+        }
+
+        if (!_draft.TryBuild(out WodRequest? request, out string? problem))
+        {
+            _problem = problem;
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            if (_draft.Id is Guid id)
+            {
+                await Api.SendAsync(HttpMethod.Put, $"v1/boxes/{box.BoxId}/wods/{id}", request!, ContractsJsonContext.Default.WodRequest);
+            }
+            else
+            {
+                await Api.SendAsync(HttpMethod.Post, $"v1/boxes/{box.BoxId}/wods", request!, ContractsJsonContext.Default.WodRequest);
+            }
+
+            Navigation.NavigateTo($"wods?week={_draft.Day:yyyy-MM-dd}");
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            _problem = Texts.Of(exception);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

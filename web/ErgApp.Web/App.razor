@@ -1,0 +1,36 @@
+@inject Api Api
+@inject Session Session
+@inject NavigationManager Navigation
+
+@if (!_ready)
+{
+    <div class="boot"><p class="brand">SPLITBOX</p><p class="muted">Cargando el panel del coach…</p></div>
+}
+else
+{
+    <Router AppAssembly="@typeof(App).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+        <Found Context="routeData">
+            <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+            <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+        </Found>
+    </Router>
+}
+
+@code {
+    private bool _ready;
+
+    /// <summary>Opening the panel: the cookie, if still valid, signs in again without asking.</summary>
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await Api.ResumeAsync();
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            Session.End();
+        }
+
+        _ready = true;
+    }
+}

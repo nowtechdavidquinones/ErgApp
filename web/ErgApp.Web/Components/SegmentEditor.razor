@@ -1,0 +1,134 @@
+@using ErgApp.Domain.Workouts
+
+<div class="segment">
+    <div class="grid">
+        <label>Qué
+            <select value="@(Segment.IsMachine ? Segment.Machine : "movement")" @onchange="ChooseKind">
+                <option value="@ResultMachines.Row">Remo</option>
+                <option value="@ResultMachines.Ski">Ski</option>
+                <option value="@ResultMachines.Bike">Bici</option>
+                <option value="movement">Sin máquina (correr, movimiento…)</option>
+            </select>
+        </label>
+        @if (!Segment.IsMachine)
+        {
+            <label>Movimiento
+                <select @bind="Segment.Movement" @bind:after="Changed">
+                    <option value="">No está en la lista…</option>
+                    @foreach (IGrouping<MovementGroup, Movement> group in s_groups)
+                    {
+                        <optgroup label="@Plan.GroupName(group.Key)">
+                            @foreach (Movement movement in group)
+                            {
+                                <option value="@movement.Code">@Plan.MovementName(movement.Code)</option>
+                            }
+                        </optgroup>
+                    }
+                </select>
+            </label>
+            @if (Segment.CatalogueMovement is null)
+            {
+                <label>Nombre <input @bind="Segment.ActivityName" maxlength="40" placeholder="p. ej. Toes to bar" /></label>
+            }
+        }
+        <label>Medida
+            <select @bind="Segment.Target" @bind:after="Changed">
+                @foreach (string target in Segment.Targets)
+                {
+                    <option value="@target">@Plan.TargetName(target)</option>
+                }
+            </select>
+        </label>
+        <label>Cantidad <input @bind="Segment.Value" placeholder="@(Segment.Target == ResultTargets.Time ? "m:ss" : "número")" /></label>
+        <label>Descanso después <input @bind="Segment.Rest" placeholder="m:ss (opcional)" /></label>
+        @if (Segment.IsMachine)
+        {
+            <label>Cadencia objetivo <input @bind="Segment.StrokeRate" inputmode="numeric" placeholder="opcional" /></label>
+            <label>Tope de cadencia <input @bind="Segment.StrokeRateCap" inputmode="numeric" placeholder="opcional" /></label>
+            <label>Ritmo o potencia
+                <select @bind="Segment.Guide" @bind:after="GuideChanged">
+                    <option value="none">Ninguno</option>
+                    <option value="pace">Ritmo fijo</option>
+                    <option value="best2k">Según su 2000 m</option>
+                    <option value="watts">Vatios</option>
+                    <option value="ftp">% de su FTP</option>
+                </select>
+            </label>
+            @if (Segment.Guide != "none")
+            {
+                <label>@GuideLabel <input @bind="Segment.GuideValue" placeholder="@GuidePlaceholder" /></label>
+                <label>Margen (@(Segment.Guide is "watts" or "ftp" ? "± %" : "± s")) <input @bind="Segment.GuideMargin" inputmode="numeric" /></label>
+            }
+        }
+        else if (Segment.CatalogueMovement is not Movement known || known.TakesLoad)
+        {
+            <label>Peso (kg) <input @bind="Segment.Load" inputmode="decimal" placeholder="opcional" /></label>
+        }
+        <label class="wide">Nota <input @bind="Segment.Note" maxlength="200" placeholder="opcional, sale al empezar el tramo" /></label>
+    </div>
+</div>
+
+@code {
+    private static readonly IReadOnlyList<IGrouping<MovementGroup, Movement>> s_groups =
+        [.. Movements.All.GroupBy(movement => movement.Groups[0]).OrderBy(group => group.Key)];
+
+    [Parameter, EditorRequired]
+    public SegmentDraft Segment { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback OnChange { get; set; }
+
+    private string GuideLabel => Segment.Guide switch
+    {
+        "pace" => Segment.Machine == ResultMachines.Bike ? "Ritmo /1000 m" : "Ritmo /500 m",
+        "best2k" => "Segundos sobre su 2000 m",
+        "watts" => "Vatios",
+        _ => "% del FTP",
+    };
+
+    private string GuidePlaceholder => Segment.Guide switch
+    {
+        "pace" => "1:55.0",
+        "best2k" => "+5",
+        "watts" => "200",
+        _ => "85",
+    };
+
+    private async Task ChooseKind(ChangeEventArgs e)
+    {
+        string value = e.Value?.ToString() ?? ResultMachines.Row;
+        if (value == "movement")
+        {
+            Segment.Kind = SegmentDraft.MovementKind;
+            Segment.Guide = "none";
+            if (string.IsNullOrEmpty(Segment.Movement))
+            {
+                Segment.Movement = Movements.Run;
+            }
+        }
+        else
+        {
+            Segment.Kind = SegmentDraft.MachineKind;
+            Segment.Machine = value;
+        }
+
+        await Changed();
+    }
+
+    private async Task GuideChanged()
+    {
+        Segment.GuideValue = string.Empty;
+        Segment.GuideMargin = Segment.Guide is "watts" or "ftp" ? "5" : "2";
+        await Changed();
+    }
+
+    private async Task Changed()
+    {
+        if (!Segment.Targets.Contains(Segment.Target))
+        {
+            Segment.Target = Segment.Targets[0];
+        }
+
+        await OnChange.InvokeAsync();
+    }
+}

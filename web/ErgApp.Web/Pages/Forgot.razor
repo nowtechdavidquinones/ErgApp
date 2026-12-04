@@ -1,0 +1,83 @@
+@page "/forgot"
+@layout PublicLayout
+@inject Api Api
+
+<PageTitle>Recuperar la contraseña · Splitbox</PageTitle>
+<h1>¿Olvidaste la contraseña?</h1>
+@if (!_sent)
+{
+    <p>Te mandamos un código al correo para poner una nueva.</p>
+    <form @onsubmit="SendAsync" @onsubmit:preventDefault>
+        <label>Correo <input type="email" autocomplete="username" @bind="_email" required maxlength="254" /></label>
+        @if (_problem is not null)
+        {
+            <p class="error" role="alert">@_problem</p>
+        }
+        <button type="submit" disabled="@_busy">Enviar el código</button>
+    </form>
+}
+else if (!_done)
+{
+    <p>Si ese correo tiene cuenta, le ha llegado un código (mira también en spam). Vale 15 minutos.</p>
+    <form @onsubmit="ResetAsync" @onsubmit:preventDefault>
+        <label>Código <input inputmode="numeric" autocomplete="one-time-code" @bind="_code" required maxlength="12" /></label>
+        <label>Contraseña nueva (10 caracteres o más) <input type="password" autocomplete="new-password" @bind="_password" required minlength="10" maxlength="256" /></label>
+        @if (_problem is not null)
+        {
+            <p class="error" role="alert">@_problem</p>
+        }
+        <button type="submit" disabled="@_busy">Cambiar la contraseña</button>
+    </form>
+}
+else
+{
+    <p class="ok">Contraseña cambiada. Ya puedes entrar con ella.</p>
+}
+<p><a href="login">Volver a entrar</a></p>
+
+@code {
+    private string _email = string.Empty;
+    private string _code = string.Empty;
+    private string _password = string.Empty;
+    private string? _problem;
+    private bool _busy;
+    private bool _sent;
+    private bool _done;
+
+    private async Task SendAsync()
+    {
+        await RunAsync(async () =>
+        {
+            await Api.SendAsync(HttpMethod.Post, "v1/auth/forgot-password", new ForgotPasswordRequest(_email.Trim()), ContractsJsonContext.Default.ForgotPasswordRequest);
+            _sent = true;
+        });
+    }
+
+    private async Task ResetAsync()
+    {
+        await RunAsync(async () =>
+        {
+            await Api.SendAsync(HttpMethod.Post, "v1/auth/reset-password", new ResetPasswordRequest(_email.Trim(), _code.Trim(), _password), ContractsJsonContext.Default.ResetPasswordRequest);
+            _password = string.Empty;
+            _done = true;
+        });
+    }
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        _busy = true;
+        _problem = null;
+        try
+        {
+            await action();
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            _problem = Texts.Of(exception);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}
