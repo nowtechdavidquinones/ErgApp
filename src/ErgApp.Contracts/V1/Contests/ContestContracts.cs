@@ -17,7 +17,26 @@ public sealed record ContestRequest(
     DateTimeOffset ClosesAt,
     string? Attempts = null);
 
-/// <summary>A contest as those in it see it; <see cref="Code"/> is what friends type in to join.</summary>
+/// <summary>
+/// A workout shared by link (as for a WOD): it becomes a contest open for seven days from now, the best attempt
+/// counting, that people join only through its link.
+/// </summary>
+public sealed record ShareWorkoutRequest(
+    string Title,
+    string? Description,
+    string Scoring,
+    bool TransitionsIncluded,
+    int? TimeCapMs,
+    IReadOnlyList<WodSegmentDto> Segments);
+
+/// <summary>The letters of a shared workout's link, as they come in the link.</summary>
+public sealed record JoinSharedRequest(string Invite);
+
+/// <summary>
+/// A contest as those in it see it; <see cref="Code"/> is what friends type in to join (empty for a shared workout,
+/// which only its link opens). <see cref="Invite"/> and <see cref="InviteExpiresAt"/> go only to the creator of a
+/// shared workout while its link lets people in; apps that do not know these fields leave them out.
+/// </summary>
 public sealed record ContestResponse(
     Guid Id,
     string Code,
@@ -33,7 +52,16 @@ public sealed record ContestResponse(
     bool IsMine,
     int MemberCount,
     bool IsGlobal = false,
-    bool IsMember = true);
+    bool IsMember = true,
+    bool IsShared = false,
+    string? Invite = null,
+    DateTimeOffset? InviteExpiresAt = null);
+
+/// <summary>Where a shared workout's link points: the page on the server that opens it in the app.</summary>
+public static class SharedLinks
+{
+    public const string Path = "/s/";
+}
 
 /// <summary>The code a friend shared; case, spaces and dashes do not matter.</summary>
 public sealed record JoinContestRequest(string Code);

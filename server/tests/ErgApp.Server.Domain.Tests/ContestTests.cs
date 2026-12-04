@@ -74,4 +74,50 @@ public sealed class ContestTests
         Assert.False(contest.IsFollowedBy(Done(1000)));
         Assert.True(contest.IsOpenAt(s_now) && !contest.IsOpenAt(s_now.AddDays(1)));
     }
+
+    [Fact]
+    public void ASharedWorkout_IsOpenSevenDays_TheBestAttemptCounting_WithALinkForADay()
+    {
+        Contest shared = Contest.CreateShared(s_ana, "ABCD2345", "ABCDEFGHJKMN", Duel(WodAttempts.First), s_now);
+
+        Assert.True(shared.IsShared);
+        Assert.Equal((s_now, s_now.AddDays(7)), (shared.OpensAt, shared.ClosesAt));
+        Assert.Equal(WodAttempts.Best, shared.Attempts);
+        Assert.Equal(s_now.AddHours(24), shared.InviteExpiresAt);
+        Assert.True(shared.Admits("ABCDEFGHJKMN", s_now.AddHours(23)));
+        Assert.False(shared.Admits("ABCDEFGHJKMN", s_now.AddHours(24)));
+        Assert.False(shared.Admits("ABCDEFGHJKMP", s_now));
+        Assert.Equal("ABCDEFGHJKMN", shared.InviteAt(s_now));
+        Assert.Null(shared.InviteAt(s_now.AddDays(2)));
+        Assert.Equal(50, Contest.MaximumMembers);
+    }
+
+    [Fact]
+    public void ANewLink_ReplacesTheLastOne_AndNeverOutlastsTheWorkout()
+    {
+        Contest shared = Contest.CreateShared(s_ana, "ABCD2345", "ABCDEFGHJKMN", Duel(), s_now);
+
+        shared.Renew("PQRSTUVWXYZ2", s_now.AddDays(3));
+        bool oldOne = shared.Admits("ABCDEFGHJKMN", s_now.AddDays(3));
+        bool newOne = shared.Admits("PQRSTUVWXYZ2", s_now.AddDays(3));
+        shared.Renew("PQRSTUVWXYZ3", s_now.AddDays(6).AddHours(12));
+
+        Assert.False(oldOne);
+        Assert.True(newOne);
+        Assert.Equal(shared.ClosesAt, shared.InviteExpiresAt);
+        Assert.Throws<InvalidOperationException>(() => Create().Renew("PQRSTUVWXYZ2", s_now));
+        Assert.Throws<InvalidOperationException>(() => shared.Renew("CORTO", s_now));
+    }
+
+    [Fact]
+    public void ASharedWorkout_KeepsItsSevenDays_AnOrdinaryContestNeedNot()
+    {
+        Contest shared = Contest.CreateShared(s_ana, "ABCD2345", "ABCDEFGHJKMN", Duel(), s_now);
+        Contest ordinary = Create();
+
+        Assert.True(shared.KeepsSharedWindow(s_now, s_now.AddDays(7)));
+        Assert.False(shared.KeepsSharedWindow(s_now, s_now.AddDays(8)));
+        Assert.True(ordinary.KeepsSharedWindow(s_now, s_now.AddDays(20)));
+        Assert.False(ordinary.Admits(ordinary.Code, s_now));
+    }
 }

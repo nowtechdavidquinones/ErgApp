@@ -7,10 +7,21 @@ namespace ErgApp.Server.Domain.Contests;
 /// A contest between friends: someone picks a workout and a window, shares a code, and whoever joins does the same
 /// workout while it is open; the ranking shows who did it best. Only its creator changes or removes it, and once
 /// somebody has done it the workout, the rule for attempts and the opening are frozen: it can only close later.
+/// A shared workout is one made by sharing a workout: open for seven days from then, joined only through a link
+/// that lasts a day and only its creator renews (its code lets nobody in).
 /// </summary>
 public sealed class Contest
 {
-    public const int MaximumMembers = 12;
+    public const int MaximumMembers = 50;
+
+    /// <summary>The letters of a shared workout's link.</summary>
+    public const int InviteLength = 12;
+
+    /// <summary>How long a shared workout stays open, always.</summary>
+    public static readonly TimeSpan SharedWindow = TimeSpan.FromDays(7);
+
+    /// <summary>How long a shared workout's link lets people in.</summary>
+    public static readonly TimeSpan InviteLifetime = TimeSpan.FromHours(24);
 
     /// <summary>A global WOD is open to every athlete of the platform who signs up.</summary>
     public const int MaximumGlobalMembers = 100_000;
@@ -42,6 +53,14 @@ public sealed class Contest
 
     /// <summary>What friends type in to join: random, unambiguous letters and digits.</summary>
     public string Code { get; private set; }
+
+    /// <summary>Made by sharing a workout: seven days, joined only through its link.</summary>
+    public bool IsShared { get; private set; }
+
+    /// <summary>The shared workout's current link; it lets people in until <see cref="InviteExpiresAt"/>.</summary>
+    public string? Invite { get; private set; }
+
+    public DateTimeOffset? InviteExpiresAt { get; private set; }
 
     public string Title { get; private set; }
 
@@ -98,6 +117,38 @@ public sealed class Contest
         return contest;
     }
 
+    /// <summary>A shared workout: open from now for seven days, the best attempt counting, with a link for a day.</summary>
+    public static Contest CreateShared(Guid ownerId, string code, string invite, WodInput plan, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        Contest contest = Create(ownerId, code, now, now + SharedWindow, plan with { Attempts = WodAttempts.Best }, now);
+        contest.IsShared = true;
+        contest.Renew(invite, now);
+        return contest;
+    }
+
+    /// <summary>A new link for a shared workout: the last one stops letting people in.</summary>
+    public void Renew(string invite, DateTimeOffset now)
+    {
+        if (!IsShared || string.IsNullOrWhiteSpace(invite) || invite.Length != InviteLength)
+        {
+            throw new InvalidOperationException("Only a shared workout has a link, of its own length.");
+        }
+
+        Invite = invite;
+        DateTimeOffset expires = ToSecond(now + InviteLifetime);
+        InviteExpiresAt = expires < ClosesAt ? expires : ClosesAt;
+    }
+
+    /// <summary>The link lets people in now: it is this one, it has not run out and the workout is still open.</summary>
+    public bool Admits(string invite, DateTimeOffset now)
+        => IsShared && Invite is string current && InviteExpiresAt is DateTimeOffset expires && now < expires && !IsClosedAt(now)
+            && System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(System.Text.Encoding.ASCII.GetBytes(current), System.Text.Encoding.ASCII.GetBytes(invite));
+
+    /// <summary>The link while it still lets people in; none once it has run out.</summary>
+    public string? InviteAt(DateTimeOffset now)
+        => IsShared && InviteExpiresAt is DateTimeOffset expires && now < expires && !IsClosedAt(now) ? Invite : null;
+
     /// <summary>A global WOD set by a platform admin, who is not in it unless they sign up like anyone else.</summary>
     public static Contest CreateGlobal(Guid adminId, string code, DateTimeOffset opensAt, DateTimeOffset closesAt, WodInput plan, DateTimeOffset now)
     {
@@ -144,6 +195,10 @@ public sealed class Contest
     /// <summary>Once somebody has done it, it opens at the same moment and closes at the same moment or later.</summary>
     public bool AllowsWindowOnceDone(DateTimeOffset opensAt, DateTimeOffset closesAt)
         => ToSecond(opensAt) == OpensAt && ToSecond(closesAt) >= ClosesAt;
+
+    /// <summary>A shared workout keeps its seven days: the same opening and closing.</summary>
+    public bool KeepsSharedWindow(DateTimeOffset opensAt, DateTimeOffset closesAt)
+        => !IsShared || (ToSecond(opensAt) == OpensAt && ToSecond(closesAt) == ClosesAt);
 
     public bool IsFollowedBy(ResultInput result) => PlanFollowing.IsFollowedBy(Scoring, TransitionsIncluded, _segments, result);
 

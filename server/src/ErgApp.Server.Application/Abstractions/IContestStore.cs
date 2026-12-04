@@ -10,6 +10,9 @@ public interface IContestStore
 
     Task<Contest?> FindByCodeAsync(string code, CancellationToken cancellationToken);
 
+    /// <summary>The shared workout whose current link this is, whether or not it still lets people in.</summary>
+    Task<Contest?> FindByInviteAsync(string invite, CancellationToken cancellationToken);
+
     /// <summary>The contests someone is in that closed after that moment, with their workouts and members.</summary>
     Task<IReadOnlyList<Contest>> OfMemberAsync(Guid userId, DateTimeOffset closedAfter, CancellationToken cancellationToken);
 
