@@ -8,7 +8,10 @@
     <h1>Directo</h1>
     @if (_live is not null)
     {
-        <span class="pill phase-@_live.Phase">@PhaseText(_live)</span>
+        <div class="row">
+            <span class="pill phase-@_live.Phase">@PhaseText(_live)</span>
+            <button class="ghost small" @onclick="BackToListAsync">‹ Todos los directos</button>
+        </div>
     }
 </div>
 
@@ -32,6 +35,7 @@ else if (_live is null)
     {
         <section class="card">
             <h2>Directos abiertos</h2>
+            <p class="muted small">Puede haber hasta 3 a la vez en el box, cada uno con su WOD. Abrir uno que ya está abierto te lleva a él.</p>
             @foreach (LiveSummaryResponse summary in _open)
             {
                 <div class="row between">
@@ -88,6 +92,10 @@ else
     LiveSnapshotResponse live = _live;
     bool racing = live.Mode != LiveModes.Free;
     List<LiveAthleteResponse> notReady = [.. live.Athletes.Where(athlete => athlete.Heat == live.CurrentHeat && !athlete.Ready)];
+    // In a free session the table only has who is training; the rest of who joined is listed after them.
+    List<LiveHeatEntryResponse> idle = live.Mode == LiveModes.Free
+        ? [.. (live.Inside ?? []).Where(entry => live.Athletes.All(athlete => athlete.UserId != entry.UserId))]
+        : [];
 
     <section class="card">
         <div class="row spread wrap">
@@ -165,10 +173,23 @@ else
                             <td>@if (athlete.UserId is Guid id){<button class="ghost small" @onclick="() => RemoveAsync(id)">Quitar</button>}</td>
                         </tr>
                     }
+                    @foreach (LiveHeatEntryResponse entry in idle)
+                    {
+                        <tr class="idle">
+                            <td>–</td>
+                            <td>@entry.Name</td>
+                            <td></td>
+                            <td>Dentro, sin empezar</td>
+                            <td>–</td>
+                            <td>–</td>
+                            <td>–</td>
+                            <td>@if (entry.UserId is Guid id){<button class="ghost small" @onclick="() => RemoveAsync(id)">Quitar</button>}</td>
+                        </tr>
+                    }
                 </tbody>
             </table>
         </div>
-        @if (live.Athletes.Count == 0)
+        @if (live.Athletes.Count == 0 && idle.Count == 0)
         {
             <p class="muted">Aún no hay nadie. Los atletas se unen desde Inicio en la app («Directo en el box · Unirme»).</p>
         }
@@ -283,6 +304,7 @@ else
             return;
         }
 
+        _ = PollAsync(_polling.Token);
         await LoadListsAsync();
         if (_open.Count == 1)
         {
@@ -305,7 +327,7 @@ else
         });
     }
 
-    private Task OpenAsync(WodResponse wod) => ShowAsync(() => Api.SendAsync(HttpMethod.Post, Base, new OpenLiveRequest(wod.Id, _mode, _mode == LiveModes.Heats ? _lanes : null), ContractsJsonContext.Default.OpenLiveRequest, ContractsJsonContext.Default.LiveSnapshotResponse));
+    private Task OpenAsync(WodResponse wod) => ShowNewAsync(() => Api.SendAsync(HttpMethod.Post, Base, new OpenLiveRequest(wod.Id, _mode, _mode == LiveModes.Heats ? _lanes : null), ContractsJsonContext.Default.OpenLiveRequest, ContractsJsonContext.Default.LiveSnapshotResponse));
 
     private Task QuickAsync()
     {
@@ -316,10 +338,27 @@ else
         }
 
         WodRequest wod = new(DateOnly.FromDateTime(DateTime.Today), from.Title, from.Description, from.Scoring, from.TransitionsIncluded, from.TimeCapMs, from.Segments, Kind: WodKinds.Extra, Attempts: from.Attempts);
-        return ShowAsync(() => Api.SendAsync(HttpMethod.Post, $"{Base}/quick", new QuickLiveRequest(wod, _mode, _mode == LiveModes.Heats ? _lanes : null), ContractsJsonContext.Default.QuickLiveRequest, ContractsJsonContext.Default.LiveSnapshotResponse));
+        return ShowNewAsync(() => Api.SendAsync(HttpMethod.Post, $"{Base}/quick", new QuickLiveRequest(wod, _mode, _mode == LiveModes.Heats ? _lanes : null), ContractsJsonContext.Default.QuickLiveRequest, ContractsJsonContext.Default.LiveSnapshotResponse));
     }
 
-    private Task FollowAsync(Guid sessionId) => ShowAsync(() => Api.GetAsync($"{Base}/{sessionId}", ContractsJsonContext.Default.LiveSnapshotResponse));
+    private Task FollowAsync(Guid sessionId) => ShowNewAsync(() => Api.GetAsync($"{Base}/{sessionId}", ContractsJsonContext.Default.LiveSnapshotResponse));
+
+    /// <summary>Shows another session: what was said about the last one no longer applies.</summary>
+    private Task ShowNewAsync(Func<Task<LiveSnapshotResponse?>> call)
+    {
+        _notice = null;
+        _confirmClose = false;
+        return ShowAsync(call);
+    }
+
+    /// <summary>Back to every open session and to opening another, leaving this one running.</summary>
+    private async Task BackToListAsync()
+    {
+        _live = null;
+        _notice = null;
+        _confirmClose = false;
+        await LoadListsAsync();
+    }
 
     private async Task StepAsync(string step)
     {
@@ -334,7 +373,7 @@ else
     {
         if (_live?.Phase == LivePhases.Closed)
         {
-            _notice = $"Directo «{_live.Wod.Title}» cerrado: los resultados quedan en el WOD.";
+            _notice = $"Directo «{_live.Wod.Title}» cerrado: los resultados quedan en el WOD. La tele enseña el podio y pasa sola al próximo directo que abras.";
             _live = null;
             await LoadListsAsync();
         }
@@ -366,7 +405,9 @@ else
     private Task AutoHeatsAsync(string by) => ShowAsync(() => Api.SendAsync(HttpMethod.Post, $"{Base}/{_live!.Id}/heats/auto", new LiveAutoHeatsRequest(by), ContractsJsonContext.Default.LiveAutoHeatsRequest, ContractsJsonContext.Default.LiveSnapshotResponse));
 
     private static bool InSession(LiveSnapshotResponse live, Guid userId)
-        => live.Athletes.Any(athlete => athlete.UserId == userId) || live.Heats.Any(heat => heat.Athletes.Any(entry => entry.UserId == userId));
+        => live.Athletes.Any(athlete => athlete.UserId == userId)
+            || live.Heats.Any(heat => heat.Athletes.Any(entry => entry.UserId == userId))
+            || (live.Inside ?? []).Any(entry => entry.UserId == userId);
 
     private Task MoveToHeatAsync(Guid userId, ChangeEventArgs e)
     {
@@ -400,13 +441,7 @@ else
     {
         await RunAsync(async () =>
         {
-            LiveSnapshotResponse? snapshot = await call();
-            bool wasFollowing = _live is not null;
-            _live = snapshot;
-            if (!wasFollowing && _live is not null)
-            {
-                _ = PollAsync(_polling.Token);
-            }
+            _live = await call();
         });
     }
 
