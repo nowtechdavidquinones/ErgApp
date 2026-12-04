@@ -16,6 +16,7 @@ using ErgApp.App.Wods;
 using ErgApp.Application.Cloud;
 using ErgApp.Application.CompletedWorkouts;
 using ErgApp.Domain.Results;
+using ErgApp.Domain.Workouts;
 
 namespace ErgApp.App.Home;
 
@@ -23,6 +24,8 @@ public sealed partial class HomeViewModel : ObservableObject
 {
     private static readonly TimeSpan s_week = TimeSpan.FromDays(7);
 
+    private readonly ErgApp.Application.SavedWorkouts.WorkoutLibrary _library;
+    private readonly WorkoutShare _workoutShare;
     private readonly NoticeWatcher _notices;
     private readonly ICompletedWorkoutRepository _repository;
     private readonly IFileSystem _fileSystem;
@@ -59,9 +62,13 @@ public sealed partial class HomeViewModel : ObservableObject
         CloudConnection cloud,
         IResultUploadTrigger uploads,
         BoxLive live,
-        LiveSelection liveSelection)
+        LiveSelection liveSelection,
+        ErgApp.Application.SavedWorkouts.WorkoutLibrary library,
+        WorkoutShare workoutShare)
     {
         ArgumentNullException.ThrowIfNull(notices);
+        _library = library;
+        _workoutShare = workoutShare;
         _live = live;
         _liveSelection = liveSelection;
         LiveText = LiveStatus = string.Empty;
@@ -293,12 +300,27 @@ public sealed partial class HomeViewModel : ObservableObject
         return _navigator.GoToAsync(Routes.Contest);
     }
 
+    /// <summary>
+    /// A competition is a shared workout now: pick one of the athlete's own workouts and send its link. A WOD's or a
+    /// contest's copy is not offered.
+    /// </summary>
     [RelayCommand]
-    private Task CreateContestAsync()
+    private async Task CreateContestAsync(CancellationToken cancellationToken)
     {
-        _contestSelection.Editing = null;
-        _contestSelection.EditsGlobal = false;
-        return _navigator.GoToAsync(Routes.ContestEdit);
+        List<WorkoutPlan> mine = [.. (await _library.ListAsync(cancellationToken)).Select(entry => entry.Workout.Plan).Where(plan => WorkoutSharing.CanShare(plan))];
+        if (mine.Count == 0)
+        {
+            await _dialogs.AlertAsync(AppResources.ShareWorkout, AppResources.ShareWorkoutNoneOfYours, AppResources.Close);
+            return;
+        }
+
+        List<string> names = [.. mine.Select((plan, index) => $"{index + 1}. {plan.Name}")];
+        string? chosen = await _dialogs.ChooseAsync(AppResources.ShareWorkoutPick, AppResources.Cancel, names);
+        int picked = chosen is null ? -1 : names.IndexOf(chosen);
+        if (picked >= 0)
+        {
+            await _workoutShare.ShareAsync(mine[picked], null, cancellationToken);
+        }
     }
 
     /// <summary>The platform's WODs and challenges for every box, to sign up for.</summary>

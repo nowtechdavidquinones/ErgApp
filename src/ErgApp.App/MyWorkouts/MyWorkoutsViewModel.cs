@@ -21,10 +21,12 @@ public sealed partial class MyWorkoutsViewModel : ObservableObject
     private readonly WorkoutViewModel _session;
     private readonly INavigator _navigator;
     private readonly ILogger<MyWorkoutsViewModel> _logger;
+    private readonly Contests.WorkoutShare _workoutShare;
     private readonly List<SavedWorkoutItemViewModel> _all = [];
 
-    public MyWorkoutsViewModel(WorkoutLibrary library, WorkoutViewModel session, INavigator navigator, ILogger<MyWorkoutsViewModel> logger)
+    public MyWorkoutsViewModel(WorkoutLibrary library, WorkoutViewModel session, INavigator navigator, ILogger<MyWorkoutsViewModel> logger, Contests.WorkoutShare workoutShare)
     {
+        _workoutShare = workoutShare;
         _library = library;
         _session = session;
         _navigator = navigator;
@@ -130,6 +132,9 @@ public sealed partial class MyWorkoutsViewModel : ObservableObject
 
         Show();
     }
+
+    /// <summary>Shares one of the athlete's own workouts by link (a WOD's or a contest's copy is not offered).</summary>
+    internal Task ShareAsync(SavedWorkoutItemViewModel item) => _workoutShare.ShareAsync(item.Plan, null, CancellationToken.None);
 
     internal async Task DeleteAsync(SavedWorkoutItemViewModel item)
     {

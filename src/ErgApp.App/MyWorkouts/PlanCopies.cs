@@ -13,8 +13,11 @@ public sealed class PlanCopies(WorkoutLibrary library, IDialogs dialogs)
 {
     private const int MaximumNameLength = 60;
 
-    /// <summary>The name it was saved under, or nothing when the athlete cancelled.</summary>
-    public async Task<string?> SaveAsMineAsync(WorkoutPlan plan, CancellationToken cancellationToken)
+    /// <summary>
+    /// The name it was saved under, or nothing when the athlete cancelled. A copy of somebody else's workout stays
+    /// borrowed: it can be done and changed, never shared on.
+    /// </summary>
+    public async Task<string?> SaveAsMineAsync(WorkoutPlan plan, CancellationToken cancellationToken, bool borrowed = true)
     {
         ArgumentNullException.ThrowIfNull(plan);
         string? typed = await dialogs.PromptAsync(AppResources.SaveAsMineTitle, AppResources.SaveAsMineMessage, AppResources.Save, AppResources.Cancel, MaximumNameLength, plan.Name);
@@ -24,7 +27,7 @@ public sealed class PlanCopies(WorkoutLibrary library, IDialogs dialogs)
         }
 
         string name = string.IsNullOrWhiteSpace(typed) ? plan.Name : typed.Trim();
-        await library.SaveAsync(new WorkoutPlan(WorkoutPlanId.New(), name, plan.Blocks, plan.Scoring), cancellationToken);
+        await library.SaveAsync(new WorkoutPlan(WorkoutPlanId.New(), name, plan.Blocks, plan.Scoring) { IsBorrowed = borrowed || plan.IsBorrowed }, cancellationToken);
         return name;
     }
 }

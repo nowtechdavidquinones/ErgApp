@@ -30,6 +30,7 @@ public sealed partial class ContestViewModel : ObservableObject
     private readonly IClipboard _clipboard;
     private readonly TimeProvider _timeProvider;
     private readonly ResultLiking _liking;
+    private readonly WorkoutShare _workoutShare;
     private CloudContest? _contest;
 
     public ContestViewModel(
@@ -42,8 +43,10 @@ public sealed partial class ContestViewModel : ObservableObject
         IShare share,
         IClipboard clipboard,
         TimeProvider timeProvider,
-        ResultLiking liking)
+        ResultLiking liking,
+        WorkoutShare workoutShare)
     {
+        _workoutShare = workoutShare;
         _liking = liking;
         _selection = selection;
         _contests = contests;
@@ -54,7 +57,7 @@ public sealed partial class ContestViewModel : ObservableObject
         _share = share;
         _clipboard = clipboard;
         _timeProvider = timeProvider;
-        Title = WindowText = AttemptsText = Description = Code = Standing = Notice = RankingStatus = WaitingText = PeopleText = string.Empty;
+        Title = WindowText = AttemptsText = Description = Code = Standing = Notice = RankingStatus = WaitingText = PeopleText = LinkText = string.Empty;
     }
 
     [ObservableProperty]
@@ -104,6 +107,17 @@ public sealed partial class ContestViewModel : ObservableObject
 
     public bool IsNotMine => !IsMine;
 
+    /// <summary>A shared workout: no code, only its link, which only its creator sends.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsNotShared))]
+    public partial bool IsShared { get; private set; }
+
+    public bool IsNotShared => !IsShared;
+
+    /// <summary>Until when the link sent lets people in, or that a new one will be made.</summary>
+    [ObservableProperty]
+    public partial string LinkText { get; private set; }
+
     public ObservableCollection<ContestRowViewModel> Ranking { get; } = [];
 
     [ObservableProperty]
@@ -152,6 +166,18 @@ public sealed partial class ContestViewModel : ObservableObject
             Title = _contest.Title,
             Text = Localized.Format(AppResources.ContestShareText, _contest.Title, ContestText.Code(_contest.Code), ContestText.Window(_contest, _timeProvider.GetUtcNow())),
         });
+
+    /// <summary>Sends the shared workout's link: the same one while it lasts, a new one once it has run out.</summary>
+    [RelayCommand]
+    private async Task SendLinkAsync(CancellationToken cancellationToken)
+    {
+        if (_contest is not null && await _workoutShare.SendLinkAsync(_contest, cancellationToken) is CloudContest renewed)
+        {
+            _contest = renewed;
+            _selection.Current = renewed;
+            Show(renewed);
+        }
+    }
 
     [RelayCommand]
     private async Task CopyCodeAsync()
@@ -219,6 +245,10 @@ public sealed partial class ContestViewModel : ObservableObject
         Code = ContestText.Code(contest.Code);
         PeopleText = Localized.Format(AppResources.ContestPeople, contest.MemberCount);
         IsMine = contest.IsMine;
+        IsShared = contest.IsShared;
+        LinkText = contest.InviteExpiresAt is DateTimeOffset expires && now < expires
+            ? Localized.Format(AppResources.SharedLinkUntil, expires.ToLocalTime().ToString("ddd HH:mm", CultureInfo.CurrentCulture))
+            : AppResources.SharedLinkExpired;
         Segments.Clear();
         foreach (PlannedSegment planned in contest.Plan?.OneRound ?? [])
         {

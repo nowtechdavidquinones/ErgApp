@@ -37,6 +37,9 @@ public sealed partial class SavedWorkoutItemViewModel : ObservableObject
 
     public WorkoutPlan Plan { get; }
 
+    /// <summary>Only the athlete's own workouts are shared by link, never a copy of a WOD's or a contest's.</summary>
+    public bool CanShare => Application.Cloud.WorkoutSharing.CanShare(Plan);
+
     /// <summary>When it was last saved or done: the order of «recent».</summary>
     public DateTimeOffset LastTouchedAt { get; }
 
@@ -77,4 +80,7 @@ public sealed partial class SavedWorkoutItemViewModel : ObservableObject
 
     [RelayCommand]
     private Task DeleteAsync() => _owner.DeleteAsync(this);
+
+    [RelayCommand]
+    private Task ShareAsync() => _owner.ShareAsync(this);
 }

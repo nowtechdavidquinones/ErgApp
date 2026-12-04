@@ -62,6 +62,9 @@ public sealed partial class HistoryItemViewModel : ObservableObject
     /// <summary>Repeat and save-as-mine are offered where the list can do them (the history, not the home card).</summary>
     public bool HasActions => _actions is not null && !Workout.IsManualEntry;
 
+    /// <summary>Sharing it by link: only a workout of the athlete's own, never one done for a WOD or a contest.</summary>
+    public bool CanShareWorkout => HasActions && Application.Cloud.WorkoutSharing.CanShare(Workout.Plan, Workout);
+
     public WorkoutSummaryViewModel Summary { get; } = new();
 
     public string Date { get; }
@@ -90,6 +93,9 @@ public sealed partial class HistoryItemViewModel : ObservableObject
     private Task ShareAsync() => _actions?.ShareAsync(Workout) ?? Task.CompletedTask;
 
     [RelayCommand]
+    private Task ShareWorkoutAsync() => _actions?.ShareWorkoutAsync(Workout) ?? Task.CompletedTask;
+
+    [RelayCommand]
     private Task SameWorkoutAsync() => _actions?.OpenSameAsync(Workout) ?? Task.CompletedTask;
 
     [RelayCommand]
@@ -116,6 +122,9 @@ public interface IHistoryActions
 
     /// <summary>The result as an image card to share outside the app.</summary>
     Task ShareAsync(CompletedWorkout workout);
+
+    /// <summary>The workout itself by link, for friends to do it too and appear in its ranking.</summary>
+    Task ShareWorkoutAsync(CompletedWorkout workout);
 
     /// <summary>Every time this same workout was done, compared.</summary>
     Task OpenSameAsync(CompletedWorkout workout);
