@@ -35,7 +35,16 @@ public sealed class LiveSessions(TimeProvider timeProvider)
                 return false;
             }
 
-            return _sessions.TryAdd(session.Id, session);
+            if (!_sessions.TryAdd(session.Id, session))
+            {
+                return false;
+            }
+
+            // The box's screens still showing a closed session's podium move on to the new one: the coach does not
+            // have to pair the TV again for every live session.
+            List<Guid> closed = [.. OfBox(session.BoxId).Where(other => other.Id != session.Id && other.IsClosed).Select(other => other.Id)];
+            Screens.Follow(closed, session.Id);
+            return true;
         }
     }
 
@@ -229,6 +238,28 @@ public sealed class LiveScreens(TimeProvider timeProvider)
         {
             string? key = _byToken.FirstOrDefault(pair => pair.Value.Id == screenId && pair.Value.SessionId == sessionId).Key;
             return key is not null && _byToken.Remove(key);
+        }
+    }
+
+    /// <summary>Moves the screens paired with any of these (closed) sessions to another one, up to its most screens.</summary>
+    internal void Follow(IReadOnlyCollection<Guid> fromSessions, Guid toSession)
+    {
+        if (fromSessions.Count == 0)
+        {
+            return;
+        }
+
+        lock (_gate)
+        {
+            int room = LiveRules.MaximumScreens - _byToken.Values.Count(screen => screen.SessionId == toSession);
+            foreach (Screen screen in _byToken.Values
+                .Where(screen => screen.SessionId is Guid from && fromSessions.Contains(from))
+                .OrderByDescending(screen => screen.PairedAt)
+                .Take(Math.Max(room, 0))
+                .ToList())
+            {
+                screen.SessionId = toSession;
+            }
         }
     }
 

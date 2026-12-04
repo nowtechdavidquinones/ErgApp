@@ -261,7 +261,11 @@ public sealed record LiveSessionView(
     IReadOnlyList<LiveRow> Athletes,
     IReadOnlyList<LiveHeat> Heats,
     HeatResult? LastHeat,
-    int Participants);
+    int Participants)
+{
+    /// <summary>Everyone in the session, whether training yet or not, in the order they joined (by heat and lane in a race): for the coach.</summary>
+    public IReadOnlyList<LiveEntry> Inside { get; init; } = [];
+}
 
 /// <summary>What a live session keeps of its WOD, taken when it opens: its pieces in order, for the course on the screen.</summary>
 public sealed record LiveWod(Guid Id, string Title, ResultScoring Scoring, int Segments, DateTimeOffset ClosesAt, IReadOnlyList<ErgMachine> Machines, IReadOnlyList<LivePiece> Pieces);
