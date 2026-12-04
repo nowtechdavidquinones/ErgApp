@@ -1,6 +1,9 @@
 # Splitbox server for Portainer: one stack with everything it needs, on its own private networks.
 #
-#   cloudflared  the Cloudflare tunnel: the only way in, and HTTPS (splitbox.tudominio.com -> http://server:8080)
+#   cloudflared  the Cloudflare tunnel: the only way in, and HTTPS (splitbox.tudominio.com -> http://server:8080,
+#                splitbox-coach.tudominio.com -> http://web:8080)
+#   web          the coach and manager web panel: static files behind nginx, on a network of its own with cloudflared
+#                only; it cannot reach the server, the database or the internet (the browser talks to the API)
 #   server       the API; reachable by cloudflared (8080) and by the copies on its internal port (8081, with a token),
 #                never by other stacks or through a published port
 #   database     PostgreSQL; reachable only by the server and the copies, with no way out at all
@@ -15,6 +18,14 @@
 #   TUNNEL_TOKEN      the tunnel's token (Cloudflare Zero Trust > Networks > Tunnels > the tunnel > install connector:
 #                     the long value after "--token"). In Cloudflare the tunnel publishes splitbox.tudominio.com with
 #                     service http://server:8080 and no TLS options.
+#   Web panel for coaches and managers:
+#   SPLITBOX_WEB_IMAGE   registry.tudominio.com/splitbox/web:latest   (CI pushes it next to the server's)
+#   SPLITBOX_API_URL     the API's public address, https://splitbox.tudominio.com (no slash at the end)
+#   SPLITBOX_WEB_ORIGIN  the panel's public address, https://splitbox-coach.tudominio.com: the only site whose pages
+#                        may call the API from a browser. Empty = the panel cannot sign in.
+#                        In Cloudflare the tunnel publishes that host with service http://web:8080. One level
+#                        under the domain (splitbox-coach.tudominio.com, not coach.splitbox.tudominio.com), so the
+#                        free certificate covers it, and the same domain as the API, so the session's cookie works.
 #   First start only (empty = create nothing; the temporary passwords appear once in the server's log):
 #   BOOTSTRAP_BOX_NAME, BOOTSTRAP_ADMIN_EMAIL, BOOTSTRAP_ADMIN_NAME,
 #   BOOTSTRAP_PLATFORM_ADMIN_EMAIL, BOOTSTRAP_PLATFORM_ADMIN_NAME
@@ -110,6 +121,8 @@ services:
       Email__Password: ${EMAIL_PASSWORD:-}
       Email__FromAddress: ${EMAIL_FROM:-}
       Push__ServiceAccountBase64: ${FCM_SERVICE_ACCOUNT_BASE64:-}
+      # The web panel's address: the API lets only its pages call it from a browser, with the session's cookie.
+      Web__Origin: ${SPLITBOX_WEB_ORIGIN:-}
     volumes:
       - secrets:/run/splitbox:ro
       - keys:/var/lib/splitbox/keys
@@ -150,6 +163,20 @@ services:
       - database
       - backup
 
+  # The coach and manager web panel: only files for the browser, which then talks to the API by its public address.
+  # Nothing secret is in it, it writes nothing and it reaches nothing: cloudflared is the only one that can talk to it.
+  web:
+    image: ${SPLITBOX_WEB_IMAGE:?Set SPLITBOX_WEB_IMAGE}
+    restart: unless-stopped
+    environment:
+      SPLITBOX_API_URL: ${SPLITBOX_API_URL:?Set SPLITBOX_API_URL (https://splitbox.tudominio.com)}
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    networks:
+      - web
+
   cloudflared:
     image: cloudflare/cloudflared:latest
     restart: unless-stopped
@@ -158,8 +185,10 @@ services:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Set TUNNEL_TOKEN}
     depends_on:
       - server
+      - web
     networks:
       - tunnel
+      - web
 
 networks:
   # Only the server and its database; no way out.
@@ -170,6 +199,9 @@ networks:
   tunnel:
   # Only the copies' way out to the cloud.
   backup:
+  # Only cloudflared and the web panel; no way out.
+  web:
+    internal: true
 
 volumes:
   database:
