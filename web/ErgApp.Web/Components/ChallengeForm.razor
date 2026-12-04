@@ -1,0 +1,45 @@
+@using ErgApp.Web.Features.Challenges
+@using ErgApp.Contracts.V1.Challenges
+@* A challenge's fields, for a box's challenge or a global one: name, notes, period, what counts, machines, goal. *@
+<div class="grid">
+    <label class="wide">@WebTexts.AdminChallengeName <input @bind="Draft.Name" maxlength="80" required /></label>
+    <label class="wide">@WebTexts.ChallengeDescription <textarea @bind="Draft.Description" maxlength="1000" rows="2"></textarea></label>
+</div>
+@if (Draft.HasStarted)
+{
+    <p class="notice small">@WebTexts.AdminChallengeFrozenHint</p>
+}
+<h3>@WebTexts.AdminPeriod</h3>
+<div class="row wrap">
+    <button type="button" class="ghost small" @onclick="Draft.ThisWeek">@WebTexts.AdminThisWeek</button>
+    <button type="button" class="ghost small" @onclick="Draft.ThisMonth">@WebTexts.AdminThisMonth</button>
+    <button type="button" class="ghost small" @onclick="() => Draft.NextDays(7)">@WebTexts.AdminNextSevenDays</button>
+    <button type="button" class="ghost small" @onclick="() => Draft.NextDays(30)">@WebTexts.AdminNextThirtyDays</button>
+    <button type="button" class="ghost small" @onclick="Draft.ThisYear">@WebTexts.AdminThisYear</button>
+</div>
+<div class="grid">
+    <label>@WebTexts.AdminFrom <input type="date" @bind="Draft.FirstDay" /></label>
+    <label>@WebTexts.AdminTo <input type="date" @bind="Draft.LastDay" /></label>
+    <label>@WebTexts.AdminChallengeMetric
+        <select @bind="Draft.Metric">
+            <option value="@ChallengeMetrics.Meters">@WebTexts.AdminMetricMeters</option>
+            <option value="@ChallengeMetrics.Calories">@WebTexts.AdminMetricCalories</option>
+            <option value="@ChallengeMetrics.Time">@WebTexts.AdminMetricTime</option>
+        </select>
+    </label>
+    <label>@WebTexts.AdminGoal <input @bind="Draft.Goal" inputmode="decimal" placeholder="@WebTexts.AdminGoalHint" /></label>
+</div>
+<h3>@WebTexts.AdminChallengeMachines</h3>
+<div class="row wrap">
+    @foreach (string machine in new[] { ResultMachines.Row, ResultMachines.Ski, ResultMachines.Bike })
+    {
+        <label class="check"><input type="checkbox" checked="@Draft.Machines.Contains(machine)" @onchange="() => Draft.Toggle(machine)" /> @Plan.MachineName(machine)</label>
+    }
+</div>
+<label class="check"><input type="checkbox" @bind="Draft.HideRanking" /> @WebTexts.AdminHideRankingChallenge</label>
+<p class="muted small">@WebTexts.AdminHideRankingHint</p>
+
+@code {
+    [Parameter, EditorRequired]
+    public ChallengeDraft Draft { get; set; } = default!;
+}

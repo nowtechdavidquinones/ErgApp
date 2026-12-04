@@ -21,6 +21,15 @@ builder.Services.AddSingleton<Session>();
 builder.Services.AddSingleton(services => new Api(new HttpClient { BaseAddress = api, Timeout = TimeSpan.FromSeconds(20) }, services.GetRequiredService<Session>()));
 builder.Services.AddTransient<ErgApp.Web.Features.Live.LiveDesk>();
 builder.Services.AddTransient<ErgApp.Web.Features.Wods.WeekPlanner>();
+builder.Services.AddTransient<ErgApp.Web.Features.Wods.RankingBoard>();
+builder.Services.AddTransient<ErgApp.Web.Features.Results.ReviewDesk>();
+builder.Services.AddTransient<ErgApp.Web.Features.Results.BoxResultsBook>();
+builder.Services.AddTransient<ErgApp.Web.Features.Challenges.ChallengesDesk>();
+builder.Services.AddTransient<ErgApp.Web.Features.Box.MembersDesk>();
+builder.Services.AddTransient<ErgApp.Web.Features.Box.BoxSettings>();
+builder.Services.AddTransient<ErgApp.Web.Features.Platform.PlatformDesk>();
+builder.Services.AddTransient<ErgApp.Web.Features.Platform.GlobalEventsDesk>();
+builder.Services.AddTransient<ErgApp.Web.Features.Platform.BackupForm>();
 
 // The language is set before the panel starts, so its texts, dates and numbers come out in it from the first screen.
 WebAssemblyHost host = builder.Build();

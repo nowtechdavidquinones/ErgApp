@@ -1,0 +1,89 @@
+@page "/wods/{WodId:guid}/ranking"
+@using ErgApp.Web.Features.Wods
+@using ErgApp.Contracts.V1.Athletes
+@inject RankingBoard Board
+@* A WOD's ranking with the app's filters; the coach sees it even while the athletes do not. *@
+
+<PageTitle>@WebTexts.RankingTitle · Splitbox</PageTitle>
+<div class="head">
+    <h1>@WebTexts.RankingTitle</h1>
+    <a class="button ghost" href="@($"wods?week={Board.Ranking?.Wod.Day:yyyy-MM-dd}")">@WebTexts.CommonBack</a>
+</div>
+<Said Problem="@Board.Problem" />
+
+@if (Board.Ranking is WodRankingResponse ranking)
+{
+    <section class="card">
+        <h2>@ranking.Wod.Title</h2>
+        <p class="muted">@Format.Day(ranking.Wod.Day) · @Plan.Summary(ranking.Wod)</p>
+        @if (ranking.Hidden || ranking.Wod.HideRanking)
+        {
+            <p class="notice small">@WebTexts.RankingHiddenForStaff</p>
+        }
+        <div class="grid">
+            <label>@WebTexts.RankingDivision
+                <select @bind="Board.Division" @bind:after="ReloadAsync">
+                    <option value="">@WebTexts.RankingAllDivisions</option>
+                    <option value="@WodDivisions.Rx">@WebTexts.RankingRx</option>
+                    <option value="@WodDivisions.Scaled">@WebTexts.RankingScaled</option>
+                </select>
+            </label>
+            <label>@WebTexts.RankingSex
+                <select @bind="Board.Sex" @bind:after="ReloadAsync">
+                    <option value="">@WebTexts.RankingEverybody</option>
+                    <option value="@Sexes.Female">@WebTexts.RankingWomen</option>
+                    <option value="@Sexes.Male">@WebTexts.RankingMen</option>
+                </select>
+            </label>
+            <label>@WebTexts.RankingAge
+                <select @bind="Board.Age" @bind:after="ReloadAsync">
+                    <option value="">@WebTexts.RankingAllAges</option>
+                    @foreach (string age in ranking.AgeGroups ?? [])
+                    {
+                        <option value="@age">@age</option>
+                    }
+                </select>
+            </label>
+            <label>@WebTexts.RankingOrigin
+                <select @bind="Board.Origin" @bind:after="ReloadAsync">
+                    <option value="">@WebTexts.RankingAllOrigins</option>
+                    <option value="@ResultOrigins.Monitor">@WebTexts.RankingMonitor</option>
+                    <option value="@ResultOrigins.Manual">@WebTexts.RankingByHand</option>
+                </select>
+            </label>
+        </div>
+        @if (ranking.Rows.Count == 0)
+        {
+            <p class="muted">@WebTexts.RankingEmpty</p>
+        }
+        else
+        {
+            <div class="table">
+                <table>
+                    <thead><tr><th>@WebTexts.RankingColPlace</th><th>@WebTexts.LiveColAthlete</th><th>@WebTexts.RankingColResult</th><th>@WebTexts.RankingColWhen</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (WodRankingRowResponse row in ranking.Rows)
+                        {
+                            <tr>
+                                <td>@row.Position</td>
+                                <td>@row.DisplayName@(row.Scaled ? " " + WebTexts.RankingScaledTag : string.Empty) <span class="muted small">@row.AgeGroup</span></td>
+                                <td>@RankingBoard.ScoreOf(row)</td>
+                                <td>@RankingBoard.OriginOf(row)</td>
+                                <td class="muted small">@(row.Likes > 0 ? Text.Format(WebTexts.RankingLikes, row.Likes) : string.Empty)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}
+
+@code {
+    [Parameter]
+    public Guid WodId { get; set; }
+
+    protected override Task OnInitializedAsync() => Board.LoadAsync(WodId);
+
+    private Task ReloadAsync() => Board.LoadAsync(WodId);
+}

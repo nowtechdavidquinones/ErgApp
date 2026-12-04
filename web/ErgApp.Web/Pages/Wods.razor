@@ -47,9 +47,10 @@
                     <p class="kicker">@(wod.Kind == WodKinds.Daily ? WebTexts.WodsDaily : WebTexts.WodsExtra)@(wod.HideRanking ? WebTexts.WodsRankingHidden : "")</p>
                     <h3>@wod.Title</h3>
                     <p class="muted small">@Text.Format(WebTexts.WodsCloses, Plan.Summary(wod), Format.Moment(wod.ClosesAt))</p>
+                    <div class="row wrap">
+                        <a class="button ghost small" href="@($"wods/{wod.Id}/ranking")">@WebTexts.WodsRanking</a>
                     @if (Session.CanCoach)
                     {
-                        <div class="row wrap">
                             <a class="button ghost small" href="@($"wods/{wod.Id}")">@WebTexts.CommonEdit</a>
                             @if (Planner.Confirming == wod.Id)
                             {
@@ -61,8 +62,8 @@
                             {
                                 <button class="ghost small" @onclick="() => Planner.Confirming = wod.Id">@WebTexts.CommonDelete</button>
                             }
-                        </div>
                     }
+                    </div>
                 </article>
             }
         </section>

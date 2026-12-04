@@ -1,0 +1,64 @@
+@page "/platform/events"
+@using ErgApp.Web.Features.Platform
+@using ErgApp.Web.Features.Challenges
+@using ErgApp.Contracts.V1.Contests
+@using ErgApp.Contracts.V1.Challenges
+@using ErgApp.Contracts.V1.GlobalEvents
+@inject GlobalEventsDesk Desk
+@* The events every box can join: global WODs and challenges, created and deleted with a reason. *@
+
+<PageTitle>@WebTexts.GlobalEventsTitle · Splitbox</PageTitle>
+<div class="head">
+    <h1>@WebTexts.GlobalEventsTitle</h1>
+    @if (Desk.IsAdmin)
+    {
+        <div class="row">
+            <a class="button" href="platform/events/wod">@WebTexts.GlobalNewWod</a>
+            <a class="button" href="platform/events/challenge">@WebTexts.GlobalNewChallenge</a>
+        </div>
+    }
+</div>
+
+@if (!Desk.IsAdmin)
+{
+    <p class="notice">@WebTexts.PlatformNotAdmin</p>
+}
+else
+{
+    <PlatformNav />
+    <Said Problem="@Desk.Problem" Notice="@Desk.Notice" />
+    <section class="card"><ReasonBox @bind-Value="Desk.Reason" /></section>
+    @if (Desk.Events is GlobalEventsResponse events)
+    {
+        @if (events.Wods.Count == 0 && events.Challenges.Count == 0)
+        {
+            <p class="muted">@WebTexts.GlobalEventsNone</p>
+        }
+        <section class="card">
+            <h2>@WebTexts.GlobalWodsTitle</h2>
+            @foreach (ContestResponse wod in events.Wods)
+            {
+                <article class="result">
+                    <p class="result-line"><strong>@wod.Title</strong> <span class="muted small">· @Text.Format(WebTexts.GlobalWindow, Format.Moment(wod.OpensAt), Format.Moment(wod.ClosesAt)) · @Text.Format(WebTexts.GlobalMembers, wod.MemberCount)</span></p>
+                    <p class="muted small">@Plan.Scoring(wod.Scoring, wod.TimeCapMs) · @string.Join(" + ", wod.Segments.Select(Plan.Segment))</p>
+                    <Deleting Id="wod.Id" Desk="Desk" OnDelete="() => Desk.DeleteWodAsync(wod.Id)" />
+                </article>
+            }
+        </section>
+        <section class="card">
+            <h2>@WebTexts.GlobalChallengesTitle</h2>
+            @foreach (ChallengeResponse challenge in events.Challenges)
+            {
+                <article class="result">
+                    <p class="result-line"><strong>@challenge.Name</strong> <span class="muted small">· @Text.Format(WebTexts.ChallengeDays, Format.Day(challenge.FirstDay), Format.Day(challenge.LastDay)) · @Text.Format(WebTexts.GlobalMembers, challenge.MemberCount)</span></p>
+                    <p class="muted small">@ChallengeDraft.MetricName(challenge.Metric) · @string.Join(", ", challenge.Machines.Select(Plan.MachineName))@(challenge.Goal is long goal ? " · " + Text.Format(WebTexts.GlobalGoal, ChallengeDraft.Total(goal, challenge.Metric)) : string.Empty)</p>
+                    <Deleting Id="challenge.Id" Desk="Desk" OnDelete="() => Desk.DeleteChallengeAsync(challenge.Id)" />
+                </article>
+            }
+        </section>
+    }
+}
+
+@code {
+    protected override Task OnInitializedAsync() => Desk.LoadAsync();
+}

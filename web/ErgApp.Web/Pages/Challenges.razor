@@ -1,0 +1,52 @@
+@page "/challenges"
+@using ErgApp.Web.Features.Challenges
+@using ErgApp.Contracts.V1.Challenges
+@inject ChallengesDesk Desk
+@* The box's challenges: their period, what counts and the goal; each one's ranking, writing and deleting them. *@
+
+<PageTitle>@WebTexts.ChallengesTitle · Splitbox</PageTitle>
+<div class="head">
+    <h1>@WebTexts.ChallengesTitle</h1>
+    @if (Desk.CanEdit)
+    {
+        <a class="button" href="challenges/new">@WebTexts.AdminNewChallenge</a>
+    }
+</div>
+<Said Problem="@Desk.Problem" Notice="@Desk.Notice" />
+
+<section class="card">
+    @if (Desk.Challenges.Count == 0 && !Desk.Busy)
+    {
+        <p class="muted">@WebTexts.AdminNoChallenges</p>
+    }
+    @foreach (ChallengeResponse challenge in Desk.Challenges)
+    {
+        bool over = challenge.LastDay < DateOnly.FromDateTime(DateTime.Today);
+        <article class="result">
+            <p class="result-line"><strong>@challenge.Name</strong>
+                <span class="muted small">· @(over ? WebTexts.AdminChallengeOver : Text.Format(WebTexts.ChallengeDays, Format.Day(challenge.FirstDay), Format.Day(challenge.LastDay)))@(challenge.HideRanking ? WebTexts.ChallengeHidden : string.Empty)</span></p>
+            <p class="muted small">@ChallengeDraft.MetricName(challenge.Metric) · @string.Join(", ", challenge.Machines.Select(Plan.MachineName)) · @(challenge.Goal is long goal ? ChallengeDraft.Total(goal, challenge.Metric) : WebTexts.AdminNoGoal)</p>
+            <div class="row wrap">
+                <a class="button ghost small" href="@($"challenges/{challenge.Id}/ranking")">@WebTexts.WodsRanking</a>
+                @if (Desk.CanEdit)
+                {
+                    <a class="button ghost small" href="@($"challenges/{challenge.Id}")">@WebTexts.CommonEdit</a>
+                    @if (Desk.Confirming == challenge.Id)
+                    {
+                        <span class="small">@WebTexts.AdminDeleteChallengeQuestion</span>
+                        <button class="danger small" @onclick="() => Desk.DeleteAsync(challenge)">@WebTexts.CommonDelete</button>
+                        <button class="ghost small" @onclick="() => Desk.Confirming = null">@WebTexts.CommonNo</button>
+                    }
+                    else
+                    {
+                        <button class="ghost small" @onclick="() => Desk.Confirming = challenge.Id">@WebTexts.CommonDelete</button>
+                    }
+                }
+            </div>
+        </article>
+    }
+</section>
+
+@code {
+    protected override Task OnInitializedAsync() => Desk.LoadAsync();
+}

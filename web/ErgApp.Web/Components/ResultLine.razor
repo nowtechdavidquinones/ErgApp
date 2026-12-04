@@ -1,0 +1,13 @@
+@* A result in one line: who, what and when, and its time and meters. *@
+<p class="result-line">
+    <strong>@(Mine ? WebTexts.AdminYou : Result.DisplayName)</strong> · @Result.Name
+    <span class="muted small">· @Format.Moment(Result.StartedAt) · @Format.Time(Result.TotalTimeMs) · @Result.TotalMeters.ToString("N0", CultureInfo.CurrentCulture) m</span>
+</p>
+
+@code {
+    [Parameter, EditorRequired]
+    public ResultSummaryResponse Result { get; set; } = default!;
+
+    [Parameter]
+    public bool Mine { get; set; }
+}

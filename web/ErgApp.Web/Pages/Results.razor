@@ -1,0 +1,82 @@
+@page "/results"
+@using ErgApp.Web.Features.Results
+@inject BoxResultsBook Book
+@inject IJSRuntime Browser
+@* Every result of the box, newest first: archived or back, given to who did it, and exported as a spreadsheet. *@
+
+<PageTitle>@WebTexts.ResultsTitle · Splitbox</PageTitle>
+<div class="head">
+    <h1>@WebTexts.ResultsTitle</h1>
+    @if (Book.Items.Count > 0)
+    {
+        <button class="ghost" @onclick="ExportAsync">@WebTexts.AdminExportCsv</button>
+    }
+</div>
+<Said Problem="@Book.Problem" Notice="@Book.Notice" />
+
+@if (!Book.CanSee)
+{
+    <p class="notice">@WebTexts.ReviewNotCoach</p>
+}
+else
+{
+    <section class="card">
+        @if (Book.Items.Count == 0 && !Book.Busy)
+        {
+            <p class="muted">@WebTexts.AdminNoResults</p>
+        }
+        @foreach (ResultSummaryResponse result in Book.Items)
+        {
+            <article class="result @(result.Archived ? "archived" : "")">
+                <ResultLine Result="result" />
+                @if (BoxResultsBook.FlagsOf(result) is { Count: > 0 } flags)
+                {
+                    <p class="small warn">@string.Join(" · ", flags)</p>
+                }
+                <div class="row wrap">
+                    @if (result.Archived)
+                    {
+                        <button class="ghost small" @onclick="() => Book.ArchiveAsync(result, archived: false)">@WebTexts.AdminRestore</button>
+                    }
+                    else if (Book.Confirming == result.Id)
+                    {
+                        <span class="small">@Text.Format(WebTexts.AdminArchiveQuestion, result.Name, result.DisplayName)</span>
+                        <button class="danger small" @onclick="() => Book.ArchiveAsync(result, archived: true)">@WebTexts.ResultsConfirmArchive</button>
+                        <button class="ghost small" @onclick="() => Book.Confirming = null">@WebTexts.CommonNo</button>
+                    }
+                    else
+                    {
+                        <button class="ghost small" @onclick="() => Book.Confirming = result.Id">@WebTexts.AdminArchive</button>
+                    }
+                    @if (Book.Moving == result.Id)
+                    {
+                        <select @bind="Book.MoveTo" aria-label="@WebTexts.AdminTransferTitle">
+                            <option value="">@WebTexts.ResultsChooseAthlete</option>
+                            @foreach (MemberResponse member in Book.Members.Where(member => member.UserId != result.UserId))
+                            {
+                                <option value="@member.UserId">@member.DisplayName</option>
+                            }
+                        </select>
+                        <button class="small" disabled="@string.IsNullOrEmpty(Book.MoveTo)" @onclick="() => Book.TransferAsync(result)">@WebTexts.ResultsMove</button>
+                        <button class="ghost small" @onclick="() => Book.Moving = null">@WebTexts.CommonCancel</button>
+                    }
+                    else if (!result.Archived)
+                    {
+                        <button class="ghost small" @onclick="() => { Book.Moving = result.Id; Book.MoveTo = string.Empty; }">@WebTexts.AdminTransfer</button>
+                    }
+                </div>
+            </article>
+        }
+        @if (Book.Next is not null)
+        {
+            <button class="ghost" disabled="@Book.Busy" @onclick="Book.MoreAsync">@WebTexts.AdminLoadMore</button>
+        }
+    </section>
+}
+
+@code {
+    protected override Task OnInitializedAsync() => Book.LoadAsync();
+
+    private async Task ExportAsync()
+        => await Browser.InvokeVoidAsync("splitbox.download", $"splitbox-{DateTime.Today:yyyy-MM-dd}.csv", "text/csv", Book.Csv());
+}

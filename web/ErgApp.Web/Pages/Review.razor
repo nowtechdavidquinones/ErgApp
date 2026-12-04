@@ -1,0 +1,86 @@
+@page "/review"
+@using ErgApp.Web.Features.Results
+@inject ReviewDesk Desk
+@* Results that wait for a coach: typed in by hand (with the monitor's photo) and those that looked wrong. *@
+
+<PageTitle>@WebTexts.ReviewTitle · Splitbox</PageTitle>
+<div class="head"><h1>@WebTexts.ReviewTitle</h1></div>
+<Said Problem="@Desk.Problem" Notice="@Desk.Notice" />
+
+@if (!Desk.CanReview)
+{
+    <p class="notice">@WebTexts.ReviewNotCoach</p>
+}
+else
+{
+    <section class="card">
+        <h2>@WebTexts.ReviewPending</h2>
+        <p class="muted small">@WebTexts.AdminReviewHint</p>
+        @if (Desk.Pending.Count == 0)
+        {
+            <p class="muted">@WebTexts.AdminNothingPending</p>
+        }
+        @foreach (ResultSummaryResponse result in Desk.Pending)
+        {
+            <article class="result">
+                <ResultLine Result="result" Mine="Desk.IsMine(result)" />
+                @if (Desk.PhotoOf(result.Id) is string photo)
+                {
+                    <img class="photo" src="@photo" alt="@WebTexts.AdminShowPhoto" />
+                }
+                else if (result.HasPhoto)
+                {
+                    <button class="ghost small" @onclick="() => Desk.ShowPhotoAsync(result)">@WebTexts.AdminShowPhoto</button>
+                }
+                @if (Desk.IsMine(result))
+                {
+                    <p class="muted small">@WebTexts.AdminOwnResult</p>
+                }
+                else
+                {
+                    <div class="row wrap">
+                        <input value="@Desk.NoteOf(result.Id)" @onchange="e => Desk.Write(result.Id, e.Value?.ToString())" placeholder="@WebTexts.AdminReviewNote" aria-label="@WebTexts.AdminReviewNote" maxlength="200" />
+                        <button disabled="@Desk.Busy" @onclick="() => Desk.DecideAsync(result, approve: true)">@WebTexts.AdminApprove</button>
+                        <button class="ghost" disabled="@Desk.Busy" @onclick="() => Desk.DecideAsync(result, approve: false)">@WebTexts.AdminReject</button>
+                    </div>
+                }
+            </article>
+        }
+    </section>
+
+    @if (Desk.Flagged.Count > 0)
+    {
+        <section class="card">
+            <h2>@WebTexts.AdminFlaggedTitle</h2>
+            <p class="muted small">@WebTexts.AdminFlaggedHint</p>
+            @foreach (ResultSummaryResponse result in Desk.Flagged)
+            {
+                <article class="result">
+                    <ResultLine Result="result" Mine="Desk.IsMine(result)" />
+                    <ul class="reasons">
+                        @foreach (string reason in result.Suspicions ?? [])
+                        {
+                            <li>@ReviewDesk.ReasonOf(reason)</li>
+                        }
+                    </ul>
+                    @if (Desk.IsMine(result))
+                    {
+                        <p class="muted small">@WebTexts.AdminOwnResult</p>
+                    }
+                    else
+                    {
+                        <div class="row wrap">
+                            <input value="@Desk.NoteOf(result.Id)" @onchange="e => Desk.Write(result.Id, e.Value?.ToString())" placeholder="@WebTexts.AdminReviewNote" aria-label="@WebTexts.AdminReviewNote" maxlength="200" />
+                            <button disabled="@Desk.Busy" @onclick="() => Desk.JudgeAsync(result, valid: true)">@WebTexts.AdminResultValid</button>
+                            <button class="ghost" disabled="@Desk.Busy" @onclick="() => Desk.JudgeAsync(result, valid: false)">@WebTexts.AdminDisqualify</button>
+                        </div>
+                    }
+                </article>
+            }
+        </section>
+    }
+}
+
+@code {
+    protected override Task OnInitializedAsync() => Desk.LoadAsync();
+}

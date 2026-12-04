@@ -7,10 +7,10 @@ const LOG = process.env.SERVER_LOG ?? 'server.log';
 
 export const log = () => fs.readFileSync(LOG, 'utf8');
 
-/** The temporary password the server printed once for the bootstrap box's manager. */
-export function bootstrapPassword() {
-  const found = /shown only now: (\S+?) \(/.exec(log());
-  if (!found) throw new Error('The server log has no bootstrap password: start it with an empty database and Bootstrap__Box__*.');
+/** The temporary password the server printed once for a bootstrap account (the box's manager, the platform admin). */
+export function bootstrapPassword(email) {
+  const found = new RegExp(`Temporary password for ${email.replace(/[.+]/g, '\\$&')}, shown only now: (\\S+?) \\(`).exec(log());
+  if (!found) throw new Error(`The server log has no bootstrap password for ${email}: start it with an empty database and Bootstrap__*.`);
   return found[1];
 }
 

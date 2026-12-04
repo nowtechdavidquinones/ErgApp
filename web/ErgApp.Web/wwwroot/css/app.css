@@ -20,7 +20,7 @@ code { font: 600 13px ui-monospace, Menlo, monospace; }
 
 .top { position: sticky; top: 0; z-index: 5; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; padding: 12px 24px; background: #000; border-bottom: 1px solid var(--line); }
 .top .brand { color: var(--red); font-size: 20px; }
-.top nav { display: flex; gap: 6px; }
+.top nav { display: flex; flex-wrap: wrap; gap: 6px; }
 .top nav a { text-decoration: none; padding: 6px 12px; border-radius: 8px; color: var(--soft); font-weight: 600; }
 .top nav a.active { background: var(--panel-2); color: var(--ink); }
 .top .who { margin-left: auto; display: flex; gap: 12px; align-items: center; }
@@ -99,3 +99,27 @@ td select { width: auto; padding: 4px 6px; }
 .heat select { width: auto; padding: 4px 6px; font-size: 12px; }
 h1:focus { outline: none; }
 tr.idle td { color: var(--soft); }
+.block { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin: 12px 0; display: grid; gap: 10px; }
+.block-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; }
+.block-head .rounds { display: flex; align-items: center; gap: 8px; margin: 0; }
+.block-head .rounds input { width: 80px; }
+.result, .member { border-top: 1px solid var(--line); padding: 12px 0; display: grid; gap: 6px; }
+.result:first-of-type, .member:first-of-type { border-top: 0; }
+.result-line { margin: 0; }
+.archived { opacity: .6; }
+.photo { max-width: min(100%, 480px); border-radius: 10px; border: 1px solid var(--line); }
+.reasons { margin: 0; padding-left: 18px; color: var(--amber); font-size: 13px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.tabs a { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; font-size: 13px; }
+.tabs a.active { background: var(--panel-2); border-color: var(--soft); }
+.join-code { font-size: 22px; letter-spacing: .08em; padding: 4px 10px; background: var(--panel-2); border-radius: 8px; }
+.password code { font-size: 20px; letter-spacing: .04em; }
+.grow { flex: 1 1 220px; }
+.reason { display: grid; gap: 4px; }
+.ok { color: var(--green); }
+.warn { color: var(--amber); }
+.block-head label.rounds { display: flex; flex-direction: row; align-items: center; gap: 8px; margin: 0; white-space: nowrap; }
+.top select { width: auto; max-width: 180px; }
+.top .who span { white-space: nowrap; }
+.top .who { flex-wrap: wrap; }
+.row > select.narrow { flex: 0 0 auto; width: auto; }

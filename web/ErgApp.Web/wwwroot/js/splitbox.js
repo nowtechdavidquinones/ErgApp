@@ -17,5 +17,19 @@ window.splitbox = {
     },
     markLanguage: function (code) {
         document.documentElement.lang = code;
+    },
+    // A file made in the page (a spreadsheet of results), handed to the browser to save.
+    download: function (name, type, text) {
+        const url = URL.createObjectURL(new Blob([text], { type: type + ';charset=utf-8' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = name;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    },
+    copy: function (text) {
+        return navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.resolve();
     }
 };
