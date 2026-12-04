@@ -1,0 +1,48 @@
+@page "/challenges/new"
+@page "/challenges/{ChallengeId:guid}"
+@using ErgApp.Web.Features.Challenges
+@inject ChallengesDesk Desk
+@inject NavigationManager Navigation
+@* Writing or changing one of the box's challenges. *@
+
+<PageTitle>@WebTexts.ChallengeEditTitle · Splitbox</PageTitle>
+<div class="head">
+    <h1>@WebTexts.ChallengeEditTitle</h1>
+    <a class="button ghost" href="challenges">@WebTexts.CommonBack</a>
+</div>
+<Said Problem="@Desk.Problem" />
+
+@if (!Desk.CanEdit)
+{
+    <p class="notice">@WebTexts.EditorNotCoach</p>
+}
+else if (_draft is not null)
+{
+    <form class="stack" @onsubmit="SaveAsync" @onsubmit:preventDefault>
+        <section class="card">
+            <ChallengeForm Draft="_draft" />
+        </section>
+        <div class="row">
+            <button type="submit" disabled="@Desk.Busy">@(Desk.Busy ? WebTexts.CommonSaving : WebTexts.CommonSave)</button>
+            <a class="button ghost" href="challenges">@WebTexts.CommonCancel</a>
+        </div>
+    </form>
+}
+
+@code {
+    [Parameter]
+    public Guid? ChallengeId { get; set; }
+
+    private ChallengeDraft? _draft;
+
+    protected override async Task OnInitializedAsync()
+        => _draft = ChallengeId is Guid id ? await Desk.OpenAsync(id) : new ChallengeDraft();
+
+    private async Task SaveAsync()
+    {
+        if (await Desk.SaveAsync(_draft!))
+        {
+            Navigation.NavigateTo("challenges");
+        }
+    }
+}

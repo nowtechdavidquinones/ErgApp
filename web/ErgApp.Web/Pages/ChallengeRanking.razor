@@ -1,0 +1,71 @@
+@page "/challenges/{ChallengeId:guid}/ranking"
+@using ErgApp.Web.Features.Challenges
+@using ErgApp.Contracts.V1.Challenges
+@using ErgApp.Contracts.V1.Athletes
+@inject ChallengesDesk Desk
+@* A challenge's ranking: everyone's total so far, with the app's filters. *@
+
+<PageTitle>@WebTexts.RankingTitle · Splitbox</PageTitle>
+<div class="head">
+    <h1>@WebTexts.RankingTitle</h1>
+    <a class="button ghost" href="challenges">@WebTexts.CommonBack</a>
+</div>
+<Said Problem="@Desk.Problem" />
+
+@if (Desk.Ranking is ChallengeRankingResponse ranking)
+{
+    <section class="card">
+        <h2>@ranking.Challenge.Name</h2>
+        <p class="muted">@Text.Format(WebTexts.ChallengeDays, Format.Day(ranking.Challenge.FirstDay), Format.Day(ranking.Challenge.LastDay)) · @Text.Format(WebTexts.ChallengeDaysLeft, ranking.DaysLeft)</p>
+        <p class="muted small">@WebTexts.ChallengeHowItCounts</p>
+        @if (ranking.Hidden || ranking.Challenge.HideRanking)
+        {
+            <p class="notice small">@WebTexts.ChallengeRankingHidden</p>
+        }
+        <div class="grid">
+            <label>@WebTexts.RankingSex
+                <select @bind="Desk.Sex" @bind:after="ReloadAsync">
+                    <option value="">@WebTexts.RankingEverybody</option>
+                    <option value="@Sexes.Female">@WebTexts.RankingWomen</option>
+                    <option value="@Sexes.Male">@WebTexts.RankingMen</option>
+                </select>
+            </label>
+            <label>@WebTexts.RankingAge
+                <select @bind="Desk.Age" @bind:after="ReloadAsync">
+                    <option value="">@WebTexts.RankingAllAges</option>
+                    @foreach (string age in ranking.AgeGroups ?? [])
+                    {
+                        <option value="@age">@age</option>
+                    }
+                </select>
+            </label>
+        </div>
+        @if (ranking.Rows.Count == 0)
+        {
+            <p class="muted">@WebTexts.ChallengeNobodyYet</p>
+        }
+        else
+        {
+            <div class="table">
+                <table>
+                    <thead><tr><th>@WebTexts.RankingColPlace</th><th>@WebTexts.LiveColAthlete</th><th>@WebTexts.ChallengeTotal</th><th>@WebTexts.ChallengeWorkouts</th></tr></thead>
+                    <tbody>
+                        @foreach (ChallengeRankingRowResponse row in ranking.Rows)
+                        {
+                            <tr><td>@row.Position</td><td>@row.DisplayName <span class="muted small">@row.AgeGroup</span></td><td>@ChallengeDraft.Total(row.Total, ranking.Challenge.Metric)</td><td>@row.Workouts</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}
+
+@code {
+    [Parameter]
+    public Guid ChallengeId { get; set; }
+
+    protected override Task OnInitializedAsync() => Desk.RankingAsync(ChallengeId);
+
+    private Task ReloadAsync() => Desk.RankingAsync(ChallengeId);
+}
