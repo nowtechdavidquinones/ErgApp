@@ -72,7 +72,20 @@ internal static class WodPlanMapping
             contest.MemberCount,
             PlanOf(asWod),
             contest.IsGlobal,
-            contest.IsMember);
+            contest.IsMember)
+        {
+            IsShared = contest.IsShared,
+            Invite = contest.Invite,
+            InviteExpiresAt = contest.InviteExpiresAt,
+        };
+    }
+
+    /// <summary>A workout of the athlete's own, shared by link: the contest it makes is always seven days, best attempt.</summary>
+    public static ShareWorkoutRequest ToShareRequest(WorkoutPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        WodRequest asWod = ToRequest(new WodDraft(DateOnly.FromDateTime(DateTime.UtcNow), plan.Name, null, CloudWodKind.Daily, CloudWodAttempts.Best, null, null, plan));
+        return new ShareWorkoutRequest(asWod.Title, asWod.Description, asWod.Scoring, asWod.TransitionsIncluded, asWod.TimeCapMs, asWod.Segments);
     }
 
     public static ContestRequest ToRequest(ContestDraft draft)
@@ -191,7 +204,7 @@ internal static class WodPlanMapping
                 return null;
             }
 
-            return new WorkoutPlan(new WorkoutPlanId(wod.Id), wod.Title, [new WorkoutBlock(segments, rounds: 1)], scoring);
+            return new WorkoutPlan(new WorkoutPlanId(wod.Id), wod.Title, [new WorkoutBlock(segments, rounds: 1)], scoring) { IsBorrowed = true };
         }
         catch (ArgumentException)
         {

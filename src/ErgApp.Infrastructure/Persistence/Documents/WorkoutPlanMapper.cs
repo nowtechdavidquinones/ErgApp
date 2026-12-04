@@ -20,7 +20,8 @@ internal static class WorkoutPlanMapper
             plan.Id.Value,
             plan.Name,
             scoring,
-            [.. plan.Blocks.Select(block => new WorkoutBlockDocument(block.Rounds, [.. block.Segments.Select(ToDocument)]))]);
+            [.. plan.Blocks.Select(block => new WorkoutBlockDocument(block.Rounds, [.. block.Segments.Select(ToDocument)]))],
+            plan.IsBorrowed ? true : null);
     }
 
     private static WorkoutSegmentDocument ToDocument(WorkoutSegment segment)
@@ -63,7 +64,10 @@ internal static class WorkoutPlanMapper
             new WorkoutPlanId(document.Id),
             document.Name,
             document.Blocks.Select(block => new WorkoutBlock(block.Segments.Select(ToSegment), block.Rounds)),
-            scoring);
+            scoring)
+        {
+            IsBorrowed = document.Borrowed == true,
+        };
     }
 
     private static WorkoutSegment ToSegment(WorkoutSegmentDocument document)

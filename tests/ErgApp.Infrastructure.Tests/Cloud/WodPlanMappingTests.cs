@@ -155,6 +155,58 @@ public sealed class WodPlanMappingTests : IDisposable
     }
 
     [Fact]
+    public async Task ASharedWorkout_KeepsItsLinkForItsCreator_OnThePhoneToo_AndItsWorkoutIsBorrowed()
+    {
+        WodResponse ladder = Ladder();
+        DateTimeOffset now = DateTimeOffset.UtcNow;
+        ContestResponse response = new(Guid.NewGuid(), string.Empty, "Escalera", null, ladder.Scoring, ladder.TransitionsIncluded, null, ladder.Segments, now, now.AddDays(7), WodAttemptRules.Best, true, 1,
+            IsShared: true, Invite: "ABCDEFGHJKMN", InviteExpiresAt: now.AddHours(24));
+        CloudContest shared = WodPlanMapping.ToContest(response);
+        CloudContest older = WodPlanMapping.ToContest(response with { IsShared = false, Invite = null, InviteExpiresAt = null });
+        SqliteContestCache cache = new(new SqliteDatabase(_file.Options), new FakeTimeProvider());
+        Guid me = Guid.NewGuid();
+        Uri server = new("https://splitbox.example.com/");
+
+        await cache.SaveAsync(me, [shared], CancellationToken.None);
+        CloudContest kept = Assert.Single(await cache.LoadAsync(me, CancellationToken.None));
+        ShareWorkoutRequest request = WodPlanMapping.ToShareRequest(StoredWorkouts.ForTime(now).Plan);
+
+        Assert.Equal((true, "ABCDEFGHJKMN"), (shared.IsShared, shared.Invite));
+        Assert.Equal(new Uri("https://splitbox.example.com/s/ABCDEFGHJKMN"), shared.LinkAt(server, now));
+        Assert.Null(shared.LinkAt(server, now.AddHours(25)));
+        Assert.Null(older.LinkAt(server, now));
+        Assert.False(older.IsShared);
+        Assert.True(shared.Plan!.IsBorrowed);
+        Assert.Equal((true, "ABCDEFGHJKMN", response.InviteExpiresAt), (kept.IsShared, kept.Invite, kept.InviteExpiresAt));
+        Assert.True(kept.Plan!.IsBorrowed);
+        Assert.Equal(StoredWorkouts.ForTime(now).Plan.Name, request.Title);
+        Assert.NotEmpty(request.Segments);
+    }
+
+    [Fact]
+    public void ABorrowedWorkout_StaysBorrowed_WhenKept_Copied_OrStoredWithoutTheMarkByAnOlderVersion()
+    {
+        WorkoutPlan mine = StoredWorkouts.ForTime(s_opens).Plan;
+        WorkoutPlan borrowed = WodPlanMapping.ToWod(Ladder()).Plan!;
+
+        CompletedWorkout keptMine = CompletedWorkoutSerializer.Deserialize(CompletedWorkoutSerializer.Serialize(StoredWorkouts.ForTime(s_opens)));
+        string stored = System.Text.Json.JsonSerializer.Serialize(WorkoutPlanMapper.ToDocument(borrowed), PersistenceJsonContext.Default.WorkoutPlanDocument);
+        WorkoutPlan Read(string json) => WorkoutPlanMapper.ToPlan(System.Text.Json.JsonSerializer.Deserialize(json, PersistenceJsonContext.Default.WorkoutPlanDocument)!);
+
+        Assert.False(mine.IsBorrowed);
+        Assert.True(borrowed.IsBorrowed);
+        Assert.True(borrowed.CopyAs(WorkoutPlanId.New(), "Mía").IsBorrowed);
+        Assert.False(keptMine.Plan.IsBorrowed);
+        Assert.Contains("\"borrowed\":true", stored, StringComparison.Ordinal);
+        Assert.True(Read(stored).IsBorrowed);
+        Assert.False(Read(stored.Replace(",\"borrowed\":true", string.Empty, StringComparison.Ordinal)).IsBorrowed);
+        Assert.DoesNotContain("borrowed", CompletedWorkoutSerializer.Serialize(StoredWorkouts.ForTime(s_opens)), StringComparison.Ordinal);
+        Assert.True(WorkoutSharing.CanShare(mine));
+        Assert.False(WorkoutSharing.CanShare(borrowed));
+        Assert.False(WorkoutSharing.CanShare(mine, StoredWorkouts.ForTime(s_opens).DoneFor(new ContestLink(Guid.NewGuid(), "Duelo"))));
+    }
+
+    [Fact]
     public async Task AContest_RunsLikeAWod_IsKeptOnThePhone_AndAWorkoutDoneForItKeepsItsLink()
     {
         WodResponse ladder = Ladder();

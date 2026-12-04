@@ -42,6 +42,15 @@ public sealed class WorkoutPlan
 
     public WorkoutPlanId Id { get; }
 
+    /// <summary>
+    /// Someone else's workout, or a copy of one: a WOD, a contest, a shared workout. It can be done and kept, never
+    /// shared on, so that nobody opens a ranking of their own on another's workout.
+    /// </summary>
+    public bool IsBorrowed { get; init; }
+
+    /// <summary>The same workout under another id and name, still borrowed if it was.</summary>
+    public WorkoutPlan CopyAs(WorkoutPlanId id, string name) => new(id, name, Blocks, Scoring) { IsBorrowed = IsBorrowed };
+
     public string Name { get; }
 
     public IReadOnlyList<WorkoutBlock> Blocks { get; }
