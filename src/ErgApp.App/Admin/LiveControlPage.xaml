@@ -73,6 +73,7 @@
                     <Button Grid.Column="1" Text="{x:Static strings:AppResources.LiveControlAdd}" Style="{StaticResource SecondaryButton}" Command="{Binding AddAthleteCommand}" />
                 </Grid>
                 <Label Text="{x:Static strings:AppResources.LiveControlNobody}" Style="{StaticResource Hint}" IsVisible="{Binding HasNobody}" />
+                <Label Text="{Binding InsideText}" Style="{StaticResource Hint}" IsVisible="{Binding HasInside}" />
                 <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Athletes}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="admin:LiveLaneViewModel">

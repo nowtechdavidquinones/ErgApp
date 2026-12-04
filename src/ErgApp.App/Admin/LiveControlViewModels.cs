@@ -124,6 +124,13 @@ public sealed partial class LiveControlViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial bool HasNobody { get; private set; }
 
+    /// <summary>In a free session, who joined but is not training yet.</summary>
+    [ObservableProperty]
+    public partial string InsideText { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool HasInside { get; private set; }
+
     /// <summary>Every start and who is in it, by heats.</summary>
     public ObservableCollection<string> Heats { get; } = [];
 
@@ -484,8 +491,8 @@ public sealed partial class LiveControlViewModel : ObservableObject, IDisposable
         Screens.Clear();
         if (snapshot is null)
         {
-            Title = PhaseText = HeatText = PeopleText = LastHeatTitle = string.Empty;
-            IsClosed = IsHeats = CanPrepare = CanStart = CanFinish = CanNext = HasNobody = HasNoScreens = false;
+            Title = PhaseText = HeatText = PeopleText = LastHeatTitle = InsideText = string.Empty;
+            IsClosed = IsHeats = CanPrepare = CanStart = CanFinish = CanNext = HasNobody = HasNoScreens = HasInside = false;
             return;
         }
 
@@ -506,7 +513,15 @@ public sealed partial class LiveControlViewModel : ObservableObject, IDisposable
             Athletes.Add(new LiveLaneViewModel(athlete, phase, snapshot.Mode == CloudLiveMode.Heats && !snapshot.IsClosed, RemoveAsync, MoveAsync));
         }
 
-        HasNobody = Athletes.Count == 0 && !snapshot.IsClosed;
+        // In a free session only who is training shows above; the rest of who is inside is named here, so the coach
+        // sees everyone who joined.
+        HashSet<Guid> training = [.. snapshot.Athletes.Select(athlete => athlete.UserId)];
+        List<string> idle = [.. snapshot.Inside.Where(entry => !training.Contains(entry.UserId)).Select(entry => entry.Name)];
+        InsideText = snapshot.Mode == CloudLiveMode.Free && idle.Count > 0 && !snapshot.IsClosed
+            ? Localized.Format(AppResources.LiveControlInsideIdle, string.Join(", ", idle))
+            : string.Empty;
+        HasInside = InsideText.Length > 0;
+        HasNobody = Athletes.Count == 0 && !HasInside && !snapshot.IsClosed;
         if (snapshot.Mode == CloudLiveMode.Heats)
         {
             foreach (CloudLiveHeat heat in snapshot.Heats)

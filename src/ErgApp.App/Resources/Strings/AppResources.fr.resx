@@ -1115,4 +1115,5 @@
   <data name="SharedLinkUntil" xml:space="preserve"><value>Le lien envoyé marche jusqu'au {0}.</value></data>
   <data name="SharedLinkExpired" xml:space="preserve"><value>Le lien a expiré : «Envoyer le lien» en crée un nouveau.</value></data>
   <data name="SharedWorkoutRules" xml:space="preserve"><value>Ouvert 7 jours depuis le partage · le meilleur essai compte · seulement les résultats du moniteur. Seul celui qui l'a partagé envoie le lien.</value></data>
+  <data name="LiveControlInsideIdle" xml:space="preserve"><value>Présents, pas encore partis : {0}</value></data>
 </root>

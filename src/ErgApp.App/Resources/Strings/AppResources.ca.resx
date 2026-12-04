@@ -1115,4 +1115,5 @@
   <data name="SharedLinkUntil" xml:space="preserve"><value>L'enllaç enviat serveix fins al {0}.</value></data>
   <data name="SharedLinkExpired" xml:space="preserve"><value>L'enllaç ha caducat: «Enviar enllaç» en crea un de nou.</value></data>
   <data name="SharedWorkoutRules" xml:space="preserve"><value>Obert 7 dies des que es va compartir · compta el millor intent · només resultats del monitor. Només qui el va compartir envia l'enllaç.</value></data>
+  <data name="LiveControlInsideIdle" xml:space="preserve"><value>A dins, encara sense començar: {0}</value></data>
 </root>
