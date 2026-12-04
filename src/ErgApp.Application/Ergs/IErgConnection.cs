@@ -27,6 +27,17 @@ public interface IErgConnection : IErgConnectionStatus, IAsyncDisposable
 
     Task<SegmentMeasurement> WaitForSegmentMeasurementAsync(CancellationToken cancellationToken);
 
+    /// <summary>
+    /// The machine has started a rest it counts itself, inside a piece: the segment's work is over now, although its
+    /// measurement only comes out of <see cref="WaitForSegmentMeasurementAsync"/> when that rest ends (a PM5 closes an
+    /// interval with its rest). Machines that do not count rests never raise it.
+    /// </summary>
+    event EventHandler? RestStarted
+    {
+        add { }
+        remove { }
+    }
+
     Task<SegmentMeasurement?> TerminateSegmentAsync(CancellationToken cancellationToken);
 
     /// <summary>Ends whatever is on the monitor and takes it back to its main screen, at the very end of a workout.</summary>

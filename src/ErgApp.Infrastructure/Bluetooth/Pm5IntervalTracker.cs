@@ -28,6 +28,14 @@ internal sealed class Pm5IntervalTracker
     private Pm5SplitIntervalData? _split;
     private Pm5AdditionalSplitIntervalData? _additionalSplit;
     private bool _isResting;
+    private bool _workEnded;
+    private TimeSpan? _resumedAt;
+
+    /// <summary>
+    /// After a rest the PM5 already counts the next interval a moment before it sends the one that ended; that long at most,
+    /// nothing of the new interval is shown, so it is not taken for the end of the old one.
+    /// </summary>
+    private static readonly TimeSpan s_waitForTheClose = TimeSpan.FromSeconds(3);
 
     public bool IsFollowing => _intervals.Count > 0;
 
@@ -44,6 +52,8 @@ internal sealed class Pm5IntervalTracker
         _split = null;
         _additionalSplit = null;
         _isResting = false;
+        _workEnded = false;
+        _resumedAt = null;
         _time.Restart();
         _meters.Restart();
         _calories.Restart();
@@ -114,12 +124,25 @@ internal sealed class Pm5IntervalTracker
         return closed;
     }
 
-    /// <summary>Watches the rests the PM5 counts between intervals: nothing is shown during them, and the next interval starts from what the totals hold when they end.</summary>
-    public void OnGeneralStatus(Pm5GeneralStatus status, Pm5AdditionalStatus2? additionalStatus2)
+    /// <summary>
+    /// Watches the rests the PM5 counts between intervals: nothing is shown during them, and the next interval starts from what
+    /// the totals hold when they end. True when the work of an interval has just ended and its rest begins: the PM5 only sends
+    /// that interval when the rest is over.
+    /// </summary>
+    public bool OnGeneralStatus(Pm5GeneralStatus status, Pm5AdditionalStatus2? additionalStatus2)
     {
         if (!IsFollowing)
         {
-            return;
+            return false;
+        }
+
+        bool restBegins = false;
+        if (status.WorkoutState is Pm5WorkoutState.IntervalWorkTimeToRest or Pm5WorkoutState.IntervalWorkDistanceToRest or Pm5WorkoutState.IntervalRest
+            && !_workEnded)
+        {
+            _workEnded = true;
+            _resumedAt = null;
+            restBegins = true;
         }
 
         bool isResting = status.WorkoutState == Pm5WorkoutState.IntervalRest;
@@ -138,9 +161,18 @@ internal sealed class Pm5IntervalTracker
             {
                 _calories.ResumeAfterRest(additionalStatus2.TotalCalories);
             }
+
+            _resumedAt = status.ElapsedTime;
         }
 
         _isResting = isResting;
+        if (_workEnded && _resumedAt is null && status.WorkoutState is Pm5WorkoutState.IntervalWorkTime or Pm5WorkoutState.IntervalWorkDistance)
+        {
+            // Without a rest in between (or with its end missed), the next interval is already under way.
+            _resumedAt = status.ElapsedTime;
+        }
+
+        return restBegins;
     }
 
     /// <summary>The live figures of the current interval; none while the PM5 counts a rest.</summary>
@@ -151,7 +183,7 @@ internal sealed class Pm5IntervalTracker
             return sample;
         }
 
-        if (_isResting)
+        if (_isResting || IsWaitingForTheClose(sample.ElapsedTime))
         {
             return null;
         }
@@ -171,6 +203,27 @@ internal sealed class Pm5IntervalTracker
             ProjectedDistanceMeters = sample.ProjectedDistanceMeters,
             Stroke = sample.Stroke,
         };
+    }
+
+    /// <summary>
+    /// The work of an interval ended and the PM5 has not sent it yet: during its rest, and for a moment after, while the PM5
+    /// already counts the next one (stroke count back at zero) but the old one is still open.
+    /// </summary>
+    private bool IsWaitingForTheClose(TimeSpan elapsed)
+    {
+        if (!_workEnded)
+        {
+            return false;
+        }
+
+        if (_resumedAt is not TimeSpan resumedAt || elapsed - resumedAt < s_waitForTheClose)
+        {
+            return true;
+        }
+
+        // The close did not come in time (a lost message): the live figures go on without it.
+        _workEnded = false;
+        return false;
     }
 
     /// <summary>The split data carries no stroke count, so an interval closes at the total last seen.</summary>
@@ -254,6 +307,8 @@ internal sealed class Pm5IntervalTracker
     private SegmentMeasurement Close(SegmentMeasurement measurement, int? number)
     {
         _closed++;
+        _workEnded = false;
+        _resumedAt = null;
         _closedTime += measurement.ElapsedTime;
         _closedMeters += measurement.Distance.Meters;
         _closedCalories += measurement.Calories;

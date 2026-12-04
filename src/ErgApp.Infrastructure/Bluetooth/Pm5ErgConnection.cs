@@ -84,6 +84,8 @@ public sealed partial class Pm5ErgConnection : IErgConnection
 
     public event EventHandler<ErgReadiness>? ReadinessChanged;
 
+    public event EventHandler? RestStarted;
+
     public string SerialNumber { get; }
 
     public MachineType Machine { get; }
