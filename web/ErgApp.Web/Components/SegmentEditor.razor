@@ -1,20 +1,21 @@
 @using ErgApp.Domain.Workouts
+@* One segment of a WOD being written: a machine or a movement, its measure, rest, cadence, guide, load and note. *@
 
 <div class="segment">
     <div class="grid">
-        <label>Qué
+        <label>@WebTexts.SegmentWhat
             <select value="@(Segment.IsMachine ? Segment.Machine : "movement")" @onchange="ChooseKind">
-                <option value="@ResultMachines.Row">Remo</option>
-                <option value="@ResultMachines.Ski">Ski</option>
-                <option value="@ResultMachines.Bike">Bici</option>
-                <option value="movement">Sin máquina (correr, movimiento…)</option>
+                <option value="@ResultMachines.Row">@WebTexts.PlanRow</option>
+                <option value="@ResultMachines.Ski">@WebTexts.PlanSki</option>
+                <option value="@ResultMachines.Bike">@WebTexts.PlanBike</option>
+                <option value="movement">@WebTexts.SegmentOffMachines</option>
             </select>
         </label>
         @if (!Segment.IsMachine)
         {
-            <label>Movimiento
+            <label>@WebTexts.SegmentMovement
                 <select @bind="Segment.Movement" @bind:after="Changed">
-                    <option value="">No está en la lista…</option>
+                    <option value="">@WebTexts.SegmentNotInList</option>
                     @foreach (IGrouping<MovementGroup, Movement> group in s_groups)
                     {
                         <optgroup label="@Plan.GroupName(group.Key)">
@@ -28,10 +29,10 @@
             </label>
             @if (Segment.CatalogueMovement is null)
             {
-                <label>Nombre <input @bind="Segment.ActivityName" maxlength="40" placeholder="p. ej. Toes to bar" /></label>
+                <label>@WebTexts.SegmentName <input @bind="Segment.ActivityName" maxlength="40" placeholder="@WebTexts.SegmentNameHint" /></label>
             }
         }
-        <label>Medida
+        <label>@WebTexts.SegmentMeasure
             <select @bind="Segment.Target" @bind:after="Changed">
                 @foreach (string target in Segment.Targets)
                 {
@@ -39,32 +40,32 @@
                 }
             </select>
         </label>
-        <label>Cantidad <input @bind="Segment.Value" placeholder="@(Segment.Target == ResultTargets.Time ? "m:ss" : "número")" /></label>
-        <label>Descanso después <input @bind="Segment.Rest" placeholder="m:ss (opcional)" /></label>
+        <label>@WebTexts.SegmentAmount <input @bind="Segment.Value" placeholder="@(Segment.Target == ResultTargets.Time ? "m:ss" : WebTexts.SegmentNumberHint)" /></label>
+        <label>@WebTexts.SegmentRest <input @bind="Segment.Rest" placeholder="@WebTexts.EditorTimeCapHint" /></label>
         @if (Segment.IsMachine)
         {
-            <label>Cadencia objetivo <input @bind="Segment.StrokeRate" inputmode="numeric" placeholder="opcional" /></label>
-            <label>Tope de cadencia <input @bind="Segment.StrokeRateCap" inputmode="numeric" placeholder="opcional" /></label>
-            <label>Ritmo o potencia
+            <label>@WebTexts.SegmentRate <input @bind="Segment.StrokeRate" inputmode="numeric" placeholder="@WebTexts.CommonOptional" /></label>
+            <label>@WebTexts.SegmentRateCap <input @bind="Segment.StrokeRateCap" inputmode="numeric" placeholder="@WebTexts.CommonOptional" /></label>
+            <label>@WebTexts.SegmentGuide
                 <select @bind="Segment.Guide" @bind:after="GuideChanged">
-                    <option value="none">Ninguno</option>
-                    <option value="pace">Ritmo fijo</option>
-                    <option value="best2k">Según su 2000 m</option>
-                    <option value="watts">Vatios</option>
-                    <option value="ftp">% de su FTP</option>
+                    <option value="@SegmentDraft.GuideNone">@WebTexts.SegmentGuideNone</option>
+                    <option value="@SegmentDraft.GuidePace">@WebTexts.SegmentGuidePace</option>
+                    <option value="@SegmentDraft.GuideBest2K">@WebTexts.SegmentGuideBest2k</option>
+                    <option value="@SegmentDraft.GuideWatts">@WebTexts.SegmentGuideWatts</option>
+                    <option value="@SegmentDraft.GuideFtp">@WebTexts.SegmentGuideFtp</option>
                 </select>
             </label>
-            @if (Segment.Guide != "none")
+            @if (Segment.Guide != SegmentDraft.GuideNone)
             {
                 <label>@GuideLabel <input @bind="Segment.GuideValue" placeholder="@GuidePlaceholder" /></label>
-                <label>Margen (@(Segment.Guide is "watts" or "ftp" ? "± %" : "± s")) <input @bind="Segment.GuideMargin" inputmode="numeric" /></label>
+                <label>@Text.Format(WebTexts.SegmentMargin, IsPower ? "± %" : "± s") <input @bind="Segment.GuideMargin" inputmode="numeric" /></label>
             }
         }
         else if (Segment.CatalogueMovement is not Movement known || known.TakesLoad)
         {
-            <label>Peso (kg) <input @bind="Segment.Load" inputmode="decimal" placeholder="opcional" /></label>
+            <label>@WebTexts.SegmentLoad <input @bind="Segment.Load" inputmode="decimal" placeholder="@WebTexts.CommonOptional" /></label>
         }
-        <label class="wide">Nota <input @bind="Segment.Note" maxlength="200" placeholder="opcional, sale al empezar el tramo" /></label>
+        <label class="wide">@WebTexts.SegmentNote <input @bind="Segment.Note" maxlength="200" placeholder="@WebTexts.SegmentNoteHint" /></label>
     </div>
 </div>
 
@@ -78,19 +79,21 @@
     [Parameter]
     public EventCallback OnChange { get; set; }
 
+    private bool IsPower => Segment.Guide is SegmentDraft.GuideWatts or SegmentDraft.GuideFtp;
+
     private string GuideLabel => Segment.Guide switch
     {
-        "pace" => Segment.Machine == ResultMachines.Bike ? "Ritmo /1000 m" : "Ritmo /500 m",
-        "best2k" => "Segundos sobre su 2000 m",
-        "watts" => "Vatios",
-        _ => "% del FTP",
+        SegmentDraft.GuidePace => Segment.Machine == ResultMachines.Bike ? WebTexts.SegmentPace1000 : WebTexts.SegmentPace500,
+        SegmentDraft.GuideBest2K => WebTexts.SegmentSecondsOver2k,
+        SegmentDraft.GuideWatts => WebTexts.SegmentGuideWatts,
+        _ => WebTexts.SegmentFtpPercent,
     };
 
     private string GuidePlaceholder => Segment.Guide switch
     {
-        "pace" => "1:55.0",
-        "best2k" => "+5",
-        "watts" => "200",
+        SegmentDraft.GuidePace => "1:55.0",
+        SegmentDraft.GuideBest2K => "+5",
+        SegmentDraft.GuideWatts => "200",
         _ => "85",
     };
 
@@ -100,7 +103,7 @@
         if (value == "movement")
         {
             Segment.Kind = SegmentDraft.MovementKind;
-            Segment.Guide = "none";
+            Segment.Guide = SegmentDraft.GuideNone;
             if (string.IsNullOrEmpty(Segment.Movement))
             {
                 Segment.Movement = Movements.Run;
@@ -118,7 +121,7 @@
     private async Task GuideChanged()
     {
         Segment.GuideValue = string.Empty;
-        Segment.GuideMargin = Segment.Guide is "watts" or "ftp" ? "5" : "2";
+        Segment.GuideMargin = IsPower ? "5" : "2";
         await Changed();
     }
 

@@ -5,8 +5,10 @@ set_real_ip_from 172.16.0.0/12;
 set_real_ip_from 192.168.0.0/16;
 real_ip_header CF-Connecting-IP;
 
-# The first visit fetches about sixty files at once; after that, a few per page. Far above that is not a person.
-limit_req_zone $binary_remote_addr zone=splitbox_web:10m rate=20r/s;
+# Each load of the panel fetches about eighty files at once (the runtime, the languages, the calendars), and a coach
+# may reload a few times in a row; far above that is not a person. Only files are served here: the API keeps its own
+# stricter limits.
+limit_req_zone $binary_remote_addr zone=splitbox_web:10m rate=50r/s;
 limit_conn_zone $binary_remote_addr zone=splitbox_conn:10m;
 
 # The page and the runtime are always checked again (ETag), so a new version is seen at once; nothing is fingerprinted.
@@ -27,7 +29,7 @@ server {
     keepalive_timeout 30s;
     send_timeout 20s;
 
-    limit_req zone=splitbox_web burst=120 nodelay;
+    limit_req zone=splitbox_web burst=400 nodelay;
     limit_req_status 429;
     limit_conn splitbox_conn 40;
     limit_conn_status 429;

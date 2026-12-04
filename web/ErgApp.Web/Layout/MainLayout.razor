@@ -3,19 +3,20 @@
 @inject Session Session
 @inject Api Api
 @inject NavigationManager Navigation
+@* The signed-in panel: navigation, the box being worked on, language and signing out; an hour idle signs out (not on Live). *@
 
 @if (Session.IsSignedIn && !Session.MustChangePassword)
 {
     <header class="top">
-        <a class="brand" href="wods">SPLITBOX <span class="muted">coach</span></a>
+        <a class="brand" href="">SPLITBOX <span class="muted">coach</span></a>
         <nav>
-            <NavLink href="wods" Match="NavLinkMatch.Prefix">WODs</NavLink>
-            <NavLink href="live" Match="NavLinkMatch.Prefix">Directo</NavLink>
+            <NavLink href="wods" Match="NavLinkMatch.Prefix">@WebTexts.LayoutNavWods</NavLink>
+            <NavLink href="live" Match="NavLinkMatch.Prefix">@WebTexts.LayoutNavLive</NavLink>
         </nav>
         <div class="who">
             @if (Session.StaffBoxes.Count > 1)
             {
-                <select aria-label="Box" value="@Session.Box?.BoxId" @onchange="ChooseBox">
+                <select aria-label="@WebTexts.LayoutBox" value="@Session.Box?.BoxId" @onchange="ChooseBox">
                     @foreach (BoxMembershipResponse box in Session.StaffBoxes)
                     {
                         <option value="@box.BoxId">@box.Name</option>
@@ -27,13 +28,14 @@
                 <span>@Session.Box?.Name</span>
             }
             <span class="muted">@Session.Account?.DisplayName</span>
-            <button class="ghost" @onclick="SignOutAsync">Salir</button>
+            <LanguagePicker />
+            <button class="ghost" @onclick="SignOutAsync">@WebTexts.CommonSignOut</button>
         </div>
     </header>
     <main class="page">
         @if (Session.Box is null)
         {
-            <p class="notice">No eres coach ni gestor de ningún box en uso. El panel web solo sirve para eso.</p>
+            <p class="notice">@WebTexts.LayoutNoStaffBox</p>
         }
         else
         {

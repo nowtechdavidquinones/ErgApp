@@ -3,69 +3,70 @@
 @inject Api Api
 @inject Session Session
 @inject NavigationManager Navigation
+@* Writing or changing a WOD: the draft (WodDraft) checks it and builds the same request the app sends. *@
 
-<PageTitle>@(WodId is null ? "Nuevo WOD" : "Cambiar WOD") · Splitbox</PageTitle>
+<PageTitle>@(WodId is null ? WebTexts.EditorNew : WebTexts.EditorEdit) · Splitbox</PageTitle>
 <div class="head">
-    <h1>@(WodId is null ? "Nuevo WOD" : "Cambiar WOD")</h1>
-    <a class="button ghost" href="@($"wods?week={_draft.Day:yyyy-MM-dd}")">Volver</a>
+    <h1>@(WodId is null ? WebTexts.EditorNew : WebTexts.EditorEdit)</h1>
+    <a class="button ghost" href="@($"wods?week={_draft.Day:yyyy-MM-dd}")">@WebTexts.CommonBack</a>
 </div>
 
 @if (!Session.CanCoach)
 {
-    <p class="notice">En este box no eres coach: no puedes planificar WODs.</p>
+    <p class="notice">@WebTexts.EditorNotCoach</p>
 }
 else if (_loading)
 {
-    <p class="muted">Cargando…</p>
+    <p class="muted">@WebTexts.CommonLoading</p>
 }
 else
 {
     <form @onsubmit="SaveAsync" @onsubmit:preventDefault class="stack">
         <section class="card">
             <div class="grid">
-                <label class="wide">Título <input @bind="_draft.Title" maxlength="80" required /></label>
-                <label class="wide">Notas para los atletas <textarea @bind="_draft.Description" maxlength="1000" rows="3"></textarea></label>
-                <label>Día <input type="date" @bind="_draft.Day" /></label>
-                <label>Tipo
+                <label class="wide">@WebTexts.EditorTitle <input @bind="_draft.Title" maxlength="80" required /></label>
+                <label class="wide">@WebTexts.EditorNotes <textarea @bind="_draft.Description" maxlength="1000" rows="3"></textarea></label>
+                <label>@WebTexts.EditorDay <input type="date" @bind="_draft.Day" /></label>
+                <label>@WebTexts.EditorKind
                     <select @bind="_draft.Kind">
-                        <option value="@WodKinds.Daily">WOD del día</option>
-                        <option value="@WodKinds.Extra">Extra</option>
+                        <option value="@WodKinds.Daily">@WebTexts.EditorKindDaily</option>
+                        <option value="@WodKinds.Extra">@WebTexts.EditorKindExtra</option>
                     </select>
                 </label>
-                <label>Intentos
+                <label>@WebTexts.EditorAttempts
                     <select @bind="_draft.Attempts">
-                        <option value="@WodAttemptRules.Best">Cuenta el mejor intento</option>
-                        <option value="@WodAttemptRules.First">Un solo intento</option>
+                        <option value="@WodAttemptRules.Best">@WebTexts.EditorAttemptsBest</option>
+                        <option value="@WodAttemptRules.First">@WebTexts.EditorAttemptsFirst</option>
                     </select>
                 </label>
-                <label class="check"><input type="checkbox" @bind="_draft.AllDay" /> Abierto todo el día</label>
+                <label class="check"><input type="checkbox" @bind="_draft.AllDay" /> @WebTexts.EditorAllDay</label>
                 @if (!_draft.AllDay)
                 {
-                    <label>Abre <input type="datetime-local" @bind="_draft.OpensAt" /></label>
-                    <label>Cierra <input type="datetime-local" @bind="_draft.ClosesAt" /></label>
+                    <label>@WebTexts.EditorOpens <input type="datetime-local" @bind="_draft.OpensAt" /></label>
+                    <label>@WebTexts.EditorCloses <input type="datetime-local" @bind="_draft.ClosesAt" /></label>
                 }
-                <label class="check wide"><input type="checkbox" @bind="_draft.HideRanking" /> Ocultar la clasificación hasta que cierre (los atletas solo ven su resultado)</label>
+                <label class="check wide"><input type="checkbox" @bind="_draft.HideRanking" /> @WebTexts.EditorHideRanking</label>
             </div>
         </section>
 
         <section class="card">
-            <h2>Entreno</h2>
+            <h2>@WebTexts.EditorWorkout</h2>
             <div class="grid">
-                <label>Puntuación
+                <label>@WebTexts.EditorScoring
                     <select @bind="_draft.Scoring">
-                        <option value="@ResultScorings.ForTime">Por tiempo</option>
+                        <option value="@ResultScorings.ForTime">@WebTexts.PlanForTime</option>
                         <option value="@ResultScorings.Amrap">AMRAP</option>
-                        <option value="@ResultScorings.Intervals">Intervalos</option>
+                        <option value="@ResultScorings.Intervals">@WebTexts.PlanIntervals</option>
                     </select>
                 </label>
                 @if (_draft.Scoring == ResultScorings.ForTime)
                 {
-                    <label class="check"><input type="checkbox" @bind="_draft.TransitionsIncluded" /> El tiempo incluye los cambios de máquina</label>
-                    <label>Tiempo límite <input @bind="_draft.TimeCap" placeholder="m:ss (opcional)" /></label>
+                    <label class="check"><input type="checkbox" @bind="_draft.TransitionsIncluded" /> @WebTexts.EditorTransitions</label>
+                    <label>@WebTexts.EditorTimeCap <input @bind="_draft.TimeCap" placeholder="@WebTexts.EditorTimeCapHint" /></label>
                 }
                 else if (_draft.Scoring == ResultScorings.Amrap)
                 {
-                    <label>Minutos del AMRAP <input @bind="_draft.TimeCap" placeholder="12:00" /></label>
+                    <label>@WebTexts.EditorAmrapMinutes <input @bind="_draft.TimeCap" placeholder="12:00" /></label>
                 }
             </div>
 
@@ -75,12 +76,12 @@ else
                 SegmentDraft segment = _draft.Segments[at];
                 <div class="segment-row">
                     <div class="segment-head">
-                        <strong>Tramo @(at + 1)</strong>
+                        <strong>@Text.Format(WebTexts.EditorSegment, at + 1)</strong>
                         <span class="row">
-                            <button type="button" class="ghost small" disabled="@(at == 0)" @onclick="() => Move(at, -1)" aria-label="Subir">↑</button>
-                            <button type="button" class="ghost small" disabled="@(at == _draft.Segments.Count - 1)" @onclick="() => Move(at, 1)" aria-label="Bajar">↓</button>
-                            <button type="button" class="ghost small" @onclick="() => Duplicate(at)">Duplicar</button>
-                            <button type="button" class="ghost small" @onclick="() => _draft.Segments.RemoveAt(at)">Quitar</button>
+                            <button type="button" class="ghost small" disabled="@(at == 0)" @onclick="() => _draft.Move(at, -1)" aria-label="@WebTexts.EditorUp">↑</button>
+                            <button type="button" class="ghost small" disabled="@(at == _draft.Segments.Count - 1)" @onclick="() => _draft.Move(at, 1)" aria-label="@WebTexts.EditorDown">↓</button>
+                            <button type="button" class="ghost small" @onclick="() => _draft.Duplicate(at)">@WebTexts.EditorDuplicate</button>
+                            <button type="button" class="ghost small" @onclick="() => _draft.Segments.RemoveAt(at)">@WebTexts.CommonRemove</button>
                         </span>
                     </div>
                     <SegmentEditor Segment="segment" OnChange="StateHasChanged" />
@@ -88,15 +89,15 @@ else
             }
 
             <div class="row wrap">
-                <button type="button" class="ghost" @onclick="() => Add(ResultMachines.Row, 500)">+ Remo 500 m</button>
-                <button type="button" class="ghost" @onclick="() => Add(ResultMachines.Ski, 250)">+ Ski 250 m</button>
-                <button type="button" class="ghost" @onclick="() => Add(ResultMachines.Bike, 1000)">+ Bici 1000 m</button>
-                <button type="button" class="ghost" @onclick="AddMovement">+ Sin máquina</button>
+                <button type="button" class="ghost" @onclick="() => _draft.AddMachine(ResultMachines.Row, 500)">@WebTexts.EditorAddRow</button>
+                <button type="button" class="ghost" @onclick="() => _draft.AddMachine(ResultMachines.Ski, 250)">@WebTexts.EditorAddSki</button>
+                <button type="button" class="ghost" @onclick="() => _draft.AddMachine(ResultMachines.Bike, 1000)">@WebTexts.EditorAddBike</button>
+                <button type="button" class="ghost" @onclick="_draft.AddMovement">@WebTexts.EditorAddMovement</button>
                 @if (_draft.Segments.Count > 0)
                 {
                     <span class="row">
-                        <button type="button" class="ghost" @onclick="RepeatAll">Repetir todo</button>
-                        <input class="tiny" type="number" min="2" max="20" @bind="_rounds" aria-label="Vueltas" /> <span class="muted small">vueltas en total</span>
+                        <button type="button" class="ghost" @onclick="RepeatAll">@WebTexts.EditorRepeatAll</button>
+                        <input class="tiny" type="number" min="2" max="20" @bind="_rounds" aria-label="@WebTexts.EditorRounds" /> <span class="muted small">@WebTexts.EditorRoundsTotal</span>
                     </span>
                 }
             </div>
@@ -107,8 +108,8 @@ else
             <p class="error" role="alert">@_problem</p>
         }
         <div class="row">
-            <button type="submit" disabled="@_busy">@(_busy ? "Guardando…" : "Guardar")</button>
-            <a class="button ghost" href="@($"wods?week={_draft.Day:yyyy-MM-dd}")">Cancelar</a>
+            <button type="submit" disabled="@_busy">@(_busy ? WebTexts.CommonSaving : WebTexts.CommonSave)</button>
+            <a class="button ghost" href="@($"wods?week={_draft.Day:yyyy-MM-dd}")">@WebTexts.CommonCancel</a>
         </div>
     </form>
 }
@@ -138,51 +139,20 @@ else
             }
             catch (Exception exception) when (exception is ApiException or HttpRequestException)
             {
-                _problem = Texts.Of(exception);
+                _problem = Problems.Of(exception);
             }
             finally
             {
                 _loading = false;
             }
         }
-        else if (DateOnly.TryParse(DayText, CultureInfo.InvariantCulture, out DateOnly day))
+        else if (DateOnly.TryParseExact(DayText, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly day))
         {
-            _draft.Day = day;
-            _draft.OpensAt = day.ToDateTime(new TimeOnly(6, 0));
-            _draft.ClosesAt = day.ToDateTime(new TimeOnly(23, 59));
+            _draft = WodDraft.ForDay(day);
         }
     }
 
-    private void Add(string machine, int meters)
-        => _draft.Segments.Add(new SegmentDraft { Kind = SegmentDraft.MachineKind, Machine = machine, Target = ResultTargets.Meters, Value = meters.ToString(CultureInfo.InvariantCulture) });
-
-    private void AddMovement()
-        => _draft.Segments.Add(new SegmentDraft { Kind = SegmentDraft.MovementKind, Movement = ErgApp.Domain.Workouts.Movements.Run, Target = ResultTargets.Meters, Value = "400" });
-
-    private void Duplicate(int at) => _draft.Segments.Insert(at + 1, _draft.Segments[at].Copy());
-
-    private void Move(int at, int by)
-    {
-        SegmentDraft segment = _draft.Segments[at];
-        _draft.Segments.RemoveAt(at);
-        _draft.Segments.Insert(at + by, segment);
-    }
-
-    /// <summary>The whole list again until it makes that many rounds (a WOD is one list of segments, as in the app).</summary>
-    private void RepeatAll()
-    {
-        if (_rounds is < 2 or > 20)
-        {
-            _problem = "Las vueltas van de 2 a 20.";
-            return;
-        }
-
-        List<SegmentDraft> round = [.. _draft.Segments];
-        for (int lap = 1; lap < _rounds; lap++)
-        {
-            _draft.Segments.AddRange(round.Select(segment => segment.Copy()));
-        }
-    }
+    private void RepeatAll() => _problem = _draft.RepeatAll(_rounds) ? null : WebTexts.EditorRoundsRange;
 
     private async Task SaveAsync()
     {
@@ -214,7 +184,7 @@ else
         }
         catch (Exception exception) when (exception is ApiException or HttpRequestException)
         {
-            _problem = Texts.Of(exception);
+            _problem = Problems.Of(exception);
         }
         finally
         {

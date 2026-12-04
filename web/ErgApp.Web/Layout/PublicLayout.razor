@@ -1,9 +1,13 @@
 @inherits LayoutComponentBase
+@* The pages before signing in. *@
 
 <main class="public">
     <div class="card narrow">
-        <p class="brand big">SPLITBOX</p>
-        <p class="muted">Panel del coach</p>
+        <div class="row spread">
+            <p class="brand big">SPLITBOX</p>
+            <LanguagePicker />
+        </div>
+        <p class="muted">@WebTexts.AppPanelName</p>
         @Body
     </div>
 </main>

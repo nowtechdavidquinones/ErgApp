@@ -27,7 +27,17 @@ public sealed class Session
         ? []
         : [.. Account.Boxes.Where(box => !box.IsSuspended && !box.BoxIsSuspended && !box.IsPending && (box.IsCoach || box.CanManage))];
 
+    /// <summary>Runs WODs and live sessions in the chosen box: its coaches, and its managers, who can do everything there.</summary>
     public bool CanCoach => Box is { IsCoach: true } || Box is { CanManage: true };
+
+    /// <summary>Manages the chosen box: its data, its members and their permissions.</summary>
+    public bool CanManage => Box is { CanManage: true };
+
+    /// <summary>Looks after the whole platform: accounts, boxes, global events and copies.</summary>
+    public bool IsPlatformAdmin => Account is { IsPlatformAdmin: true };
+
+    /// <summary>Where the panel starts: the box's WODs, or the platform for an admin who runs no box.</summary>
+    public string Home => MustChangePassword ? "password" : Box is null && IsPlatformAdmin ? "platform" : "wods";
 
     public void Start(WebSessionResponse session)
     {

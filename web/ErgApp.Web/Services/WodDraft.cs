@@ -3,6 +3,7 @@ using System.Globalization;
 using ErgApp.Contracts.V1.Results;
 using ErgApp.Contracts.V1.Wods;
 using ErgApp.Domain.Workouts;
+using ErgApp.Web.Resources;
 
 namespace ErgApp.Web.Services;
 
@@ -65,6 +66,57 @@ public sealed class WodDraft
         return draft;
     }
 
+    /// <summary>A machine segment of so many meters, as the editor's quick buttons add.</summary>
+    public void AddMachine(string machine, int meters)
+        => Segments.Add(new SegmentDraft { Kind = SegmentDraft.MachineKind, Machine = machine, Target = ResultTargets.Meters, Value = meters.ToString(CultureInfo.InvariantCulture) });
+
+    /// <summary>A segment off the machines, running 400 m to start with.</summary>
+    public void AddMovement()
+        => Segments.Add(new SegmentDraft { Kind = SegmentDraft.MovementKind, Movement = Movements.Run, Target = ResultTargets.Meters, Value = "400" });
+
+    public void Duplicate(int at) => Segments.Insert(at + 1, Segments[at].Copy());
+
+    public void Move(int at, int by)
+    {
+        int to = at + by;
+        if (to < 0 || to >= Segments.Count)
+        {
+            return;
+        }
+
+        SegmentDraft segment = Segments[at];
+        Segments.RemoveAt(at);
+        Segments.Insert(to, segment);
+    }
+
+    /// <summary>
+    /// The whole list again until it makes that many rounds in total (a WOD is one list of segments, as in the app);
+    /// false when the rounds are not 2 to 20.
+    /// </summary>
+    public bool RepeatAll(int rounds)
+    {
+        if (rounds is < 2 or > 20)
+        {
+            return false;
+        }
+
+        List<SegmentDraft> round = [.. Segments];
+        for (int lap = 1; lap < rounds; lap++)
+        {
+            Segments.AddRange(round.Select(segment => segment.Copy()));
+        }
+
+        return true;
+    }
+
+    /// <summary>A new WOD for that day, open all day; the window, if wanted, from 6:00 to 23:59.</summary>
+    public static WodDraft ForDay(DateOnly day) => new()
+    {
+        Day = day,
+        OpensAt = day.ToDateTime(new TimeOnly(6, 0)),
+        ClosesAt = day.ToDateTime(new TimeOnly(23, 59)),
+    };
+
     /// <summary>The request for the server, or what to fix first.</summary>
     public bool TryBuild(out WodRequest? request, out string? problem)
     {
@@ -72,13 +124,13 @@ public sealed class WodDraft
         problem = null;
         if (string.IsNullOrWhiteSpace(Title))
         {
-            problem = "Ponle un título.";
+            problem = WebTexts.DraftNoTitle;
             return false;
         }
 
         if (Segments.Count == 0)
         {
-            problem = "Añade al menos un tramo.";
+            problem = WebTexts.DraftNoSegments;
             return false;
         }
 
@@ -87,7 +139,7 @@ public sealed class WodDraft
         {
             if (!Format.TryReadTime(TimeCap, out int read))
             {
-                problem = Scoring == ResultScorings.Amrap ? "Escribe los minutos del AMRAP como m:ss." : "Escribe el tiempo límite como m:ss.";
+                problem = Scoring == ResultScorings.Amrap ? WebTexts.DraftAmrapMinutes : WebTexts.DraftTimeCap;
                 return false;
             }
 
@@ -95,7 +147,7 @@ public sealed class WodDraft
         }
         else if (Scoring == ResultScorings.Amrap)
         {
-            problem = "Un AMRAP necesita sus minutos (m:ss).";
+            problem = WebTexts.DraftAmrapNeedsMinutes;
             return false;
         }
 
@@ -104,7 +156,7 @@ public sealed class WodDraft
         {
             if (!Segments[index].TryBuild(out WodSegmentDto? segment, out string? segmentProblem))
             {
-                problem = $"Tramo {index + 1}: {segmentProblem}";
+                problem = Text.Format(WebTexts.DraftSegmentProblem, index + 1, segmentProblem);
                 return false;
             }
 
@@ -115,7 +167,7 @@ public sealed class WodDraft
         DateTimeOffset? closes = AllDay ? null : new DateTimeOffset(ClosesAt);
         if (opens is not null && closes <= opens)
         {
-            problem = "El cierre tiene que ser después de la apertura.";
+            problem = WebTexts.DraftCloseAfterOpen;
             return false;
         }
 
@@ -142,6 +194,12 @@ public sealed class SegmentDraft
     public const string MachineKind = "machine";
     public const string MovementKind = "movement";
 
+    public const string GuideNone = "none";
+    public const string GuidePace = "pace";
+    public const string GuideBest2K = "best2k";
+    public const string GuideWatts = "watts";
+    public const string GuideFtp = "ftp";
+
     public string Kind { get; set; } = MachineKind;
 
     public string Machine { get; set; } = ResultMachines.Row;
@@ -162,7 +220,7 @@ public sealed class SegmentDraft
     public string StrokeRateCap { get; set; } = string.Empty;
 
     /// <summary>none, pace (fixed), best2k, watts or ftp.</summary>
-    public string Guide { get; set; } = "none";
+    public string Guide { get; set; } = GuideNone;
 
     public string GuideValue { get; set; } = string.Empty;
 
@@ -204,13 +262,13 @@ public sealed class SegmentDraft
         };
         if (dto.PaceKind is string pace && dto.PaceMs is int paceMs)
         {
-            draft.Guide = pace == PaceKinds.Fixed ? "pace" : "best2k";
+            draft.Guide = pace == PaceKinds.Fixed ? GuidePace : GuideBest2K;
             draft.GuideValue = pace == PaceKinds.Fixed ? Format.Pace(paceMs) : (paceMs / 1000).ToString("+0;-0;0", CultureInfo.InvariantCulture);
             draft.GuideMargin = dto.PaceMarginMs is int margin ? (margin / 1000).ToString(CultureInfo.InvariantCulture) : "2";
         }
         else if (dto.PowerKind is string power && dto.PowerValue is int value)
         {
-            draft.Guide = power == PowerKinds.Watts ? "watts" : "ftp";
+            draft.Guide = power == PowerKinds.Watts ? GuideWatts : GuideFtp;
             draft.GuideValue = value.ToString(CultureInfo.InvariantCulture);
             draft.GuideMargin = (dto.PowerMarginPercent ?? 5).ToString(CultureInfo.InvariantCulture);
         }
@@ -232,13 +290,13 @@ public sealed class SegmentDraft
         {
             if (!Format.TryReadTime(Value, out value))
             {
-                problem = "escribe el tiempo como m:ss.";
+                problem = WebTexts.DraftSegmentTime;
                 return false;
             }
         }
         else if (!int.TryParse(Value.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out value) || value <= 0)
         {
-            problem = "escribe un número entero mayor que cero.";
+            problem = WebTexts.DraftSegmentNumber;
             return false;
         }
 
@@ -247,7 +305,7 @@ public sealed class SegmentDraft
         {
             if (!Format.TryReadTime(Rest, out int read))
             {
-                problem = "escribe el descanso como m:ss.";
+                problem = WebTexts.DraftSegmentRest;
                 return false;
             }
 
@@ -256,7 +314,7 @@ public sealed class SegmentDraft
 
         if (!TryNumber(StrokeRate, out int? rate) || !TryNumber(StrokeRateCap, out int? cap))
         {
-            problem = "la cadencia y el tope son números enteros.";
+            problem = WebTexts.DraftSegmentRates;
             return false;
         }
 
@@ -265,7 +323,7 @@ public sealed class SegmentDraft
         {
             if (!double.TryParse(Load.Trim().Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double kilos) || kilos <= 0)
             {
-                problem = "el peso es un número de kilos.";
+                problem = WebTexts.DraftSegmentLoad;
                 return false;
             }
 
@@ -283,7 +341,7 @@ public sealed class SegmentDraft
             }
             else if (string.IsNullOrWhiteSpace(ActivityName))
             {
-                problem = "elige un movimiento o escribe su nombre.";
+                problem = WebTexts.DraftSegmentMovement;
                 return false;
             }
             else
@@ -294,7 +352,7 @@ public sealed class SegmentDraft
 
         string? paceKind = null, powerKind = null;
         int? paceMs = null, paceMargin = null, powerValue = null, powerMargin = null;
-        if (IsMachine && Guide != "none")
+        if (IsMachine && Guide != GuideNone)
         {
             if (!TryGuide(out paceKind, out paceMs, out paceMargin, out powerKind, out powerValue, out powerMargin, out problem))
             {
@@ -330,33 +388,33 @@ public sealed class SegmentDraft
         bool hasMargin = int.TryParse(GuideMargin.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int margin);
         switch (Guide)
         {
-            case "pace":
+            case GuidePace:
                 if (!Format.TryReadTime(GuideValue, out int pace))
                 {
-                    problem = "escribe el ritmo como m:ss.t.";
+                    problem = WebTexts.DraftSegmentPace;
                     return false;
                 }
 
                 (paceKind, paceMs, paceMargin) = (PaceKinds.Fixed, pace, (hasMargin ? margin : 2) * 1000);
                 return true;
-            case "best2k":
+            case GuideBest2K:
                 if (!int.TryParse(GuideValue.Trim(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int offset))
                 {
-                    problem = "escribe los segundos sobre el 2000 m (+5, -3).";
+                    problem = WebTexts.DraftSegmentBest2k;
                     return false;
                 }
 
                 (paceKind, paceMs, paceMargin) = (PaceKinds.FromBest2K, offset * 1000, (hasMargin ? margin : 2) * 1000);
                 return true;
-            case "watts":
-            case "ftp":
+            case GuideWatts:
+            case GuideFtp:
                 if (!int.TryParse(GuideValue.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int amount))
                 {
-                    problem = Guide == "watts" ? "escribe los vatios como número entero." : "escribe el % del FTP como número entero.";
+                    problem = Guide == GuideWatts ? WebTexts.DraftSegmentWatts : WebTexts.DraftSegmentFtp;
                     return false;
                 }
 
-                (powerKind, powerValue, powerMargin) = (Guide == "watts" ? PowerKinds.Watts : PowerKinds.FromFtp, amount, hasMargin ? margin : 5);
+                (powerKind, powerValue, powerMargin) = (Guide == GuideWatts ? PowerKinds.Watts : PowerKinds.FromFtp, amount, hasMargin ? margin : 5);
                 return true;
             default:
                 return true;

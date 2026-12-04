@@ -1,39 +1,40 @@
 @page "/forgot"
 @layout PublicLayout
 @inject Api Api
+@* A forgotten password: a code by email, then a new password, as in the app. *@
 
-<PageTitle>Recuperar la contraseña · Splitbox</PageTitle>
-<h1>¿Olvidaste la contraseña?</h1>
+<PageTitle>@WebTexts.ForgotPageTitle · Splitbox</PageTitle>
+<h1>@WebTexts.LoginForgot</h1>
 @if (!_sent)
 {
-    <p>Te mandamos un código al correo para poner una nueva.</p>
+    <p>@WebTexts.ForgotIntro</p>
     <form @onsubmit="SendAsync" @onsubmit:preventDefault>
-        <label>Correo <input type="email" autocomplete="username" @bind="_email" required maxlength="254" /></label>
+        <label>@WebTexts.CommonEmail <input type="email" autocomplete="username" @bind="_email" required maxlength="254" /></label>
         @if (_problem is not null)
         {
             <p class="error" role="alert">@_problem</p>
         }
-        <button type="submit" disabled="@_busy">Enviar el código</button>
+        <button type="submit" disabled="@_busy">@WebTexts.ForgotSend</button>
     </form>
 }
 else if (!_done)
 {
-    <p>Si ese correo tiene cuenta, le ha llegado un código (mira también en spam). Vale 15 minutos.</p>
+    <p>@WebTexts.ForgotSent</p>
     <form @onsubmit="ResetAsync" @onsubmit:preventDefault>
-        <label>Código <input inputmode="numeric" autocomplete="one-time-code" @bind="_code" required maxlength="12" /></label>
-        <label>Contraseña nueva (10 caracteres o más) <input type="password" autocomplete="new-password" @bind="_password" required minlength="10" maxlength="256" /></label>
+        <label>@WebTexts.ForgotCode <input inputmode="numeric" autocomplete="one-time-code" @bind="_code" required maxlength="12" /></label>
+        <label>@WebTexts.ForgotNewPassword <input type="password" autocomplete="new-password" @bind="_password" required minlength="10" maxlength="256" /></label>
         @if (_problem is not null)
         {
             <p class="error" role="alert">@_problem</p>
         }
-        <button type="submit" disabled="@_busy">Cambiar la contraseña</button>
+        <button type="submit" disabled="@_busy">@WebTexts.ForgotChange</button>
     </form>
 }
 else
 {
-    <p class="ok">Contraseña cambiada. Ya puedes entrar con ella.</p>
+    <p class="ok" role="status">@WebTexts.ForgotDone</p>
 }
-<p><a href="login">Volver a entrar</a></p>
+<p><a href="login">@WebTexts.ForgotBackToSignIn</a></p>
 
 @code {
     private string _email = string.Empty;
@@ -44,24 +45,18 @@ else
     private bool _sent;
     private bool _done;
 
-    private async Task SendAsync()
+    private Task SendAsync() => RunAsync(async () =>
     {
-        await RunAsync(async () =>
-        {
-            await Api.SendAsync(HttpMethod.Post, "v1/auth/forgot-password", new ForgotPasswordRequest(_email.Trim()), ContractsJsonContext.Default.ForgotPasswordRequest);
-            _sent = true;
-        });
-    }
+        await Api.SendAsync(HttpMethod.Post, "v1/auth/forgot-password", new ForgotPasswordRequest(_email.Trim()), ContractsJsonContext.Default.ForgotPasswordRequest);
+        _sent = true;
+    });
 
-    private async Task ResetAsync()
+    private Task ResetAsync() => RunAsync(async () =>
     {
-        await RunAsync(async () =>
-        {
-            await Api.SendAsync(HttpMethod.Post, "v1/auth/reset-password", new ResetPasswordRequest(_email.Trim(), _code.Trim(), _password), ContractsJsonContext.Default.ResetPasswordRequest);
-            _password = string.Empty;
-            _done = true;
-        });
-    }
+        await Api.SendAsync(HttpMethod.Post, "v1/auth/reset-password", new ResetPasswordRequest(_email.Trim(), _code.Trim(), _password), ContractsJsonContext.Default.ResetPasswordRequest);
+        _password = string.Empty;
+        _done = true;
+    });
 
     private async Task RunAsync(Func<Task> action)
     {
@@ -73,7 +68,7 @@ else
         }
         catch (Exception exception) when (exception is ApiException or HttpRequestException)
         {
-            _problem = Texts.Of(exception);
+            _problem = Problems.Of(exception);
         }
         finally
         {

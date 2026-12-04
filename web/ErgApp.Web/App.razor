@@ -1,10 +1,9 @@
 @inject Api Api
 @inject Session Session
-@inject NavigationManager Navigation
 
 @if (!_ready)
 {
-    <div class="boot"><p class="brand">SPLITBOX</p><p class="muted">Cargando el panel del coach…</p></div>
+    <div class="boot"><p class="brand">SPLITBOX</p><p class="muted">@WebTexts.AppLoading</p></div>
 }
 else
 {

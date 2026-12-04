@@ -1,6 +1,8 @@
 @page "/"
+@inject Session Session
 @inject NavigationManager Navigation
+@* The panel's address alone: the box's WODs, or the sign-in. *@
 
 @code {
-    protected override void OnInitialized() => Navigation.NavigateTo("wods", replace: true);
+    protected override void OnInitialized() => Navigation.NavigateTo(Session.IsSignedIn ? Session.Home : "login", replace: true);
 }

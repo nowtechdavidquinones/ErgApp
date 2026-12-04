@@ -1,0 +1,24 @@
+@inject IJSRuntime Browser
+@inject NavigationManager Navigation
+
+@* The language is chosen in this browser only; the panel starts again in it, as its texts are loaded at start. *@
+<select class="language" aria-label="@WebTexts.CommonLanguage" value="@Language.Current" @onchange="ChooseAsync">
+    @foreach (string language in Language.All)
+    {
+        <option value="@language">@Language.NameOf(language)</option>
+    }
+</select>
+
+@code {
+    private async Task ChooseAsync(ChangeEventArgs e)
+    {
+        string code = Language.Of(e.Value?.ToString());
+        if (code == Language.Current)
+        {
+            return;
+        }
+
+        await Browser.InvokeVoidAsync("splitbox.chooseLanguage", code);
+        Navigation.NavigateTo(Navigation.Uri, forceLoad: true);
+    }
+}
