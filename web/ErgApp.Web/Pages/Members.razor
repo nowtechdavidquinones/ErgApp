@@ -1,0 +1,171 @@
+@page "/members"
+@using ErgApp.Web.Features.Box
+@inject MembersDesk Desk
+@inject IJSRuntime Browser
+@* The box's people, for its managers: the join code and requests, a search with filters, adding by hand and each one's roles. *@
+
+<PageTitle>@WebTexts.MembersTitle · Splitbox</PageTitle>
+<div class="head"><h1>@WebTexts.MembersTitle</h1></div>
+<Said Problem="@Desk.Problem" Notice="@Desk.Notice" />
+
+@if (!Desk.CanManage)
+{
+    <p class="notice">@WebTexts.MembersNotManager</p>
+}
+else
+{
+    @if (Desk.Password is (string who, string password))
+    {
+        <TemporaryPassword For="@who" Password="@password" OnDone="Desk.ForgetPassword" />
+    }
+
+    <section class="card">
+        <h2>@WebTexts.MembersJoinTitle</h2>
+        <p class="muted small">@WebTexts.MembersJoinHint</p>
+        <div class="row wrap">
+            @if (Desk.JoinCodeText is string joinCode)
+            {
+                <code class="join-code">@joinCode</code>
+                <button class="ghost small" @onclick="() => CopyAsync(joinCode)">@WebTexts.AdminCopy</button>
+            }
+            else
+            {
+                <span class="muted">@WebTexts.MembersJoinClosed</span>
+            }
+            @if (Desk.Confirming is ("code-new", _))
+            {
+                <span class="small">@WebTexts.MembersJoinNewQuestion</span>
+                <button class="small" @onclick="Desk.NewCodeAsync">@WebTexts.MembersJoinNew</button>
+                <button class="ghost small" @onclick="() => Desk.Confirming = null">@WebTexts.CommonNo</button>
+            }
+            else if (Desk.Confirming is ("code-close", _))
+            {
+                <span class="small">@WebTexts.MembersJoinCloseQuestion</span>
+                <button class="danger small" @onclick="Desk.CloseCodeAsync">@WebTexts.MembersJoinClose</button>
+                <button class="ghost small" @onclick="() => Desk.Confirming = null">@WebTexts.CommonNo</button>
+            }
+            else if (Desk.JoinCode is null)
+            {
+                <button class="small" @onclick="Desk.NewCodeAsync">@WebTexts.MembersJoinOpen</button>
+            }
+            else
+            {
+                <button class="ghost small" @onclick='() => Desk.Confirming = ("code-new", Guid.Empty)'>@WebTexts.MembersJoinNew</button>
+                <button class="ghost small" @onclick='() => Desk.Confirming = ("code-close", Guid.Empty)'>@WebTexts.MembersJoinClose</button>
+            }
+        </div>
+    </section>
+
+    @if (Desk.Requests.Count > 0)
+    {
+        <section class="card">
+            <h2>@Text.Format(WebTexts.MembersRequests, Desk.Requests.Count)</h2>
+            @foreach (MemberResponse request in Desk.Requests)
+            {
+                <div class="row between wrap">
+                    <span><strong>@request.DisplayName</strong> <span class="muted small">@request.Email · @Text.Format(WebTexts.MembersPending, Format.Moment(request.JoinedAt))</span></span>
+                    <span class="row">
+                        <button class="small" @onclick="() => Desk.AcceptAsync(request.UserId)">@WebTexts.MembersAccept</button>
+                        @if (Desk.Confirming == ("reject", request.UserId))
+                        {
+                            <span class="small">@WebTexts.MembersRejectQuestion</span>
+                            <button class="danger small" @onclick="() => Desk.RemoveAsync(request.UserId)">@WebTexts.MembersReject</button>
+                            <button class="ghost small" @onclick="() => Desk.Confirming = null">@WebTexts.CommonNo</button>
+                        }
+                        else
+                        {
+                            <button class="ghost small" @onclick='() => Desk.Confirming = ("reject", request.UserId)'>@WebTexts.MembersReject</button>
+                        }
+                    </span>
+                </div>
+            }
+        </section>
+    }
+
+    <section class="card">
+        <h2>@WebTexts.AdminAddMember</h2>
+        <p class="muted small">@WebTexts.AdminAddHint</p>
+        <form class="grid" @onsubmit="Desk.AddAsync" @onsubmit:preventDefault>
+            <label>@WebTexts.CommonEmail <input type="email" @bind="Desk.NewEmail" required maxlength="254" autocomplete="off" /></label>
+            <label>@WebTexts.AdminMemberName <input @bind="Desk.NewName" maxlength="60" autocomplete="off" /></label>
+            <label class="check"><input type="checkbox" @bind="Desk.NewIsCoach" /> @WebTexts.AdminMemberCoach</label>
+            <label class="check"><input type="checkbox" @bind="Desk.NewCanManage" /> @WebTexts.AdminMemberManager</label>
+            <div><button type="submit" disabled="@Desk.Busy">@WebTexts.CommonAdd</button></div>
+        </form>
+    </section>
+
+    <section class="card">
+        <div class="row wrap">
+            <input class="grow" @bind="Desk.Search" @bind:event="oninput" placeholder="@WebTexts.MembersSearch" aria-label="@WebTexts.MembersSearch" />
+            <select class="narrow" @bind="Desk.Filter" aria-label="@WebTexts.MembersAll">
+                <option value="@MembersDesk.All">@WebTexts.MembersAll</option>
+                <option value="@MembersDesk.Coaches">@WebTexts.MembersCoaches</option>
+                <option value="@MembersDesk.Managers">@WebTexts.MembersManagers</option>
+                <option value="@MembersDesk.Suspended">@WebTexts.MembersSuspended</option>
+            </select>
+        </div>
+        @{ IReadOnlyList<MemberResponse> shown = Desk.Shown; }
+        <p class="muted small">@(shown.Count == Desk.Count ? Text.Format(WebTexts.MembersCount, Desk.Count) : Text.Format(WebTexts.MembersCountFiltered, shown.Count, Desk.Count))</p>
+        @if (shown.Count == 0)
+        {
+            <p class="muted">@WebTexts.MembersNoneMatch</p>
+        }
+        @foreach (MemberResponse member in shown)
+        {
+            bool me = Desk.IsMe(member.UserId);
+            <article class="member @(member.IsSuspended ? "archived" : "")">
+                <p class="result-line"><strong>@member.DisplayName</strong> @(me ? WebTexts.MembersYouHint : string.Empty)
+                    <span class="muted small">· @member.Email · @Text.Format(WebTexts.MembersSince, Format.Day(DateOnly.FromDateTime(member.JoinedAt.LocalDateTime)))@(member.IsSuspended ? " · " + WebTexts.AdminSuspended : string.Empty)</span></p>
+                <div class="row wrap">
+                    <label class="check small"><input type="checkbox" checked="@member.IsCoach" disabled="@Desk.Busy" @onchange="e => Desk.ChangeRolesAsync(member, member.CanManage, e.Value is true)" /> @WebTexts.AdminRoleCoach</label>
+                    <label class="check small"><input type="checkbox" checked="@member.CanManage" disabled="@Desk.Busy" @onchange="e => Desk.ChangeRolesAsync(member, e.Value is true, member.IsCoach)" /> @WebTexts.AdminRoleManager</label>
+                    @if (!me)
+                    {
+                        @if (Desk.Confirming is (string action, Guid on) && on == member.UserId)
+                        {
+                            <span class="small">@(action switch { "suspend" => WebTexts.AdminSuspendQuestion, "reset" => WebTexts.AdminResetQuestion, _ => WebTexts.AdminRemoveQuestion })</span>
+                            <button class="danger small" @onclick="() => ConfirmAsync(action, member)">@WebTexts.MembersConfirm</button>
+                            <button class="ghost small" @onclick="() => Desk.Confirming = null">@WebTexts.CommonNo</button>
+                        }
+                        else
+                        {
+                            @if (member.IsSuspended)
+                            {
+                                <button class="ghost small" @onclick="() => Desk.SuspendAsync(member)">@WebTexts.AdminReactivate</button>
+                            }
+                            else
+                            {
+                                <button class="ghost small" @onclick='() => Desk.Confirming = ("suspend", member.UserId)'>@WebTexts.AdminSuspend</button>
+                            }
+                            <button class="ghost small" @onclick='() => Desk.Confirming = ("reset", member.UserId)'>@WebTexts.AdminResetPassword</button>
+                            <button class="ghost small" @onclick='() => Desk.Confirming = ("remove", member.UserId)'>@WebTexts.AdminRemoveMember</button>
+                        }
+                    }
+                </div>
+            </article>
+        }
+    </section>
+}
+
+@code {
+    protected override Task OnInitializedAsync() => Desk.LoadAsync();
+
+    private async Task CopyAsync(string text)
+    {
+        try
+        {
+            await Browser.InvokeVoidAsync("splitbox.copy", text);
+        }
+        catch (JSException)
+        {
+            // The browser refused the clipboard: the code is on screen to copy by hand.
+        }
+    }
+
+    private Task ConfirmAsync(string action, MemberResponse member) => action switch
+    {
+        "suspend" => Desk.SuspendAsync(member),
+        "reset" => Desk.ResetPasswordAsync(member),
+        _ => Desk.RemoveAsync(member.UserId),
+    };
+}

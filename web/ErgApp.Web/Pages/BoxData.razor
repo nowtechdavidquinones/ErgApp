@@ -1,0 +1,40 @@
+@page "/box"
+@using ErgApp.Web.Features.Box
+@inject BoxSettings Settings
+@* The box's own data, for its managers: name, time zone, age groups and whether rankings start hidden. *@
+
+<PageTitle>@WebTexts.BoxTitle · Splitbox</PageTitle>
+<div class="head"><h1>@WebTexts.BoxTitle</h1></div>
+<Said Problem="@Settings.Problem" Notice="@Settings.Notice" />
+
+@if (!Settings.CanManage)
+{
+    <p class="notice">@WebTexts.BoxNotManager</p>
+}
+else if (Settings.Box is BoxResponse box)
+{
+    <form class="stack" @onsubmit="Settings.SaveAsync" @onsubmit:preventDefault>
+        <section class="card">
+            <p class="muted small">@Text.Format(WebTexts.BoxMembersCount, box.MemberCount, Format.Day(DateOnly.FromDateTime(box.CreatedAt.LocalDateTime)))</p>
+            <div class="grid">
+                <label class="wide">@WebTexts.AdminBoxName <input @bind="Settings.Name" maxlength="80" required /></label>
+                <label class="wide">@WebTexts.AdminTimeZone <input @bind="Settings.TimeZone" list="zones" maxlength="64" required autocomplete="off" /></label>
+                <label class="wide">@WebTexts.AdminAgeGroups <input @bind="Settings.AgeLimits" placeholder="19, 30, 40, 50, 60, 70" /></label>
+            </div>
+            <datalist id="zones">
+                @foreach (string zone in BoxSettings.TimeZones)
+                {
+                    <option value="@zone"></option>
+                }
+            </datalist>
+            <p class="muted small">@WebTexts.AdminAgeGroupsHint</p>
+            <label class="check"><input type="checkbox" @bind="Settings.HideRankings" /> @WebTexts.AdminHideRankingsDefault</label>
+            <p class="muted small">@WebTexts.AdminHideRankingsDefaultHint</p>
+        </section>
+        <div><button type="submit" disabled="@Settings.Busy">@(Settings.Busy ? WebTexts.CommonSaving : WebTexts.CommonSave)</button></div>
+    </form>
+}
+
+@code {
+    protected override Task OnInitializedAsync() => Settings.LoadAsync();
+}
