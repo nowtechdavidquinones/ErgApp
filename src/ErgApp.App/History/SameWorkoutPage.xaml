@@ -11,7 +11,7 @@
         <VerticalStackLayout Padding="20,16,20,28" Spacing="10">
             <Label Text="{x:Static strings:AppResources.SameWorkoutKicker}" Style="{StaticResource Kicker}" />
             <Label Text="{Binding Title}" Style="{StaticResource ScreenTitle}" />
-            <Label Text="{Binding Summary}" FontFamily="BarlowSemiBold" />
+            <Label Style="{StaticResource Strong}" Text="{Binding Summary}" />
             <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Attempts}">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="history:AttemptRowViewModel">
@@ -24,14 +24,14 @@
                             <VerticalStackLayout Spacing="6">
                                 <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
                                     <Label Grid.Column="0" Text="{Binding Date}" Style="{StaticResource Hint}" VerticalOptions="Center" />
-                                    <Label Grid.Column="1" Text="{Binding Change}" FontFamily="BarlowSemiBold" VerticalOptions="Center">
+                                    <Label Style="{StaticResource Strong}" Grid.Column="1" Text="{Binding Change}" VerticalOptions="Center">
                                         <Label.Triggers>
                                             <DataTrigger TargetType="Label" Binding="{Binding IsBetter}" Value="True">
                                                 <Setter Property="TextColor" Value="{StaticResource ReadyGreen}" />
                                             </DataTrigger>
                                         </Label.Triggers>
                                     </Label>
-                                    <Label Grid.Column="2" Text="{Binding Score}" Style="{StaticResource Figure}" FontSize="22" />
+                                    <Label Grid.Column="2" Text="{Binding Score}" Style="{StaticResource FigureSmall}" />
                                 </Grid>
                                 <ProgressBar Progress="{Binding Bar}" HeightRequest="5" ProgressColor="{StaticResource BrandRed}">
                                     <ProgressBar.Triggers>
@@ -46,7 +46,7 @@
                     </DataTemplate>
                 </BindableLayout.ItemTemplate>
             </VerticalStackLayout>
-            <Label Text="{x:Static strings:AppResources.SameWorkoutHint}" Style="{StaticResource Hint}" FontSize="12" />
+            <Label Text="{x:Static strings:AppResources.SameWorkoutHint}" Style="{StaticResource Hint}" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

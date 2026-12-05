@@ -12,16 +12,16 @@
     <Grid RowDefinitions="*,Auto">
         <ScrollView Grid.Row="0">
             <VerticalStackLayout Padding="20,24,20,24" Spacing="16">
-                <Label Text="{Binding Editor.Overview}" FontFamily="BarlowSemiBold" />
+                <Label Style="{StaticResource Strong}" Text="{Binding Editor.Overview}" />
                 <Label Text="{Binding Status}" Style="{StaticResource Hint}" />
                 <Label Text="{x:Static strings:AppResources.MachinesStillHint}" Style="{StaticResource Hint}" IsVisible="{Binding NeedsMachines}" />
                 <Border Style="{StaticResource Card}" IsVisible="{Binding IsWithoutMachines}">
-                    <Label Text="{x:Static strings:AppResources.NoMachinesHint}" FontFamily="BarlowSemiBold" />
+                    <Label Style="{StaticResource Strong}" Text="{x:Static strings:AppResources.NoMachinesHint}" />
                 </Border>
                 <Border Style="{StaticResource Card}" IsVisible="{Binding Extras.HasGhostOffer}">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <VerticalStackLayout Grid.Column="0" Spacing="2">
-                            <Label Text="{x:Static strings:AppResources.GhostTitle}" FontFamily="BarlowSemiBold" FontSize="17" />
+                            <Label Style="{StaticResource Strong}" Text="{x:Static strings:AppResources.GhostTitle}" />
                             <Label Text="{Binding Extras.GhostOfferText}" Style="{StaticResource Hint}" />
                         </VerticalStackLayout>
                         <Switch Grid.Column="1" IsToggled="{Binding Extras.UsesGhost}" VerticalOptions="Center" />
@@ -36,7 +36,7 @@
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="workout:MachineAssignmentViewModel">
                                     <Grid ColumnDefinitions="90,*" ColumnSpacing="8">
-                                        <Label Grid.Column="0" Text="{Binding Machine}" VerticalOptions="Center" FontFamily="BarlowCondensedExtraBold" FontSize="18" />
+                                        <Label Style="{StaticResource CardTitleSmall}" Grid.Column="0" Text="{Binding Machine}" VerticalOptions="Center" />
                                         <Picker Grid.Column="1"
                                                 Title="{x:Static strings:AppResources.ChoosePm5}"
                                                 ItemsSource="{Binding AvailableErgs}"

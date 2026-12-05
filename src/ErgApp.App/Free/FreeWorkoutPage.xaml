@@ -17,7 +17,7 @@
                     Command="{Binding BackCommand}" SemanticProperties.Description="{x:Static strings:AppResources.Back}" />
             <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
                 <Label Text="{x:Static strings:AppResources.FreeKicker}" Style="{StaticResource Kicker}" TextColor="{StaticResource WaitAmber}" />
-                <Label Text="{Binding MachineText}" FontFamily="BarlowSemiBold" FontSize="15" IsVisible="{Binding IsLive}" />
+                <Label Style="{StaticResource Strong}" Text="{Binding MachineText}" IsVisible="{Binding IsLive}" />
             </VerticalStackLayout>
         </Grid>
 
@@ -30,12 +30,12 @@
                     <Border Style="{StaticResource Card}" IsVisible="{Binding HasWork}">
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                             <VerticalStackLayout Grid.Column="0">
-                                <Label Text="{x:Static strings:AppResources.Meters}" Style="{StaticResource SectionTitle}" FontSize="12" />
-                                <Label Text="{Binding Meters}" Style="{StaticResource Figure}" FontSize="30" />
+                                <Label Text="{x:Static strings:AppResources.Meters}" Style="{StaticResource Overline}" />
+                                <Label Text="{Binding Meters}" Style="{StaticResource Figure}" />
                             </VerticalStackLayout>
                             <VerticalStackLayout Grid.Column="1">
-                                <Label Text="{x:Static strings:AppResources.Time}" Style="{StaticResource SectionTitle}" FontSize="12" />
-                                <Label Text="{Binding TotalTime}" Style="{StaticResource Figure}" FontSize="30" />
+                                <Label Text="{x:Static strings:AppResources.Time}" Style="{StaticResource Overline}" />
+                                <Label Text="{Binding TotalTime}" Style="{StaticResource Figure}" />
                             </VerticalStackLayout>
                         </Grid>
                     </Border>
@@ -61,54 +61,54 @@
                     <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
                         <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource Card}" Padding="14,12">
                             <VerticalStackLayout Spacing="2">
-                                <Label Text="{x:Static strings:AppResources.Meters}" Style="{StaticResource SectionTitle}" FontSize="12" />
-                                <Label Text="{Binding Meters}" Style="{StaticResource Figure}" FontSize="38" />
+                                <Label Text="{x:Static strings:AppResources.Meters}" Style="{StaticResource Overline}" />
+                                <Label Text="{Binding Meters}" Style="{StaticResource FigureLarge}" />
                             </VerticalStackLayout>
                         </Border>
                         <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource Card}" Padding="14,12">
                             <VerticalStackLayout Spacing="2">
-                                <Label Text="{Binding PaceLabel}" Style="{StaticResource SectionTitle}" FontSize="12" />
-                                <Label Text="{Binding Pace}" Style="{StaticResource Figure}" FontSize="38" />
+                                <Label Text="{Binding PaceLabel}" Style="{StaticResource Overline}" />
+                                <Label Text="{Binding Pace}" Style="{StaticResource FigureLarge}" />
                             </VerticalStackLayout>
                         </Border>
                         <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource Card}" Padding="14,12">
                             <VerticalStackLayout Spacing="2">
-                                <Label Text="{Binding StrokeRateLabel}" Style="{StaticResource SectionTitle}" FontSize="12" />
-                                <Label Text="{Binding StrokeRate}" Style="{StaticResource Figure}" FontSize="38" />
+                                <Label Text="{Binding StrokeRateLabel}" Style="{StaticResource Overline}" />
+                                <Label Text="{Binding StrokeRate}" Style="{StaticResource FigureLarge}" />
                             </VerticalStackLayout>
                         </Border>
                         <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}" Padding="14,12">
                             <VerticalStackLayout Spacing="2">
-                                <Label Text="{x:Static strings:AppResources.HeartRateBpm}" Style="{StaticResource SectionTitle}" FontSize="12" />
-                                <Label Text="{Binding HeartRate}" Style="{StaticResource Figure}" FontSize="38" />
+                                <Label Text="{x:Static strings:AppResources.HeartRateBpm}" Style="{StaticResource Overline}" />
+                                <Label Text="{Binding HeartRate}" Style="{StaticResource FigureLarge}" />
                             </VerticalStackLayout>
                         </Border>
                     </Grid>
                     <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="6">
                         <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center">
-                            <Label Text="{Binding Watts}" FontFamily="BarlowSemiBold" FontSize="18" HorizontalTextAlignment="Center" />
-                            <Label Text="{x:Static strings:AppResources.Watts}" Style="{StaticResource Hint}" FontSize="12" HorizontalTextAlignment="Center" />
+                            <Label Style="{StaticResource Headline}" Text="{Binding Watts}" HorizontalTextAlignment="Center" />
+                            <Label Text="{x:Static strings:AppResources.Watts}" Style="{StaticResource Hint}" HorizontalTextAlignment="Center" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center">
-                            <Label Text="{Binding Calories}" FontFamily="BarlowSemiBold" FontSize="18" HorizontalTextAlignment="Center" />
-                            <Label Text="{x:Static strings:AppResources.Calories}" Style="{StaticResource Hint}" FontSize="12" HorizontalTextAlignment="Center" />
+                            <Label Style="{StaticResource Headline}" Text="{Binding Calories}" HorizontalTextAlignment="Center" />
+                            <Label Text="{x:Static strings:AppResources.Calories}" Style="{StaticResource Hint}" HorizontalTextAlignment="Center" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center">
-                            <Label Text="{Binding StrokeCount}" FontFamily="BarlowSemiBold" FontSize="18" HorizontalTextAlignment="Center" />
-                            <Label Text="{x:Static strings:AppResources.StrokeCountLabel}" Style="{StaticResource Hint}" FontSize="12" HorizontalTextAlignment="Center" />
+                            <Label Style="{StaticResource Headline}" Text="{Binding StrokeCount}" HorizontalTextAlignment="Center" />
+                            <Label Text="{x:Static strings:AppResources.StrokeCountLabel}" Style="{StaticResource Hint}" HorizontalTextAlignment="Center" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="3" HorizontalOptions="Center">
-                            <Label Text="{Binding DragFactor}" FontFamily="BarlowSemiBold" FontSize="18" HorizontalTextAlignment="Center" />
-                            <Label Text="{x:Static strings:AppResources.DragFactorLabel}" Style="{StaticResource Hint}" FontSize="12" HorizontalTextAlignment="Center" />
+                            <Label Style="{StaticResource Headline}" Text="{Binding DragFactor}" HorizontalTextAlignment="Center" />
+                            <Label Text="{x:Static strings:AppResources.DragFactorLabel}" Style="{StaticResource Hint}" HorizontalTextAlignment="Center" />
                         </VerticalStackLayout>
                     </Grid>
-                    <Label Text="{Binding PiecesText}" FontFamily="BarlowSemiBold" HorizontalTextAlignment="Center" />
+                    <Label Style="{StaticResource Strong}" Text="{Binding PiecesText}" HorizontalTextAlignment="Center" />
                     <Label Text="{Binding Status}" Style="{StaticResource Hint}" HorizontalTextAlignment="Center" />
                 </VerticalStackLayout>
 
                 <VerticalStackLayout Spacing="16" IsVisible="{Binding IsSaved}" Padding="0,40,0,0">
                     <Label Text="{x:Static strings:AppResources.FreeDoneTitle}" Style="{StaticResource ScreenTitle}" HorizontalTextAlignment="Center" />
-                    <Label Text="{Binding SavedText}" FontFamily="BarlowSemiBold" FontSize="20" HorizontalTextAlignment="Center" />
+                    <Label Style="{StaticResource Headline}" Text="{Binding SavedText}" HorizontalTextAlignment="Center" />
                     <Button Text="{x:Static strings:AppResources.Done}" Style="{StaticResource ActionButton}" Command="{Binding DoneCommand}" />
                 </VerticalStackLayout>
             </VerticalStackLayout>

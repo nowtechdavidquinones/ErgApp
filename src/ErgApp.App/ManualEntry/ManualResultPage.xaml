@@ -12,7 +12,7 @@
         <VerticalStackLayout Padding="20,24,20,24" Spacing="14">
             <Label Text="{x:Static strings:AppResources.ManualResultTitle}" Style="{StaticResource ScreenTitle}" />
             <Label Text="{x:Static strings:AppResources.ManualResultHint}" Style="{StaticResource Hint}" />
-            <Label Text="{Binding WodText}" FontFamily="BarlowSemiBold" FontSize="16" IsVisible="{Binding IsForWod}" />
+            <Label Style="{StaticResource Strong}" Text="{Binding WodText}" IsVisible="{Binding IsForWod}" />
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="{x:Static strings:AppResources.Activity}" Style="{StaticResource SectionTitle}" IsVisible="{Binding ChoosesMachine}" />

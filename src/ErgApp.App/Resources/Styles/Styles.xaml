@@ -27,25 +27,62 @@
         <Setter Property="FontSize" Value="15" />
     </Style>
 
+    <!--
+        Type scale. Every text uses one of these instead of its own size or font:
+        ScreenTitle 30 (the only big capitals) · Headline 20 · Strong 16 · body 15 · Hint 13 · Overline 12 (small capitals)
+        Figures for numbers: FigureSmall 22 · Figure 28 · FigureLarge 38 · BigFigure 56.
+    -->
     <Style TargetType="Label" x:Key="ScreenTitle">
         <Setter Property="FontFamily" Value="BarlowCondensedExtraBold" />
-        <Setter Property="FontSize" Value="34" />
+        <Setter Property="FontSize" Value="30" />
         <Setter Property="TextTransform" Value="Uppercase" />
     </Style>
 
-    <Style TargetType="Label" x:Key="SectionTitle">
+    <Style TargetType="Label" x:Key="Headline">
+        <Setter Property="FontFamily" Value="BarlowSemiBold" />
+        <Setter Property="FontSize" Value="20" />
+    </Style>
+
+    <Style TargetType="Label" x:Key="Strong">
+        <Setter Property="FontFamily" Value="BarlowSemiBold" />
+        <Setter Property="FontSize" Value="16" />
+    </Style>
+
+    <!-- The name of a thing in a card: a WOD, a challenge, a machine. -->
+    <Style TargetType="Label" x:Key="CardTitle">
         <Setter Property="FontFamily" Value="BarlowCondensedExtraBold" />
-        <Setter Property="FontSize" Value="15" />
-        <Setter Property="CharacterSpacing" Value="2" />
+        <Setter Property="FontSize" Value="22" />
+    </Style>
+
+    <Style TargetType="Label" x:Key="CardTitleSmall" BasedOn="{StaticResource CardTitle}">
+        <Setter Property="FontSize" Value="18" />
+    </Style>
+
+    <!-- A section's name above its cards: small, quiet capitals. -->
+    <Style TargetType="Label" x:Key="SectionTitle">
+        <Setter Property="FontFamily" Value="BarlowSemiBold" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="CharacterSpacing" Value="1.2" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LightSecondaryText}, Dark={StaticResource DarkSecondaryText}}" />
+        <Setter Property="TextTransform" Value="Uppercase" />
+        <Setter Property="Margin" Value="4,0,0,0" />
+    </Style>
+
+    <!-- The name of a figure or a field inside a card (WORKOUTS, METERS…). -->
+    <Style TargetType="Label" x:Key="Overline">
+        <Setter Property="FontFamily" Value="BarlowSemiBold" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="CharacterSpacing" Value="1" />
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LightSecondaryText}, Dark={StaticResource DarkSecondaryText}}" />
         <Setter Property="TextTransform" Value="Uppercase" />
     </Style>
 
+    <!-- The title of a card, in the brand's red: only where it marks something (live now, a warning, a record). -->
     <Style TargetType="Label" x:Key="Kicker">
-        <Setter Property="FontFamily" Value="BarlowCondensedExtraBold" />
-        <Setter Property="FontSize" Value="13" />
-        <Setter Property="CharacterSpacing" Value="2" />
-        <Setter Property="TextColor" Value="{StaticResource BrandRed}" />
+        <Setter Property="FontFamily" Value="BarlowSemiBold" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="CharacterSpacing" Value="1" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource RedTextLight}, Dark={StaticResource RedTextDark}}" />
         <Setter Property="TextTransform" Value="Uppercase" />
     </Style>
 
@@ -56,16 +93,25 @@
 
     <Style TargetType="Label" x:Key="Figure">
         <Setter Property="FontFamily" Value="BarlowCondensedBlackItalic" />
-        <Setter Property="FontSize" Value="26" />
+        <Setter Property="FontSize" Value="28" />
+    </Style>
+
+    <Style TargetType="Label" x:Key="FigureSmall" BasedOn="{StaticResource Figure}">
+        <Setter Property="FontSize" Value="22" />
+    </Style>
+
+    <Style TargetType="Label" x:Key="FigureLarge" BasedOn="{StaticResource Figure}">
+        <Setter Property="FontSize" Value="38" />
     </Style>
 
     <Style TargetType="Label" x:Key="Hint">
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LightSecondaryText}, Dark={StaticResource DarkSecondaryText}}" />
-        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="LineHeight" Value="1.15" />
     </Style>
 
     <Style TargetType="Label" x:Key="Alert">
-        <Setter Property="TextColor" Value="{StaticResource BrandRed}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource RedTextLight}, Dark={StaticResource RedTextDark}}" />
         <Setter Property="FontFamily" Value="BarlowSemiBold" />
     </Style>
 
@@ -105,27 +151,52 @@
         </Setter>
     </Style>
 
+    <!--
+        Three kinds of button, and one primary per screen:
+        ActionButton: filled red, the main thing to do here (Empezar, Guardar, Entrar).
+        SecondaryButton: an outline, other actions.
+        TextButton: just words, small actions beside something (Ver todo, Cambiar).
+    -->
     <Style TargetType="Button" x:Key="ActionButton">
         <Setter Property="TextColor" Value="{StaticResource White}" />
         <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="MinimumHeightRequest" Value="52" />
+        <Setter Property="CornerRadius" Value="14" />
         <Setter Property="LineBreakMode" Value="WordWrap" />
     </Style>
 
     <Style TargetType="Button" x:Key="SecondaryButton">
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}" />
-        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LightCard}, Dark={StaticResource DarkCard}}" />
-        <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource LightCardBorder}, Dark={StaticResource DarkCardBorder}}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource LightSecondaryText}, Dark={StaticResource DarkSecondaryText}}" />
         <Setter Property="BorderWidth" Value="1" />
+        <Setter Property="FontFamily" Value="BarlowSemiBold" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="CharacterSpacing" Value="0" />
+        <Setter Property="TextTransform" Value="None" />
         <Setter Property="LineBreakMode" Value="WordWrap" />
+    </Style>
+
+    <Style TargetType="Button" x:Key="TextButton">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource RedTextLight}, Dark={StaticResource RedTextDark}}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="BorderWidth" Value="0" />
+        <Setter Property="FontFamily" Value="BarlowSemiBold" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="CharacterSpacing" Value="0" />
+        <Setter Property="TextTransform" Value="None" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
     </Style>
 
     <Style TargetType="Button" x:Key="IconButton" BasedOn="{StaticResource SecondaryButton}">
         <Setter Property="Padding" Value="0" />
         <Setter Property="LineBreakMode" Value="NoWrap" />
-        <Setter Property="WidthRequest" Value="40" />
-        <Setter Property="HeightRequest" Value="40" />
-        <Setter Property="MinimumHeightRequest" Value="40" />
-        <Setter Property="MinimumWidthRequest" Value="40" />
+        <Setter Property="WidthRequest" Value="44" />
+        <Setter Property="HeightRequest" Value="44" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="MinimumWidthRequest" Value="44" />
         <Setter Property="FontFamily" Value="BarlowSemiBold" />
         <Setter Property="FontSize" Value="18" />
         <Setter Property="CornerRadius" Value="10" />
@@ -140,7 +211,15 @@
         <Setter Property="Padding" Value="14,8" />
         <Setter Property="MinimumHeightRequest" Value="44" />
         <Setter Property="Margin" Value="0,0,8,8" />
-        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="CornerRadius" Value="22" />
+        <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource LightCardBorder}, Dark={StaticResource DarkCardBorder}}" />
+    </Style>
+
+    <!-- A thin line between rows of a list inside a card. -->
+    <Style TargetType="BoxView" x:Key="Separator">
+        <Setter Property="HeightRequest" Value="1" />
+        <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource LightCardBorder}, Dark={StaticResource DarkCardBorder}}" />
     </Style>
 
     <Style TargetType="Border" x:Key="InnerCard">

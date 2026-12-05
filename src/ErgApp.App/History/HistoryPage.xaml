@@ -30,14 +30,14 @@
                                 <Button Grid.Column="0" Text="‹" Style="{StaticResource IconButton}" Command="{Binding Calendar.PreviousMonthCommand}" SemanticProperties.Description="{x:Static strings:AppResources.HistoryPreviousMonth}" />
                                 <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="0">
                                     <Label Text="{Binding Calendar.MonthText}" Style="{StaticResource SectionTitle}" HorizontalTextAlignment="Center" />
-                                    <Label Text="{Binding Calendar.StatsText}" Style="{StaticResource Hint}" FontSize="13" HorizontalTextAlignment="Center" />
+                                    <Label Text="{Binding Calendar.StatsText}" Style="{StaticResource Hint}" HorizontalTextAlignment="Center" />
                                 </VerticalStackLayout>
                                 <Button Grid.Column="2" Text="›" Style="{StaticResource IconButton}" Command="{Binding Calendar.NextMonthCommand}" SemanticProperties.Description="{x:Static strings:AppResources.HistoryNextMonth}" />
                             </Grid>
                             <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Calendar.WeekDays}">
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate x:DataType="x:String">
-                                        <Label FlexLayout.Basis="14.28%" Text="{Binding .}" Style="{StaticResource Hint}" FontSize="12" HorizontalTextAlignment="Center" />
+                                        <Label FlexLayout.Basis="14.28%" Text="{Binding .}" Style="{StaticResource Hint}" HorizontalTextAlignment="Center" />
                                     </DataTemplate>
                                 </BindableLayout.ItemTemplate>
                             </FlexLayout>
@@ -79,7 +79,7 @@
                                 </BindableLayout.ItemTemplate>
                             </FlexLayout>
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding Calendar.HasChosenDay}">
-                                <Label Grid.Column="0" Text="{Binding Calendar.ChosenText}" FontFamily="BarlowSemiBold" FontSize="16" VerticalOptions="Center" />
+                                <Label Style="{StaticResource Strong}" Grid.Column="0" Text="{Binding Calendar.ChosenText}" VerticalOptions="Center" />
                                 <Button Grid.Column="1" Text="{x:Static strings:AppResources.HistoryDayClear}" Style="{StaticResource OptionButton}" Margin="0" Command="{Binding Calendar.ClearDayCommand}" />
                             </Grid>
                         </VerticalStackLayout>
@@ -133,13 +133,13 @@
                                     <Label Grid.Column="0" Text="{Binding Summary.Kicker}" Style="{StaticResource Kicker}" />
                                     <Label Grid.Column="1" Text="{Binding Date}" Style="{StaticResource Hint}" />
                                 </Grid>
-                                <Label Text="{Binding Summary.Headline}" Style="{StaticResource Figure}" FontSize="40" />
-                                <Label Text="{Binding Machines}" FontFamily="BarlowCondensedExtraBold" FontSize="16" />
+                                <Label Text="{Binding Summary.Headline}" Style="{StaticResource FigureLarge}" />
+                                <Label Style="{StaticResource CardTitleSmall}" Text="{Binding Machines}" />
                                 <Label Text="{x:Static strings:AppResources.ManualResultBadge}" Style="{StaticResource Kicker}" IsVisible="{Binding IsManualEntry}" />
                                 <Label Text="{Binding WodTitle}" Style="{StaticResource Kicker}" IsVisible="{Binding IsForWod}" />
                                 <Label Text="{Binding Flags}" Style="{StaticResource Kicker}" IsVisible="{Binding HasFlags}" />
                                 <Label Text="{Binding Summary.Detail}" Style="{StaticResource Hint}" />
-                                <Label Text="{Binding UploadText}" Style="{StaticResource Hint}" FontSize="13" IsVisible="{Binding HasUploadText}" />
+                                <Label Text="{Binding UploadText}" Style="{StaticResource Hint}" IsVisible="{Binding HasUploadText}" />
                                 <VerticalStackLayout Spacing="4" IsVisible="{Binding IsExpanded}" Margin="0,8,0,0">
                                     <Image Source="{Binding PhotoPath}" HeightRequest="220" Aspect="AspectFit" IsVisible="{Binding HasPhoto}" />
                                     <Label Text="{x:Static strings:AppResources.ByMachine}" Style="{StaticResource SectionTitle}" />

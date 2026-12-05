@@ -17,8 +17,8 @@
             <Border Style="{StaticResource Card}" IsVisible="{Binding HasPassword}">
                 <VerticalStackLayout Spacing="8">
                     <Label Text="{Binding PasswordFor}" Style="{StaticResource SectionTitle}" />
-                    <Label Text="{Binding Password}" Style="{StaticResource Figure}" FontSize="26" />
-                    <Label Text="{x:Static strings:AppResources.AdminPasswordHint}" Style="{StaticResource Hint}" FontSize="13" />
+                    <Label Text="{Binding Password}" Style="{StaticResource Figure}" />
+                    <Label Text="{x:Static strings:AppResources.AdminPasswordHint}" Style="{StaticResource Hint}" />
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                         <Button Grid.Column="0" Text="{x:Static strings:AppResources.AdminCopy}" Style="{StaticResource ActionButton}" Command="{Binding CopyPasswordCommand}" />
                         <Button Grid.Column="1" Text="{x:Static strings:AppResources.AdminPasswordDone}" Style="{StaticResource SecondaryButton}" Command="{Binding HidePasswordCommand}" />
@@ -29,9 +29,9 @@
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="8">
                     <Label Text="{x:Static strings:AppResources.MembersJoinTitle}" Style="{StaticResource SectionTitle}" />
-                    <Label Text="{Binding JoinCodeText}" Style="{StaticResource Figure}" FontSize="34" CharacterSpacing="2" IsVisible="{Binding HasJoinCode}" />
+                    <Label Text="{Binding JoinCodeText}" Style="{StaticResource FigureLarge}" CharacterSpacing="2" IsVisible="{Binding HasJoinCode}" />
                     <Label Text="{Binding JoinCodeText}" Style="{StaticResource Hint}" IsVisible="{Binding IsCodeClosed}" />
-                    <Label Text="{x:Static strings:AppResources.MembersJoinHint}" Style="{StaticResource Hint}" FontSize="13" />
+                    <Label Text="{x:Static strings:AppResources.MembersJoinHint}" Style="{StaticResource Hint}" />
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10" IsVisible="{Binding HasJoinCode}">
                         <Button Grid.Column="0" Text="{x:Static strings:AppResources.Share}" Style="{StaticResource ActionButton}" Command="{Binding ShareCodeCommand}" />
                         <Button Grid.Column="1" Text="{x:Static strings:AppResources.AdminCopy}" Style="{StaticResource SecondaryButton}" Command="{Binding CopyCodeCommand}" />
@@ -50,8 +50,8 @@
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="admin:MemberViewModel">
                                 <VerticalStackLayout Spacing="6">
-                                    <Label Text="{Binding Name}" FontFamily="BarlowSemiBold" FontSize="17" LineBreakMode="TailTruncation" />
-                                    <Label Text="{Binding Email}" Style="{StaticResource Hint}" FontSize="13" LineBreakMode="TailTruncation" />
+                                    <Label Style="{StaticResource Strong}" Text="{Binding Name}" LineBreakMode="TailTruncation" />
+                                    <Label Text="{Binding Email}" Style="{StaticResource Hint}" LineBreakMode="TailTruncation" />
                                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                                         <Button Grid.Column="0" Text="{x:Static strings:AppResources.MembersAccept}" Style="{StaticResource ActionButton}" Command="{Binding AcceptCommand}" />
                                         <Button Grid.Column="1" Text="{x:Static strings:AppResources.MembersReject}" Style="{StaticResource SecondaryButton}" Command="{Binding RejectCommand}" />
@@ -80,7 +80,7 @@
                         <Switch Grid.Column="1" IsToggled="{Binding NewCanManage}" />
                     </Grid>
                     <Button Text="{x:Static strings:AppResources.AdminAddMember}" Style="{StaticResource ActionButton}" Command="{Binding AddCommand}" />
-                    <Label Text="{x:Static strings:AppResources.AdminAddHint}" Style="{StaticResource Hint}" FontSize="13" />
+                    <Label Text="{x:Static strings:AppResources.AdminAddHint}" Style="{StaticResource Hint}" />
                 </VerticalStackLayout>
             </Border>
 
@@ -117,8 +117,8 @@
                                     <TapGestureRecognizer Command="{Binding ToggleCommand}" />
                                 </Grid.GestureRecognizers>
                                 <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                    <Label Text="{Binding Name}" FontFamily="BarlowSemiBold" FontSize="17" LineBreakMode="TailTruncation" />
-                                    <Label Text="{Binding Email}" Style="{StaticResource Hint}" FontSize="13" LineBreakMode="TailTruncation" />
+                                    <Label Style="{StaticResource Strong}" Text="{Binding Name}" LineBreakMode="TailTruncation" />
+                                    <Label Text="{Binding Email}" Style="{StaticResource Hint}" LineBreakMode="TailTruncation" />
                                 </VerticalStackLayout>
                                 <Label Grid.Column="1" Text="{Binding RoleText}" Style="{StaticResource Hint}" VerticalOptions="Center" />
                             </Grid>

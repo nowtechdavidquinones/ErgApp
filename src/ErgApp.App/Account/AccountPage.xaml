@@ -35,7 +35,7 @@
                         <Button Text="{x:Static strings:AppResources.AccountSignUpWithCode}" Style="{StaticResource SecondaryButton}" Command="{Binding ShowSignUpCommand}" />
                     </VerticalStackLayout>
                     <VerticalStackLayout Spacing="8" IsVisible="{Binding IsSigningUp}" Margin="0,8,0,0">
-                        <Label Text="{x:Static strings:AppResources.AccountSignUpHint}" Style="{StaticResource Hint}" FontSize="13" />
+                        <Label Text="{x:Static strings:AppResources.AccountSignUpHint}" Style="{StaticResource Hint}" />
                         <Label Text="{x:Static strings:AppResources.AccountJoinCode}" Style="{StaticResource Hint}" />
                         <Entry Text="{Binding JoinCodeText}" Keyboard="Text" Placeholder="ABCD-2345" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
                         <Label Text="{x:Static strings:AppResources.AdminMemberName}" Style="{StaticResource Hint}" />
@@ -50,7 +50,7 @@
                         </Grid>
                     </VerticalStackLayout>
                     <VerticalStackLayout Spacing="8" IsVisible="{Binding IsResettingPassword}" Margin="0,8,0,0">
-                        <Label Text="{x:Static strings:AppResources.AccountResetHint}" Style="{StaticResource Hint}" FontSize="13" />
+                        <Label Text="{x:Static strings:AppResources.AccountResetHint}" Style="{StaticResource Hint}" />
                         <Label Text="{x:Static strings:AppResources.AccountResetCode}" Style="{StaticResource Hint}" />
                         <Entry Text="{Binding ResetCode}" Keyboard="Text" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
                         <Label Text="{x:Static strings:AppResources.AccountNewPassword}" Style="{StaticResource Hint}" />
@@ -85,13 +85,13 @@
             <Border Style="{StaticResource Card}" IsVisible="{Binding IsSignedIn}">
                 <VerticalStackLayout Spacing="6">
                     <Label Text="{Binding ServerName}" Style="{StaticResource Kicker}" />
-                    <Label Text="{Binding DisplayName}" Style="{StaticResource Figure}" FontSize="32" />
+                    <Label Text="{Binding DisplayName}" Style="{StaticResource Figure}" />
                     <Label Text="{Binding AccountEmail}" Style="{StaticResource Hint}" />
                     <Label Text="{x:Static strings:AppResources.AccountBoxes}" Style="{StaticResource SectionTitle}" Margin="0,10,0,0" />
                     <VerticalStackLayout Spacing="4" BindableLayout.ItemsSource="{Binding Boxes}">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="x:String">
-                                <Label Text="{Binding .}" FontFamily="BarlowSemiBold" />
+                                <Label Style="{StaticResource Strong}" Text="{Binding .}" />
                             </DataTemplate>
                         </BindableLayout.ItemTemplate>
                     </VerticalStackLayout>
@@ -114,17 +114,17 @@
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
                         </FlexLayout>
-                        <Label Text="{x:Static strings:AppResources.AccountActiveBoxHint}" Style="{StaticResource Hint}" FontSize="12" />
+                        <Label Text="{x:Static strings:AppResources.AccountActiveBoxHint}" Style="{StaticResource Hint}" />
                     </VerticalStackLayout>
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,12,0,0">
                         <Button Grid.Column="0" Text="{x:Static strings:AppResources.AccountRefresh}" Style="{StaticResource SecondaryButton}" Command="{Binding RefreshCommand}" />
                         <Button Grid.Column="1" Text="{x:Static strings:AppResources.AccountSignOut}" Style="{StaticResource SecondaryButton}" Command="{Binding SignOutCommand}" />
                     </Grid>
                     <Label Text="{x:Static strings:AppResources.AccountResults}" Style="{StaticResource SectionTitle}" Margin="0,10,0,0" />
-                    <Label Text="{Binding UploadsText}" FontFamily="BarlowSemiBold" />
+                    <Label Style="{StaticResource Strong}" Text="{Binding UploadsText}" />
                     <Button Text="{x:Static strings:AppResources.AccountSendNow}" Style="{StaticResource SecondaryButton}" Command="{Binding SendResultsCommand}" />
-                    <Label Text="{x:Static strings:AppResources.AccountResultsHint}" Style="{StaticResource Hint}" FontSize="13" />
-                    <Label Text="{x:Static strings:AppResources.AccountOfflineHint}" Style="{StaticResource Hint}" FontSize="13" Margin="0,6,0,0" />
+                    <Label Text="{x:Static strings:AppResources.AccountResultsHint}" Style="{StaticResource Hint}" />
+                    <Label Text="{x:Static strings:AppResources.AccountOfflineHint}" Style="{StaticResource Hint}" Margin="0,6,0,0" />
                 </VerticalStackLayout>
             </Border>
 
@@ -132,7 +132,7 @@
             <Border Style="{StaticResource Card}" IsVisible="{Binding IsSignedIn}">
                 <VerticalStackLayout Spacing="8">
                     <Label Text="{x:Static strings:AppResources.ProfileTitle}" Style="{StaticResource Kicker}" />
-                    <Label Text="{x:Static strings:AppResources.ProfileHint}" Style="{StaticResource Hint}" FontSize="13" />
+                    <Label Text="{x:Static strings:AppResources.ProfileHint}" Style="{StaticResource Hint}" />
                     <Label Text="{x:Static strings:AppResources.ProfileSex}" Style="{StaticResource Hint}" />
                     <HorizontalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Sexes}">
                         <BindableLayout.ItemTemplate>
@@ -151,7 +151,7 @@
                     </HorizontalStackLayout>
                     <Label Text="{x:Static strings:AppResources.ProfileNickname}" Style="{StaticResource Hint}" />
                     <Entry Text="{Binding NicknameText}" MaxLength="20" Placeholder="{x:Static strings:AppResources.ProfileNicknamePlaceholder}" />
-                    <Label Text="{x:Static strings:AppResources.ProfileNicknameHint}" Style="{StaticResource Hint}" FontSize="12" />
+                    <Label Text="{x:Static strings:AppResources.ProfileNicknameHint}" Style="{StaticResource Hint}" />
                     <Label Text="{x:Static strings:AppResources.ProfileBirthYear}" Style="{StaticResource Hint}" />
                     <Entry Text="{Binding BirthYearText}" Keyboard="Numeric" Placeholder="1990" />
                     <Label Text="{x:Static strings:AppResources.ProfileWeight}" Style="{StaticResource Hint}" />
@@ -170,7 +170,7 @@
                             </DataTemplate>
                         </BindableLayout.ItemTemplate>
                     </HorizontalStackLayout>
-                    <Label Text="{x:Static strings:AppResources.ProfileWeightHint}" Style="{StaticResource Hint}" FontSize="12" />
+                    <Label Text="{x:Static strings:AppResources.ProfileWeightHint}" Style="{StaticResource Hint}" />
                     <Button Text="{x:Static strings:AppResources.ProfileSave}" Style="{StaticResource SecondaryButton}" Command="{Binding SaveProfileCommand}" />
                     <Label Text="{Binding ProfileStatus}" Style="{StaticResource Hint}" />
                 </VerticalStackLayout>

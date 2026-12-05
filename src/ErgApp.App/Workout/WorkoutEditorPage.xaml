@@ -15,7 +15,7 @@
             <Button Grid.Column="0" Text="‹" FontSize="30" Padding="0" WidthRequest="44" HeightRequest="44" BackgroundColor="Transparent" BorderWidth="0"
                     TextColor="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}"
                     Command="{Binding BackCommand}" SemanticProperties.Description="{x:Static strings:AppResources.Back}" />
-            <Label Grid.Column="1" Text="{Binding EditorTitle}" FontFamily="BarlowSemiBold" FontSize="18" HorizontalOptions="Center" VerticalOptions="Center" />
+            <Label Style="{StaticResource Headline}" Grid.Column="1" Text="{Binding EditorTitle}" HorizontalOptions="Center" VerticalOptions="Center" />
             <Button Grid.Column="2" Text="{x:Static strings:AppResources.Save}" FontFamily="BarlowSemiBold" FontSize="16" Padding="12,0" HeightRequest="44" BackgroundColor="Transparent" BorderWidth="0"
                     TextColor="{StaticResource BrandRed}" Command="{Binding SaveCommand}">
                 <Button.Triggers>
@@ -34,7 +34,7 @@
                     <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
                 </DataTrigger>
             </Border.Triggers>
-            <Label Text="{Binding EditorNotice}" FontFamily="BarlowSemiBold" FontSize="15" TextColor="{StaticResource White}" />
+            <Label Style="{StaticResource Strong}" Text="{Binding EditorNotice}" TextColor="{StaticResource White}" />
         </Border>
 
         <ScrollView Grid.Row="2">
@@ -84,9 +84,9 @@
                         <DataTemplate x:DataType="editor:BlockEditorViewModel">
                             <VerticalStackLayout Spacing="10">
                                 <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6">
-                                    <Label Grid.Column="0" Text="{Binding Title}" FontFamily="BarlowCondensedExtraBold" FontSize="20" TextTransform="Uppercase" VerticalOptions="Center" />
+                                    <Label Style="{StaticResource CardTitle}" Grid.Column="0" Text="{Binding Title}" VerticalOptions="Center" />
                                     <Button Grid.Column="1" Text="−" Style="{StaticResource IconButton}" Command="{Binding DecreaseRoundsCommand}" IsVisible="{Binding ShowsRounds}" />
-                                    <Label Grid.Column="2" Text="{Binding RoundsText}" FontFamily="BarlowSemiBold" VerticalOptions="Center" IsVisible="{Binding ShowsRounds}" />
+                                    <Label Style="{StaticResource Strong}" Grid.Column="2" Text="{Binding RoundsText}" VerticalOptions="Center" IsVisible="{Binding ShowsRounds}" />
                                     <Button Grid.Column="3" Text="+" Style="{StaticResource IconButton}" Command="{Binding IncreaseRoundsCommand}" IsVisible="{Binding ShowsRounds}" />
                                     <Button Grid.Column="4" Text="{Binding ReorderText}" Style="{StaticResource OptionButton}" Margin="0" Command="{Binding ToggleReorderCommand}" IsVisible="{Binding CanReorder}" />
                                     <Button Grid.Column="5" Text="✕" Style="{StaticResource IconButton}" Command="{Binding RemoveCommand}" IsVisible="{Binding CanBeRemoved}" />
@@ -95,10 +95,10 @@
                                 <Border Style="{StaticResource Card}" Padding="0" IsVisible="{Binding HasSegments}">
                                     <VerticalStackLayout>
                                         <Grid ColumnDefinitions="28,*,Auto,58" ColumnSpacing="8" Padding="12,8">
-                                            <Label Grid.Column="0" Text="#" Style="{StaticResource Hint}" FontSize="12" />
-                                            <Label Grid.Column="1" Text="{x:Static strings:AppResources.EditorColumnMachine}" Style="{StaticResource Hint}" FontSize="12" />
-                                            <Label Grid.Column="2" Text="{x:Static strings:AppResources.Target}" Style="{StaticResource Hint}" FontSize="12" />
-                                            <Label Grid.Column="3" Text="{x:Static strings:AppResources.EditorColumnRest}" Style="{StaticResource Hint}" FontSize="12" HorizontalTextAlignment="End" />
+                                            <Label Grid.Column="0" Text="#" Style="{StaticResource Hint}" />
+                                            <Label Grid.Column="1" Text="{x:Static strings:AppResources.EditorColumnMachine}" Style="{StaticResource Hint}" />
+                                            <Label Grid.Column="2" Text="{x:Static strings:AppResources.Target}" Style="{StaticResource Hint}" />
+                                            <Label Grid.Column="3" Text="{x:Static strings:AppResources.EditorColumnRest}" Style="{StaticResource Hint}" HorizontalTextAlignment="End" />
                                         </Grid>
                                         <VerticalStackLayout BindableLayout.ItemsSource="{Binding Segments}">
                                             <BindableLayout.ItemTemplate>
@@ -123,7 +123,7 @@
                                                                             <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LightCardBorder}, Dark={StaticResource DarkCardBorder}}" />
                                                                         </DataTrigger>
                                                                     </Border.Triggers>
-                                                                    <Label Text="{Binding Badge}" FontFamily="BarlowSemiBold" FontSize="12" HorizontalOptions="Center" VerticalOptions="Center" TextColor="{StaticResource White}">
+                                                                    <Label Style="{StaticResource Hint}" Text="{Binding Badge}" FontFamily="BarlowSemiBold" HorizontalOptions="Center" VerticalOptions="Center" TextColor="{StaticResource White}">
                                                                         <Label.Triggers>
                                                                             <DataTrigger TargetType="Label" Binding="{Binding MachineKey}" Value="ski">
                                                                                 <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource BrandBlack}}" />
@@ -138,12 +138,12 @@
                                                                     </Label>
                                                                 </Border>
                                                                 <VerticalStackLayout VerticalOptions="Center">
-                                                                    <Label Text="{Binding Activity}" FontFamily="BarlowSemiBold" FontSize="16" />
-                                                                    <Label Text="{x:Static strings:AppResources.EditorJoinsPrevious}" Style="{StaticResource Hint}" FontSize="12" IsVisible="{Binding JoinsPrevious}" />
-                                                                    <Label Text="{Binding Notes}" Style="{StaticResource Hint}" FontSize="12" IsVisible="{Binding HasNotes}" LineBreakMode="TailTruncation" />
+                                                                    <Label Style="{StaticResource Strong}" Text="{Binding Activity}" />
+                                                                    <Label Text="{x:Static strings:AppResources.EditorJoinsPrevious}" Style="{StaticResource Hint}" IsVisible="{Binding JoinsPrevious}" />
+                                                                    <Label Text="{Binding Notes}" Style="{StaticResource Hint}" IsVisible="{Binding HasNotes}" LineBreakMode="TailTruncation" />
                                                                 </VerticalStackLayout>
                                                             </HorizontalStackLayout>
-                                                            <Label Grid.Column="2" Text="{Binding Target}" FontFamily="BarlowCondensedExtraBold" FontSize="20" VerticalOptions="Center" IsVisible="{Binding IsNotReordering}" />
+                                                            <Label Style="{StaticResource CardTitle}" Grid.Column="2" Text="{Binding Target}" VerticalOptions="Center" IsVisible="{Binding IsNotReordering}" />
                                                             <HorizontalStackLayout Grid.Column="2" Grid.ColumnSpan="2" Spacing="6" HorizontalOptions="End" VerticalOptions="Center" IsVisible="{Binding IsReordering}">
                                                                 <Button Text="↑" Style="{StaticResource IconButton}" Command="{Binding MoveUpCommand}" SemanticProperties.Description="{x:Static strings:AppResources.MoveUp}" />
                                                                 <Button Text="↓" Style="{StaticResource IconButton}" Command="{Binding MoveDownCommand}" SemanticProperties.Description="{x:Static strings:AppResources.MoveDown}" />
@@ -175,8 +175,8 @@
 
                                 <Border Style="{StaticResource Card}" IsVisible="{Binding IsComposing}">
                                     <VerticalStackLayout Spacing="10">
-                                        <Label Text="{x:Static strings:AppResources.EditorNewSegment}" FontFamily="BarlowSemiBold" FontSize="18" IsVisible="{Binding Composer.IsAdding}" />
-                                        <Label Text="{x:Static strings:AppResources.EditorEditSegment}" FontFamily="BarlowSemiBold" FontSize="18" IsVisible="{Binding Composer.IsEditing}" />
+                                        <Label Style="{StaticResource Headline}" Text="{x:Static strings:AppResources.EditorNewSegment}" IsVisible="{Binding Composer.IsAdding}" />
+                                        <Label Style="{StaticResource Headline}" Text="{x:Static strings:AppResources.EditorEditSegment}" IsVisible="{Binding Composer.IsEditing}" />
                                         <Label Text="{x:Static strings:AppResources.Activity}" Style="{StaticResource SectionTitle}" />
                                         <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Composer.Activities}">
                                             <BindableLayout.ItemTemplate>
@@ -196,8 +196,8 @@
                                         <!-- The catalogue: search in English or the box's words, or pick a family (HYROX, DEKA…). -->
                                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding Composer.IsOtherActivity}">
                                             <VerticalStackLayout Grid.Column="0" Spacing="0" VerticalOptions="Center">
-                                                <Label Text="{x:Static strings:AppResources.MovementLabel}" Style="{StaticResource Hint}" FontSize="12" />
-                                                <Label Text="{Binding Composer.MovementText}" FontFamily="BarlowSemiBold" FontSize="17" />
+                                                <Label Text="{x:Static strings:AppResources.MovementLabel}" Style="{StaticResource Hint}" />
+                                                <Label Style="{StaticResource Strong}" Text="{Binding Composer.MovementText}" />
                                             </VerticalStackLayout>
                                             <Button Grid.Column="1" Text="{x:Static strings:AppResources.MovementFind}" Style="{StaticResource SecondaryButton}" Command="{Binding Composer.Picker.ToggleCommand}" />
                                         </Grid>
@@ -226,8 +226,8 @@
                                                             <Grid.GestureRecognizers>
                                                                 <TapGestureRecognizer Command="{Binding ChooseCommand}" />
                                                             </Grid.GestureRecognizers>
-                                                            <Label Grid.Row="0" Text="{Binding Name}" FontFamily="BarlowSemiBold" FontSize="16" />
-                                                            <Label Grid.Row="1" Text="{Binding Detail}" Style="{StaticResource Hint}" FontSize="12" />
+                                                            <Label Style="{StaticResource Strong}" Grid.Row="0" Text="{Binding Name}" />
+                                                            <Label Grid.Row="1" Text="{Binding Detail}" Style="{StaticResource Hint}" />
                                                         </Grid>
                                                     </DataTemplate>
                                                 </BindableLayout.ItemTemplate>
@@ -318,7 +318,7 @@
 
         <Border Grid.Row="3" Padding="16,10,16,14" StrokeThickness="0" BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource BrandBlack}}">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                <Label Grid.Column="0" Text="{Binding Editor.Overview}" FontFamily="BarlowSemiBold" VerticalOptions="Center" LineBreakMode="WordWrap" />
+                <Label Style="{StaticResource Strong}" Grid.Column="0" Text="{Binding Editor.Overview}" VerticalOptions="Center" LineBreakMode="WordWrap" />
                 <Button Grid.Column="1" Text="{x:Static strings:AppResources.Start}" Style="{StaticResource ActionButton}" Padding="24,0" Command="{Binding GoToMachinesCommand}" />
             </Grid>
         </Border>

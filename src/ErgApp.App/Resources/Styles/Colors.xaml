@@ -17,4 +17,9 @@
     <Color x:Key="LightCard">#F2F2F4</Color>
     <Color x:Key="LightCardBorder">#E4E4E8</Color>
     <Color x:Key="LightSecondaryText">#5E5E66</Color>
+
+    <!-- Red for words (labels, warnings) rather than for surfaces: lighter at night and darker by day, so small text
+         still reads (4.5:1 or more on the cards). BrandRed stays for buttons, the active tab and the logo. -->
+    <Color x:Key="RedTextDark">#FF5A52</Color>
+    <Color x:Key="RedTextLight">#C40500</Color>
 </ResourceDictionary>

@@ -40,7 +40,7 @@
             </ScrollView>
 
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                <Label Grid.Column="0" Text="{Binding Count}" Style="{StaticResource Hint}" FontSize="13" VerticalOptions="Center" />
+                <Label Grid.Column="0" Text="{Binding Count}" Style="{StaticResource Hint}" VerticalOptions="Center" />
                 <HorizontalStackLayout Grid.Column="1" Spacing="6" BindableLayout.ItemsSource="{Binding Sorts}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="editor:OptionViewModel">
@@ -81,7 +81,7 @@
                                     <VerticalStackLayout.GestureRecognizers>
                                         <TapGestureRecognizer Command="{Binding EditCommand}" />
                                     </VerticalStackLayout.GestureRecognizers>
-                                    <Label Text="{Binding Name}" FontFamily="BarlowSemiBold" FontSize="17" LineBreakMode="TailTruncation" />
+                                    <Label Style="{StaticResource Strong}" Text="{Binding Name}" LineBreakMode="TailTruncation" />
                                     <HorizontalStackLayout Spacing="6">
                                         <HorizontalStackLayout Spacing="4" BindableLayout.ItemsSource="{Binding Machines}">
                                             <BindableLayout.ItemTemplate>
@@ -109,9 +109,9 @@
                                                 </DataTemplate>
                                             </BindableLayout.ItemTemplate>
                                         </HorizontalStackLayout>
-                                        <Label Text="{Binding Summary}" Style="{StaticResource Hint}" FontSize="13" VerticalOptions="Center" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding Summary}" Style="{StaticResource Hint}" VerticalOptions="Center" LineBreakMode="TailTruncation" />
                                     </HorizontalStackLayout>
-                                    <Label Text="{Binding LastDone}" Style="{StaticResource Hint}" FontSize="12" />
+                                    <Label Text="{Binding LastDone}" Style="{StaticResource Hint}" />
                                 </VerticalStackLayout>
                                 <Button Grid.Column="1" Text="☆" FontSize="22" Padding="0" WidthRequest="44" HeightRequest="44" BackgroundColor="Transparent" BorderWidth="0"
                                         TextColor="{AppThemeBinding Light={StaticResource LightSecondaryText}, Dark={StaticResource DarkSecondaryText}}"
@@ -133,7 +133,7 @@
             </CollectionView.ItemTemplate>
             <CollectionView.Footer>
                 <VerticalStackLayout Padding="0,10,0,32" Spacing="10">
-                    <Label Text="{x:Static strings:AppResources.MyWorkoutsSwipeHint}" Style="{StaticResource Hint}" FontSize="12" IsVisible="{Binding HasItems}" />
+                    <Label Text="{x:Static strings:AppResources.MyWorkoutsSwipeHint}" Style="{StaticResource Hint}" IsVisible="{Binding HasItems}" />
 
                     <Label Text="{x:Static strings:AppResources.HomeTemplates}" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
                     <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Templates}">
@@ -145,7 +145,7 @@
                                     </Border.GestureRecognizers>
                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                         <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                            <Label Text="{Binding Name}" FontFamily="BarlowCondensedExtraBold" FontSize="20" TextTransform="Uppercase" />
+                                            <Label Style="{StaticResource CardTitle}" Text="{Binding Name}" />
                                             <Label Text="{Binding Description}" Style="{StaticResource Hint}" />
                                         </VerticalStackLayout>
                                         <Label Grid.Column="1" Text="›" FontSize="30" TextColor="{StaticResource BrandRed}" VerticalOptions="Center" />

@@ -40,12 +40,12 @@
                 <VerticalStackLayout Spacing="8">
                     <Label Text="{x:Static strings:AppResources.HeartRateTitle}" Style="{StaticResource Kicker}" />
                     <Grid ColumnDefinitions="*,90" ColumnSpacing="8">
-                        <Label Grid.Column="0" Text="{x:Static strings:AppResources.HeartRateMax}" FontFamily="BarlowSemiBold" FontSize="17" VerticalOptions="Center" />
+                        <Label Style="{StaticResource Strong}" Grid.Column="0" Text="{x:Static strings:AppResources.HeartRateMax}" VerticalOptions="Center" />
                         <Entry Grid.Column="1" Text="{Binding MaxHeartRateText}" Keyboard="Numeric" HorizontalTextAlignment="Center" />
                     </Grid>
                     <Label Text="{Binding MaxHeartRateHint}" Style="{StaticResource Hint}" />
-                    <Label Text="{x:Static strings:AppResources.HeartRateMonitor}" FontFamily="BarlowSemiBold" FontSize="17" Margin="0,8,0,0" />
-                    <Label Text="{Binding MonitorName}" Style="{StaticResource Figure}" FontSize="20" IsVisible="{Binding HasMonitor}" />
+                    <Label Style="{StaticResource Strong}" Text="{x:Static strings:AppResources.HeartRateMonitor}" Margin="0,8,0,0" />
+                    <Label Text="{Binding MonitorName}" Style="{StaticResource FigureSmall}" IsVisible="{Binding HasMonitor}" />
                     <Label Text="{x:Static strings:AppResources.HeartRateMonitorHint}" Style="{StaticResource Hint}" />
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                         <Button Grid.Column="0" Text="{x:Static strings:AppResources.HeartRateFind}" Style="{StaticResource SecondaryButton}" Command="{Binding FindMonitorsCommand}" />
@@ -69,7 +69,7 @@
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="settings:FtpEntryViewModel">
                                 <Grid ColumnDefinitions="*,90,Auto" ColumnSpacing="8">
-                                    <Label Grid.Column="0" Text="{Binding Name}" FontFamily="BarlowSemiBold" FontSize="17" VerticalOptions="Center" />
+                                    <Label Style="{StaticResource Strong}" Grid.Column="0" Text="{Binding Name}" VerticalOptions="Center" />
                                     <Entry Grid.Column="1" Text="{Binding Text}" Keyboard="Numeric" HorizontalTextAlignment="Center" />
                                     <Label Grid.Column="2" Text="{x:Static strings:AppResources.PowerWattsUnit}" Style="{StaticResource Hint}" VerticalOptions="Center" />
                                 </Grid>
@@ -83,7 +83,7 @@
             <Border Style="{StaticResource Card}" IsVisible="{Binding ShowsBattery}">
                 <VerticalStackLayout Spacing="8">
                     <Label Text="{x:Static strings:AppResources.BatteryTitle}" Style="{StaticResource Kicker}" />
-                    <Label Text="{Binding BatteryStatus}" FontFamily="BarlowSemiBold" FontSize="17" />
+                    <Label Style="{StaticResource Strong}" Text="{Binding BatteryStatus}" />
                     <Button Text="{x:Static strings:AppResources.BatteryOpen}" Style="{StaticResource SecondaryButton}" Command="{Binding OpenBatterySettingsCommand}" />
                     <Label Text="{x:Static strings:AppResources.BatteryHint}" Style="{StaticResource Hint}" />
                 </VerticalStackLayout>
@@ -94,7 +94,7 @@
                 <VerticalStackLayout Spacing="8">
                     <Label Text="{x:Static strings:AppResources.NoticesTitle}" Style="{StaticResource Kicker}" />
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                        <Label Grid.Column="0" Text="{x:Static strings:AppResources.NoticesOnPhone}" FontFamily="BarlowSemiBold" FontSize="17" VerticalOptions="Center" />
+                        <Label Style="{StaticResource Strong}" Grid.Column="0" Text="{x:Static strings:AppResources.NoticesOnPhone}" VerticalOptions="Center" />
                         <Switch Grid.Column="1" IsToggled="{Binding ShowNoticesOnPhone}" />
                     </Grid>
                 </VerticalStackLayout>
@@ -127,7 +127,7 @@
                 <VerticalStackLayout Spacing="8">
                     <Label Text="{x:Static strings:AppResources.Testing}" Style="{StaticResource Kicker}" />
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                        <Label Grid.Column="0" Text="{x:Static strings:AppResources.SimulatedMachines}" FontFamily="BarlowSemiBold" FontSize="17" VerticalOptions="Center" />
+                        <Label Style="{StaticResource Strong}" Grid.Column="0" Text="{x:Static strings:AppResources.SimulatedMachines}" VerticalOptions="Center" />
                         <Switch Grid.Column="1" IsToggled="{Binding UsesSimulatedErgs}" />
                     </Grid>
                     <Label Text="{x:Static strings:AppResources.SimulatedMachinesHint}" Style="{StaticResource Hint}" />
@@ -141,7 +141,7 @@
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="8">
                     <Label Text="{x:Static strings:AppResources.About}" Style="{StaticResource Kicker}" />
-                    <Label Text="{Binding VersionText}" FontFamily="BarlowSemiBold" FontSize="17" />
+                    <Label Style="{StaticResource Strong}" Text="{Binding VersionText}" />
                 </VerticalStackLayout>
             </Border>
 
