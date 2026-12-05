@@ -25,7 +25,7 @@ public sealed partial class SegmentResultRow : ObservableObject
         Details = details;
         Splits = splits;
         PaceReport = paceReport;
-        Technique = technique is null ? string.Empty : TechniqueText(technique);
+        Technique = technique is null ? string.Empty : TechniqueText(technique) + PeakAndWorkText(technique);
         HasForceCurve = technique is { ForceCurve.Count: > 0 };
         ForceCurve = new ForceCurveDrawing(technique?.ForceCurve ?? []);
     }
@@ -139,6 +139,29 @@ public sealed partial class SegmentResultRow : ObservableObject
             technique.DriveTime.TotalSeconds.ToString("0.00", CultureInfo.CurrentCulture),
             technique.RecoveryTime.TotalSeconds.ToString("0.00", CultureInfo.CurrentCulture),
             ratio.ToString("0.0", CultureInfo.CurrentCulture));
+    }
+
+    /// <summary>Where in the drive the force peaked (around 40–50 % is a connected pull) and the work of each stroke.</summary>
+    private static string PeakAndWorkText(StrokeTechnique technique)
+    {
+        string work = Math.Round(technique.WorkJoules).ToString(CultureInfo.CurrentCulture);
+        IReadOnlyList<double> curve = technique.ForceCurve;
+        if (curve.Count < 2)
+        {
+            return technique.WorkJoules > 0 ? " · " + Localized.Format(AppResources.TechniqueWork, work) : string.Empty;
+        }
+
+        int peak = 0;
+        for (int index = 1; index < curve.Count; index++)
+        {
+            if (curve[index] > curve[peak])
+            {
+                peak = index;
+            }
+        }
+
+        int position = (int)Math.Round(100.0 * peak / (curve.Count - 1));
+        return "\n" + Localized.Format(AppResources.TechniquePeakAndWork, position, work);
     }
 
     private static string PaceReportOf(SegmentResult result)

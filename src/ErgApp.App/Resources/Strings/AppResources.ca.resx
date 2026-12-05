@@ -1159,4 +1159,6 @@
   <data name="VoiceSegmentShort" xml:space="preserve"><value>Tram {0}: {1}.</value></data>
   <data name="VoiceRest" xml:space="preserve"><value>Descans, {0} segons.</value></data>
   <data name="VoiceFinished" xml:space="preserve"><value>Entrenament acabat.</value></data>
+  <data name="TechniquePeakAndWork" xml:space="preserve"><value>Pic al {0} % de la tracció · {1} J per palada</value></data>
+  <data name="TechniqueWork" xml:space="preserve"><value>{0} J per palada</value></data>
 </root>

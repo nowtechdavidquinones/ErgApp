@@ -23,7 +23,8 @@ public sealed class SegmentResultRowTests
         SegmentResultRow row = SegmentResultRow.For(Result(technique));
         SegmentResultRow before = SegmentResultRow.For(Result(null));
 
-        Assert.Equal(Localized.Format(AppResources.TechniqueLine, "1.43", "53", "92", "0.80", "1.92", "2.4"), row.Technique);
+        // The peak of a sine falls in the middle of the drive; the work is the stroke's average.
+        Assert.Equal(Localized.Format(AppResources.TechniqueLine, "1.43", "53", "92", "0.80", "1.92", "2.4") + "\n" + Localized.Format(AppResources.TechniquePeakAndWork, 48, "745"), row.Technique);
         Assert.True(row.HasForceCurve);
         Assert.False(before.HasTechnique);
         Assert.False(before.HasForceCurve);
