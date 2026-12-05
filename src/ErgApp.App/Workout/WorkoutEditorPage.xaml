@@ -85,11 +85,11 @@
                             <VerticalStackLayout Spacing="10">
                                 <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6">
                                     <Label Style="{StaticResource CardTitle}" Grid.Column="0" Text="{Binding Title}" VerticalOptions="Center" />
-                                    <Button Grid.Column="1" Text="−" Style="{StaticResource IconButton}" Command="{Binding DecreaseRoundsCommand}" IsVisible="{Binding ShowsRounds}" />
+                                    <Button Grid.Column="1" Text="−" Style="{StaticResource IconButton}" Command="{Binding DecreaseRoundsCommand}" SemanticProperties.Description="{x:Static strings:AppResources.A11yFewerRounds}" IsVisible="{Binding ShowsRounds}" />
                                     <Label Style="{StaticResource Strong}" Grid.Column="2" Text="{Binding RoundsText}" VerticalOptions="Center" IsVisible="{Binding ShowsRounds}" />
-                                    <Button Grid.Column="3" Text="+" Style="{StaticResource IconButton}" Command="{Binding IncreaseRoundsCommand}" IsVisible="{Binding ShowsRounds}" />
+                                    <Button Grid.Column="3" Text="+" Style="{StaticResource IconButton}" Command="{Binding IncreaseRoundsCommand}" SemanticProperties.Description="{x:Static strings:AppResources.A11yMoreRounds}" IsVisible="{Binding ShowsRounds}" />
                                     <Button Grid.Column="4" Text="{Binding ReorderText}" Style="{StaticResource OptionButton}" Margin="0" Command="{Binding ToggleReorderCommand}" IsVisible="{Binding CanReorder}" />
-                                    <Button Grid.Column="5" Text="✕" Style="{StaticResource IconButton}" Command="{Binding RemoveCommand}" IsVisible="{Binding CanBeRemoved}" />
+                                    <Button Grid.Column="5" Text="✕" Style="{StaticResource IconButton}" Command="{Binding RemoveCommand}" SemanticProperties.Description="{x:Static strings:AppResources.A11yRemoveBlock}" IsVisible="{Binding CanBeRemoved}" />
                                 </Grid>
 
                                 <Border Style="{StaticResource Card}" Padding="0" IsVisible="{Binding HasSegments}">

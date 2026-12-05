@@ -36,8 +36,8 @@
                     </FlexLayout>
                     <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" IsVisible="{Binding ChoosesLanes}">
                         <Label Style="{StaticResource Headline}" Grid.Column="0" Text="{Binding LanesText}" VerticalOptions="Center" />
-                        <Button Grid.Column="1" Text="−" Style="{StaticResource IconButton}" Command="{Binding FewerLanesCommand}" />
-                        <Button Grid.Column="2" Text="+" Style="{StaticResource IconButton}" Command="{Binding MoreLanesCommand}" />
+                        <Button Grid.Column="1" Text="−" Style="{StaticResource IconButton}" Command="{Binding FewerLanesCommand}" SemanticProperties.Description="{x:Static strings:AppResources.A11yFewerLanes}" />
+                        <Button Grid.Column="2" Text="+" Style="{StaticResource IconButton}" Command="{Binding MoreLanesCommand}" SemanticProperties.Description="{x:Static strings:AppResources.A11yMoreLanes}" />
                     </Grid>
                     <Button Text="{x:Static strings:AppResources.LiveControlOpenWod}" Style="{StaticResource ActionButton}" Command="{Binding OpenWithWodCommand}" />
                     <Button Text="{x:Static strings:AppResources.LiveControlQuick}" Style="{StaticResource SecondaryButton}" Command="{Binding QuickCommand}" />
@@ -93,7 +93,7 @@
                                     <Label Grid.Column="2" Text="{Binding PositionText}" Style="{StaticResource Figure}" TextColor="{StaticResource BrandRed}" VerticalOptions="Center" />
                                     <HorizontalStackLayout Grid.Column="3" Spacing="4" VerticalOptions="Center">
                                         <Button Text="⇅" Style="{StaticResource IconButton}" Command="{Binding MoveCommand}" IsVisible="{Binding CanMove}" />
-                                        <Button Text="✕" Style="{StaticResource IconButton}" Command="{Binding RemoveCommand}" />
+                                        <Button Text="✕" Style="{StaticResource IconButton}" Command="{Binding RemoveCommand}" SemanticProperties.Description="{x:Static strings:AppResources.A11yRemove}" />
                                     </HorizontalStackLayout>
                                 </Grid>
                             </Border>

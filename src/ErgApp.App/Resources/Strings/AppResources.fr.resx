@@ -1140,4 +1140,10 @@
   <data name="AdminPlatformSection" xml:space="preserve"><value>Plateforme</value></data>
   <data name="MoreOptions" xml:space="preserve"><value>Plus d'options</value></data>
   <data name="MoreButton" xml:space="preserve"><value>Plus…</value></data>
+  <data name="A11yFewerLanes" xml:space="preserve"><value>Moins de couloirs</value></data>
+  <data name="A11yMoreLanes" xml:space="preserve"><value>Plus de couloirs</value></data>
+  <data name="A11yRemove" xml:space="preserve"><value>Retirer</value></data>
+  <data name="A11yFewerRounds" xml:space="preserve"><value>Un tour de moins</value></data>
+  <data name="A11yMoreRounds" xml:space="preserve"><value>Un tour de plus</value></data>
+  <data name="A11yRemoveBlock" xml:space="preserve"><value>Retirer ce bloc</value></data>
 </root>
