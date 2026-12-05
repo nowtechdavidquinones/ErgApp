@@ -63,7 +63,7 @@ public sealed partial class WodPlannerViewModel : ObservableObject
         {
             DateOnly day = _monday.AddDays(offset);
             List<CloudWod> wods = [.. (week.Value ?? []).Where(wod => wod.Day == day).OrderBy(wod => wod.Kind).ThenBy(wod => wod.OpensAt)];
-            Days.Add(new PlannerDayViewModel(day, day == today, [.. wods.Select(wod => new PlannedWodViewModel(wod, now, EditAsync))], NewAsync));
+            Days.Add(new PlannerDayViewModel(day, day == today, day >= today && day <= today.AddDays(1), [.. wods.Select(wod => new PlannedWodViewModel(wod, now, EditAsync))], NewAsync));
         }
 
         Status = AdminText.Of(week);
@@ -98,7 +98,8 @@ public sealed partial class WodPlannerViewModel : ObservableObject
     }
 }
 
-public sealed partial class PlannerDayViewModel(DateOnly day, bool isToday, IReadOnlyList<PlannedWodViewModel> wods, Func<DateOnly, Task> add)
+/// <summary>A day of the week being planned: its WODs, and a warning only when a day close at hand still lacks the daily one.</summary>
+public sealed partial class PlannerDayViewModel(DateOnly day, bool isToday, bool isSoon, IReadOnlyList<PlannedWodViewModel> wods, Func<DateOnly, Task> add)
 {
     public string DayText { get; } = day.ToString("ddd d", CultureInfo.CurrentCulture).ToUpper(CultureInfo.CurrentCulture);
 
@@ -107,6 +108,11 @@ public sealed partial class PlannerDayViewModel(DateOnly day, bool isToday, IRea
     public IReadOnlyList<PlannedWodViewModel> Wods { get; } = wods;
 
     public bool HasNoDaily { get; } = !wods.Any(wod => wod.IsDaily);
+
+    /// <summary>Today or tomorrow with no daily WOD: the one case worth the amber.</summary>
+    public bool NeedsDaily { get; } = isSoon && !wods.Any(wod => wod.IsDaily);
+
+    public bool IsEmpty { get; } = wods.Count == 0;
 
     [RelayCommand]
     private Task AddAsync() => add(day);
