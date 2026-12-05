@@ -4,6 +4,7 @@
              xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
              xmlns:workout="clr-namespace:ErgApp.App.Workout"
              xmlns:editor="clr-namespace:ErgApp.App.Workout.Editor"
+             xmlns:controls="clr-namespace:ErgApp.App.Controls"
              x:Class="ErgApp.App.Workout.WorkoutEditorPage"
              x:DataType="workout:WorkoutViewModel"
              Shell.NavBarIsVisible="False"
@@ -74,10 +75,9 @@
                     <Entry Grid.Column="0" Text="{Binding Editor.TimeCapMinutesText}" Keyboard="Numeric" Placeholder="{Binding Editor.TimeCapPlaceholder}" />
                     <Label Grid.Column="1" Text="{x:Static strings:AppResources.MinutesShort}" VerticalOptions="Center" Style="{StaticResource Hint}" />
                 </Grid>
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" IsVisible="{Binding Editor.IsForTime}">
-                    <Switch Grid.Column="0" IsToggled="{Binding Editor.CountTransitions}" />
-                    <Label Grid.Column="1" Text="{x:Static strings:AppResources.CountTransitions}" VerticalOptions="Center" />
-                </Grid>
+                <Border Style="{StaticResource Card}" Padding="0" IsVisible="{Binding Editor.IsForTime}">
+                    <controls:SwitchRow Title="{x:Static strings:AppResources.CountTransitions}" IsToggled="{Binding Editor.CountTransitions}" />
+                </Border>
 
                 <VerticalStackLayout Spacing="14" BindableLayout.ItemsSource="{Binding Editor.Blocks}">
                     <BindableLayout.ItemTemplate>
@@ -259,13 +259,33 @@
                                             <Entry Grid.Column="0" Text="{Binding Composer.LoadText}" Keyboard="Numeric" Placeholder="{x:Static strings:AppResources.LoadPlaceholder}" />
                                             <Label Grid.Column="1" Text="kg" VerticalOptions="Center" Style="{StaticResource Hint}" />
                                         </Grid>
-                                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding Composer.IsMachineActivity}">
-                                            <Entry Grid.Column="0" Text="{Binding Composer.RestText}" Keyboard="Text" Placeholder="{x:Static strings:AppResources.RestPlaceholder}" />
-                                            <Entry Grid.Column="1" Text="{Binding Composer.TargetRateText}" Keyboard="Numeric" Placeholder="{x:Static strings:AppResources.TargetRatePlaceholder}" />
+                                        <Entry Text="{Binding Composer.RestText}" Keyboard="Text" Placeholder="{x:Static strings:AppResources.RestPlaceholder}" IsVisible="{Binding Composer.IsMachineActivity}" />
+                                        <Entry Text="{Binding Composer.NotesText}" Keyboard="Text" MaxLength="200" Placeholder="{x:Static strings:AppResources.NotesPlaceholder}" />
+
+                                        <!-- The finer machine settings, folded away until asked for. -->
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="0,6" MinimumHeightRequest="44" IsVisible="{Binding Composer.IsMachineActivity}"
+                                              SemanticProperties.Description="{x:Static strings:AppResources.EditorMoreOptions}">
+                                            <Grid.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding Composer.ToggleMoreCommand}" />
+                                            </Grid.GestureRecognizers>
+                                            <VerticalStackLayout Grid.Column="0" Spacing="0" VerticalOptions="Center">
+                                                <Label Text="{x:Static strings:AppResources.EditorMoreOptions}" Style="{StaticResource Strong}" />
+                                                <Label Text="{x:Static strings:AppResources.EditorMoreOptionsDetail}" Style="{StaticResource Hint}" />
+                                            </VerticalStackLayout>
+                                            <Label Grid.Column="1" Text="{Binding Composer.MoreChevron}" Style="{StaticResource Headline}" VerticalOptions="Center" />
                                         </Grid>
-                                        <Entry Text="{Binding Composer.RateCapText}" Keyboard="Numeric" Placeholder="{x:Static strings:AppResources.RateCapPlaceholder}" IsVisible="{Binding Composer.IsMachineActivity}" />
-                                        <Label Text="{x:Static strings:AppResources.PaceTitle}" Style="{StaticResource Hint}" IsVisible="{Binding Composer.IsMachineActivity}" />
-                                        <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Composer.PaceForm.Modes}" IsVisible="{Binding Composer.IsMachineActivity}">
+                                        <VerticalStackLayout Spacing="10" IsVisible="{Binding Composer.ShowsMore}">
+                                        <VerticalStackLayout.Triggers>
+                                            <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding Composer.IsMachineActivity}" Value="False">
+                                                <Setter Property="IsVisible" Value="False" />
+                                            </DataTrigger>
+                                        </VerticalStackLayout.Triggers>
+                                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                            <Entry Grid.Column="0" Text="{Binding Composer.TargetRateText}" Keyboard="Numeric" Placeholder="{x:Static strings:AppResources.TargetRatePlaceholder}" />
+                                            <Entry Grid.Column="1" Text="{Binding Composer.RateCapText}" Keyboard="Numeric" Placeholder="{x:Static strings:AppResources.RateCapPlaceholder}" />
+                                        </Grid>
+                                        <Label Text="{x:Static strings:AppResources.PaceTitle}" Style="{StaticResource Hint}" />
+                                        <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Composer.PaceForm.Modes}">
                                             <BindableLayout.ItemTemplate>
                                                 <DataTemplate x:DataType="editor:OptionViewModel">
                                                     <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
@@ -286,11 +306,11 @@
                                             <Entry Grid.Column="2" Text="{Binding Composer.PaceForm.MarginText}" Keyboard="Numeric" HorizontalTextAlignment="Center" />
                                             <Label Grid.Column="3" Text="{Binding Composer.PaceForm.MarginUnit}" VerticalOptions="Center" Style="{StaticResource Hint}" />
                                         </Grid>
-                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding Composer.IsMachineActivity}">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                             <Entry Grid.Column="0" Text="{Binding Composer.SplitText}" Keyboard="{Binding Composer.SplitKeyboard}" Placeholder="{Binding Composer.SplitPlaceholder}" />
                                             <Label Grid.Column="1" Text="{Binding Composer.AmountUnit}" VerticalOptions="Center" Style="{StaticResource Hint}" />
                                         </Grid>
-                                        <Entry Text="{Binding Composer.NotesText}" Keyboard="Text" MaxLength="200" Placeholder="{x:Static strings:AppResources.NotesPlaceholder}" />
+                                        </VerticalStackLayout>
 
                                         <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="6" IsVisible="{Binding Composer.IsEditing}">
                                             <Button Grid.Column="0" Text="↑" Style="{StaticResource SecondaryButton}" Command="{Binding MoveEditingUpCommand}" SemanticProperties.Description="{x:Static strings:AppResources.MoveUp}" />

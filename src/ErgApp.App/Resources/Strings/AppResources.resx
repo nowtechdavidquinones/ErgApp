@@ -1161,4 +1161,6 @@
   <data name="VoiceFinished" xml:space="preserve"><value>Workout done.</value></data>
   <data name="TechniquePeakAndWork" xml:space="preserve"><value>Peak at {0} % of the drive · {1} J per stroke</value></data>
   <data name="TechniqueWork" xml:space="preserve"><value>{0} J per stroke</value></data>
+  <data name="EditorMoreOptions" xml:space="preserve"><value>More options</value></data>
+  <data name="EditorMoreOptionsDetail" xml:space="preserve"><value>Stroke rate, target pace and split</value></data>
 </root>

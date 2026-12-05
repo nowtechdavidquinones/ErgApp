@@ -1161,4 +1161,6 @@
   <data name="VoiceFinished" xml:space="preserve"><value>Séance terminée.</value></data>
   <data name="TechniquePeakAndWork" xml:space="preserve"><value>Pic à {0} % de la poussée · {1} J par coup</value></data>
   <data name="TechniqueWork" xml:space="preserve"><value>{0} J par coup</value></data>
+  <data name="EditorMoreOptions" xml:space="preserve"><value>Plus d'options</value></data>
+  <data name="EditorMoreOptionsDetail" xml:space="preserve"><value>Cadence, allure cible et fractions</value></data>
 </root>

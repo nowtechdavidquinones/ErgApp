@@ -1161,4 +1161,6 @@
   <data name="VoiceFinished" xml:space="preserve"><value>Entreno terminado.</value></data>
   <data name="TechniquePeakAndWork" xml:space="preserve"><value>Pico al {0} % de la tracción · {1} J por palada</value></data>
   <data name="TechniqueWork" xml:space="preserve"><value>{0} J por palada</value></data>
+  <data name="EditorMoreOptions" xml:space="preserve"><value>Más opciones</value></data>
+  <data name="EditorMoreOptionsDetail" xml:space="preserve"><value>Cadencia, ritmo objetivo y parciales</value></data>
 </root>
