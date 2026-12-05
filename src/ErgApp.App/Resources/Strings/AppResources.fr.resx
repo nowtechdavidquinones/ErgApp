@@ -1167,4 +1167,6 @@
   <data name="HistoryEmptyAction" xml:space="preserve"><value>Commencer une séance</value></data>
   <data name="MyWorkoutsEmptyDetail" xml:space="preserve"><value>Créez-en une ci-dessus, ou enregistrez un WOD ou un résultat passé pour le refaire quand vous voulez.</value></data>
   <data name="NoticesEmptyDetail" xml:space="preserve"><value>Les nouveaux WOD, défis et messages de votre box apparaîtront ici.</value></data>
+  <data name="LivePaceChartHint" xml:space="preserve"><value>Votre allure seconde par seconde : plus haut, c'est plus rapide. En pointillé, la moyenne de la portion ; en vert, l'objectif.</value></data>
+  <data name="LivePaceChartWaiting" xml:space="preserve"><value>La courbe commence avec vos premiers coups.</value></data>
 </root>

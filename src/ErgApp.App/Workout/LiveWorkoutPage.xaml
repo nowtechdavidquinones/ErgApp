@@ -39,6 +39,16 @@
                                         </DataTrigger>
                                     </Button.Triggers>
                                 </Button>
+                                <!-- The pace drawn second by second: only on a machine. -->
+                                <Button Text="{x:Static strings:AppResources.LivePaceColumn}" FontSize="13" Padding="12,0" HeightRequest="36" MinimumHeightRequest="36" CornerRadius="8" BorderWidth="0" BackgroundColor="Transparent"
+                                        TextColor="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}" Command="{Binding ShowPaceChartCommand}" IsVisible="{Binding Live.IsOnMachine}">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding Live.IsPaceView}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
+                                            <Setter Property="TextColor" Value="{StaticResource White}" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
                                 <!-- Only when the monitor sends stroke data: a page to look at the technique, never in the way otherwise. -->
                                 <Button Text="{x:Static strings:AppResources.LiveTechnique}" FontSize="13" Padding="12,0" HeightRequest="36" MinimumHeightRequest="36" CornerRadius="8" BorderWidth="0" BackgroundColor="Transparent"
                                         TextColor="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}" Command="{Binding ShowTechniqueCommand}" IsVisible="{Binding Live.HasStroke}">
@@ -139,6 +149,46 @@
                     <Border IsVisible="{Binding Live.MustStopMachine}" BackgroundColor="{StaticResource BrandRed}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,14">
                         <Label Style="{StaticResource Headline}" Text="{Binding Live.ReadinessText}" TextColor="{StaticResource White}" />
                     </Border>
+                    <!-- The pace chart: the line of the segment so far, the big figures beside it. -->
+                    <VerticalStackLayout Spacing="12" IsVisible="{Binding Live.IsPaceView}">
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <VerticalStackLayout Grid.Column="0" Spacing="0">
+                                <Label Text="{Binding Live.CurrentPaceLabel}" Style="{StaticResource Overline}" />
+                                <Label Text="{Binding Live.CurrentPace}" Style="{StaticResource BigFigure}" FontSize="52" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" Spacing="0">
+                                <Label Text="{Binding Live.PaceLabel}" Style="{StaticResource Overline}" />
+                                <Label Text="{Binding Live.Pace}" Style="{StaticResource Figure}" FontSize="40" />
+                            </VerticalStackLayout>
+                        </Grid>
+                        <Border Style="{StaticResource Card}" Padding="12,12">
+                            <Grid>
+                                <GraphicsView Drawable="{Binding Live.PaceChart}" HeightRequest="230" SemanticProperties.Description="{x:Static strings:AppResources.LivePaceChartHint}" />
+                                <Label Text="{x:Static strings:AppResources.LivePaceChartWaiting}" Style="{StaticResource Hint}" HorizontalOptions="Center" VerticalOptions="Center">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding Live.HasPaceChart}" Value="True">
+                                            <Setter Property="IsVisible" Value="False" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </Grid>
+                        </Border>
+                        <Label Text="{x:Static strings:AppResources.LivePaceChartHint}" Style="{StaticResource Hint}" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <Border Grid.Column="0" Style="{StaticResource Card}" Padding="14,12">
+                                <VerticalStackLayout Spacing="2">
+                                    <Label Text="{Binding Live.RemainingLabel}" Style="{StaticResource Overline}" />
+                                    <Label Text="{Binding Live.Remaining}" Style="{StaticResource Figure}" />
+                                </VerticalStackLayout>
+                            </Border>
+                            <Border Grid.Column="1" Style="{StaticResource Card}" Padding="14,12">
+                                <VerticalStackLayout Spacing="2">
+                                    <Label Text="{Binding Live.StrokeRateLabel}" Style="{StaticResource Overline}" />
+                                    <Label Text="{Binding Live.StrokeRate}" Style="{StaticResource Figure}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </Grid>
+                    </VerticalStackLayout>
                     <VerticalStackLayout Spacing="16" IsVisible="{Binding Live.IsCardView}">
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="10" IsVisible="{Binding Live.IsOnMachine}">
                             <VerticalStackLayout Grid.Column="0" Spacing="0">

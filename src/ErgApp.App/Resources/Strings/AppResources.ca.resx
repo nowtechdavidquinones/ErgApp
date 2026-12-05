@@ -1167,4 +1167,6 @@
   <data name="HistoryEmptyAction" xml:space="preserve"><value>Començar un entrenament</value></data>
   <data name="MyWorkoutsEmptyDetail" xml:space="preserve"><value>Crea'n un a dalt, o desa com a teu un WOD o un resultat passat per repetir-lo quan vulguis.</value></data>
   <data name="NoticesEmptyDetail" xml:space="preserve"><value>Aquí veuràs els WOD nous, els reptes i els missatges del teu box.</value></data>
+  <data name="LivePaceChartHint" xml:space="preserve"><value>El teu ritme segon a segon: més amunt és més ràpid. A traços, la mitjana del tram; en verd, l'objectiu.</value></data>
+  <data name="LivePaceChartWaiting" xml:space="preserve"><value>La línia comença amb les primeres palades.</value></data>
 </root>

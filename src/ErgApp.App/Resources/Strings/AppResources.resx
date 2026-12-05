@@ -1167,4 +1167,6 @@
   <data name="HistoryEmptyAction" xml:space="preserve"><value>Start a workout</value></data>
   <data name="MyWorkoutsEmptyDetail" xml:space="preserve"><value>Create one above, or save a WOD or a past result as yours to do it again whenever you like.</value></data>
   <data name="NoticesEmptyDetail" xml:space="preserve"><value>New WODs, challenges and messages from your box will show up here.</value></data>
+  <data name="LivePaceChartHint" xml:space="preserve"><value>Your pace second by second: higher is faster. Dashed, the segment's average; green, the target.</value></data>
+  <data name="LivePaceChartWaiting" xml:space="preserve"><value>The line starts with your first strokes.</value></data>
 </root>

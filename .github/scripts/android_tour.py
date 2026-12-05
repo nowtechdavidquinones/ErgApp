@@ -314,7 +314,14 @@ def do_the_wod():
     tap("Empezar")
     time.sleep(10)
     shot("34-directo-tramo")
-    time.sleep(25)
+    try:
+        tap("Ritmo", scrolls=0)
+        time.sleep(8)
+        shot("34b-directo-ritmo")
+        tap("Tarjetas", scrolls=0)
+    except LookupError as problem:
+        note(f"no pace view: {problem}")
+    time.sleep(15)
     shot("35-directo-descanso-o-segundo")
     wait_for("Hecho", 240)
     shots_down("36-resumen", pages=5)

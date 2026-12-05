@@ -87,6 +87,9 @@ public sealed partial class LiveGuidesViewModel : ObservableObject
         _paceGuide = guide;
     }
 
+    /// <summary>The segment's target pace band, if it has one (the live pace chart draws it).</summary>
+    public PaceBand? Band => _paceWatch?.Band;
+
     /// <summary>A sample of the machine the athlete is on, in the current segment.</summary>
     public void Show(ErgSample sample, Distance reference)
     {

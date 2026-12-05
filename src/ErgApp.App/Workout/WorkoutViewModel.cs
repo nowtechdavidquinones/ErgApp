@@ -312,12 +312,23 @@ public sealed partial class WorkoutViewModel : ObservableObject
     private void ShowTechnique()
     {
         Live.IsTableView = false;
+        Live.IsPaceView = false;
         Live.IsTechniqueView = true;
+    }
+
+    /// <summary>The pace chart: like the strokes page, a look now and then, not remembered for the next workout.</summary>
+    [RelayCommand]
+    private void ShowPaceChart()
+    {
+        Live.IsTableView = false;
+        Live.IsTechniqueView = false;
+        Live.IsPaceView = true;
     }
 
     private void ChooseLiveView(bool table)
     {
         Live.IsTechniqueView = false;
+        Live.IsPaceView = false;
         Live.IsTableView = table;
         _liveViewSettings.Choose(table);
     }

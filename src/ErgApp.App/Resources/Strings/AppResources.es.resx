@@ -1167,4 +1167,6 @@
   <data name="HistoryEmptyAction" xml:space="preserve"><value>Empezar un entreno</value></data>
   <data name="MyWorkoutsEmptyDetail" xml:space="preserve"><value>Crea uno arriba, o guarda como tuyo un WOD o un resultado pasado para repetirlo cuando quieras.</value></data>
   <data name="NoticesEmptyDetail" xml:space="preserve"><value>Aquí verás los WOD nuevos, los retos y los mensajes de tu box.</value></data>
+  <data name="LivePaceChartHint" xml:space="preserve"><value>Tu ritmo segundo a segundo: más arriba es más rápido. A trazos, la media del tramo; en verde, el objetivo.</value></data>
+  <data name="LivePaceChartWaiting" xml:space="preserve"><value>La línea empieza con tus primeras remadas.</value></data>
 </root>
