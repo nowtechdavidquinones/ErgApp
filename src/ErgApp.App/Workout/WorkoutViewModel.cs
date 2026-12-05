@@ -215,7 +215,16 @@ public sealed partial class WorkoutViewModel : ObservableObject
 
     /// <summary>Before the start: the earlier run to race against, and the heart rate strap that will be used.</summary>
     [RelayCommand]
-    private Task PrepareRunAsync(CancellationToken cancellationToken) => Extras.PrepareAsync(Editor.Plan, isShared: Wod is not null || Contest is not null, cancellationToken);
+    private Task PrepareRunAsync(CancellationToken cancellationToken)
+    {
+        if (!IsRunning && !Machines.IsComplete)
+        {
+            // Said again in the app's language of now (it may have changed since the workout screen was made).
+            Status = AppResources.MachinesInitialStatus;
+        }
+
+        return Extras.PrepareAsync(Editor.Plan, isShared: Wod is not null || Contest is not null, cancellationToken);
+    }
 
     /// <summary>The strap connects while the machines do; if it cannot, the athlete is told and the workout goes on.</summary>
     private async Task TellIfStrapMissingAsync(Task<bool> strap)

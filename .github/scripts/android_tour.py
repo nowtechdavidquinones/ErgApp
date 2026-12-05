@@ -215,6 +215,14 @@ def ensure_app():
         note("the app was not in front: opening it again")
         adb("shell", "monkey", "-p", PACKAGE, "-c", "android.intent.category.LAUNCHER", "1", check=False)
         time.sleep(6)
+    # Back to the tabs if a step stopped on a pushed screen (no tab bar there).
+    for _ in range(4):
+        nodes = screen()
+        if any(n.says(name, exact=True) for n in nodes for name in ("Inicio", "Home", "Perfil", "Profile")):
+            return
+        if not any(node.package == PACKAGE for node in nodes):
+            return
+        back()
 
 
 def step(title, action):
@@ -283,6 +291,8 @@ def do_the_wod():
     tap("Empezar")
     time.sleep(3)
     shot("32-maquinas")
+    tap("Buscar PM5", scrolls=1)
+    time.sleep(4)
     tap("Elige un PM5", scrolls=2)
     tap("SIM-ROW", scrolls=0)
     shot("33-maquinas-elegidas")
