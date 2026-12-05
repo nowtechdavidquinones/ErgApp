@@ -114,23 +114,7 @@ internal static class WodEndpoints
         ResultMapping.ToScoring(request.Scoring),
         request.TransitionsIncluded,
         request.TimeCapMs is int cap ? TimeSpan.FromMilliseconds(cap) : null,
-        [.. (request.Segments ?? []).Select(segment => new WodSegmentInput(
-            ResultMapping.ToMachine(segment.Machine),
-            segment.Activity,
-            ResultMapping.ToTarget(segment.Target),
-            segment.TargetValue,
-            segment.RestAfterMs is int rest ? TimeSpan.FromMilliseconds(rest) : null,
-            segment.TargetStrokeRate,
-            segment.Note,
-            segment.Movement,
-            segment.LoadKg,
-            segment.StrokeRateCap,
-            ToPaceKind(segment.PaceKind),
-            segment.PaceMs,
-            segment.PaceMarginMs,
-            ToPowerKind(segment.PowerKind),
-            segment.PowerValue,
-            segment.PowerMarginPercent))],
+        [.. (request.Segments ?? []).Select(ToSegment)],
         request.Kind switch
         {
             null or "" or WodKinds.Daily => WodKind.Daily,
@@ -144,6 +128,42 @@ internal static class WodEndpoints
             _ => (WodAttempts)ResultMapping.Unknown,
         },
         request.HideRanking);
+
+    internal static WodSegmentInput ToSegment(WodSegmentDto segment) => new(
+        ResultMapping.ToMachine(segment.Machine),
+        segment.Activity,
+        ResultMapping.ToTarget(segment.Target),
+        segment.TargetValue,
+        segment.RestAfterMs is int rest ? TimeSpan.FromMilliseconds(rest) : null,
+        segment.TargetStrokeRate,
+        segment.Note,
+        segment.Movement,
+        segment.LoadKg,
+        segment.StrokeRateCap,
+        ToPaceKind(segment.PaceKind),
+        segment.PaceMs,
+        segment.PaceMarginMs,
+        ToPowerKind(segment.PowerKind),
+        segment.PowerValue,
+        segment.PowerMarginPercent);
+
+    internal static WodSegmentDto ToDto(WodSegmentInput segment) => new(
+        ResultMapping.From(segment.Machine),
+        segment.Activity,
+        ResultMapping.From(segment.TargetKind),
+        segment.TargetValue,
+        segment.RestAfter is TimeSpan rest ? ResultMapping.Milliseconds(rest) : null,
+        segment.TargetStrokeRate,
+        segment.Note,
+        segment.Movement,
+        segment.LoadKilograms,
+        segment.StrokeRateCap,
+        FromPaceKind(segment.PaceKind),
+        segment.PaceMs,
+        segment.PaceMarginMs,
+        FromPowerKind(segment.PowerKind),
+        segment.PowerValue,
+        segment.PowerMarginPercent);
 
     internal static PaceKind? ToPaceKind(string? kind) => kind switch
     {

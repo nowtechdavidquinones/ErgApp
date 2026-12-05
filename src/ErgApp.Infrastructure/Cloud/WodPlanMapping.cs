@@ -1,5 +1,6 @@
 using ErgApp.Application.Cloud;
 using ErgApp.Contracts.V1.Contests;
+using ErgApp.Contracts.V1.Plans;
 using ErgApp.Contracts.V1.Results;
 using ErgApp.Contracts.V1.Wods;
 using ErgApp.Domain.Machines;
@@ -188,23 +189,33 @@ internal static class WodPlanMapping
     }
 
     private static WorkoutPlan? PlanOf(WodResponse wod)
+        => PlanOf(wod.Id, wod.Title, wod.Scoring, wod.TransitionsIncluded, wod.TimeCapMs, wod.Segments);
+
+    /// <summary>A plan's session as a workout to do; borrowed, so the athlete saves a copy if they want to keep it.</summary>
+    public static WorkoutPlan? PlanOf(PlanSessionDto session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        return PlanOf(Guid.NewGuid(), session.Title, session.Scoring, session.TransitionsIncluded, session.TimeCapMs, session.Segments);
+    }
+
+    private static WorkoutPlan? PlanOf(Guid id, string title, string scoring, bool transitionsIncluded, int? timeCapMs, IReadOnlyList<WodSegmentDto> wodSegments)
     {
         try
         {
-            WorkoutScoring? scoring = wod.Scoring switch
+            WorkoutScoring? scored = scoring switch
             {
-                ResultScorings.ForTime => new ForTimeScoring(wod.TransitionsIncluded ? TransitionTiming.Included : TransitionTiming.Excluded),
+                ResultScorings.ForTime => new ForTimeScoring(transitionsIncluded ? TransitionTiming.Included : TransitionTiming.Excluded),
                 ResultScorings.Intervals => new IntervalsScoring(),
-                ResultScorings.Amrap when wod.TimeCapMs is int cap => new AmrapScoring(TimeSpan.FromMilliseconds(cap)),
+                ResultScorings.Amrap when timeCapMs is int cap => new AmrapScoring(TimeSpan.FromMilliseconds(cap)),
                 _ => null,
             };
-            List<WorkoutSegment>? segments = [.. wod.Segments.Select(SegmentOf).OfType<WorkoutSegment>()];
-            if (scoring is null || segments.Count != wod.Segments.Count)
+            List<WorkoutSegment>? segments = [.. wodSegments.Select(SegmentOf).OfType<WorkoutSegment>()];
+            if (scored is null || segments.Count == 0 || segments.Count != wodSegments.Count)
             {
                 return null;
             }
 
-            return new WorkoutPlan(new WorkoutPlanId(wod.Id), wod.Title, [new WorkoutBlock(segments, rounds: 1)], scoring) { IsBorrowed = true };
+            return new WorkoutPlan(new WorkoutPlanId(id), title, [new WorkoutBlock(segments, rounds: 1)], scored) { IsBorrowed = true };
         }
         catch (ArgumentException)
         {

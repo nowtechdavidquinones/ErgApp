@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
              xmlns:wods="clr-namespace:ErgApp.App.Wods"
+             xmlns:plans="clr-namespace:ErgApp.App.Plans"
              xmlns:challenges="clr-namespace:ErgApp.App.Challenges"
              xmlns:contests="clr-namespace:ErgApp.App.Contests"
              xmlns:home="clr-namespace:ErgApp.App.Home"
@@ -49,6 +50,39 @@
                                     </Grid>
                                     <Label Text="{Binding Title}" Style="{StaticResource CardTitleSmall}" />
                                     <Label Text="{Binding Text}" IsVisible="{Binding HasText}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+                <!-- The training plans the athlete follows: today's sessions, ready to start. -->
+                <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding PlansToday}" IsVisible="{Binding HasPlansToday}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="plans:PlanTodayCardViewModel">
+                            <Border Style="{StaticResource Card}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenCommand}" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="6">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <Label Grid.Column="0" Text="{x:Static strings:AppResources.PlanTodayKicker}" Style="{StaticResource Kicker}" />
+                                        <Label Grid.Column="1" Text="{Binding WeekText}" Style="{StaticResource Hint}" />
+                                    </Grid>
+                                    <Label Text="{Binding Name}" Style="{StaticResource CardTitleSmall}" />
+                                    <Label Text="{x:Static strings:AppResources.PlanRestDay}" Style="{StaticResource Hint}" IsVisible="{Binding IsRestDay}" />
+                                    <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Sessions}">
+                                        <BindableLayout.ItemTemplate>
+                                            <DataTemplate x:DataType="plans:PlanSessionViewModel">
+                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                                    <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                                                        <Label Text="{Binding Title}" Style="{StaticResource Strong}" />
+                                                        <Label Text="{Binding Summary}" Style="{StaticResource Hint}" />
+                                                    </VerticalStackLayout>
+                                                    <Button Grid.Column="1" Text="{x:Static strings:AppResources.PlanStart}" Style="{StaticResource ActionButton}" Command="{Binding StartCommand}" VerticalOptions="Center" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </BindableLayout.ItemTemplate>
+                                    </VerticalStackLayout>
                                 </VerticalStackLayout>
                             </Border>
                         </DataTemplate>
@@ -105,6 +139,9 @@
                         <Label Text="{Binding WodsStatus}" Style="{StaticResource Hint}" />
                         <Button Text="{x:Static strings:AppResources.AccountSignIn}" Style="{StaticResource ActionButton}" Command="{Binding OpenAccountCommand}" IsVisible="{Binding IsSignedOut}" />
                     </VerticalStackLayout>
+                </Border>
+                <Border Style="{StaticResource Card}" Padding="0" IsVisible="{Binding IsInBox}">
+                    <controls:ListRow Title="{x:Static strings:AppResources.PlansTitle}" Detail="{x:Static strings:AppResources.PlansRowHint}" Command="{Binding OpenPlansCommand}" />
                 </Border>
                 <Label Text="{x:Static strings:AppResources.HomeChallenges}" Style="{StaticResource SectionTitle}" Margin="4,10,0,0" IsVisible="{Binding HasChallenges}" />
                 <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Challenges}">

@@ -115,6 +115,11 @@ public static class MauiProgram
         builder.Services.AddTransient<BoxStatsPage>();
         builder.Services.AddTransient<AthleteHistoryViewModel>();
         builder.Services.AddTransient<AthleteHistoryPage>();
+        builder.Services.AddSingleton<ErgApp.App.Plans.TrainingPlanSelection>();
+        builder.Services.AddTransient<ErgApp.App.Plans.TrainingPlansViewModel>();
+        builder.Services.AddTransient<ErgApp.App.Plans.TrainingPlansPage>();
+        builder.Services.AddTransient<ErgApp.App.Plans.TrainingPlanViewModel>();
+        builder.Services.AddTransient<ErgApp.App.Plans.TrainingPlanPage>();
         builder.Services.AddTransient<ReviewViewModel>();
         builder.Services.AddTransient<ReviewPage>();
         builder.Services.AddTransient<BoxResultsViewModel>();

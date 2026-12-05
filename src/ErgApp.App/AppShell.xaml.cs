@@ -39,6 +39,8 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(Routes.AnnouncementsAdmin, typeof(Admin.AnnouncementsAdminPage));
         Routing.RegisterRoute(Routes.BoxStats, typeof(Admin.BoxStatsPage));
         Routing.RegisterRoute(Routes.AthleteHistory, typeof(Admin.AthleteHistoryPage));
+        Routing.RegisterRoute(Routes.TrainingPlans, typeof(Plans.TrainingPlansPage));
+        Routing.RegisterRoute(Routes.TrainingPlan, typeof(Plans.TrainingPlanPage));
         Routing.RegisterRoute(Routes.Review, typeof(Admin.ReviewPage));
         Routing.RegisterRoute(Routes.BoxResults, typeof(Admin.BoxResultsPage));
         Routing.RegisterRoute(Routes.GlobalEvents, typeof(Events.GlobalEventsPage));

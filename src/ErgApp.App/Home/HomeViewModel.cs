@@ -13,6 +13,7 @@ using ErgApp.App.Workout;
 using ErgApp.App.Challenges;
 using ErgApp.App.Contests;
 using ErgApp.App.Wods;
+using ErgApp.App.Plans;
 using ErgApp.Application.Cloud;
 using ErgApp.Application.CompletedWorkouts;
 using ErgApp.Domain.Results;
@@ -44,6 +45,8 @@ public sealed partial class HomeViewModel : ObservableObject
     private readonly BoxLive _live;
     private readonly LiveSelection _liveSelection;
     private readonly BoxAnnouncements? _announcements;
+    private readonly TrainingPlans? _plans;
+    private readonly TrainingPlanSelection? _planSelection;
     private CloudLiveSession? _liveSession;
 
     public HomeViewModel(
@@ -66,9 +69,13 @@ public sealed partial class HomeViewModel : ObservableObject
         LiveSelection liveSelection,
         ErgApp.Application.SavedWorkouts.WorkoutLibrary library,
         WorkoutShare workoutShare,
-        BoxAnnouncements? announcements = null)
+        BoxAnnouncements? announcements = null,
+        TrainingPlans? plans = null,
+        TrainingPlanSelection? planSelection = null)
     {
         _announcements = announcements;
+        _plans = plans;
+        _planSelection = planSelection;
         ArgumentNullException.ThrowIfNull(notices);
         _library = library;
         _workoutShare = workoutShare;
@@ -228,6 +235,19 @@ public sealed partial class HomeViewModel : ObservableObject
     [ObservableProperty]
     public partial bool HasAnnouncements { get; private set; }
 
+    /// <summary>The training plans the athlete follows in the box, with today's sessions.</summary>
+    public ObservableCollection<PlanTodayCardViewModel> PlansToday { get; } = [];
+
+    [ObservableProperty]
+    public partial bool HasPlansToday { get; private set; }
+
+    /// <summary>In a box: its training plans can be looked at and joined.</summary>
+    [ObservableProperty]
+    public partial bool IsInBox { get; private set; }
+
+    [RelayCommand]
+    private Task OpenPlansAsync() => _navigator.GoToAsync(Routes.TrainingPlans);
+
     [ObservableProperty]
     public partial string Greeting { get; private set; }
 
@@ -276,6 +296,7 @@ public sealed partial class HomeViewModel : ObservableObject
 
         HasWorkouts = workouts.Count > 0;
         await LoadAnnouncementsAsync(cancellationToken);
+        await LoadPlansTodayAsync(cancellationToken);
         await LoadWodsAsync(cancellationToken);
         await LoadLiveAsync(cancellationToken);
         await LoadChallengesAsync(cancellationToken);
@@ -304,6 +325,47 @@ public sealed partial class HomeViewModel : ObservableObject
         }
 
         HasAnnouncements = Announcements.Count > 0;
+    }
+
+    private async Task LoadPlansTodayAsync(CancellationToken cancellationToken)
+    {
+        IReadOnlyList<CloudPlanToday> today = [];
+        if (_plans is not null)
+        {
+            try
+            {
+                today = await _plans.TodayAsync(cancellationToken);
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException and not OutOfMemoryException)
+            {
+                today = [];
+            }
+        }
+
+        PlansToday.Clear();
+        foreach (CloudPlanToday plan in today)
+        {
+            PlansToday.Add(new PlanTodayCardViewModel(plan, StartPlanSessionAsync, OpenPlanAsync));
+        }
+
+        HasPlansToday = PlansToday.Count > 0;
+    }
+
+    private Task StartPlanSessionAsync(WorkoutPlan plan)
+    {
+        _session.StartFrom(plan);
+        return _navigator.GoToAsync(Routes.Train);
+    }
+
+    private Task OpenPlanAsync(CloudPlanToday plan)
+    {
+        if (_planSelection is not null)
+        {
+            _planSelection.PlanId = plan.PlanId;
+            _planSelection.Name = plan.PlanName;
+        }
+
+        return _navigator.GoToAsync(Routes.TrainingPlan);
     }
 
     private async Task LoadContestsAsync(CancellationToken cancellationToken)
@@ -453,6 +515,7 @@ public sealed partial class HomeViewModel : ObservableObject
             Wods.Add(new WodCardViewModel(wod, now, OpenWodAsync));
         }
 
+        IsInBox = today.BoxId is not null;
         IsSignedOut = today.BoxId is null && today.Problem is CloudProblem.NotSignedIn or CloudProblem.SessionEnded or CloudProblem.Blocked;
         CloudSession? session = await _cloud.CurrentAsync(cancellationToken);
         CanSwitchBox = session?.Account?.Boxes.Count(box => box.IsActive) > 1;

@@ -257,6 +257,32 @@ test('el coach publica un anuncio, lo cambia y lo quita', async ({ page }) => {
   await expect(page.locator('article', { hasText: 'Sábado: open box' })).toHaveCount(0);
 });
 
+test('el coach escribe un plan de dos semanas, copia la primera y lo borra', async ({ page }) => {
+  await signIn(page);
+  await page.getByRole('link', { name: 'Planes' }).click();
+  await expect(page.getByText('Aún no hay planes.', { exact: false })).toBeVisible();
+  await page.getByRole('link', { name: 'Nuevo plan' }).click();
+  await page.getByLabel('Nombre').fill('Base aeróbica');
+  await page.getByLabel('Semanas').fill('2');
+  await page.getByRole('button', { name: 'Añadir una sesión el lunes de la semana 1' }).click();
+  await page.getByLabel('Título').fill('Rodaje 2k');
+  await page.getByRole('button', { name: 'Listo' }).click();
+  await page.getByRole('button', { name: 'Copiar a la semana 2' }).click();
+  await page.getByRole('button', { name: 'Copiar', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('1 sesiones');
+  await expect(page.locator('.plan-session', { hasText: 'Rodaje 2k' })).toHaveCount(2);
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByRole('status')).toHaveText('Plan guardado.');
+  await expect(page).toHaveURL(/plans\/[0-9a-f-]{36}$/);
+  await expect(page.getByText('Nadie se ha apuntado aún.', { exact: false })).toBeVisible();
+  await page.getByRole('link', { name: 'Volver' }).click();
+  await expect(page.locator('article', { hasText: 'Base aeróbica' })).toContainText('2 semanas · 2 sesiones · 0 lo siguen');
+  await page.getByRole('link', { name: 'Base aeróbica' }).click();
+  await page.getByRole('button', { name: 'Borrar plan' }).click();
+  await page.locator('button.danger').click();
+  await expect(page.getByText('Aún no hay planes.', { exact: false })).toBeVisible();
+});
+
 test('las estadísticas del box se abren y llevan al historial de un atleta', async ({ page }) => {
   await signIn(page);
   await page.getByRole('link', { name: 'Estadísticas' }).click();

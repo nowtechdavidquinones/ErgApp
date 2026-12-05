@@ -1,0 +1,186 @@
+@page "/plans/new"
+@page "/plans/{PlanId:guid}"
+@using ErgApp.Web.Features.Plans
+@using ErgApp.Contracts.V1.Plans
+@inject PlansDesk Desk
+@inject NavigationManager Navigation
+@* A training plan week by week: up to two sessions a day, each written as a WOD's workout; who follows it, below. *@
+
+<PageTitle>@(PlanId is null ? WebTexts.PlanNew : Desk.Draft.Name) · Splitbox</PageTitle>
+<div class="head">
+    <h1>@(PlanId is null ? WebTexts.PlanNew : WebTexts.PlanEdit)</h1>
+    <a class="button ghost" href="plans">@WebTexts.CommonBack</a>
+</div>
+<Said Problem="@Desk.Problem" Notice="@Desk.Notice" />
+
+@if (!Desk.CanEdit)
+{
+    <p class="notice">@WebTexts.EditorNotCoach</p>
+}
+else
+{
+    <form class="stack" @onsubmit="SaveAsync" @onsubmit:preventDefault>
+        <section class="card">
+            <div class="grid">
+                <label class="wide">@WebTexts.PlanName <input @bind="Desk.Draft.Name" maxlength="80" required placeholder="@WebTexts.PlanNameExample" /></label>
+                <label class="wide">@WebTexts.EditorNotes <textarea @bind="Desk.Draft.Description" maxlength="1000" rows="2"></textarea></label>
+                <label>@WebTexts.PlanWeeks <input type="number" min="1" max="@PlanDraft.LongestInWeeks" @bind="Desk.Draft.Weeks" /></label>
+            </div>
+            <p class="muted small">@WebTexts.PlanEditorHint</p>
+        </section>
+
+        @for (int w = 1; w <= Desk.Draft.Weeks; w++)
+        {
+            int week = w;
+            <section class="card plan-week" aria-label="@Text.Format(WebTexts.PlanWeek, week)">
+                <div class="row wrap plan-week-head">
+                    <h2>@Text.Format(WebTexts.PlanWeek, week)</h2>
+                    @if (week < Desk.Draft.Weeks)
+                    {
+                        @if (_confirmingCopy == week)
+                        {
+                            <span class="small">@Text.Format(WebTexts.PlanCopyQuestion, week + 1)</span>
+                            <button type="button" class="small" @onclick="() => CopyWeek(week)">@WebTexts.WodsCopyYes</button>
+                            <button type="button" class="ghost small" @onclick="() => _confirmingCopy = null">@WebTexts.CommonNo</button>
+                        }
+                        else
+                        {
+                            <button type="button" class="ghost small" @onclick="() => _confirmingCopy = week">@Text.Format(WebTexts.PlanCopyWeek, week + 1)</button>
+                        }
+                    }
+                </div>
+                <div class="plan-days">
+                    @for (int d = 1; d <= 7; d++)
+                    {
+                        int day = d;
+                        <div class="plan-day">
+                            <p class="plan-day-name">@Format.ShortWeekDay(day)</p>
+                            @foreach (SessionDraft session in Desk.Draft.On(week, day).ToList())
+                            {
+                                <button type="button" class="plan-session @(Desk.Editing == session ? "open" : "")" @onclick="() => Desk.Edit(session)">
+                                    <strong>@session.Workout.Title</strong>
+                                    <span class="muted small">@session.Summary</span>
+                                </button>
+                            }
+                            @if (!Desk.Draft.IsFull(week, day))
+                            {
+                                <button type="button" class="ghost small" @onclick="() => Desk.Add(week, day)" aria-label="@Text.Format(WebTexts.PlanAddTo, Format.WeekDay(day), week)">+ @WebTexts.PlanSession</button>
+                            }
+                        </div>
+                    }
+                </div>
+
+                @if (Desk.Editing is SessionDraft editing && editing.Week == week)
+                {
+                    <div class="plan-editor stack">
+                        <h3>@Text.Format(WebTexts.PlanSessionOf, Format.WeekDay(editing.Day), week)</h3>
+                        <div class="grid">
+                            <label class="wide">@WebTexts.EditorTitle <input @bind="editing.Workout.Title" maxlength="80" required /></label>
+                            <label class="wide">@WebTexts.EditorNotes <textarea @bind="editing.Workout.Description" maxlength="1000" rows="2"></textarea></label>
+                            <label>@WebTexts.EditorScoring
+                                <select @bind="editing.Workout.Scoring">
+                                    <option value="@ResultScorings.ForTime">@WebTexts.PlanForTime</option>
+                                    <option value="@ResultScorings.Amrap">AMRAP</option>
+                                    <option value="@ResultScorings.Intervals">@WebTexts.PlanIntervals</option>
+                                </select>
+                            </label>
+                            @if (editing.Workout.Scoring == ResultScorings.ForTime)
+                            {
+                                <label class="check"><input type="checkbox" @bind="editing.Workout.TransitionsIncluded" /> @WebTexts.EditorTransitions</label>
+                                <label>@WebTexts.EditorTimeCap <input @bind="editing.Workout.TimeCap" placeholder="@WebTexts.EditorTimeCapHint" /></label>
+                            }
+                            else if (editing.Workout.Scoring == ResultScorings.Amrap)
+                            {
+                                <label>@WebTexts.EditorAmrapMinutes <input @bind="editing.Workout.TimeCap" placeholder="12:00" /></label>
+                            }
+                        </div>
+                        <WorkoutBlocks Draft="editing.Workout" OnChange="StateHasChanged" />
+                        <div class="row wrap">
+                            <button type="button" @onclick="Desk.CloseSession">@WebTexts.PlanSessionDone</button>
+                            <button type="button" class="ghost" @onclick="() => Desk.Duplicate(editing)">@WebTexts.PlanDuplicateNextDay</button>
+                            <button type="button" class="ghost" @onclick="() => Desk.Remove(editing)">@WebTexts.PlanRemoveSession</button>
+                        </div>
+                    </div>
+                }
+            </section>
+        }
+
+        <div class="row">
+            <button type="submit" disabled="@Desk.Busy">@(Desk.Busy ? WebTexts.CommonSaving : WebTexts.CommonSave)</button>
+            <a class="button ghost" href="plans">@WebTexts.CommonCancel</a>
+        </div>
+    </form>
+
+    @if (Desk.Draft.Id is not null)
+    {
+        <section class="card stack">
+            <h2>@WebTexts.PlanRoster</h2>
+            @if (Desk.Roster.Count == 0)
+            {
+                <p class="muted">@WebTexts.PlanRosterNone</p>
+            }
+            else
+            {
+                <div class="table">
+                    <table>
+                        <thead><tr><th>@WebTexts.PlanAthlete</th><th>@WebTexts.PlanStarted</th><th>@WebTexts.PlanWeekNow</th></tr></thead>
+                        <tbody>
+                            @foreach (PlanAthleteResponse athlete in Desk.Roster)
+                            {
+                                <tr>
+                                    <td><a href="@($"athletes/{athlete.UserId}")">@athlete.DisplayName</a></td>
+                                    <td>@Format.Day(athlete.StartMonday)</td>
+                                    <td>@(athlete.Week is int now ? Text.Format(WebTexts.PlanWeek, now) : athlete.StartMonday > DateOnly.FromDateTime(DateTime.Today) ? WebTexts.PlanNotYet : WebTexts.PlanFinished)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <div class="row">
+            @if (Desk.ConfirmingDelete)
+            {
+                <span class="small">@WebTexts.PlanDeleteQuestion</span>
+                <button class="danger small" @onclick="DeleteAsync">@WebTexts.CommonDelete</button>
+                <button class="ghost small" @onclick="() => Desk.ConfirmingDelete = false">@WebTexts.CommonNo</button>
+            }
+            else
+            {
+                <button class="ghost small" @onclick="() => Desk.ConfirmingDelete = true">@WebTexts.PlanDelete</button>
+            }
+        </div>
+    }
+}
+
+@code {
+    [Parameter]
+    public Guid? PlanId { get; set; }
+
+    private int? _confirmingCopy;
+
+    protected override Task OnInitializedAsync() => PlanId is Guid id ? Desk.LoadAsync(id) : Task.CompletedTask;
+
+    private void CopyWeek(int week)
+    {
+        _confirmingCopy = null;
+        Desk.CopyWeek(week);
+    }
+
+    private async Task SaveAsync()
+    {
+        if (await Desk.SaveAsync() is Guid id && PlanId is null)
+        {
+            Navigation.NavigateTo($"plans/{id}", replace: true);
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (await Desk.DeleteAsync())
+        {
+            Navigation.NavigateTo("plans");
+        }
+    }
+}

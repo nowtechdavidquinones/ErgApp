@@ -114,4 +114,5 @@ public static class ErrorCodes
     public const string LiveClosed = "live_closed";
     public const string LiveNotJoined = "live_not_joined";
     public const string InvalidAnnouncement = "invalid_announcement";
+    public const string InvalidPlan = "invalid_plan";
 }

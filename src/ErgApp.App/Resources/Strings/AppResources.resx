@@ -1233,4 +1233,32 @@
   <data name="AthleteHistoryHint" xml:space="preserve"><value>Only what they shared with the box, newest first.</value></data>
   <data name="AthleteHistoryNone" xml:space="preserve"><value>Nothing shared with the box yet</value></data>
   <data name="MemberHistory" xml:space="preserve"><value>History in the box</value></data>
+  <data name="PlansTitle" xml:space="preserve"><value>Training plans</value></data>
+  <data name="PlansHint" xml:space="preserve"><value>Plans your box's coaches have written: a few weeks of sessions. Join one and every day its session shows on your home screen.</value></data>
+  <data name="PlansNone" xml:space="preserve"><value>No plans yet</value></data>
+  <data name="PlansNoneHint" xml:space="preserve"><value>When a coach writes one (in the web panel) it shows here.</value></data>
+  <data name="PlansNoBox" xml:space="preserve"><value>Join a box to see its plans.</value></data>
+  <data name="PlansRowHint" xml:space="preserve"><value>Weeks of sessions from your coaches</value></data>
+  <data name="PlanFacts" xml:space="preserve"><value>{0} weeks · {1} sessions</value></data>
+  <data name="PlanFactsFollowing" xml:space="preserve"><value>{0} weeks · {1} sessions · {2} following</value></data>
+  <data name="PlanFollowingWeek" xml:space="preserve"><value>Following · week {0}</value></data>
+  <data name="PlanStartsOn" xml:space="preserve"><value>Starts {0}</value></data>
+  <data name="PlanStartedWeek" xml:space="preserve"><value>Started {0} · now in week {1}</value></data>
+  <data name="PlanFinished" xml:space="preserve"><value>Finished</value></data>
+  <data name="PlanWeekOf" xml:space="preserve"><value>Week {0} of {1}</value></data>
+  <data name="PlanWhenStart" xml:space="preserve"><value>When do you start?</value></data>
+  <data name="PlanStartThisWeek" xml:space="preserve"><value>This week (from {0})</value></data>
+  <data name="PlanStartNextWeek" xml:space="preserve"><value>Next week ({0})</value></data>
+  <data name="PlanJoined" xml:space="preserve"><value>Done: every day its session shows on your home screen.</value></data>
+  <data name="PlanLeave" xml:space="preserve"><value>Leave plan</value></data>
+  <data name="PlanLeaveQuestion" xml:space="preserve"><value>Its sessions will no longer show on your home screen. Your workouts stay.</value></data>
+  <data name="PlanLeft" xml:space="preserve"><value>You left the plan.</value></data>
+  <data name="PlanYours" xml:space="preserve"><value>Your plan</value></data>
+  <data name="PlanMoveStart" xml:space="preserve"><value>Change start</value></data>
+  <data name="PlanJoin" xml:space="preserve"><value>Join this plan</value></data>
+  <data name="PlanRestWeek" xml:space="preserve"><value>No sessions this week.</value></data>
+  <data name="PlanStart" xml:space="preserve"><value>Start</value></data>
+  <data name="PlanTodayKicker" xml:space="preserve"><value>Your plan today</value></data>
+  <data name="PlanRestDay" xml:space="preserve"><value>Rest day today.</value></data>
+  <data name="TrainingPlanInvalid" xml:space="preserve"><value>That cannot be done with this plan: the start has to be a Monday near today.</value></data>
 </root>
