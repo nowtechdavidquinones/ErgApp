@@ -341,10 +341,30 @@ def admin_screens():
         ("Revisar resultados", "53-revisar"),
         ("Resultados del box", "54-resultados"),
         ("Retos", "55-retos"),
+        ("Anuncios", "55b-anuncios"),
+        ("Estadísticas del box", "55c-estadisticas"),
         ("Miembros", "56-miembros"),
         ("Datos del box", "57-datos-del-box"),
     ):
         step(name, lambda w=words, n=name: (tap(w), shots_down(n, pages=2), back()))
+
+
+def plans():
+    tap_tab("Inicio", "Home")
+    to_top()
+    tap("Planes de entrenamiento")
+    shots_down("38-planes", pages=1)
+    tap("Base aeróbica 4 semanas", scrolls=1)
+    shots_down("39-plan", pages=3)
+    back()
+    back()
+
+
+def figures():
+    tap_tab("Perfil", "Profile")
+    tap("Cifras en pantalla", scrolls=8)
+    shots_down("24-cifras", pages=2)
+    back()
 
 
 def editor():
@@ -383,6 +403,8 @@ step("sign in", sign_in)
 step("home signed in", lambda: (tap_tab("Inicio", "Home"), shots_down("30-inicio", pages=3)))
 step("wod", do_the_wod)
 step("wod after", lambda: (tap_tab("Inicio", "Home"), to_top(), tap("Intervalos 2×100"), shots_down("37-wod-con-resultado", pages=3), back()))
+step("plans", plans)
+step("figures on screen", figures)
 step("workouts and editor", editor)
 step("admin", admin_screens)
 step("history", history)

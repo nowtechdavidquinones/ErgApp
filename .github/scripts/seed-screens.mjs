@@ -47,4 +47,20 @@ await call('POST', `/v1/boxes/${boxId}/challenges`, token, {
 for (const [email, name] of [['ana@prueba.com', 'Ana Prueba'], ['marc@prueba.com', 'Marc Prueba']]) {
   await member(token, boxId, email, name, password);
 }
+await call('POST', `/v1/boxes/${boxId}/announcements`, token, {
+  title: 'Sábado: open box', text: 'De 10:00 a 13:00, trae a quien quieras.', expiresAt: new Date(Date.now() + 5 * 86400000).toISOString(),
+});
+// A plan of four weeks with a session today, which the coach follows from this Monday.
+const today = new Date(`${day}T12:00:00Z`);
+const weekDay = ((today.getUTCDay() + 6) % 7) + 1;
+const monday = new Date(today.getTime() - (weekDay - 1) * 86400000).toISOString().slice(0, 10);
+const session = (week, dayOfWeek, title, meters) => ({
+  week, day: dayOfWeek, title, notes: 'Ritmo cómodo, nariz.', scoring: 'for_time', transitionsIncluded: true, timeCapMs: null,
+  segments: [row(meters, 60000, { targetStrokeRate: 22 }), row(meters, null, { targetStrokeRate: 22 })],
+});
+const plan = await call('POST', `/v1/boxes/${boxId}/plans`, token, {
+  name: 'Base aeróbica 4 semanas', description: 'Tres sesiones a la semana para coger fondo.', weeks: 4,
+  sessions: [1, 2, 3, 4].flatMap(week => [session(week, weekDay, `Semana ${week}: rodaje`, 1000 + week * 250), session(week, weekDay === 7 ? 1 : weekDay + 1, `Semana ${week}: técnica`, 500)]),
+});
+await call('PUT', `/v1/me/plans/${plan.id}`, token, { startMonday: monday });
 console.log(`Box ${boxId} ready for ${day} (${timeZone}).`);
