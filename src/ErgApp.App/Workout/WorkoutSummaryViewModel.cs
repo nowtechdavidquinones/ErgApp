@@ -99,6 +99,12 @@ public sealed partial class WorkoutSummaryViewModel : ObservableObject
             Segments.Add(SegmentResultRow.For(result));
         }
 
+        if (Segments.Count == 1)
+        {
+            // A single piece has nothing to compare with: its details open at once.
+            Segments[0].IsExpanded = true;
+        }
+
         HasResult = true;
     }
 

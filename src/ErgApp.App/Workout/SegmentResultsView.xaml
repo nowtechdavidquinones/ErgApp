@@ -14,11 +14,38 @@
             <BindableLayout.ItemTemplate>
                 <DataTemplate x:DataType="workout:SegmentResultRow">
                     <Border Style="{StaticResource InnerCard}">
-                        <VerticalStackLayout Spacing="4">
-                            <Label Style="{StaticResource CardTitleSmall}" Text="{Binding Title}" />
-                            <Label Style="{StaticResource Strong}" Text="{Binding Figures}" />
-                            <Label Text="{Binding Details}" Style="{StaticResource Hint}" IsVisible="{Binding HasDetails}" />
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ToggleCommand}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Label Grid.Column="0" Style="{StaticResource CardTitleSmall}" Text="{Binding Title}" />
+                                <Label Grid.Column="1" Text="{Binding Chevron}" FontSize="20" VerticalOptions="Center" IsVisible="{Binding HasMore}"
+                                       TextColor="{AppThemeBinding Light={StaticResource LightSecondaryText}, Dark={StaticResource DarkSecondaryText}}" />
+                            </Grid>
+                            <!-- Time, pace, rate and watts in columns, so the segments line up one under another. -->
+                            <Grid ColumnDefinitions="1.2*,*,0.7*,0.7*" ColumnSpacing="8" IsVisible="{Binding HasFigures}">
+                                <VerticalStackLayout Grid.Column="0" Spacing="0">
+                                    <Label Text="{x:Static strings:AppResources.SplitTime}" Style="{StaticResource Overline}" />
+                                    <Label Text="{Binding Time}" Style="{StaticResource FigureSmall}" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" Spacing="0">
+                                    <Label Text="{x:Static strings:AppResources.SplitPace}" Style="{StaticResource Overline}" />
+                                    <Label Text="{Binding Pace}" Style="{StaticResource FigureSmall}" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="2" Spacing="0">
+                                    <Label Text="{x:Static strings:AppResources.SplitRate}" Style="{StaticResource Overline}" />
+                                    <Label Text="{Binding StrokeRate}" Style="{StaticResource FigureSmall}" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="3" Spacing="0">
+                                    <Label Text="W" Style="{StaticResource Overline}" />
+                                    <Label Text="{Binding Watts}" Style="{StaticResource FigureSmall}" />
+                                </VerticalStackLayout>
+                            </Grid>
+                            <Label Style="{StaticResource Strong}" Text="{Binding Figures}" IsVisible="{Binding HasNoFigures}" />
                             <Label Style="{StaticResource Strong}" Text="{Binding PaceReport}" IsVisible="{Binding HasPaceReport}" />
+                            <VerticalStackLayout Spacing="6" IsVisible="{Binding IsExpanded}">
+                            <Label Text="{Binding Details}" Style="{StaticResource Hint}" IsVisible="{Binding HasDetails}" />
                             <Label Text="{Binding Technique}" Style="{StaticResource Hint}" IsVisible="{Binding HasTechnique}" />
                             <GraphicsView Drawable="{Binding ForceCurve}" HeightRequest="64" IsVisible="{Binding HasForceCurve}" SemanticProperties.Description="{x:Static strings:AppResources.ForceCurveTitle}" />
                             <GraphicsView Drawable="{Binding Chart}" HeightRequest="120" IsVisible="{Binding HasChart}" Margin="0,6,0,0" SemanticProperties.Description="{x:Static strings:AppResources.SegmentChartTitle}" />
@@ -38,24 +65,25 @@
                                             <VerticalStackLayout Spacing="2">
                                                 <Grid ColumnDefinitions="26,*,*,*,38,44,40" ColumnSpacing="4">
                                                     <Label Grid.Column="0" Text="{Binding Number}" Style="{StaticResource Hint}" />
-                                                    <Label Style="{StaticResource Hint}" Grid.Column="1" Text="{Binding Time}" FontFamily="BarlowSemiBold" />
-                                                    <Label Grid.Column="2" Text="{Binding Meters}" FontSize="14" HorizontalTextAlignment="End" />
-                                                    <Label Style="{StaticResource Hint}" Grid.Column="3" Text="{Binding Pace}" FontFamily="BarlowSemiBold" HorizontalTextAlignment="End">
+                                                    <Label Style="{StaticResource TableCellStrong}" Grid.Column="1" Text="{Binding Time}" />
+                                                    <Label Grid.Column="2" Text="{Binding Meters}" Style="{StaticResource TableCell}" HorizontalTextAlignment="End" />
+                                                    <Label Style="{StaticResource TableCellStrong}" Grid.Column="3" Text="{Binding Pace}" HorizontalTextAlignment="End">
                                                         <Label.Triggers>
                                                             <DataTrigger TargetType="Label" Binding="{Binding IsFastest}" Value="True">
                                                                 <Setter Property="TextColor" Value="{StaticResource ReadyGreen}" />
                                                             </DataTrigger>
                                                         </Label.Triggers>
                                                     </Label>
-                                                    <Label Grid.Column="4" Text="{Binding StrokeRate}" FontSize="14" HorizontalTextAlignment="End" />
-                                                    <Label Grid.Column="5" Text="{Binding Watts}" FontSize="14" HorizontalTextAlignment="End" />
-                                                    <Label Grid.Column="6" Text="{Binding HeartRate}" FontSize="14" HorizontalTextAlignment="End" IsVisible="{Binding HasHeartRate}" />
+                                                    <Label Grid.Column="4" Text="{Binding StrokeRate}" Style="{StaticResource TableCell}" HorizontalTextAlignment="End" />
+                                                    <Label Grid.Column="5" Text="{Binding Watts}" Style="{StaticResource TableCell}" HorizontalTextAlignment="End" />
+                                                    <Label Grid.Column="6" Text="{Binding HeartRate}" Style="{StaticResource TableCell}" HorizontalTextAlignment="End" IsVisible="{Binding HasHeartRate}" />
                                                 </Grid>
                                                 <ProgressBar Progress="{Binding Bar}" HeightRequest="4" ProgressColor="{StaticResource BrandRed}" />
                                             </VerticalStackLayout>
                                         </DataTemplate>
                                     </BindableLayout.ItemTemplate>
                                 </VerticalStackLayout>
+                            </VerticalStackLayout>
                             </VerticalStackLayout>
                         </VerticalStackLayout>
                     </Border>

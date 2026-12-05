@@ -98,6 +98,51 @@ public sealed partial class HistoryItemViewModel : ObservableObject
     [RelayCommand]
     private Task SameWorkoutAsync() => _actions?.OpenSameAsync(Workout) ?? Task.CompletedTask;
 
+    /// <summary>The less common things to do with it, in a list: keep its plan, compare it, share the workout, hide it.</summary>
+    [RelayCommand]
+    private async Task MoreAsync()
+    {
+        if (_actions is null)
+        {
+            return;
+        }
+
+        List<string> choices = [];
+        if (HasActions)
+        {
+            choices.Add(AppResources.HistorySaveAsMine);
+            choices.Add(AppResources.SameWorkoutOpen);
+        }
+
+        if (CanShareWorkout)
+        {
+            choices.Add(AppResources.ShareWorkout);
+        }
+
+        if (CanHide)
+        {
+            choices.Add(HideText);
+        }
+
+        string? chosen = await _actions.ChooseAsync(choices);
+        if (chosen == AppResources.HistorySaveAsMine)
+        {
+            await SaveAsMineAsync();
+        }
+        else if (chosen == AppResources.SameWorkoutOpen)
+        {
+            await SameWorkoutAsync();
+        }
+        else if (chosen == AppResources.ShareWorkout)
+        {
+            await ShareWorkoutAsync();
+        }
+        else if (chosen == HideText)
+        {
+            await HideAsync();
+        }
+    }
+
     [RelayCommand]
     private async Task HideAsync()
     {
@@ -122,6 +167,9 @@ public interface IHistoryActions
 
     /// <summary>The result as an image card to share outside the app.</summary>
     Task ShareAsync(CompletedWorkout workout);
+
+    /// <summary>One of a few things to do, or null when the person cancels.</summary>
+    Task<string?> ChooseAsync(IReadOnlyList<string> choices);
 
     /// <summary>The workout itself by link, for friends to do it too and appear in its ranking.</summary>
     Task ShareWorkoutAsync(CompletedWorkout workout);

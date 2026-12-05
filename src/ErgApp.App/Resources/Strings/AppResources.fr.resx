@@ -1138,4 +1138,6 @@
   <data name="AdminBoxData" xml:space="preserve"><value>Infos du box</value></data>
   <data name="AdminBoxDataDetail" xml:space="preserve"><value>Nom, fuseau horaire, âges et classements</value></data>
   <data name="AdminPlatformSection" xml:space="preserve"><value>Plateforme</value></data>
+  <data name="MoreOptions" xml:space="preserve"><value>Plus d'options</value></data>
+  <data name="MoreButton" xml:space="preserve"><value>Plus…</value></data>
 </root>

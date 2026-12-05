@@ -31,7 +31,8 @@ public sealed partial class HistoryViewModel(
     HistorySelection selection,
     HistoryCalendarViewModel calendar,
     IShare share,
-    Contests.WorkoutShare workoutShare) : ObservableObject, IHistoryActions
+    Contests.WorkoutShare workoutShare,
+    IDialogs dialogs) : ObservableObject, IHistoryActions
 {
     private readonly List<HistoryItemViewModel> _all = [];
     private bool _listening;
@@ -162,6 +163,33 @@ public sealed partial class HistoryViewModel(
 
     [RelayCommand]
     private Task AddManualResultAsync() => navigator.GoToAsync(Routes.ManualResult);
+
+    /// <summary>What is not done every day, out of the way: a result by hand, the spreadsheet, the history from the server.</summary>
+    [RelayCommand]
+    private async Task MoreAsync()
+    {
+        List<string> choices = [AppResources.ManualResultAdd, AppResources.HistoryExport];
+        if (IsSignedIn)
+        {
+            choices.Add(AppResources.HistoryImport);
+        }
+
+        string? chosen = await dialogs.ChooseAsync(AppResources.MoreOptions, AppResources.Cancel, choices);
+        if (chosen == AppResources.ManualResultAdd)
+        {
+            await AddManualResultAsync();
+        }
+        else if (chosen == AppResources.HistoryExport)
+        {
+            await ExportCsvCommand.ExecuteAsync(null);
+        }
+        else if (chosen == AppResources.HistoryImport)
+        {
+            await ImportFromCloudCommand.ExecuteAsync(null);
+        }
+    }
+
+    public Task<string?> ChooseAsync(IReadOnlyList<string> choices) => dialogs.ChooseAsync(AppResources.MoreOptions, AppResources.Cancel, choices);
 
     [RelayCommand]
     private Task OpenBestsAsync() => navigator.GoToAsync(Routes.PersonalBests);

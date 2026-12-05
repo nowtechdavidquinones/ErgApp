@@ -1,5 +1,8 @@
 using System.Globalization;
 
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
 using ErgApp.App.Resources.Strings;
 using ErgApp.Application.CompletedWorkouts;
 using ErgApp.Application.Ergs;
@@ -12,7 +15,7 @@ namespace ErgApp.App.Workout;
 /// <summary>One segment of a finished workout as the result viewer shows it: its figures, how the strokes went (with
 /// the average shape of the pull), its watts and pulse second by second when the phone kept them and, when the monitor
 /// closed splits, a table with one row per split.</summary>
-public sealed class SegmentResultRow
+public sealed partial class SegmentResultRow : ObservableObject
 {
     private SegmentResultRow(string title, string figures, string details, IReadOnlyList<SplitRow> splits, string paceReport = "", StrokeTechnique? technique = null, WorkoutChart? chart = null)
     {
@@ -49,6 +52,37 @@ public sealed class SegmentResultRow
 
     public string Title { get; }
 
+    /// <summary>The four figures of a machine segment, side by side; empty for one done off the machines.</summary>
+    public string Time { get; private init; } = string.Empty;
+
+    public string Pace { get; private init; } = string.Empty;
+
+    public string StrokeRate { get; private init; } = string.Empty;
+
+    public string Watts { get; private init; } = string.Empty;
+
+    public bool HasFigures => Time.Length > 0;
+
+    public bool HasNoFigures => !HasFigures;
+
+    /// <summary>Its chart, technique, splits and details, shown when the segment is opened.</summary>
+    public bool HasMore => HasDetails || HasTechnique || HasForceCurve || HasChart || HasSplits;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Chevron))]
+    public partial bool IsExpanded { get; set; }
+
+    public string Chevron => IsExpanded ? "⌃" : "⌄";
+
+    [RelayCommand]
+    private void Toggle()
+    {
+        if (HasMore)
+        {
+            IsExpanded = !IsExpanded;
+        }
+    }
+
     public string Figures { get; }
 
     public string Details { get; }
@@ -78,7 +112,13 @@ public sealed class SegmentResultRow
             WorkoutFormat.Pace(result.AveragePace),
             measurement.AverageStrokeRate,
             measurement.AverageWatts);
-        return new SegmentResultRow(title, figures, WorkoutFormat.Details(measurement), SplitRow.ForAll(measurement.Splits, machine), PaceReportOf(result), measurement.Details.Technique, WorkoutChart.OfSegment(result));
+        return new SegmentResultRow(title, figures, WorkoutFormat.Details(measurement), SplitRow.ForAll(measurement.Splits, machine), PaceReportOf(result), measurement.Details.Technique, WorkoutChart.OfSegment(result))
+        {
+            Time = WorkoutFormat.Time(measurement.ElapsedTime),
+            Pace = WorkoutFormat.PaceTime(result.AveragePace),
+            StrokeRate = measurement.AverageStrokeRate > 0 ? measurement.AverageStrokeRate.ToString(CultureInfo.CurrentCulture) : "--",
+            Watts = measurement.AverageWatts > 0 ? measurement.AverageWatts.ToString(CultureInfo.CurrentCulture) : "--",
+        };
     }
 
     private static string TechniqueText(StrokeTechnique technique)

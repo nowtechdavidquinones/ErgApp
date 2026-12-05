@@ -58,6 +58,16 @@
         <Setter Property="FontSize" Value="18" />
     </Style>
 
+    <!-- The cells of a table of figures (splits): compact, in the ink colour. -->
+    <Style TargetType="Label" x:Key="TableCell">
+        <Setter Property="FontSize" Value="14" />
+    </Style>
+
+    <Style TargetType="Label" x:Key="TableCellStrong">
+        <Setter Property="FontFamily" Value="BarlowSemiBold" />
+        <Setter Property="FontSize" Value="14" />
+    </Style>
+
     <!-- A section's name above its cards: small, quiet capitals. -->
     <Style TargetType="Label" x:Key="SectionTitle">
         <Setter Property="FontFamily" Value="BarlowSemiBold" />
