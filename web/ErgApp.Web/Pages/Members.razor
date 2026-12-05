@@ -114,7 +114,7 @@ else
         {
             bool me = Desk.IsMe(member.UserId);
             <article class="member @(member.IsSuspended ? "archived" : "")">
-                <p class="result-line"><strong>@member.DisplayName</strong> @(me ? WebTexts.MembersYouHint : string.Empty)
+                <p class="result-line"><strong><a href="@($"athletes/{member.UserId}")">@member.DisplayName</a></strong> @(me ? WebTexts.MembersYouHint : string.Empty)
                     <span class="muted small">· @member.Email · @Text.Format(WebTexts.MembersSince, Format.Day(DateOnly.FromDateTime(member.JoinedAt.LocalDateTime)))@(member.IsSuspended ? " · " + WebTexts.AdminSuspended : string.Empty)</span></p>
                 <div class="row wrap">
                     <label class="check small"><input type="checkbox" checked="@member.IsCoach" disabled="@Desk.Busy" @onchange="e => Desk.ChangeRolesAsync(member, member.CanManage, e.Value is true)" /> @WebTexts.AdminRoleCoach</label>
