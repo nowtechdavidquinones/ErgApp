@@ -29,6 +29,20 @@ public sealed class NoticePoster(INoticeStore notices, IAccountStore accounts, I
         }
     }
 
+    /// <summary>Every active member of the box but the coach who put the announcement up.</summary>
+    public async Task AnnouncedAsync(Domain.Announcements.Announcement announcement, Guid coachId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(announcement);
+        DateTimeOffset now = timeProvider.GetUtcNow();
+        foreach (BoxMember member in await accounts.MembersOfAsync(announcement.BoxId, cancellationToken))
+        {
+            if (member.Membership.IsActive && member.User.Id != coachId)
+            {
+                notices.Add(Notice.For(member.User.Id, NoticeKind.Announcement, now, coachId, announcement.BoxId, announcement.Id, announcement.Title));
+            }
+        }
+    }
+
     /// <summary>The owner of a result someone liked, once per person and result however often they like it again.</summary>
     public async Task LikedAsync(WorkoutResult result, Guid likedBy, CancellationToken cancellationToken)
     {

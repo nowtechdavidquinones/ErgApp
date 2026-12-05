@@ -57,6 +57,7 @@ internal static class Problems
             AccountError.LiveState => (StatusCodes.Status409Conflict, ErrorCodes.LiveState),
             AccountError.LiveClosed => (StatusCodes.Status409Conflict, ErrorCodes.LiveClosed),
             AccountError.LiveNotJoined => (StatusCodes.Status409Conflict, ErrorCodes.LiveNotJoined),
+            AccountError.InvalidAnnouncement => (StatusCodes.Status400BadRequest, ErrorCodes.InvalidAnnouncement),
             _ => (StatusCodes.Status400BadRequest, "error"),
         };
         return Code(status, code, details);

@@ -26,6 +26,9 @@ public enum NoticeKind
 
     /// <summary>A coach gave one of their results to the athlete who actually did it.</summary>
     ResultGivenAway = 8,
+
+    /// <summary>A coach put up an announcement for their box.</summary>
+    Announcement = 9,
 }
 
 /// <summary>

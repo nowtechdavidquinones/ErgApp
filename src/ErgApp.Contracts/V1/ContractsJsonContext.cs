@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using ErgApp.Contracts.V1.Accounts;
 using ErgApp.Contracts.V1.Athletes;
 using ErgApp.Contracts.V1.Boxes;
+using ErgApp.Contracts.V1.Announcements;
 using ErgApp.Contracts.V1.Challenges;
 using ErgApp.Contracts.V1.Contests;
 using ErgApp.Contracts.V1.GlobalEvents;
@@ -47,6 +48,9 @@ namespace ErgApp.Contracts.V1;
 [JsonSerializable(typeof(WodResponse))]
 [JsonSerializable(typeof(IReadOnlyList<WodResponse>))]
 [JsonSerializable(typeof(WodRankingResponse))]
+[JsonSerializable(typeof(AnnouncementRequest))]
+[JsonSerializable(typeof(AnnouncementResponse))]
+[JsonSerializable(typeof(IReadOnlyList<AnnouncementResponse>))]
 [JsonSerializable(typeof(ChallengeRequest))]
 [JsonSerializable(typeof(ChallengeResponse))]
 [JsonSerializable(typeof(IReadOnlyList<ChallengeResponse>))]

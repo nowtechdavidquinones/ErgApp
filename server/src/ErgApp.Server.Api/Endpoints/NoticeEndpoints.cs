@@ -47,6 +47,7 @@ internal static class NoticeEndpoints
             NoticeKind.ResultArchived => NoticeKinds.ResultArchived,
             NoticeKind.ResultReceived => NoticeKinds.ResultReceived,
             NoticeKind.ResultGivenAway => NoticeKinds.ResultGivenAway,
+            NoticeKind.Announcement => NoticeKinds.Announcement,
             _ => NoticeKinds.ResultReviewed,
         },
         entry.Notice.CreatedAt,
