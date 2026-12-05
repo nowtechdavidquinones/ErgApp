@@ -17,6 +17,13 @@ internal sealed class EfWodStore(ErgAppDbContext database) : IWodStore
             .OrderBy(wod => wod.Day).ThenBy(wod => wod.Title)
             .ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<Wod>> LatestOfBoxAsync(Guid boxId, int take, CancellationToken cancellationToken)
+        => await database.Set<Wod>().AsNoTracking().Include(wod => wod.Segments)
+            .Where(wod => wod.BoxId == boxId)
+            .OrderByDescending(wod => wod.Day)
+            .Take(take)
+            .ToListAsync(cancellationToken);
+
     public async Task<IReadOnlyList<WorkoutResult>> ResultsOfAsync(Guid wodId, CancellationToken cancellationToken)
         => await database.Set<WorkoutResult>().AsNoTracking().Where(result => result.WodId == wodId).ToListAsync(cancellationToken);
 

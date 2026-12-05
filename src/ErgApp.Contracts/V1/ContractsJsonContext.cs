@@ -47,6 +47,8 @@ namespace ErgApp.Contracts.V1;
 [JsonSerializable(typeof(WodRequest))]
 [JsonSerializable(typeof(WodResponse))]
 [JsonSerializable(typeof(IReadOnlyList<WodResponse>))]
+[JsonSerializable(typeof(CopyWeekRequest))]
+[JsonSerializable(typeof(CopyWeekResponse))]
 [JsonSerializable(typeof(WodRankingResponse))]
 [JsonSerializable(typeof(AnnouncementRequest))]
 [JsonSerializable(typeof(AnnouncementResponse))]

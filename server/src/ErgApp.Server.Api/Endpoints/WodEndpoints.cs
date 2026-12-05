@@ -25,6 +25,23 @@ internal static class WodEndpoints
                 : Problems.For(outcome.Error!.Value, outcome.Details);
         });
 
+        // The box's WODs to reuse, the latest of each title (coaches only).
+        wods.MapGet("/library", async (Guid boxId, string? search, HttpContext context, BoxWods boxWods, CancellationToken cancellationToken) =>
+        {
+            Outcome<IReadOnlyList<Wod>> outcome = await boxWods.LibraryAsync(context.Caller(), boxId, search, cancellationToken);
+            return outcome.Succeeded
+                ? Http.Ok<IReadOnlyList<WodResponse>>([.. outcome.Value!.Select(ToResponse)])
+                : Problems.For(outcome.Error!.Value, outcome.Details);
+        });
+
+        wods.MapPost("/copy-week", async (Guid boxId, CopyWeekRequest request, HttpContext context, BoxWods boxWods, CancellationToken cancellationToken) =>
+        {
+            Outcome<WeekCopy> outcome = await boxWods.CopyWeekAsync(context.Caller(), boxId, request.FromMonday, request.ToMonday, cancellationToken);
+            return outcome.Succeeded
+                ? Http.Ok(new CopyWeekResponse([.. outcome.Value!.Copied.Select(ToResponse)], outcome.Value.Skipped))
+                : Problems.For(outcome.Error!.Value, outcome.Details);
+        });
+
         wods.MapGet("/open", async (Guid boxId, HttpContext context, BoxWods boxWods, CancellationToken cancellationToken) =>
         {
             Outcome<IReadOnlyList<Wod>> outcome = await boxWods.ListOpenAsync(context.Caller(), boxId, cancellationToken);

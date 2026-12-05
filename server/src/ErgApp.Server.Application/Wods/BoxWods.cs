@@ -165,6 +165,82 @@ public sealed class BoxWods(IWodStore wods, IAccountStore accounts, BoxAccess ac
         return Outcome.Success(true);
     }
 
+    /// <summary>
+    /// Copies a week's WODs (Monday to Sunday) to another week, each to the same weekday and the same hours. A day that
+    /// already has a daily WOD keeps it and the copy of that day's daily is left out. Only the copies open by tomorrow
+    /// are announced; the rest are seen when their day comes, so a planned month does not ring every phone at once.
+    /// </summary>
+    public async Task<Outcome<WeekCopy>> CopyWeekAsync(Caller caller, Guid boxId, DateOnly fromMonday, DateOnly toMonday, CancellationToken cancellationToken)
+    {
+        Outcome<BoxCaller> coach = await access.RequireAsync(caller, boxId, BoxPermissions.Coach, cancellationToken);
+        if (!coach.Succeeded)
+        {
+            return Outcome.Fail<WeekCopy>(coach.Error!.Value);
+        }
+
+        Box box = coach.Value!.Box;
+        DateTimeOffset now = timeProvider.GetUtcNow();
+        DateOnly today = box.DayAt(now);
+        if (fromMonday.DayOfWeek != DayOfWeek.Monday || toMonday.DayOfWeek != DayOfWeek.Monday || fromMonday == toMonday
+            || Math.Abs(toMonday.DayNumber - today.DayNumber) > 366)
+        {
+            return Outcome.Fail<WeekCopy>(AccountError.InvalidWod, ["weeks"]);
+        }
+
+        int shift = toMonday.DayNumber - fromMonday.DayNumber;
+        IReadOnlyList<Wod> source = await wods.OfBoxAsync(boxId, fromMonday, fromMonday.AddDays(6), cancellationToken);
+        HashSet<DateOnly> dailyTaken = [.. (await wods.OfBoxAsync(boxId, toMonday, toMonday.AddDays(6), cancellationToken))
+            .Where(wod => wod.Kind == WodKind.Daily).Select(wod => wod.Day)];
+        List<Wod> copies = [];
+        int skipped = 0;
+        foreach (Wod wod in Ordered(source))
+        {
+            DateOnly day = wod.Day.AddDays(shift);
+            if (wod.Kind == WodKind.Daily && !dailyTaken.Add(day))
+            {
+                skipped++;
+                continue;
+            }
+
+            bool wholeDay = wod.OpensAt == box.StartOf(wod.Day) && wod.ClosesAt == box.StartOf(wod.Day.AddDays(1));
+            DateTimeOffset opens = wholeDay ? box.StartOf(day) : box.StartOf(day) + (wod.OpensAt - box.StartOf(wod.Day));
+            DateTimeOffset closes = wholeDay ? box.StartOf(day.AddDays(1)) : opens + (wod.ClosesAt - wod.OpensAt);
+            Wod copy = Wod.Plan(boxId, day, opens, closes, wod.ToInput(), caller.UserId, now);
+            wods.Add(copy);
+            copies.Add(copy);
+            if (day <= today.AddDays(1))
+            {
+                await notices.WodPublishedAsync(copy, caller.UserId, cancellationToken);
+            }
+        }
+
+        accounts.Add(AuditEntry.Record(now, "wods_copied", caller.UserId, boxId, caller.Client.IpAddress, caller.Client.Device, $"{copies.Count} from {fromMonday:yyyy-MM-dd} to {toMonday:yyyy-MM-dd}"));
+        await wods.SaveChangesAsync(cancellationToken);
+        return Outcome.Success(new WeekCopy(copies, skipped));
+    }
+
+    /// <summary>
+    /// The box's WODs to reuse: the latest of each title, newest first, found by part of the title. Up to 50, from the
+    /// last 500 planned.
+    /// </summary>
+    public async Task<Outcome<IReadOnlyList<Wod>>> LibraryAsync(Caller caller, Guid boxId, string? search, CancellationToken cancellationToken)
+    {
+        Outcome<BoxCaller> coach = await access.RequireAsync(caller, boxId, BoxPermissions.Coach, cancellationToken);
+        if (!coach.Succeeded)
+        {
+            return Outcome.Fail<IReadOnlyList<Wod>>(coach.Error!.Value);
+        }
+
+        string wanted = search?.Trim() ?? string.Empty;
+        IReadOnlyList<Wod> recent = await wods.LatestOfBoxAsync(boxId, 500, cancellationToken);
+        return Outcome.Success<IReadOnlyList<Wod>>([.. recent
+            .Where(wod => wanted.Length == 0 || wod.Title.Contains(wanted, StringComparison.CurrentCultureIgnoreCase))
+            .GroupBy(wod => wod.Title.Trim().ToUpperInvariant())
+            .Select(same => same.OrderByDescending(wod => wod.Day).First())
+            .OrderByDescending(wod => wod.Day)
+            .Take(50)]);
+    }
+
     /// <summary>Day by day, the daily WOD first, then by the time they open.</summary>
     private static List<Wod> Ordered(IEnumerable<Wod> list)
         => [.. list.OrderBy(wod => wod.Day).ThenBy(wod => wod.Kind).ThenBy(wod => wod.OpensAt).ThenBy(wod => wod.Title, StringComparer.CurrentCulture)];
@@ -213,3 +289,6 @@ public sealed class BoxWods(IWodStore wods, IAccountStore accounts, BoxAccess ac
 
     private sealed record WodWindow(DateOnly Day, DateTimeOffset Opens, DateTimeOffset Closes);
 }
+
+/// <summary>What copying a week did: the WODs it planned and how many daily ones it left out because the day had one.</summary>
+public sealed record WeekCopy(IReadOnlyList<Wod> Copied, int Skipped);
