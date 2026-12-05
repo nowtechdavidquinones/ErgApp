@@ -10,8 +10,6 @@
 
     <ScrollView>
         <VerticalStackLayout Padding="20,16,20,32" Spacing="14">
-            <Label Text="{x:Static strings:AppResources.AdminCoachSection}" Style="{StaticResource Kicker}" />
-            <Label Text="{x:Static strings:AppResources.LiveControlTitle}" Style="{StaticResource ScreenTitle}" />
             <Label Text="{Binding Status}" Style="{StaticResource Alert}" IsVisible="{Binding HasStatus}" />
 
             <!-- Opening a live session: how they start, then with today's WOD or a quick one. -->
@@ -35,13 +33,13 @@
                         </BindableLayout.ItemTemplate>
                     </FlexLayout>
                     <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" IsVisible="{Binding ChoosesLanes}">
-                        <Label Grid.Column="0" Text="{Binding LanesText}" FontFamily="BarlowSemiBold" FontSize="18" VerticalOptions="Center" />
-                        <Button Grid.Column="1" Text="−" Style="{StaticResource IconButton}" Command="{Binding FewerLanesCommand}" />
-                        <Button Grid.Column="2" Text="+" Style="{StaticResource IconButton}" Command="{Binding MoreLanesCommand}" />
+                        <Label Style="{StaticResource Headline}" Grid.Column="0" Text="{Binding LanesText}" VerticalOptions="Center" />
+                        <Button Grid.Column="1" Text="−" Style="{StaticResource IconButton}" Command="{Binding FewerLanesCommand}" SemanticProperties.Description="{x:Static strings:AppResources.A11yFewerLanes}" />
+                        <Button Grid.Column="2" Text="+" Style="{StaticResource IconButton}" Command="{Binding MoreLanesCommand}" SemanticProperties.Description="{x:Static strings:AppResources.A11yMoreLanes}" />
                     </Grid>
                     <Button Text="{x:Static strings:AppResources.LiveControlOpenWod}" Style="{StaticResource ActionButton}" Command="{Binding OpenWithWodCommand}" />
                     <Button Text="{x:Static strings:AppResources.LiveControlQuick}" Style="{StaticResource SecondaryButton}" Command="{Binding QuickCommand}" />
-                    <Label Text="{x:Static strings:AppResources.LiveControlQuickHint}" Style="{StaticResource Hint}" FontSize="13" />
+                    <Label Text="{x:Static strings:AppResources.LiveControlQuickHint}" Style="{StaticResource Hint}" />
                 </VerticalStackLayout>
             </Border>
 
@@ -52,8 +50,8 @@
                         <Ellipse Fill="{StaticResource BrandRed}" WidthRequest="10" HeightRequest="10" VerticalOptions="Center" />
                         <Label Text="{Binding HeatText}" Style="{StaticResource Kicker}" />
                     </HorizontalStackLayout>
-                    <Label Text="{Binding Title}" FontFamily="BarlowCondensedExtraBold" FontSize="26" />
-                    <Label Text="{Binding PhaseText}" Style="{StaticResource Figure}" FontSize="28" />
+                    <Label Style="{StaticResource CardTitle}" Text="{Binding Title}" />
+                    <Label Text="{Binding PhaseText}" Style="{StaticResource Figure}" />
                     <Label Text="{Binding PeopleText}" Style="{StaticResource Hint}" />
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10" RowDefinitions="Auto,Auto" RowSpacing="10">
                         <Button Grid.Row="0" Grid.Column="0" Text="{x:Static strings:AppResources.LiveControlPrepare}" Style="{StaticResource SecondaryButton}" Command="{Binding PrepareCommand}" IsEnabled="{Binding CanPrepare}" />
@@ -81,8 +79,8 @@
                                 <Grid ColumnDefinitions="28,*,Auto,Auto" ColumnSpacing="10">
                                     <Label Grid.Column="0" Text="{Binding LaneText}" Style="{StaticResource Hint}" FontFamily="BarlowSemiBold" FontSize="18" VerticalOptions="Center" />
                                     <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                                        <Label Text="{Binding Name}" FontFamily="BarlowSemiBold" FontSize="17" />
-                                        <Label Text="{Binding Detail}" Style="{StaticResource Hint}" FontSize="13">
+                                        <Label Style="{StaticResource Strong}" Text="{Binding Name}" />
+                                        <Label Text="{Binding Detail}" Style="{StaticResource Hint}">
                                             <Label.Triggers>
                                                 <DataTrigger TargetType="Label" Binding="{Binding IsWarning}" Value="True">
                                                     <Setter Property="TextColor" Value="{StaticResource BrandRed}" />
@@ -90,10 +88,10 @@
                                             </Label.Triggers>
                                         </Label>
                                     </VerticalStackLayout>
-                                    <Label Grid.Column="2" Text="{Binding PositionText}" Style="{StaticResource Figure}" FontSize="26" TextColor="{StaticResource BrandRed}" VerticalOptions="Center" />
+                                    <Label Grid.Column="2" Text="{Binding PositionText}" Style="{StaticResource Figure}" TextColor="{StaticResource BrandRed}" VerticalOptions="Center" />
                                     <HorizontalStackLayout Grid.Column="3" Spacing="4" VerticalOptions="Center">
                                         <Button Text="⇅" Style="{StaticResource IconButton}" Command="{Binding MoveCommand}" IsVisible="{Binding CanMove}" />
-                                        <Button Text="✕" Style="{StaticResource IconButton}" Command="{Binding RemoveCommand}" />
+                                        <Button Text="✕" Style="{StaticResource IconButton}" Command="{Binding RemoveCommand}" SemanticProperties.Description="{x:Static strings:AppResources.A11yRemove}" />
                                     </HorizontalStackLayout>
                                 </Grid>
                             </Border>
@@ -142,14 +140,14 @@
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="admin:LiveScreenViewModel">
                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                                    <Label Grid.Column="0" Text="{Binding Text}" FontFamily="BarlowSemiBold" VerticalOptions="Center" />
+                                    <Label Style="{StaticResource Strong}" Grid.Column="0" Text="{Binding Text}" VerticalOptions="Center" />
                                     <Button Grid.Column="1" Text="{x:Static strings:AppResources.LiveControlDisconnect}" Style="{StaticResource SecondaryButton}" Command="{Binding DisconnectCommand}" />
                                 </Grid>
                             </DataTemplate>
                         </BindableLayout.ItemTemplate>
                     </VerticalStackLayout>
                     <Button Text="{x:Static strings:AppResources.LiveControlPairScreen}" Style="{StaticResource ActionButton}" Command="{Binding PairScreenCommand}" IsVisible="{Binding IsRunning}" />
-                    <Label Text="{x:Static strings:AppResources.LiveControlScreensHint}" Style="{StaticResource Hint}" FontSize="13" />
+                    <Label Text="{x:Static strings:AppResources.LiveControlScreensHint}" Style="{StaticResource Hint}" />
                 </VerticalStackLayout>
             </Border>
         </VerticalStackLayout>

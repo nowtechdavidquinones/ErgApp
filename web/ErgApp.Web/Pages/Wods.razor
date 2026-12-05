@@ -9,7 +9,7 @@
 <PageTitle>@WebTexts.WodsPageTitle · Splitbox</PageTitle>
 <div class="head">
     <h1>@WebTexts.WodsTitle</h1>
-    <div class="row week">
+    <div class="row weeknav">
         <button class="ghost" @onclick="() => MoveAsync(-1)">@WebTexts.WodsPreviousWeek</button>
         <span class="muted range">@Format.Day(Planner.Monday) – @Format.Day(Planner.Monday.AddDays(6))</span>
         <button class="ghost" @onclick="() => MoveAsync(1)">@WebTexts.WodsNextWeek</button>

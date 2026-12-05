@@ -23,9 +23,11 @@ namespace ErgApp.App.Workout;
 public sealed partial class WorkoutViewModel : ObservableObject
 {
     private readonly TimeProvider _timeProvider;
+    private readonly IHeartRateSettings _heartRateSettings;
     private readonly RunWorkout _runWorkout;
     private readonly INavigator _navigator;
     private readonly IWorkoutFeedback _feedback;
+    private readonly WorkoutVoice? _voice;
     private readonly IStartSettings _startSettings;
     private readonly IWorkoutKeepAlive _keepAlive;
     private readonly WorkoutLibrary _library;
@@ -62,7 +64,8 @@ public sealed partial class WorkoutViewModel : ObservableObject
         IPowerSettings powerSettings,
         BoxLive boxLive,
         LiveBroadcast broadcast,
-        ILogger<WorkoutViewModel> logger)
+        ILogger<WorkoutViewModel> logger,
+        WorkoutVoice? voice = null)
     {
         _boxLive = boxLive;
         _powerSettings = powerSettings;
@@ -76,9 +79,11 @@ public sealed partial class WorkoutViewModel : ObservableObject
         _logger = logger;
         _startSettings = startSettings;
         _timeProvider = timeProvider;
+        _heartRateSettings = heartRateSettings;
         _runWorkout = runWorkout;
         _navigator = navigator;
         _feedback = feedback;
+        _voice = voice;
         Editor = new WorkoutEditorViewModel();
         Extras = new RunExtrasViewModel(history, heartRate, heartRateSettings, timeProvider);
         Machines = new MachineChoiceViewModel(search);
@@ -210,7 +215,16 @@ public sealed partial class WorkoutViewModel : ObservableObject
 
     /// <summary>Before the start: the earlier run to race against, and the heart rate strap that will be used.</summary>
     [RelayCommand]
-    private Task PrepareRunAsync(CancellationToken cancellationToken) => Extras.PrepareAsync(Editor.Plan, isShared: Wod is not null || Contest is not null, cancellationToken);
+    private Task PrepareRunAsync(CancellationToken cancellationToken)
+    {
+        if (!IsRunning && !Machines.IsComplete)
+        {
+            // Said again in the app's language of now (it may have changed since the workout screen was made).
+            Status = AppResources.MachinesInitialStatus;
+        }
+
+        return Extras.PrepareAsync(Editor.Plan, isShared: Wod is not null || Contest is not null, cancellationToken);
+    }
 
     /// <summary>The strap connects while the machines do; if it cannot, the athlete is told and the workout goes on.</summary>
     private async Task TellIfStrapMissingAsync(Task<bool> strap)
@@ -298,12 +312,23 @@ public sealed partial class WorkoutViewModel : ObservableObject
     private void ShowTechnique()
     {
         Live.IsTableView = false;
+        Live.IsPaceView = false;
         Live.IsTechniqueView = true;
+    }
+
+    /// <summary>The pace chart: like the strokes page, a look now and then, not remembered for the next workout.</summary>
+    [RelayCommand]
+    private void ShowPaceChart()
+    {
+        Live.IsTableView = false;
+        Live.IsTechniqueView = false;
+        Live.IsPaceView = true;
     }
 
     private void ChooseLiveView(bool table)
     {
         Live.IsTechniqueView = false;
+        Live.IsPaceView = false;
         Live.IsTableView = table;
         _liveViewSettings.Choose(table);
     }
@@ -388,6 +413,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         Live.IsTableView = _liveViewSettings.PrefersTable;
         IsRunning = true;
         _feedback.KeepScreenOn(true);
+        _voice?.Reset();
         _keepAlive.Hold();
         if (_stayOnLivePage)
         {
@@ -424,7 +450,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
                 // The finish on the box's screen at once, not at the next second (which will not come).
                 _ = _boxLive.SendAsync(finished.SessionId, liveSample.Build(_timeProvider.GetUtcNow(), Live.IsOverRateCap), CancellationToken.None);
             }
-            Summary.Show(workout);
+            Summary.Show(workout, _heartRateSettings.EffectiveMaximum(DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime)));
             Summary.IsPersonalBest = PersonalBests.IsNewBest(workout, await _history.ListAsync(CancellationToken.None));
         }
         catch (WorkoutPreparationException exception)
@@ -445,7 +471,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
                 : Localized.Format(AppResources.NothingSaved, lost);
             if (exception.IncompleteWorkout is CompletedWorkout done)
             {
-                Summary.Show(done);
+                Summary.Show(done, _heartRateSettings.EffectiveMaximum(DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime)));
             }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -662,6 +688,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         }
 
         Live.ShowProgress(progress, _timeProvider.GetUtcNow());
+        _voice?.Follow(progress, _timeProvider.GetUtcNow());
         if (progress.IsFinished)
         {
             // The very end, right when it happens, not after saving: the athlete may still be going flat out.

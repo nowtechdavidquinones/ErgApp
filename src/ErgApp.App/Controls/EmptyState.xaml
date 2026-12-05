@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- What a list shows before it has anything: a sign, what will be here, and the way to get it. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ErgApp.App.Controls"
+             x:Class="ErgApp.App.Controls.EmptyState"
+             x:Name="Root">
+    <Border Style="{StaticResource Card}" Padding="20,28" BindingContext="{x:Reference Root}" x:DataType="controls:EmptyState">
+        <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
+            <Border WidthRequest="56" HeightRequest="56" StrokeThickness="0" StrokeShape="RoundRectangle 28" HorizontalOptions="Center"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource LightCardBorder}, Dark={StaticResource DarkCardBorder}}">
+                <Label Text="{Binding Symbol}" FontSize="26" TextColor="{StaticResource BrandRed}" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+            <Label Text="{Binding Title}" Style="{StaticResource Headline}" HorizontalTextAlignment="Center" />
+            <Label Text="{Binding Detail}" Style="{StaticResource Hint}" HorizontalTextAlignment="Center" MaximumWidthRequest="300" />
+            <Button Text="{Binding ActionText}" Command="{Binding Command}" Style="{StaticResource ActionButton}" Margin="0,6,0,0" Padding="24,0"
+                    HorizontalOptions="Center" IsVisible="{Binding HasAction}" />
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

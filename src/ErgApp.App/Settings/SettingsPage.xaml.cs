@@ -11,10 +11,10 @@ public partial class SettingsPage : ContentPage
         BindingContext = viewModel;
     }
 
-    /// <summary>Coming back from the phone's battery screen, the state may have changed.</summary>
-    protected override void OnAppearing()
+    /// <summary>Coming back from the account, a setting's screen or the phone's battery screen, the rows may have changed.</summary>
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
-        _viewModel.RefreshBattery();
+        await _viewModel.RefreshAsync();
     }
 }

@@ -4,6 +4,7 @@
              xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
              xmlns:wods="clr-namespace:ErgApp.App.Wods"
              xmlns:editor="clr-namespace:ErgApp.App.Workout.Editor"
+             xmlns:controls="clr-namespace:ErgApp.App.Controls"
              x:Class="ErgApp.App.Wods.WodPage"
              x:DataType="wods:WodViewModel"
              Title="{Binding Title}">
@@ -13,36 +14,36 @@
             <VerticalStackLayout Padding="20,16,20,24" Spacing="14">
                 <Grid ColumnDefinitions="*,Auto">
                     <Label Grid.Column="0" Text="{Binding KindText}" Style="{StaticResource Kicker}" />
-                    <Label Grid.Column="1" Text="{x:Static strings:AppResources.WodReadOnly}" Style="{StaticResource Hint}" FontSize="13" />
+                    <Label Grid.Column="1" Text="{x:Static strings:AppResources.WodReadOnly}" Style="{StaticResource Hint}" />
                 </Grid>
                 <Label Text="{Binding Title}" Style="{StaticResource ScreenTitle}" />
 
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                     <Border Grid.Column="0" Style="{StaticResource Card}" Padding="12,10">
                         <VerticalStackLayout Spacing="2">
-                            <Label Text="{x:Static strings:AppResources.WodOpenLabel}" Style="{StaticResource Hint}" FontSize="12" />
-                            <Label Text="{Binding WindowText}" FontFamily="BarlowSemiBold" />
+                            <Label Text="{x:Static strings:AppResources.WodOpenLabel}" Style="{StaticResource Overline}" />
+                            <Label Style="{StaticResource Strong}" Text="{Binding WindowText}" />
                         </VerticalStackLayout>
                     </Border>
                     <Border Grid.Column="1" Style="{StaticResource Card}" Padding="12,10">
                         <VerticalStackLayout Spacing="2">
-                            <Label Text="{x:Static strings:AppResources.WodAttemptsLabel}" Style="{StaticResource Hint}" FontSize="12" />
-                            <Label Text="{Binding AttemptsText}" FontFamily="BarlowSemiBold" />
+                            <Label Text="{x:Static strings:AppResources.WodAttemptsLabel}" Style="{StaticResource Overline}" />
+                            <Label Style="{StaticResource Strong}" Text="{Binding AttemptsText}" />
                         </VerticalStackLayout>
                     </Border>
                 </Grid>
 
                 <Border Style="{StaticResource Card}">
-                    <Label Text="{Binding Standing}" FontFamily="BarlowSemiBold" />
+                    <Label Style="{StaticResource Strong}" Text="{Binding Standing}" />
                 </Border>
 
                 <Border Style="{StaticResource Card}">
                     <VerticalStackLayout Spacing="8">
-                        <Label Text="{x:Static strings:AppResources.SegmentsTitle}" Style="{StaticResource SectionTitle}" />
+                        <Label Text="{x:Static strings:AppResources.SegmentsTitle}" Style="{StaticResource Overline}" />
                         <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Segments}">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="x:String">
-                                    <Label Text="{Binding .}" FontSize="16" />
+                                    <Label Text="{Binding .}" Style="{StaticResource Strong}" FontFamily="BarlowRegular" />
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>
@@ -51,14 +52,14 @@
 
                 <Border Style="{StaticResource Card}" IsVisible="{Binding HasDescription}">
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="{x:Static strings:AppResources.WodCoachNotes}" Style="{StaticResource SectionTitle}" />
+                        <Label Text="{x:Static strings:AppResources.WodCoachNotes}" Style="{StaticResource Overline}" />
                         <Label Text="{Binding Description}" />
                     </VerticalStackLayout>
                 </Border>
 
                 <Border Style="{StaticResource Card}">
                     <VerticalStackLayout Spacing="8">
-                        <Label Text="{x:Static strings:AppResources.RankingTitle}" Style="{StaticResource SectionTitle}" />
+                        <Label Text="{x:Static strings:AppResources.RankingTitle}" Style="{StaticResource Overline}" />
                         <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
                             <HorizontalStackLayout Spacing="6">
                                 <HorizontalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Sexes}">
@@ -130,7 +131,7 @@
                                     <Grid ColumnDefinitions="32,*,Auto,Auto" ColumnSpacing="8">
                                         <Label Grid.Column="0" Text="{Binding Position}" Style="{StaticResource Hint}" />
                                         <Label Grid.Column="1" Text="{Binding Name}" LineBreakMode="TailTruncation" />
-                                        <Label Grid.Column="2" Text="{Binding Score}" FontFamily="BarlowSemiBold" />
+                                        <Label Style="{StaticResource Strong}" Grid.Column="2" Text="{Binding Score}" />
                                         <Button Grid.Column="3" Text="{Binding Like.Text}" Command="{Binding Like.ToggleCommand}" IsVisible="{Binding Like.IsShown}" IsEnabled="{Binding Like.CanLike}"
                                                 BackgroundColor="Transparent" Padding="8,0" MinimumWidthRequest="44" MinimumHeightRequest="36" FontSize="15"
                                                 TextColor="{StaticResource BrandRed}" SemanticProperties.Description="{x:Static strings:AppResources.LikeButton}" />
@@ -147,22 +148,26 @@
                 </Border>
 
                 <Label Text="{Binding Notice}" Style="{StaticResource Hint}" IsVisible="{Binding HasNotice}" />
-                <Label Text="{x:Static strings:AppResources.WodReadOnlyHint}" Style="{StaticResource Hint}" FontSize="13" />
+
+                <!-- The less common ways in: typing the result from the monitor, keeping a copy of the plan. -->
+                <Border Style="{StaticResource Card}" Padding="0">
+                    <VerticalStackLayout>
+                        <controls:ListRow Title="{x:Static strings:AppResources.WodTypeIn}" Detail="{x:Static strings:AppResources.WodTypeInHint}" Command="{Binding TypeInCommand}" IsVisible="{Binding CanTypeIn}" />
+                        <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" IsVisible="{Binding CanTypeIn}" />
+                        <controls:ListRow Title="{x:Static strings:AppResources.WodSaveAsMine}" Command="{Binding SaveAsMineCommand}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Label Text="{x:Static strings:AppResources.WodReadOnlyHint}" Style="{StaticResource Hint}" />
             </VerticalStackLayout>
         </ScrollView>
         <VerticalStackLayout Grid.Row="1" Padding="20,10,20,14" Spacing="8">
             <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding CanStart}">
                 <VerticalStackLayout Grid.Column="0" VerticalOptions="Center">
-                    <Label Text="{x:Static strings:AppResources.WodDoScaled}" FontFamily="BarlowSemiBold" />
+                    <Label Style="{StaticResource Strong}" Text="{x:Static strings:AppResources.WodDoScaled}" />
                 </VerticalStackLayout>
                 <Switch Grid.Column="1" IsToggled="{Binding DoScaled}" VerticalOptions="Center" />
             </Grid>
             <Button Text="{x:Static strings:AppResources.Start}" Style="{StaticResource ActionButton}" Command="{Binding StartCommand}" />
-            <VerticalStackLayout Spacing="4" IsVisible="{Binding CanTypeIn}">
-                <Button Text="{x:Static strings:AppResources.WodTypeIn}" Style="{StaticResource SecondaryButton}" Command="{Binding TypeInCommand}" />
-                <Label Text="{x:Static strings:AppResources.WodTypeInHint}" Style="{StaticResource Hint}" FontSize="13" />
-            </VerticalStackLayout>
-            <Button Text="{x:Static strings:AppResources.WodSaveAsMine}" Style="{StaticResource SecondaryButton}" Command="{Binding SaveAsMineCommand}" />
         </VerticalStackLayout>
     </Grid>
 </ContentPage>

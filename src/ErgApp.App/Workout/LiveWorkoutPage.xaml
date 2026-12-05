@@ -15,7 +15,7 @@
                 <VerticalStackLayout Spacing="14">
                     <Grid ColumnDefinitions="*,Auto">
                         <Label Grid.Column="0" Text="{x:Static strings:AppResources.LiveBadge}" Style="{StaticResource Kicker}" VerticalOptions="Center" />
-                        <Label Grid.Column="1" Text="{Binding Live.TotalTime}" Style="{StaticResource Figure}" FontSize="30" />
+                        <Label Grid.Column="1" Text="{Binding Live.TotalTime}" Style="{StaticResource Figure}" />
                     </Grid>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <Label Grid.Column="0" Text="{Binding Live.Counter}" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
@@ -39,6 +39,16 @@
                                         </DataTrigger>
                                     </Button.Triggers>
                                 </Button>
+                                <!-- The pace drawn second by second: only on a machine. -->
+                                <Button Text="{x:Static strings:AppResources.LivePaceColumn}" FontSize="13" Padding="12,0" HeightRequest="36" MinimumHeightRequest="36" CornerRadius="8" BorderWidth="0" BackgroundColor="Transparent"
+                                        TextColor="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}" Command="{Binding ShowPaceChartCommand}" IsVisible="{Binding Live.IsOnMachine}">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding Live.IsPaceView}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
+                                            <Setter Property="TextColor" Value="{StaticResource White}" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
                                 <!-- Only when the monitor sends stroke data: a page to look at the technique, never in the way otherwise. -->
                                 <Button Text="{x:Static strings:AppResources.LiveTechnique}" FontSize="13" Padding="12,0" HeightRequest="36" MinimumHeightRequest="36" CornerRadius="8" BorderWidth="0" BackgroundColor="Transparent"
                                         TextColor="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}" Command="{Binding ShowTechniqueCommand}" IsVisible="{Binding Live.HasStroke}">
@@ -55,7 +65,7 @@
                     <ProgressBar Progress="{Binding Live.WorkoutProgress}" ProgressColor="{StaticResource BrandRed}" HeightRequest="8" />
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <Label Grid.Column="0" Text="{Binding Live.CurrentActivity}" Style="{StaticResource ScreenTitle}" VerticalOptions="End" />
-                        <Label Grid.Column="1" Text="{Binding Live.CurrentTarget}" Style="{StaticResource Figure}" FontSize="34" VerticalOptions="End" />
+                        <Label Grid.Column="1" Text="{Binding Live.CurrentTarget}" Style="{StaticResource FigureLarge}" VerticalOptions="End" />
                     </Grid>
                     <Label Text="{Binding ConnectionNotice}" Style="{StaticResource Alert}" />
                     <!-- The box's live session: where the start is, from the coach. -->
@@ -73,7 +83,7 @@
                                     </DataTrigger>
                                 </Ellipse.Triggers>
                             </Ellipse>
-                            <Label Grid.Column="1" Text="{Binding Box.Banner}" FontFamily="BarlowSemiBold" FontSize="18">
+                            <Label Style="{StaticResource Headline}" Grid.Column="1" Text="{Binding Box.Banner}">
                                 <Label.Triggers>
                                     <DataTrigger TargetType="Label" Binding="{Binding Box.IsAlert}" Value="True">
                                         <Setter Property="TextColor" Value="{StaticResource White}" />
@@ -83,7 +93,7 @@
                         </Grid>
                     </Border>
                     <Border IsVisible="{Binding Live.HasNote}" Style="{StaticResource Card}" Padding="14,10">
-                        <Label Text="{Binding Live.NoteText}" FontFamily="BarlowSemiBold" FontSize="20" />
+                        <Label Style="{StaticResource Headline}" Text="{Binding Live.NoteText}" />
                     </Border>
                     <Border IsVisible="{Binding Live.IsFinished}" BackgroundColor="{StaticResource BrandRed}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,22">
                         <Label Text="{x:Static strings:AppResources.WorkoutOver}" TextColor="{StaticResource White}" FontFamily="BarlowSemiBold" FontSize="40" HorizontalTextAlignment="Center" />
@@ -96,7 +106,7 @@
                     <Label Text="{x:Static strings:AppResources.StartOnFirstStroke}" Style="{StaticResource Hint}" IsVisible="{Binding Live.HasStartHint}" />
                     <Button Text="{x:Static strings:AppResources.StationDone}" Style="{StaticResource ActionButton}" FontSize="40" HeightRequest="120" CornerRadius="20" Command="{Binding DoneCommand}" IsVisible="{Binding Live.ShowsDone}" />
                     <Border IsVisible="{Binding Live.IsOverRateCap}" BackgroundColor="{StaticResource WaitAmber}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,12">
-                        <Label Text="{Binding Live.RateCapText}" TextColor="{StaticResource BrandBlack}" FontFamily="BarlowSemiBold" FontSize="22" HorizontalTextAlignment="Center" />
+                        <Label Style="{StaticResource Headline}" Text="{Binding Live.RateCapText}" TextColor="{StaticResource BrandBlack}" HorizontalTextAlignment="Center" />
                     </Border>
                     <Border IsVisible="{Binding Live.Guides.HasPaceTarget}" BackgroundColor="{StaticResource ReadyGreen}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,10">
                         <Border.Triggers>
@@ -107,7 +117,7 @@
                                 <Setter Property="BackgroundColor" Value="{StaticResource RestBlue}" />
                             </DataTrigger>
                         </Border.Triggers>
-                        <Label Text="{Binding Live.Guides.PaceTargetText}" TextColor="{StaticResource White}" FontFamily="BarlowSemiBold" FontSize="22" HorizontalTextAlignment="Center">
+                        <Label Style="{StaticResource Headline}" Text="{Binding Live.Guides.PaceTargetText}" TextColor="{StaticResource White}" HorizontalTextAlignment="Center">
                             <Label.Triggers>
                                 <DataTrigger TargetType="Label" Binding="{Binding Live.Guides.IsSlow}" Value="True">
                                     <Setter Property="TextColor" Value="{StaticResource BrandBlack}" />
@@ -125,61 +135,101 @@
                                 <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
                             </DataTrigger>
                         </Border.Triggers>
-                        <Label Text="{Binding Live.Guides.GhostText}" TextColor="{StaticResource White}" FontFamily="BarlowSemiBold" FontSize="22" HorizontalTextAlignment="Center" />
+                        <Label Style="{StaticResource Headline}" Text="{Binding Live.Guides.GhostText}" TextColor="{StaticResource White}" HorizontalTextAlignment="Center" />
                     </Border>
                     <Border IsVisible="{Binding Live.IsResting}" BackgroundColor="{StaticResource RestBlue}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,18">
                         <Label Text="{Binding Live.RestText}" TextColor="{StaticResource White}" FontFamily="BarlowSemiBold" FontSize="34" HorizontalTextAlignment="Center" />
                     </Border>
                     <Border IsVisible="{Binding Live.IsWaitingForMachine}" BackgroundColor="{StaticResource WaitAmber}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,14">
-                        <Label Text="{Binding Live.ReadinessText}" TextColor="{StaticResource BrandBlack}" FontFamily="BarlowSemiBold" FontSize="22" />
+                        <Label Style="{StaticResource Headline}" Text="{Binding Live.ReadinessText}" TextColor="{StaticResource BrandBlack}" />
                     </Border>
                     <Border IsVisible="{Binding Live.IsMachineReady}" BackgroundColor="{StaticResource ReadyGreen}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,14">
                         <Label Text="{Binding Live.ReadinessText}" TextColor="{StaticResource White}" FontFamily="BarlowSemiBold" FontSize="26" />
                     </Border>
                     <Border IsVisible="{Binding Live.MustStopMachine}" BackgroundColor="{StaticResource BrandRed}" StrokeShape="RoundRectangle 16" Stroke="Transparent" Padding="16,14">
-                        <Label Text="{Binding Live.ReadinessText}" TextColor="{StaticResource White}" FontFamily="BarlowSemiBold" FontSize="22" />
+                        <Label Style="{StaticResource Headline}" Text="{Binding Live.ReadinessText}" TextColor="{StaticResource White}" />
                     </Border>
+                    <!-- The pace chart: the line of the segment so far, the big figures beside it. -->
+                    <VerticalStackLayout Spacing="12" IsVisible="{Binding Live.IsPaceView}">
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <VerticalStackLayout Grid.Column="0" Spacing="0">
+                                <Label Text="{Binding Live.CurrentPaceLabel}" Style="{StaticResource Overline}" />
+                                <Label Text="{Binding Live.CurrentPace}" Style="{StaticResource BigFigure}" FontSize="52" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" Spacing="0">
+                                <Label Text="{Binding Live.PaceLabel}" Style="{StaticResource Overline}" />
+                                <Label Text="{Binding Live.Pace}" Style="{StaticResource Figure}" FontSize="40" />
+                            </VerticalStackLayout>
+                        </Grid>
+                        <Border Style="{StaticResource Card}" Padding="12,12">
+                            <Grid>
+                                <GraphicsView Drawable="{Binding Live.PaceChart}" HeightRequest="230" SemanticProperties.Description="{x:Static strings:AppResources.LivePaceChartHint}" />
+                                <Label Text="{x:Static strings:AppResources.LivePaceChartWaiting}" Style="{StaticResource Hint}" HorizontalOptions="Center" VerticalOptions="Center">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding Live.HasPaceChart}" Value="True">
+                                            <Setter Property="IsVisible" Value="False" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </Grid>
+                        </Border>
+                        <Label Text="{x:Static strings:AppResources.LivePaceChartHint}" Style="{StaticResource Hint}" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <Border Grid.Column="0" Style="{StaticResource Card}" Padding="14,12">
+                                <VerticalStackLayout Spacing="2">
+                                    <Label Text="{Binding Live.RemainingLabel}" Style="{StaticResource Overline}" />
+                                    <Label Text="{Binding Live.Remaining}" Style="{StaticResource Figure}" />
+                                </VerticalStackLayout>
+                            </Border>
+                            <Border Grid.Column="1" Style="{StaticResource Card}" Padding="14,12">
+                                <VerticalStackLayout Spacing="2">
+                                    <Label Text="{Binding Live.StrokeRateLabel}" Style="{StaticResource Overline}" />
+                                    <Label Text="{Binding Live.StrokeRate}" Style="{StaticResource Figure}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </Grid>
+                    </VerticalStackLayout>
                     <VerticalStackLayout Spacing="16" IsVisible="{Binding Live.IsCardView}">
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="10" IsVisible="{Binding Live.IsOnMachine}">
                             <VerticalStackLayout Grid.Column="0" Spacing="0">
-                                <Label Text="{Binding Live.CurrentPaceLabel}" Style="{StaticResource SectionTitle}" FontSize="12" />
+                                <Label Text="{Binding Live.CurrentPaceLabel}" Style="{StaticResource Overline}" />
                                 <Label Text="{Binding Live.CurrentPace}" Style="{StaticResource BigFigure}" FontSize="60" />
                             </VerticalStackLayout>
                             <VerticalStackLayout Grid.Column="1" Spacing="0">
-                                <Label Text="{Binding Live.PaceLabel}" Style="{StaticResource SectionTitle}" FontSize="12" />
+                                <Label Text="{Binding Live.PaceLabel}" Style="{StaticResource Overline}" />
                                 <Label Text="{Binding Live.Pace}" Style="{StaticResource Figure}" FontSize="44" />
                             </VerticalStackLayout>
                         </Grid>
-                        <Label Text="{Binding Live.PaceLabel}" Style="{StaticResource SectionTitle}" FontSize="12" IsVisible="{Binding Live.IsManual}" />
+                        <Label Text="{Binding Live.PaceLabel}" Style="{StaticResource Overline}" IsVisible="{Binding Live.IsManual}" />
                         <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="10" IsVisible="{Binding Live.IsOnMachine}">
                             <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource Card}" Padding="14,12">
                                 <VerticalStackLayout Spacing="2">
-                                    <Label Text="{Binding Live.RemainingLabel}" Style="{StaticResource SectionTitle}" FontSize="12" />
-                                    <Label Text="{Binding Live.Remaining}" Style="{StaticResource Figure}" FontSize="38" />
+                                    <Label Text="{Binding Live.RemainingLabel}" Style="{StaticResource Overline}" />
+                                    <Label Text="{Binding Live.Remaining}" Style="{StaticResource FigureLarge}" />
                                 </VerticalStackLayout>
                             </Border>
                             <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource Card}" Padding="14,12">
                                 <VerticalStackLayout Spacing="2">
-                                    <Label Text="{x:Static strings:AppResources.SegmentTime}" Style="{StaticResource SectionTitle}" FontSize="12" />
-                                    <Label Text="{Binding Live.SegmentTime}" Style="{StaticResource Figure}" FontSize="38" />
+                                    <Label Text="{x:Static strings:AppResources.SegmentTime}" Style="{StaticResource Overline}" />
+                                    <Label Text="{Binding Live.SegmentTime}" Style="{StaticResource FigureLarge}" />
                                 </VerticalStackLayout>
                             </Border>
                             <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource Card}" Padding="14,12">
                                 <VerticalStackLayout Spacing="2">
-                                    <Label Text="{x:Static strings:AppResources.MetersDone}" Style="{StaticResource SectionTitle}" FontSize="12" />
-                                    <Label Text="{Binding Live.Meters}" Style="{StaticResource Figure}" FontSize="30" />
+                                    <Label Text="{x:Static strings:AppResources.MetersDone}" Style="{StaticResource Overline}" />
+                                    <Label Text="{Binding Live.Meters}" Style="{StaticResource Figure}" />
                                 </VerticalStackLayout>
                             </Border>
                             <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}" Padding="14,12">
                                 <VerticalStackLayout Spacing="2">
-                                    <Label Text="{x:Static strings:AppResources.Calories}" Style="{StaticResource SectionTitle}" FontSize="12" />
-                                    <Label Text="{Binding Live.Calories}" Style="{StaticResource Figure}" FontSize="30" />
+                                    <Label Text="{x:Static strings:AppResources.Calories}" Style="{StaticResource Overline}" />
+                                    <Label Text="{Binding Live.Calories}" Style="{StaticResource Figure}" />
                                 </VerticalStackLayout>
                             </Border>
                             <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource Card}" Padding="14,12">
                                 <VerticalStackLayout Spacing="2">
-                                    <Label Text="{x:Static strings:AppResources.Watts}" Style="{StaticResource SectionTitle}" FontSize="12" />
-                                    <Label Text="{Binding Live.Watts}" Style="{StaticResource Figure}" FontSize="30" />
+                                    <Label Text="{x:Static strings:AppResources.Watts}" Style="{StaticResource Overline}" />
+                                    <Label Text="{Binding Live.Watts}" Style="{StaticResource Figure}" />
                                 </VerticalStackLayout>
                             </Border>
                             <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource Card}" Padding="14,12">
@@ -189,45 +239,45 @@
                                     </DataTrigger>
                                 </Border.Triggers>
                                 <VerticalStackLayout Spacing="2">
-                                    <Label Text="{Binding Live.StrokeRateLabel}" Style="{StaticResource SectionTitle}" FontSize="12" />
-                                    <Label Text="{Binding Live.StrokeRate}" Style="{StaticResource Figure}" FontSize="30" />
+                                    <Label Text="{Binding Live.StrokeRateLabel}" Style="{StaticResource Overline}" />
+                                    <Label Text="{Binding Live.StrokeRate}" Style="{StaticResource Figure}" />
                                 </VerticalStackLayout>
                             </Border>
                             <Border Grid.Row="3" Grid.Column="0" Style="{StaticResource Card}" Padding="14,12">
                                 <VerticalStackLayout Spacing="2">
-                                    <Label Text="{x:Static strings:AppResources.HeartRateBpm}" Style="{StaticResource SectionTitle}" FontSize="12" />
-                                    <Label Text="{Binding Live.HeartRate}" Style="{StaticResource Figure}" FontSize="30" />
+                                    <Label Text="{x:Static strings:AppResources.HeartRateBpm}" Style="{StaticResource Overline}" />
+                                    <Label Text="{Binding Live.HeartRate}" Style="{StaticResource Figure}" />
                                     <Label Text="{Binding Live.Guides.HeartRateZoneText}" Style="{StaticResource Hint}" FontFamily="BarlowSemiBold" />
                                 </VerticalStackLayout>
                             </Border>
                             <Border Grid.Row="3" Grid.Column="1" Style="{StaticResource Card}" Padding="14,12">
                                 <VerticalStackLayout Spacing="2">
-                                    <Label Text="{x:Static strings:AppResources.StrokeCountLabel}" Style="{StaticResource SectionTitle}" FontSize="12" />
-                                    <Label Text="{Binding Live.StrokeCount}" Style="{StaticResource Figure}" FontSize="30" />
+                                    <Label Text="{x:Static strings:AppResources.StrokeCountLabel}" Style="{StaticResource Overline}" />
+                                    <Label Text="{Binding Live.StrokeCount}" Style="{StaticResource Figure}" />
                                 </VerticalStackLayout>
                             </Border>
                             <Border Grid.Row="4" Grid.Column="0" Style="{StaticResource Card}" Padding="14,12">
                                 <VerticalStackLayout Spacing="2">
-                                    <Label Text="{x:Static strings:AppResources.DragFactorLabel}" Style="{StaticResource SectionTitle}" FontSize="12" />
-                                    <Label Text="{Binding Live.DragFactor}" Style="{StaticResource Figure}" FontSize="30" />
+                                    <Label Text="{x:Static strings:AppResources.DragFactorLabel}" Style="{StaticResource Overline}" />
+                                    <Label Text="{Binding Live.DragFactor}" Style="{StaticResource Figure}" />
                                 </VerticalStackLayout>
                             </Border>
                             <Border Grid.Row="4" Grid.Column="1" Style="{StaticResource Card}" Padding="14,12">
                                 <VerticalStackLayout Spacing="2">
-                                    <Label Text="{Binding Live.ProjectionLabel}" Style="{StaticResource SectionTitle}" FontSize="12" />
-                                    <Label Text="{Binding Live.Projection}" Style="{StaticResource Figure}" FontSize="30" />
+                                    <Label Text="{Binding Live.ProjectionLabel}" Style="{StaticResource Overline}" />
+                                    <Label Text="{Binding Live.Projection}" Style="{StaticResource Figure}" />
                                 </VerticalStackLayout>
                             </Border>
                             <Border Grid.Row="5" Grid.Column="0" Style="{StaticResource Card}" Padding="14,12" IsVisible="{Binding Live.HasStroke}">
                                 <VerticalStackLayout Spacing="2">
-                                    <Label Text="{x:Static strings:AppResources.StrokeLengthLabel}" Style="{StaticResource SectionTitle}" FontSize="12" />
-                                    <Label Text="{Binding Live.StrokeLength}" Style="{StaticResource Figure}" FontSize="30" />
+                                    <Label Text="{x:Static strings:AppResources.StrokeLengthLabel}" Style="{StaticResource Overline}" />
+                                    <Label Text="{Binding Live.StrokeLength}" Style="{StaticResource Figure}" />
                                 </VerticalStackLayout>
                             </Border>
                             <Border Grid.Row="5" Grid.Column="1" Style="{StaticResource Card}" Padding="14,12" IsVisible="{Binding Live.HasStroke}">
                                 <VerticalStackLayout Spacing="2">
-                                    <Label Text="{x:Static strings:AppResources.StrokeForceLabel}" Style="{StaticResource SectionTitle}" FontSize="12" />
-                                    <Label Text="{Binding Live.StrokeForce}" Style="{StaticResource Figure}" FontSize="30" />
+                                    <Label Text="{x:Static strings:AppResources.StrokeForceLabel}" Style="{StaticResource Overline}" />
+                                    <Label Text="{Binding Live.StrokeForce}" Style="{StaticResource Figure}" />
                                 </VerticalStackLayout>
                             </Border>
                         </Grid>
@@ -235,34 +285,34 @@
                     <VerticalStackLayout Spacing="10" IsVisible="{Binding Live.IsTechniqueView}">
                         <Border Style="{StaticResource Card}" Padding="14,12" IsVisible="{Binding Live.HasStrokeCurve}">
                             <VerticalStackLayout Spacing="6">
-                                <Label Text="{x:Static strings:AppResources.LiveLastPull}" Style="{StaticResource SectionTitle}" FontSize="12" />
+                                <Label Text="{x:Static strings:AppResources.LiveLastPull}" Style="{StaticResource Overline}" />
                                 <GraphicsView Drawable="{Binding Live.StrokeCurve}" HeightRequest="190" SemanticProperties.Description="{x:Static strings:AppResources.LiveLastPull}" />
-                                <Label Text="{x:Static strings:AppResources.LiveLastPullHint}" Style="{StaticResource Hint}" FontSize="13" />
+                                <Label Text="{x:Static strings:AppResources.LiveLastPullHint}" Style="{StaticResource Hint}" />
                             </VerticalStackLayout>
                         </Border>
                         <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
                             <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource Card}" Padding="14,12">
                                 <VerticalStackLayout Spacing="2">
-                                    <Label Text="{x:Static strings:AppResources.StrokeLengthLabel}" Style="{StaticResource SectionTitle}" FontSize="12" />
-                                    <Label Text="{Binding Live.StrokeLength}" Style="{StaticResource Figure}" FontSize="30" />
+                                    <Label Text="{x:Static strings:AppResources.StrokeLengthLabel}" Style="{StaticResource Overline}" />
+                                    <Label Text="{Binding Live.StrokeLength}" Style="{StaticResource Figure}" />
                                 </VerticalStackLayout>
                             </Border>
                             <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource Card}" Padding="14,12">
                                 <VerticalStackLayout Spacing="2">
-                                    <Label Text="{x:Static strings:AppResources.StrokeForceLabel}" Style="{StaticResource SectionTitle}" FontSize="12" />
-                                    <Label Text="{Binding Live.StrokeForce}" Style="{StaticResource Figure}" FontSize="30" />
+                                    <Label Text="{x:Static strings:AppResources.StrokeForceLabel}" Style="{StaticResource Overline}" />
+                                    <Label Text="{Binding Live.StrokeForce}" Style="{StaticResource Figure}" />
                                 </VerticalStackLayout>
                             </Border>
                             <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource Card}" Padding="14,12">
                                 <VerticalStackLayout Spacing="2">
-                                    <Label Text="{x:Static strings:AppResources.StrokeRhythmLabel}" Style="{StaticResource SectionTitle}" FontSize="12" />
+                                    <Label Text="{x:Static strings:AppResources.StrokeRhythmLabel}" Style="{StaticResource Overline}" />
                                     <Label Text="{Binding Live.StrokeRhythm}" Style="{StaticResource Figure}" FontSize="24" />
                                 </VerticalStackLayout>
                             </Border>
                             <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}" Padding="14,12">
                                 <VerticalStackLayout Spacing="2">
-                                    <Label Text="{Binding Live.StrokeRateLabel}" Style="{StaticResource SectionTitle}" FontSize="12" />
-                                    <Label Text="{Binding Live.StrokeRate}" Style="{StaticResource Figure}" FontSize="30" />
+                                    <Label Text="{Binding Live.StrokeRateLabel}" Style="{StaticResource Overline}" />
+                                    <Label Text="{Binding Live.StrokeRate}" Style="{StaticResource Figure}" />
                                 </VerticalStackLayout>
                             </Border>
                         </Grid>
@@ -271,11 +321,11 @@
                         <Border Style="{StaticResource Card}" Padding="0">
                             <VerticalStackLayout>
                                 <Grid ColumnDefinitions="30,*,Auto,72,64" ColumnSpacing="6" Padding="12,8">
-                                    <Label Grid.Column="0" Text="#" Style="{StaticResource Hint}" FontSize="12" />
-                                    <Label Grid.Column="1" Text="{x:Static strings:AppResources.EditorColumnMachine}" Style="{StaticResource Hint}" FontSize="12" />
-                                    <Label Grid.Column="2" Text="{x:Static strings:AppResources.Target}" Style="{StaticResource Hint}" FontSize="12" />
-                                    <Label Grid.Column="3" Text="{x:Static strings:AppResources.Time}" Style="{StaticResource Hint}" FontSize="12" HorizontalTextAlignment="End" />
-                                    <Label Grid.Column="4" Text="{x:Static strings:AppResources.LivePaceColumn}" Style="{StaticResource Hint}" FontSize="12" HorizontalTextAlignment="End" />
+                                    <Label Grid.Column="0" Text="#" Style="{StaticResource Hint}" />
+                                    <Label Grid.Column="1" Text="{x:Static strings:AppResources.EditorColumnMachine}" Style="{StaticResource Hint}" />
+                                    <Label Grid.Column="2" Text="{x:Static strings:AppResources.Target}" Style="{StaticResource Hint}" />
+                                    <Label Grid.Column="3" Text="{x:Static strings:AppResources.Time}" Style="{StaticResource Hint}" HorizontalTextAlignment="End" />
+                                    <Label Grid.Column="4" Text="{x:Static strings:AppResources.LivePaceColumn}" Style="{StaticResource Hint}" HorizontalTextAlignment="End" />
                                 </Grid>
                                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding Live.Table.Rows}">
                                     <BindableLayout.ItemTemplate>
@@ -289,11 +339,11 @@
                                                         <Setter Property="Opacity" Value="0.55" />
                                                     </DataTrigger>
                                                 </Grid.Triggers>
-                                                <Label Grid.Column="0" Text="{Binding Number}" FontFamily="BarlowSemiBold" VerticalOptions="Center" />
-                                                <Label Grid.Column="0" Text="✓" FontFamily="BarlowSemiBold" TextColor="{StaticResource ReadyGreen}" BackgroundColor="{AppThemeBinding Light={StaticResource LightCard}, Dark={StaticResource DarkCard}}" VerticalOptions="Center" IsVisible="{Binding IsDone}" />
-                                                <Label Grid.Column="1" Text="{Binding Activity}" FontFamily="BarlowSemiBold" VerticalOptions="Center" LineBreakMode="TailTruncation" />
+                                                <Label Style="{StaticResource Strong}" Grid.Column="0" Text="{Binding Number}" VerticalOptions="Center" />
+                                                <Label Style="{StaticResource Strong}" Grid.Column="0" Text="✓" TextColor="{StaticResource ReadyGreen}" BackgroundColor="{AppThemeBinding Light={StaticResource LightCard}, Dark={StaticResource DarkCard}}" VerticalOptions="Center" IsVisible="{Binding IsDone}" />
+                                                <Label Style="{StaticResource Strong}" Grid.Column="1" Text="{Binding Activity}" VerticalOptions="Center" LineBreakMode="TailTruncation" />
                                                 <Label Grid.Column="2" Text="{Binding Target}" VerticalOptions="Center" />
-                                                <Label Grid.Column="3" Text="{Binding Time}" FontFamily="BarlowCondensedExtraBold" FontSize="19" HorizontalTextAlignment="End" VerticalOptions="Center" />
+                                                <Label Style="{StaticResource CardTitleSmall}" Grid.Column="3" Text="{Binding Time}" HorizontalTextAlignment="End" VerticalOptions="Center" />
                                                 <Label Grid.Column="4" Text="{Binding Pace}" HorizontalTextAlignment="End" VerticalOptions="Center" />
                                             </Grid>
                                         </DataTemplate>
@@ -303,24 +353,24 @@
                         </Border>
                         <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8" IsVisible="{Binding Live.IsOnMachine}">
                             <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center">
-                                <Label Text="{Binding Live.StrokeRate}" Style="{StaticResource Figure}" FontSize="30" HorizontalTextAlignment="Center" />
-                                <Label Text="{Binding Live.StrokeRateLabel}" Style="{StaticResource Hint}" FontSize="12" HorizontalTextAlignment="Center" />
+                                <Label Text="{Binding Live.StrokeRate}" Style="{StaticResource Figure}" HorizontalTextAlignment="Center" />
+                                <Label Text="{Binding Live.StrokeRateLabel}" Style="{StaticResource Hint}" HorizontalTextAlignment="Center" />
                             </VerticalStackLayout>
                             <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center">
-                                <Label Text="{Binding Live.Watts}" Style="{StaticResource Figure}" FontSize="30" HorizontalTextAlignment="Center" />
-                                <Label Text="{x:Static strings:AppResources.Watts}" Style="{StaticResource Hint}" FontSize="12" HorizontalTextAlignment="Center" />
+                                <Label Text="{Binding Live.Watts}" Style="{StaticResource Figure}" HorizontalTextAlignment="Center" />
+                                <Label Text="{x:Static strings:AppResources.Watts}" Style="{StaticResource Hint}" HorizontalTextAlignment="Center" />
                             </VerticalStackLayout>
                             <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center">
-                                <Label Text="{Binding Live.HeartRate}" Style="{StaticResource Figure}" FontSize="30" HorizontalTextAlignment="Center" />
-                                <Label Text="{x:Static strings:AppResources.HeartRateBpm}" Style="{StaticResource Hint}" FontSize="12" HorizontalTextAlignment="Center" />
+                                <Label Text="{Binding Live.HeartRate}" Style="{StaticResource Figure}" HorizontalTextAlignment="Center" />
+                                <Label Text="{x:Static strings:AppResources.HeartRateBpm}" Style="{StaticResource Hint}" HorizontalTextAlignment="Center" />
                             </VerticalStackLayout>
                             <VerticalStackLayout Grid.Column="3" HorizontalOptions="Center">
-                                <Label Text="{Binding Live.Remaining}" Style="{StaticResource Figure}" FontSize="30" HorizontalTextAlignment="Center" />
-                                <Label Text="{Binding Live.RemainingLabel}" Style="{StaticResource Hint}" FontSize="12" HorizontalTextAlignment="Center" />
+                                <Label Text="{Binding Live.Remaining}" Style="{StaticResource Figure}" HorizontalTextAlignment="Center" />
+                                <Label Text="{Binding Live.RemainingLabel}" Style="{StaticResource Hint}" HorizontalTextAlignment="Center" />
                             </VerticalStackLayout>
                         </Grid>
                     </VerticalStackLayout>
-                    <Label Text="{Binding Live.NextSegment}" FontFamily="BarlowSemiBold" FontSize="18" />
+                    <Label Style="{StaticResource Headline}" Text="{Binding Live.NextSegment}" />
                     <Label Text="{Binding LastResultText}" Style="{StaticResource Hint}" />
                     <Button Text="{x:Static strings:AppResources.CancelWorkout}" Style="{StaticResource SecondaryButton}" Command="{Binding StartCancelCommand}" />
                 </VerticalStackLayout>

@@ -26,9 +26,16 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly IHeartRateSettings _heartRateSettings;
     private readonly IHeartRateMonitors _monitors;
     private readonly TimeProvider _timeProvider;
+    private readonly IDialogs _dialogs;
+    private readonly CloudConnection _cloud;
+    private readonly IVoiceSettings _voiceSettings;
 
-    public SettingsViewModel(IThemeSettings themeSettings, ISimulationSettings simulationSettings, INavigator navigator, ILanguageSettings languageSettings, IAppInfo appInfo, IStartSettings startSettings, IBatteryOptimization battery, INoticeSettings noticeSettings, ILocalNotifier notifier, PushRegistration push, IHeartRateSettings heartRateSettings, IHeartRateMonitors monitors, TimeProvider timeProvider, IPowerSettings powerSettings)
+    public SettingsViewModel(IThemeSettings themeSettings, ISimulationSettings simulationSettings, INavigator navigator, ILanguageSettings languageSettings, IAppInfo appInfo, IStartSettings startSettings, IBatteryOptimization battery, INoticeSettings noticeSettings, ILocalNotifier notifier, PushRegistration push, IHeartRateSettings heartRateSettings, IHeartRateMonitors monitors, TimeProvider timeProvider, IPowerSettings powerSettings, IDialogs dialogs, CloudConnection cloud, IVoiceSettings voiceSettings)
     {
+        _voiceSettings = voiceSettings;
+        SpeaksDuringWorkout = voiceSettings.Speaks;
+        _dialogs = dialogs;
+        _cloud = cloud;
         ArgumentNullException.ThrowIfNull(powerSettings);
         Ftps = [.. PowerSettings.Machines.Select(machine => new FtpEntryViewModel(machine, Workout.WorkoutFormat.MachineName(machine), powerSettings))];
         FtpHint = Localized.Format(AppResources.FtpHint, global::ErgApp.Application.Workouts.Ftps.Lowest, global::ErgApp.Application.Workouts.Ftps.Highest);
@@ -73,6 +80,114 @@ public sealed partial class SettingsViewModel : ObservableObject
         IsLightTheme = current == AppTheme.Light;
     }
 
+    /// <summary>The account at the top of the profile: who is signed in and in which box, or nobody.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSignedOut))]
+    public partial bool IsSignedIn { get; private set; }
+
+    public bool IsSignedOut => !IsSignedIn;
+
+    [ObservableProperty]
+    public partial string AccountName { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string AccountDetail { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string AccountInitials { get; private set; } = string.Empty;
+
+    public string CountdownText => Countdowns.FirstOrDefault(option => option.Seconds == _startSettings.CountdownSeconds)?.Name ?? string.Empty;
+
+    public string ThemeText => _themeSettings.Current switch
+    {
+        AppTheme.Dark => AppResources.ThemeDark,
+        AppTheme.Light => AppResources.ThemeLight,
+        _ => AppResources.ThemeSystem,
+    };
+
+    public string LanguageText => Languages.FirstOrDefault(option => option.CultureName == _languageSettings.Selected)?.Name ?? AppResources.LanguageSystem;
+
+    public string MonitorSummary => HasMonitor ? MonitorName : AppResources.ProfileMonitorNone;
+
+    /// <summary>Everything the profile shows in its rows, read again when it comes back on screen.</summary>
+    public async Task RefreshAsync()
+    {
+        RefreshBattery();
+        ShowHeartRate();
+        OnPropertyChanged(nameof(CountdownText));
+        OnPropertyChanged(nameof(ThemeText));
+        OnPropertyChanged(nameof(LanguageText));
+        OnPropertyChanged(nameof(MonitorSummary));
+        CloudSession? session = await _cloud.CurrentAsync(CancellationToken.None);
+        CloudAccount? account = session?.Account;
+        IsSignedIn = account is not null;
+        if (account is null)
+        {
+            AccountName = AppResources.ProfileNoAccount;
+            AccountDetail = AppResources.AccountSettingsHint;
+            AccountInitials = string.Empty;
+            return;
+        }
+
+        CloudBox? box = account.Boxes.FirstOrDefault(candidate => candidate.BoxId == session!.ActiveBoxId) ?? account.Boxes.FirstOrDefault(candidate => candidate.IsActive);
+        AccountName = account.DisplayName;
+        AccountDetail = box is null ? account.Email : $"{box.Name} · {account.Email}";
+        AccountInitials = InitialsOf(account.DisplayName);
+    }
+
+    private static string InitialsOf(string name) =>
+        string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(word => char.ToUpper(word[0], CultureInfo.CurrentCulture)));
+
+    [RelayCommand]
+    private async Task ChooseCountdownAsync()
+    {
+        string? chosen = await _dialogs.ChooseAsync(AppResources.ProfileChooseCountdown, AppResources.Cancel, [.. Countdowns.Select(option => option.Name)]);
+        CountdownOptionViewModel? option = Countdowns.FirstOrDefault(candidate => candidate.Name == chosen);
+        if (option is not null)
+        {
+            ChooseCountdown(option);
+            OnPropertyChanged(nameof(CountdownText));
+        }
+    }
+
+    [RelayCommand]
+    private async Task ChooseThemeAsync()
+    {
+        string? chosen = await _dialogs.ChooseAsync(AppResources.ProfileChooseTheme, AppResources.Cancel, [AppResources.ThemeSystem, AppResources.ThemeDark, AppResources.ThemeLight]);
+        if (chosen is null)
+        {
+            return;
+        }
+
+        IsSystemTheme = chosen == AppResources.ThemeSystem;
+        IsDarkTheme = chosen == AppResources.ThemeDark;
+        IsLightTheme = chosen == AppResources.ThemeLight;
+        OnPropertyChanged(nameof(ThemeText));
+    }
+
+    [RelayCommand]
+    private async Task ChooseLanguageAsync()
+    {
+        string? chosen = await _dialogs.ChooseAsync(AppResources.ProfileChooseLanguage, AppResources.Cancel, [.. Languages.Select(option => option.Name)]);
+        LanguageOptionViewModel? option = Languages.FirstOrDefault(candidate => candidate.Name == chosen);
+        if (option is not null)
+        {
+            ChooseLanguage(option);
+        }
+    }
+
+    [RelayCommand]
+    private Task OpenYourDataAsync() => _navigator.GoToAsync(Routes.YourData);
+
+    [RelayCommand]
+    private Task OpenMonitorAsync() => _navigator.GoToAsync(Routes.HeartRateMonitor);
+
+    /// <summary>The phone says each segment's figures and the rests during the workout.</summary>
+    [ObservableProperty]
+    public partial bool SpeaksDuringWorkout { get; set; }
+
+    partial void OnSpeaksDuringWorkoutChanged(bool value) => _voiceSettings.Speaks = value;
+
     public IReadOnlyList<LanguageOptionViewModel> Languages { get; }
 
     public IReadOnlyList<CountdownOptionViewModel> Countdowns { get; }
@@ -110,6 +225,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     /// <summary>The strap or watch the workouts take the heart rate from.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasMonitor))]
+    [NotifyPropertyChangedFor(nameof(MonitorSummary))]
     public partial string MonitorName { get; private set; } = string.Empty;
 
     public bool HasMonitor => MonitorName.Length > 0;

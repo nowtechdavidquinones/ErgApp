@@ -13,7 +13,7 @@
             <Label Text="{Binding Kicker}" Style="{StaticResource Kicker}" />
 
             <Label Text="{x:Static strings:AppResources.ContestWorkout}" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
-            <Label Text="{Binding CurrentPlanText}" FontFamily="BarlowSemiBold" />
+            <Label Style="{StaticResource Strong}" Text="{Binding CurrentPlanText}" />
             <Picker ItemsSource="{Binding PlanNames}" SelectedIndex="{Binding PlanIndex}" Title="{x:Static strings:AppResources.ContestPickWorkout}" />
 
             <Label Text="{x:Static strings:AppResources.AdminWodName}" Style="{StaticResource Hint}" />

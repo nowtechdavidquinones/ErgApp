@@ -1,147 +1,80 @@
 <?xml version="1.0" encoding="utf-8" ?>
+<!-- The profile: who you are (the account), then rows that open or choose each setting, grouped by what they are for. -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
              xmlns:settings="clr-namespace:ErgApp.App.Settings"
+             xmlns:controls="clr-namespace:ErgApp.App.Controls"
              x:Class="ErgApp.App.Settings.SettingsPage"
              x:DataType="settings:SettingsViewModel"
              Shell.NavBarIsVisible="False"
-             Title="{x:Static strings:AppResources.SettingsTitle}">
+             Title="{x:Static strings:AppResources.TabProfile}">
 
     <ScrollView>
-        <VerticalStackLayout Padding="20,24,20,32" Spacing="16">
+        <VerticalStackLayout Padding="20,24,20,32" Spacing="10">
 
             <Image Source="{AppThemeBinding Light=splitbox_symbol_dark.png, Dark=splitbox_symbol.png}" HeightRequest="28" HorizontalOptions="Start" />
-            <Label Text="{x:Static strings:AppResources.SettingsTitle}" Style="{StaticResource ScreenTitle}" />
+            <Label Text="{x:Static strings:AppResources.TabProfile}" Style="{StaticResource ScreenTitle}" Margin="0,0,0,6" />
 
-            <Label Text="{x:Static strings:AppResources.AccountTitle}" Style="{StaticResource SectionTitle}" TextTransform="Uppercase" Margin="4,10,0,-4" />
+            <!-- The account: tap to open it. -->
             <Border Style="{StaticResource Card}">
-                <VerticalStackLayout Spacing="6">
-                    <Label Text="{x:Static strings:AppResources.AccountSettingsHint}" Style="{StaticResource Hint}" />
-                    <Button Text="{x:Static strings:AppResources.AccountOpen}" Style="{StaticResource SecondaryButton}" Command="{Binding OpenAccountCommand}" Margin="0,6,0,0" />
-                </VerticalStackLayout>
-            </Border>
-
-            <Label Text="{x:Static strings:AppResources.SettingsTraining}" Style="{StaticResource SectionTitle}" TextTransform="Uppercase" Margin="4,10,0,-4" />
-            <Border Style="{StaticResource Card}">
-                <VerticalStackLayout Spacing="4">
-                    <Label Text="{x:Static strings:AppResources.CountdownSetting}" Style="{StaticResource Kicker}" />
-                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Countdowns}">
-                        <BindableLayout.ItemTemplate>
-                            <DataTemplate x:DataType="settings:CountdownOptionViewModel">
-                                <RadioButton GroupName="countdown" Content="{Binding Name}" IsChecked="{Binding IsSelected}" />
-                            </DataTemplate>
-                        </BindableLayout.ItemTemplate>
-                    </VerticalStackLayout>
-                </VerticalStackLayout>
-            </Border>
-
-            <Border Style="{StaticResource Card}">
-                <VerticalStackLayout Spacing="8">
-                    <Label Text="{x:Static strings:AppResources.HeartRateTitle}" Style="{StaticResource Kicker}" />
-                    <Grid ColumnDefinitions="*,90" ColumnSpacing="8">
-                        <Label Grid.Column="0" Text="{x:Static strings:AppResources.HeartRateMax}" FontFamily="BarlowSemiBold" FontSize="17" VerticalOptions="Center" />
-                        <Entry Grid.Column="1" Text="{Binding MaxHeartRateText}" Keyboard="Numeric" HorizontalTextAlignment="Center" />
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding OpenAccountCommand}" />
+                </Border.GestureRecognizers>
+                <VerticalStackLayout Spacing="12">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                        <Border Grid.Column="0" WidthRequest="52" HeightRequest="52" StrokeShape="RoundRectangle 26" StrokeThickness="0"
+                                BackgroundColor="{StaticResource BrandRed}" VerticalOptions="Center" IsVisible="{Binding IsSignedIn}">
+                            <Label Text="{Binding AccountInitials}" Style="{StaticResource CardTitle}" TextColor="{StaticResource White}"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                            <Label Text="{Binding AccountName}" Style="{StaticResource Headline}" />
+                            <Label Text="{Binding AccountDetail}" Style="{StaticResource Hint}" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="2" Text="›" FontSize="24" VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light={StaticResource LightSecondaryText}, Dark={StaticResource DarkSecondaryText}}" />
                     </Grid>
-                    <Label Text="{Binding MaxHeartRateHint}" Style="{StaticResource Hint}" />
-                    <Label Text="{x:Static strings:AppResources.HeartRateMonitor}" FontFamily="BarlowSemiBold" FontSize="17" Margin="0,8,0,0" />
-                    <Label Text="{Binding MonitorName}" Style="{StaticResource Figure}" FontSize="20" IsVisible="{Binding HasMonitor}" />
-                    <Label Text="{x:Static strings:AppResources.HeartRateMonitorHint}" Style="{StaticResource Hint}" />
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                        <Button Grid.Column="0" Text="{x:Static strings:AppResources.HeartRateFind}" Style="{StaticResource SecondaryButton}" Command="{Binding FindMonitorsCommand}" />
-                        <Button Grid.Column="1" Text="{x:Static strings:AppResources.HeartRateForget}" Style="{StaticResource SecondaryButton}" Command="{Binding ForgetMonitorCommand}" IsVisible="{Binding HasMonitor}" />
-                    </Grid>
-                    <Label Text="{Binding MonitorStatus}" Style="{StaticResource Hint}" />
-                    <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding FoundMonitors}">
-                        <BindableLayout.ItemTemplate>
-                            <DataTemplate x:DataType="settings:MonitorOptionViewModel">
-                                <Button Text="{Binding Name}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}" />
-                            </DataTemplate>
-                        </BindableLayout.ItemTemplate>
-                    </VerticalStackLayout>
+                    <Button Text="{x:Static strings:AppResources.AccountSignIn}" Style="{StaticResource ActionButton}" Command="{Binding OpenAccountCommand}" IsVisible="{Binding IsSignedOut}" />
                 </VerticalStackLayout>
             </Border>
 
-            <Border Style="{StaticResource Card}">
-                <VerticalStackLayout Spacing="8">
-                    <Label Text="{x:Static strings:AppResources.FtpTitle}" Style="{StaticResource Kicker}" />
-                    <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Ftps}">
-                        <BindableLayout.ItemTemplate>
-                            <DataTemplate x:DataType="settings:FtpEntryViewModel">
-                                <Grid ColumnDefinitions="*,90,Auto" ColumnSpacing="8">
-                                    <Label Grid.Column="0" Text="{Binding Name}" FontFamily="BarlowSemiBold" FontSize="17" VerticalOptions="Center" />
-                                    <Entry Grid.Column="1" Text="{Binding Text}" Keyboard="Numeric" HorizontalTextAlignment="Center" />
-                                    <Label Grid.Column="2" Text="{x:Static strings:AppResources.PowerWattsUnit}" Style="{StaticResource Hint}" VerticalOptions="Center" />
-                                </Grid>
-                            </DataTemplate>
-                        </BindableLayout.ItemTemplate>
-                    </VerticalStackLayout>
-                    <Label Text="{Binding FtpHint}" Style="{StaticResource Hint}" />
+            <Label Text="{x:Static strings:AppResources.ProfileTraining}" Style="{StaticResource SectionTitle}" Margin="4,14,0,0" />
+            <Border Style="{StaticResource Card}" Padding="0">
+                <VerticalStackLayout>
+                    <controls:ListRow Title="{x:Static strings:AppResources.ProfileYourData}" Detail="{x:Static strings:AppResources.ProfileYourDataDetail}" Command="{Binding OpenYourDataCommand}" />
+                    <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
+                    <controls:ListRow Title="{x:Static strings:AppResources.ProfileMonitor}" Value="{Binding MonitorSummary}" Command="{Binding OpenMonitorCommand}" />
+                    <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
+                    <controls:ListRow Title="{x:Static strings:AppResources.ProfileChooseCountdown}" Value="{Binding CountdownText}" Command="{Binding ChooseCountdownCommand}" ShowsChevron="False" />
+                    <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
+                    <controls:SwitchRow Title="{x:Static strings:AppResources.VoiceSetting}" Detail="{x:Static strings:AppResources.VoiceSettingHint}" IsToggled="{Binding SpeaksDuringWorkout}" />
                 </VerticalStackLayout>
             </Border>
 
-            <Border Style="{StaticResource Card}" IsVisible="{Binding ShowsBattery}">
-                <VerticalStackLayout Spacing="8">
-                    <Label Text="{x:Static strings:AppResources.BatteryTitle}" Style="{StaticResource Kicker}" />
-                    <Label Text="{Binding BatteryStatus}" FontFamily="BarlowSemiBold" FontSize="17" />
-                    <Button Text="{x:Static strings:AppResources.BatteryOpen}" Style="{StaticResource SecondaryButton}" Command="{Binding OpenBatterySettingsCommand}" />
-                    <Label Text="{x:Static strings:AppResources.BatteryHint}" Style="{StaticResource Hint}" />
+            <Label Text="{x:Static strings:AppResources.SettingsApp}" Style="{StaticResource SectionTitle}" Margin="4,14,0,0" />
+            <Border Style="{StaticResource Card}" Padding="0">
+                <VerticalStackLayout>
+                    <controls:SwitchRow Title="{x:Static strings:AppResources.NoticesOnPhone}" IsToggled="{Binding ShowNoticesOnPhone}" />
+                    <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
+                    <controls:ListRow Title="{x:Static strings:AppResources.ProfileChooseTheme}" Value="{Binding ThemeText}" Command="{Binding ChooseThemeCommand}" ShowsChevron="False" />
+                    <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
+                    <controls:ListRow Title="{x:Static strings:AppResources.ProfileChooseLanguage}" Value="{Binding LanguageText}" Command="{Binding ChooseLanguageCommand}" ShowsChevron="False" />
+                    <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" IsVisible="{Binding ShowsBattery}" />
+                    <controls:ListRow Title="{x:Static strings:AppResources.ProfileBattery}" Detail="{Binding BatteryStatus}" Command="{Binding OpenBatterySettingsCommand}" IsVisible="{Binding ShowsBattery}" />
                 </VerticalStackLayout>
             </Border>
 
-            <Label Text="{x:Static strings:AppResources.SettingsApp}" Style="{StaticResource SectionTitle}" TextTransform="Uppercase" Margin="4,10,0,-4" />
-            <Border Style="{StaticResource Card}">
-                <VerticalStackLayout Spacing="8">
-                    <Label Text="{x:Static strings:AppResources.NoticesTitle}" Style="{StaticResource Kicker}" />
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                        <Label Grid.Column="0" Text="{x:Static strings:AppResources.NoticesOnPhone}" FontFamily="BarlowSemiBold" FontSize="17" VerticalOptions="Center" />
-                        <Switch Grid.Column="1" IsToggled="{Binding ShowNoticesOnPhone}" />
-                    </Grid>
-                </VerticalStackLayout>
-            </Border>
-
-            <Border Style="{StaticResource Card}">
-                <VerticalStackLayout Spacing="4">
-                    <Label Text="{x:Static strings:AppResources.Appearance}" Style="{StaticResource Kicker}" />
-                    <RadioButton GroupName="theme" Content="{x:Static strings:AppResources.ThemeSystem}" IsChecked="{Binding IsSystemTheme}" />
-                    <RadioButton GroupName="theme" Content="{x:Static strings:AppResources.ThemeDark}" IsChecked="{Binding IsDarkTheme}" />
-                    <RadioButton GroupName="theme" Content="{x:Static strings:AppResources.ThemeLight}" IsChecked="{Binding IsLightTheme}" />
-                </VerticalStackLayout>
-            </Border>
-
-            <Border Style="{StaticResource Card}">
-                <VerticalStackLayout Spacing="4">
-                    <Label Text="{x:Static strings:AppResources.Language}" Style="{StaticResource Kicker}" />
-                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Languages}">
-                        <BindableLayout.ItemTemplate>
-                            <DataTemplate x:DataType="settings:LanguageOptionViewModel">
-                                <RadioButton GroupName="language" Content="{Binding Name}" IsChecked="{Binding IsSelected}" />
-                            </DataTemplate>
-                        </BindableLayout.ItemTemplate>
-                    </VerticalStackLayout>
-                </VerticalStackLayout>
-            </Border>
-
-            <Label Text="{x:Static strings:AppResources.SettingsAdvanced}" Style="{StaticResource SectionTitle}" TextTransform="Uppercase" Margin="4,10,0,-4" />
-            <Border Style="{StaticResource Card}">
-                <VerticalStackLayout Spacing="8">
-                    <Label Text="{x:Static strings:AppResources.Testing}" Style="{StaticResource Kicker}" />
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                        <Label Grid.Column="0" Text="{x:Static strings:AppResources.SimulatedMachines}" FontFamily="BarlowSemiBold" FontSize="17" VerticalOptions="Center" />
-                        <Switch Grid.Column="1" IsToggled="{Binding UsesSimulatedErgs}" />
-                    </Grid>
-                    <Label Text="{x:Static strings:AppResources.SimulatedMachinesHint}" Style="{StaticResource Hint}" />
-                    <Button Text="{x:Static strings:AppResources.TestPm5}" Style="{StaticResource SecondaryButton}" Command="{Binding TestPm5Command}" Margin="0,8,0,0" />
-                    <Label Text="{x:Static strings:AppResources.TestPm5Hint}" Style="{StaticResource Hint}" />
-                    <Button Text="{x:Static strings:AppResources.DiagnosticsTitle}" Style="{StaticResource SecondaryButton}" Command="{Binding OpenDiagnosticsCommand}" Margin="0,8,0,0" />
-                    <Label Text="{x:Static strings:AppResources.DiagnosticsHint}" Style="{StaticResource Hint}" />
-                </VerticalStackLayout>
-            </Border>
-
-            <Border Style="{StaticResource Card}">
-                <VerticalStackLayout Spacing="8">
-                    <Label Text="{x:Static strings:AppResources.About}" Style="{StaticResource Kicker}" />
-                    <Label Text="{Binding VersionText}" FontFamily="BarlowSemiBold" FontSize="17" />
+            <Label Text="{x:Static strings:AppResources.ProfileHelp}" Style="{StaticResource SectionTitle}" Margin="4,14,0,0" />
+            <Border Style="{StaticResource Card}" Padding="0">
+                <VerticalStackLayout>
+                    <controls:ListRow Title="{x:Static strings:AppResources.TestPm5}" Detail="{x:Static strings:AppResources.TestPm5Hint}" Command="{Binding TestPm5Command}" />
+                    <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
+                    <controls:ListRow Title="{x:Static strings:AppResources.DiagnosticsTitle}" Detail="{x:Static strings:AppResources.DiagnosticsHint}" Command="{Binding OpenDiagnosticsCommand}" />
+                    <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
+                    <controls:SwitchRow Title="{x:Static strings:AppResources.SimulatedMachines}" Detail="{x:Static strings:AppResources.SimulatedMachinesHint}" IsToggled="{Binding UsesSimulatedErgs}" />
+                    <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
+                    <controls:ListRow Title="{x:Static strings:AppResources.ProfileVersion}" Value="{Binding VersionText}" ShowsChevron="False" />
                 </VerticalStackLayout>
             </Border>
 

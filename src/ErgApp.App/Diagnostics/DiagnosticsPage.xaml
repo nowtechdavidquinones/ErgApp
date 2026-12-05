@@ -10,7 +10,6 @@
 
     <Grid Padding="20,24,20,16" RowSpacing="14" RowDefinitions="Auto,Auto,Auto,*">
 
-        <Label Grid.Row="0" Text="{x:Static strings:AppResources.DiagnosticsTitle}" Style="{StaticResource ScreenTitle}" />
         <Label Grid.Row="1" Text="{x:Static strings:AppResources.DiagnosticsHint}" Style="{StaticResource Hint}" />
 
         <Grid Grid.Row="2" ColumnDefinitions="*,*,*" ColumnSpacing="8">

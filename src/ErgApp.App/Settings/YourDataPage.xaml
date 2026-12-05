@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- What the workouts need to know about the athlete: the maximum heart rate (zones) and the FTP on each machine. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
+             xmlns:settings="clr-namespace:ErgApp.App.Settings"
+             x:Class="ErgApp.App.Settings.YourDataPage"
+             x:DataType="settings:SettingsViewModel"
+             Title="{x:Static strings:AppResources.ProfileYourData}">
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,32" Spacing="10">
+            <Label Text="{x:Static strings:AppResources.HeartRateTitle}" Style="{StaticResource SectionTitle}" Margin="4,6,0,0" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,100" ColumnSpacing="8">
+                        <Label Grid.Column="0" Text="{x:Static strings:AppResources.HeartRateMax}" Style="{StaticResource Strong}" VerticalOptions="Center" />
+                        <Entry Grid.Column="1" Text="{Binding MaxHeartRateText}" Keyboard="Numeric" HorizontalTextAlignment="Center" />
+                    </Grid>
+                    <Label Text="{Binding MaxHeartRateHint}" Style="{StaticResource Hint}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="{x:Static strings:AppResources.FtpTitle}" Style="{StaticResource SectionTitle}" Margin="4,14,0,0" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Ftps}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="settings:FtpEntryViewModel">
+                                <Grid ColumnDefinitions="*,100,Auto" ColumnSpacing="8">
+                                    <Label Grid.Column="0" Text="{Binding Name}" Style="{StaticResource Strong}" VerticalOptions="Center" />
+                                    <Entry Grid.Column="1" Text="{Binding Text}" Keyboard="Numeric" HorizontalTextAlignment="Center" />
+                                    <Label Grid.Column="2" Text="{x:Static strings:AppResources.PowerWattsUnit}" Style="{StaticResource Hint}" VerticalOptions="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Label Text="{Binding FtpHint}" Style="{StaticResource Hint}" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

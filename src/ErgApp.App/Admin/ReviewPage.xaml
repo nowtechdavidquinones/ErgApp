@@ -10,9 +10,7 @@
 
     <ScrollView>
         <VerticalStackLayout Padding="20,16,20,28" Spacing="12">
-            <Label Text="{x:Static strings:AppResources.AdminCoachKicker}" Style="{StaticResource Kicker}" />
-            <Label Text="{x:Static strings:AppResources.AdminReview}" Style="{StaticResource ScreenTitle}" />
-            <Label Text="{x:Static strings:AppResources.AdminReviewHint}" Style="{StaticResource Hint}" FontSize="13" />
+            <Label Text="{x:Static strings:AppResources.AdminReviewHint}" Style="{StaticResource Hint}" />
             <Label Text="{Binding Status}" Style="{StaticResource Hint}" />
             <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Results}">
                 <BindableLayout.ItemTemplate>
@@ -20,9 +18,9 @@
                         <Border Style="{StaticResource Card}">
                             <VerticalStackLayout Spacing="6">
                                 <Label Text="{Binding Athlete}" Style="{StaticResource Kicker}" />
-                                <Label Text="{Binding Name}" Style="{StaticResource Figure}" FontSize="20" />
-                                <Label Text="{Binding ResultText}" FontFamily="BarlowSemiBold" />
-                                <Label Text="{Binding WhenText}" Style="{StaticResource Hint}" FontSize="13" />
+                                <Label Text="{Binding Name}" Style="{StaticResource FigureSmall}" />
+                                <Label Style="{StaticResource Strong}" Text="{Binding ResultText}" />
+                                <Label Text="{Binding WhenText}" Style="{StaticResource Hint}" />
                                 <Button Text="{x:Static strings:AppResources.AdminShowPhoto}" Style="{StaticResource SecondaryButton}" Command="{Binding ShowPhotoCommand}" IsVisible="{Binding HasPhoto}" />
                                 <Image Source="{Binding PhotoPath}" HeightRequest="260" Aspect="AspectFit" IsVisible="{Binding IsPhotoShown}" />
                                 <Label Text="{x:Static strings:AppResources.AdminOwnResult}" Style="{StaticResource Hint}" IsVisible="{Binding IsMine}" />
@@ -41,17 +39,17 @@
             </VerticalStackLayout>
 
             <Label Text="{x:Static strings:AppResources.AdminFlaggedTitle}" Style="{StaticResource SectionTitle}" Margin="0,12,0,0" IsVisible="{Binding HasFlagged}" />
-            <Label Text="{x:Static strings:AppResources.AdminFlaggedHint}" Style="{StaticResource Hint}" FontSize="13" IsVisible="{Binding HasFlagged}" />
+            <Label Text="{x:Static strings:AppResources.AdminFlaggedHint}" Style="{StaticResource Hint}" IsVisible="{Binding HasFlagged}" />
             <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Flagged}">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="admin:FlaggedResultViewModel">
                         <Border Style="{StaticResource Card}">
                             <VerticalStackLayout Spacing="6">
                                 <Label Text="{Binding Athlete}" Style="{StaticResource Kicker}" />
-                                <Label Text="{Binding Name}" Style="{StaticResource Figure}" FontSize="20" />
-                                <Label Text="{Binding ResultText}" FontFamily="BarlowSemiBold" />
-                                <Label Text="{Binding WhenText}" Style="{StaticResource Hint}" FontSize="13" />
-                                <Label Text="{Binding Reasons}" TextColor="{StaticResource BrandRed}" FontSize="14" />
+                                <Label Text="{Binding Name}" Style="{StaticResource FigureSmall}" />
+                                <Label Style="{StaticResource Strong}" Text="{Binding ResultText}" />
+                                <Label Text="{Binding WhenText}" Style="{StaticResource Hint}" />
+                                <Label Style="{StaticResource Alert}" Text="{Binding Reasons}" />
                                 <Label Text="{x:Static strings:AppResources.AdminOwnResult}" Style="{StaticResource Hint}" IsVisible="{Binding IsMine}" />
                                 <VerticalStackLayout Spacing="6" IsVisible="{Binding CanDecide}">
                                     <Entry Text="{Binding NoteText}" Placeholder="{x:Static strings:AppResources.AdminReviewNote}" />

@@ -40,6 +40,17 @@ public static class PersonalBests
             .ThenBy(best => best.Event.Time)];
     }
 
+    /// <summary>Every time the athlete did this test on this machine, oldest first: how they got to their best.</summary>
+    public static IReadOnlyList<PersonalBest> Attempts(IEnumerable<CompletedWorkout> workouts, MachineType machine, BenchmarkEvent test)
+    {
+        ArgumentNullException.ThrowIfNull(workouts);
+        return [.. workouts
+            .Select(Test)
+            .OfType<PersonalBest>()
+            .Where(attempt => attempt.Machine == machine && attempt.Event == test)
+            .OrderBy(attempt => attempt.DoneAt)];
+    }
+
     /// <summary>Whether this workout is now the best in its test (the first time counts as a best too).</summary>
     public static bool IsNewBest(CompletedWorkout workout, IEnumerable<CompletedWorkout> all)
     {

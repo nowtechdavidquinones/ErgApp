@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
              xmlns:notices="clr-namespace:ErgApp.App.Notices"
+             xmlns:controls="clr-namespace:ErgApp.App.Controls"
              x:Class="ErgApp.App.Notices.NoticesPage"
              x:DataType="notices:NoticesViewModel"
              Title="{x:Static strings:AppResources.NoticesTitle}">
@@ -11,6 +12,8 @@
         <CollectionView.Header>
             <VerticalStackLayout Spacing="8" Padding="0,16,0,8">
                 <Label Text="{Binding Status}" Style="{StaticResource Hint}" IsVisible="{Binding HasStatus}" />
+                <controls:EmptyState IsVisible="{Binding IsEmpty}" Symbol="✓"
+                                     Title="{x:Static strings:AppResources.NoticesEmpty}" Detail="{x:Static strings:AppResources.NoticesEmptyDetail}" />
             </VerticalStackLayout>
         </CollectionView.Header>
         <CollectionView.ItemTemplate>
@@ -19,10 +22,10 @@
                     <Grid ColumnDefinitions="32,*,Auto" ColumnSpacing="10">
                         <Label Grid.Column="0" Text="{Binding Icon}" FontSize="20" TextColor="{StaticResource BrandRed}" VerticalOptions="Start" />
                         <VerticalStackLayout Grid.Column="1" Spacing="2">
-                            <Label Text="{Binding Title}" FontFamily="BarlowSemiBold" FontSize="16" />
-                            <Label Text="{Binding Text}" Style="{StaticResource Hint}" FontSize="14" />
+                            <Label Style="{StaticResource Strong}" Text="{Binding Title}" />
+                            <Label Text="{Binding Text}" Style="{StaticResource Hint}" />
                         </VerticalStackLayout>
-                        <Label Grid.Column="2" Text="{Binding When}" Style="{StaticResource Hint}" FontSize="12" VerticalOptions="Start" />
+                        <Label Grid.Column="2" Text="{Binding When}" Style="{StaticResource Hint}" VerticalOptions="Start" />
                     </Grid>
                     <Border.Triggers>
                         <DataTrigger TargetType="Border" Binding="{Binding IsUnread}" Value="True">

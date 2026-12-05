@@ -32,6 +32,7 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
     private static readonly TimeSpan s_noteTime = TimeSpan.FromSeconds(10);
     private readonly StrokeTechniqueTally _segmentStrokes = new();
     private ForceCurve? _lastCurve;
+    private readonly PaceTrace _paceTrace = new();
 
     public LiveWorkoutViewModel()
     {
@@ -54,7 +55,19 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsCardView))]
     public partial bool IsTechniqueView { get; set; }
 
-    public bool IsCardView => !IsTableView && !IsTechniqueView;
+    /// <summary>The athlete chose to see their pace drawn second by second, against the average and the target.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsCardView))]
+    public partial bool IsPaceView { get; set; }
+
+    public bool IsCardView => !IsTableView && !IsTechniqueView && !IsPaceView;
+
+    /// <summary>The segment's pace so far, as a line.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPaceChart))]
+    public partial PaceTraceDrawing PaceChart { get; private set; }
+
+    public bool HasPaceChart => !PaceChart.IsEmpty;
 
     [ObservableProperty]
     public partial string TotalTime { get; private set; }
@@ -305,6 +318,7 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         DragFactor = sample.DragFactor?.ToString(CultureInfo.CurrentCulture) ?? NoFigure;
         ShowStroke(sample.Stroke);
         ShowCurve(sample);
+        ShowPaceChart(sample, reference);
         Projection = _current!.Segment.Target switch
         {
             DistanceTarget when sample.ProjectedTime is TimeSpan projectedTime => WorkoutFormat.Clock(projectedTime),
@@ -339,6 +353,19 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         StrokeForce = stroke.AverageForceNewtons > 0
             ? Localized.Format(AppResources.StrokeForceValue, Math.Round(stroke.AverageForceKilos).ToString(CultureInfo.CurrentCulture), Math.Round(stroke.PeakForceKilos).ToString(CultureInfo.CurrentCulture))
             : NoFigure;
+    }
+
+    /// <summary>A new second of the segment on the pace chart, with the average and the target band behind it.</summary>
+    private void ShowPaceChart(ErgSample sample, Distance reference)
+    {
+        if (sample.CurrentSpeedMetersPerSecond is not double speed || speed <= 0
+            || !_paceTrace.Add(sample.ElapsedTime, TimeSpan.FromSeconds(reference.Meters / speed)))
+        {
+            return;
+        }
+
+        TimeSpan? average = Domain.Measures.Pace.Calculate(sample.Distance, sample.ElapsedTime, reference)?.Time;
+        PaceChart = new PaceTraceDrawing([.. _paceTrace.Points], average, Guides.Band);
     }
 
     /// <summary>A new pull: drawn over the average of the segment's pulls so far.</summary>
@@ -664,6 +691,8 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         HasStrokeCurve = false;
         _segmentStrokes.Reset();
         _lastCurve = null;
+        _paceTrace.Reset();
+        PaceChart = new PaceTraceDrawing([]);
         DragFactor = NoFigure;
         Projection = NoFigure;
     }

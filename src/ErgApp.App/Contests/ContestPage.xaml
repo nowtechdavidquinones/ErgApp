@@ -12,21 +12,21 @@
             <VerticalStackLayout Padding="20,16,20,24" Spacing="14">
                 <Grid ColumnDefinitions="*,Auto">
                     <Label Grid.Column="0" Text="{x:Static strings:AppResources.ContestsTitle}" Style="{StaticResource Kicker}" />
-                    <Label Grid.Column="1" Text="{x:Static strings:AppResources.WodReadOnly}" Style="{StaticResource Hint}" FontSize="13" IsVisible="{Binding IsNotMine}" />
+                    <Label Grid.Column="1" Text="{x:Static strings:AppResources.WodReadOnly}" Style="{StaticResource Hint}" IsVisible="{Binding IsNotMine}" />
                 </Grid>
                 <Label Text="{Binding Title}" Style="{StaticResource ScreenTitle}" />
 
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                     <Border Grid.Column="0" Style="{StaticResource Card}" Padding="12,10">
                         <VerticalStackLayout Spacing="2">
-                            <Label Text="{x:Static strings:AppResources.WodOpenLabel}" Style="{StaticResource Hint}" FontSize="12" />
-                            <Label Text="{Binding WindowText}" FontFamily="BarlowSemiBold" />
+                            <Label Text="{x:Static strings:AppResources.WodOpenLabel}" Style="{StaticResource Hint}" />
+                            <Label Style="{StaticResource Strong}" Text="{Binding WindowText}" />
                         </VerticalStackLayout>
                     </Border>
                     <Border Grid.Column="1" Style="{StaticResource Card}" Padding="12,10">
                         <VerticalStackLayout Spacing="2">
-                            <Label Text="{x:Static strings:AppResources.WodAttemptsLabel}" Style="{StaticResource Hint}" FontSize="12" />
-                            <Label Text="{Binding AttemptsText}" FontFamily="BarlowSemiBold" />
+                            <Label Text="{x:Static strings:AppResources.WodAttemptsLabel}" Style="{StaticResource Hint}" />
+                            <Label Style="{StaticResource Strong}" Text="{Binding AttemptsText}" />
                         </VerticalStackLayout>
                     </Border>
                 </Grid>
@@ -34,28 +34,28 @@
                 <Border Style="{StaticResource Card}" IsVisible="{Binding IsShared}">
                     <VerticalStackLayout Spacing="8">
                         <Label Text="{x:Static strings:AppResources.SharedLinkTitle}" Style="{StaticResource SectionTitle}" />
-                        <Label Text="{Binding PeopleText}" Style="{StaticResource Hint}" FontSize="13" />
-                        <Label Text="{x:Static strings:AppResources.SharedWorkoutRules}" Style="{StaticResource Hint}" FontSize="13" />
+                        <Label Text="{Binding PeopleText}" Style="{StaticResource Hint}" />
+                        <Label Text="{x:Static strings:AppResources.SharedWorkoutRules}" Style="{StaticResource Hint}" />
                         <Button Text="{x:Static strings:AppResources.ShareWorkoutSendLink}" Style="{StaticResource SecondaryButton}" Command="{Binding SendLinkCommand}" IsVisible="{Binding IsMine}" />
-                        <Label Text="{Binding LinkText}" Style="{StaticResource Hint}" FontSize="12" IsVisible="{Binding IsMine}" />
+                        <Label Text="{Binding LinkText}" Style="{StaticResource Hint}" IsVisible="{Binding IsMine}" />
                     </VerticalStackLayout>
                 </Border>
 
                 <Border Style="{StaticResource Card}" IsVisible="{Binding IsNotShared}">
                     <VerticalStackLayout Spacing="8">
                         <Label Text="{x:Static strings:AppResources.ContestCodeTitle}" Style="{StaticResource SectionTitle}" />
-                        <Label Text="{Binding Code}" Style="{StaticResource Figure}" FontSize="32" />
-                        <Label Text="{Binding PeopleText}" Style="{StaticResource Hint}" FontSize="13" />
+                        <Label Text="{Binding Code}" Style="{StaticResource Figure}" />
+                        <Label Text="{Binding PeopleText}" Style="{StaticResource Hint}" />
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                             <Button Grid.Column="0" Text="{x:Static strings:AppResources.ContestShare}" Style="{StaticResource SecondaryButton}" Command="{Binding ShareCodeCommand}" />
                             <Button Grid.Column="1" Text="{x:Static strings:AppResources.AdminCopy}" Style="{StaticResource SecondaryButton}" Command="{Binding CopyCodeCommand}" />
                         </Grid>
-                        <Label Text="{x:Static strings:AppResources.ContestCodeHint}" Style="{StaticResource Hint}" FontSize="12" />
+                        <Label Text="{x:Static strings:AppResources.ContestCodeHint}" Style="{StaticResource Hint}" />
                     </VerticalStackLayout>
                 </Border>
 
                 <Border Style="{StaticResource Card}">
-                    <Label Text="{Binding Standing}" FontFamily="BarlowSemiBold" />
+                    <Label Style="{StaticResource Strong}" Text="{Binding Standing}" />
                 </Border>
 
                 <Border Style="{StaticResource Card}">
@@ -88,7 +88,7 @@
                                     <Grid ColumnDefinitions="32,*,Auto,Auto" ColumnSpacing="8">
                                         <Label Grid.Column="0" Text="{Binding Position}" Style="{StaticResource Hint}" />
                                         <Label Grid.Column="1" Text="{Binding Name}" LineBreakMode="TailTruncation" />
-                                        <Label Grid.Column="2" Text="{Binding Score}" FontFamily="BarlowSemiBold" />
+                                        <Label Style="{StaticResource Strong}" Grid.Column="2" Text="{Binding Score}" />
                                         <Button Grid.Column="3" Text="{Binding Like.Text}" Command="{Binding Like.ToggleCommand}" IsVisible="{Binding Like.IsShown}" IsEnabled="{Binding Like.CanLike}"
                                                 BackgroundColor="Transparent" Padding="8,0" MinimumWidthRequest="44" MinimumHeightRequest="36" FontSize="15"
                                                 TextColor="{StaticResource BrandRed}" SemanticProperties.Description="{x:Static strings:AppResources.LikeButton}" />
@@ -101,8 +101,8 @@
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>
-                        <Label Text="{Binding WaitingText}" Style="{StaticResource Hint}" FontSize="13" IsVisible="{Binding HasWaiting}" />
-                        <Label Text="{x:Static strings:AppResources.ContestMonitorOnly}" Style="{StaticResource Hint}" FontSize="12" />
+                        <Label Text="{Binding WaitingText}" Style="{StaticResource Hint}" IsVisible="{Binding HasWaiting}" />
+                        <Label Text="{x:Static strings:AppResources.ContestMonitorOnly}" Style="{StaticResource Hint}" />
                     </VerticalStackLayout>
                 </Border>
 

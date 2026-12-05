@@ -290,7 +290,7 @@
   <data name="EditorEditSegment" xml:space="preserve"><value>Editar tramo</value></data>
   <data name="EditorSaved" xml:space="preserve"><value>Guardado en Mis entrenos: {0}</value></data>
   <data name="EditorSaveFailed" xml:space="preserve"><value>No se ha podido guardar el entreno. Vuelve a intentarlo.</value></data>
-  <data name="TabWorkouts" xml:space="preserve"><value>Entrenos</value></data>
+  <data name="TabWorkouts" xml:space="preserve"><value>Entrenar</value></data>
   <data name="MyWorkoutsTitle" xml:space="preserve"><value>Mis entrenos</value></data>
   <data name="MyWorkoutsSearch" xml:space="preserve"><value>Buscar</value></data>
   <data name="MyWorkoutsAll" xml:space="preserve"><value>Todos</value></data>
@@ -682,7 +682,7 @@
   <data name="SecurityDeleteQuestion" xml:space="preserve"><value>¿Borrar tu cuenta y todos tus datos del servidor? No se puede deshacer. Los entrenos de este móvil se conservan.</value></data>
   <data name="SecurityDeleted" xml:space="preserve"><value>Cuenta borrada. Tus entrenos siguen en este móvil.</value></data>
   <data name="SecurityLastManager" xml:space="preserve"><value>Eres el único gestor de un box: asigna el rol a otra persona antes.</value></data>
-  <data name="PersonalBestsTitle" xml:space="preserve"><value>Marcas personales</value></data>
+  <data name="PersonalBestsTitle" xml:space="preserve"><value>Progreso y marcas</value></data>
   <data name="PersonalBestsEmpty" xml:space="preserve"><value>Aún no hay marcas. Haz una prueba estándar, como un 500 m o un 2000 m.</value></data>
   <data name="PersonalBestNew" xml:space="preserve"><value>¡NUEVA MARCA PERSONAL!</value></data>
   <data name="HistoryImport" xml:space="preserve"><value>Descargar entrenos</value></data>
@@ -732,7 +732,7 @@
   <data name="AdminJoinRequests" xml:space="preserve"><value>{0} esperando a que los aceptes</value></data>
   <data name="AccountActiveBox" xml:space="preserve"><value>Box activo</value></data>
   <data name="AccountActiveBoxHint" xml:space="preserve"><value>Tus resultados se comparten con este box.</value></data>
-  <data name="HistoryAllTime" xml:space="preserve"><value>Todo</value></data>
+  <data name="HistoryAllTime" xml:space="preserve"><value>Siempre</value></data>
   <data name="HistoryWeek" xml:space="preserve"><value>Semana</value></data>
   <data name="HistoryMonth" xml:space="preserve"><value>Mes</value></data>
   <data name="HistoryYear" xml:space="preserve"><value>Año</value></data>
@@ -1121,4 +1121,52 @@
   <data name="ChartLegendBars" xml:space="preserve"><value>Cada barra es un tramo, tan alta como sus vatios · discontinua: media del entreno · los huecos son descansos</value></data>
   <data name="ChartLegendHeart" xml:space="preserve"><value> · azul: pulso</value></data>
   <data name="SegmentChartTitle" xml:space="preserve"><value>Vatios y pulso en este tramo</value></data>
+  <data name="TabProfile" xml:space="preserve"><value>Perfil</value></data>
+  <data name="ProfileNoAccount" xml:space="preserve"><value>Sin cuenta</value></data>
+  <data name="ProfileTraining" xml:space="preserve"><value>Entreno</value></data>
+  <data name="ProfileYourData" xml:space="preserve"><value>Tus datos</value></data>
+  <data name="ProfileYourDataDetail" xml:space="preserve"><value>FC máxima y FTP</value></data>
+  <data name="ProfileMonitor" xml:space="preserve"><value>Pulsómetro o reloj</value></data>
+  <data name="ProfileMonitorNone" xml:space="preserve"><value>Ninguno</value></data>
+  <data name="ProfileHelp" xml:space="preserve"><value>Ayuda</value></data>
+  <data name="ProfileFtpNotSet" xml:space="preserve"><value>Sin poner</value></data>
+  <data name="ProfileChooseTheme" xml:space="preserve"><value>Apariencia</value></data>
+  <data name="ProfileChooseLanguage" xml:space="preserve"><value>Idioma</value></data>
+  <data name="ProfileChooseCountdown" xml:space="preserve"><value>Cuenta atrás al empezar</value></data>
+  <data name="ProfileBattery" xml:space="preserve"><value>Batería</value></data>
+  <data name="ProfileVersion" xml:space="preserve"><value>Versión</value></data>
+  <data name="AdminBoxData" xml:space="preserve"><value>Datos del box</value></data>
+  <data name="AdminBoxDataDetail" xml:space="preserve"><value>Nombre, zona horaria, edades y clasificaciones</value></data>
+  <data name="AdminPlatformSection" xml:space="preserve"><value>Plataforma</value></data>
+  <data name="MoreOptions" xml:space="preserve"><value>Más opciones</value></data>
+  <data name="MoreButton" xml:space="preserve"><value>Más…</value></data>
+  <data name="A11yFewerLanes" xml:space="preserve"><value>Menos calles</value></data>
+  <data name="A11yMoreLanes" xml:space="preserve"><value>Más calles</value></data>
+  <data name="A11yRemove" xml:space="preserve"><value>Quitar</value></data>
+  <data name="A11yFewerRounds" xml:space="preserve"><value>Una vuelta menos</value></data>
+  <data name="A11yMoreRounds" xml:space="preserve"><value>Una vuelta más</value></data>
+  <data name="A11yRemoveBlock" xml:space="preserve"><value>Quitar este bloque</value></data>
+  <data name="HeartRateZonesTitle" xml:space="preserve"><value>Tiempo en cada zona de pulso</value></data>
+  <data name="HeartRateZonesHint" xml:space="preserve"><value>Zonas con un máximo de {0} ppm (Perfil › Tus datos).</value></data>
+  <data name="ProgressWeeklyTitle" xml:space="preserve"><value>Metros por semana</value></data>
+  <data name="ProgressWeeklySummary" xml:space="preserve"><value>Esta semana {0} m · media de 12 semanas {1} m</value></data>
+  <data name="ProgressAttempts" xml:space="preserve"><value>{0} intentos · {1} desde el primero</value></data>
+  <data name="ProgressAttemptsOne" xml:space="preserve"><value>Solo una vez: repítelo para ver cómo mejoras.</value></data>
+  <data name="ProgressBestsTitle" xml:space="preserve"><value>Tus marcas</value></data>
+  <data name="VoiceSetting" xml:space="preserve"><value>Voz durante el entreno</value></data>
+  <data name="VoiceSettingHint" xml:space="preserve"><value>Dice el tiempo, el ritmo y los vatios de cada tramo, y los descansos.</value></data>
+  <data name="VoiceSegment" xml:space="preserve"><value>Tramo {0}: {1}. Ritmo {2}. {3} vatios.</value></data>
+  <data name="VoiceSegmentShort" xml:space="preserve"><value>Tramo {0}: {1}.</value></data>
+  <data name="VoiceRest" xml:space="preserve"><value>Descanso, {0} segundos.</value></data>
+  <data name="VoiceFinished" xml:space="preserve"><value>Entreno terminado.</value></data>
+  <data name="TechniquePeakAndWork" xml:space="preserve"><value>Pico al {0} % de la tracción · {1} J por palada</value></data>
+  <data name="TechniqueWork" xml:space="preserve"><value>{0} J por palada</value></data>
+  <data name="EditorMoreOptions" xml:space="preserve"><value>Más opciones</value></data>
+  <data name="EditorMoreOptionsDetail" xml:space="preserve"><value>Cadencia, ritmo objetivo y parciales</value></data>
+  <data name="HistoryEmptyDetail" xml:space="preserve"><value>Cada entreno que acabes aparece aquí, con sus parciales, sus gráficas y tus marcas.</value></data>
+  <data name="HistoryEmptyAction" xml:space="preserve"><value>Empezar un entreno</value></data>
+  <data name="MyWorkoutsEmptyDetail" xml:space="preserve"><value>Crea uno arriba, o guarda como tuyo un WOD o un resultado pasado para repetirlo cuando quieras.</value></data>
+  <data name="NoticesEmptyDetail" xml:space="preserve"><value>Aquí verás los WOD nuevos, los retos y los mensajes de tu box.</value></data>
+  <data name="LivePaceChartHint" xml:space="preserve"><value>Tu ritmo segundo a segundo: más arriba es más rápido. A trazos, la media del tramo; en verde, el objetivo.</value></data>
+  <data name="LivePaceChartWaiting" xml:space="preserve"><value>La línea empieza con tus primeras remadas.</value></data>
 </root>

@@ -9,9 +9,7 @@
 
     <ScrollView>
         <VerticalStackLayout Padding="20,16,20,28" Spacing="14">
-            <Label Text="{x:Static strings:AppResources.PlatformKicker}" Style="{StaticResource Kicker}" />
-            <Label Text="{x:Static strings:AppResources.PlatformTitle}" Style="{StaticResource ScreenTitle}" />
-            <Label Text="{x:Static strings:AppResources.PlatformHint}" Style="{StaticResource Hint}" FontSize="13" />
+            <Label Text="{x:Static strings:AppResources.PlatformHint}" Style="{StaticResource Hint}" />
             <Label Text="{Binding Status}" Style="{StaticResource Alert}" />
             <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                 <Button Grid.Column="0" Text="{x:Static strings:AppResources.BackupTitle}" Style="{StaticResource SecondaryButton}" Command="{Binding BackupsCommand}" />
@@ -21,8 +19,8 @@
             <Border Style="{StaticResource Card}" IsVisible="{Binding HasPassword}">
                 <VerticalStackLayout Spacing="8">
                     <Label Text="{Binding PasswordFor}" Style="{StaticResource SectionTitle}" />
-                    <Label Text="{Binding Password}" Style="{StaticResource Figure}" FontSize="26" />
-                    <Label Text="{x:Static strings:AppResources.AdminPasswordHint}" Style="{StaticResource Hint}" FontSize="13" />
+                    <Label Text="{Binding Password}" Style="{StaticResource Figure}" />
+                    <Label Text="{x:Static strings:AppResources.AdminPasswordHint}" Style="{StaticResource Hint}" />
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                         <Button Grid.Column="0" Text="{x:Static strings:AppResources.AdminCopy}" Style="{StaticResource ActionButton}" Command="{Binding CopyPasswordCommand}" />
                         <Button Grid.Column="1" Text="{x:Static strings:AppResources.AdminPasswordDone}" Style="{StaticResource SecondaryButton}" Command="{Binding HidePasswordCommand}" />
@@ -37,8 +35,8 @@
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="platform:PlatformBoxViewModel">
                                 <VerticalStackLayout Spacing="4">
-                                    <Label Text="{Binding Name}" FontFamily="BarlowSemiBold" FontSize="17" />
-                                    <Label Text="{Binding Detail}" Style="{StaticResource Hint}" FontSize="13" />
+                                    <Label Style="{StaticResource Strong}" Text="{Binding Name}" />
+                                    <Label Text="{Binding Detail}" Style="{StaticResource Hint}" />
                                     <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                                         <Button Grid.Column="0" Text="{Binding SuspendText}" Style="{StaticResource OptionButton}" Command="{Binding SuspendCommand}" />
                                         <Button Grid.Column="1" Text="{x:Static strings:AppResources.PlatformAssignManager}" Style="{StaticResource OptionButton}" Command="{Binding AssignManagerCommand}" />
@@ -63,7 +61,7 @@
                         <Button Grid.Column="1" Text="{x:Static strings:AppResources.PlatformFind}" Style="{StaticResource OptionButton}" Command="{Binding FindAccountCommand}" />
                     </Grid>
                     <VerticalStackLayout Spacing="8" IsVisible="{Binding HasAccount}">
-                        <Label Text="{Binding AccountText}" FontFamily="BarlowSemiBold" />
+                        <Label Style="{StaticResource Strong}" Text="{Binding AccountText}" />
                         <Button Text="{Binding BlockText}" Style="{StaticResource SecondaryButton}" Command="{Binding ToggleBlockCommand}" />
                         <Button Text="{x:Static strings:AppResources.PlatformCloseSessions}" Style="{StaticResource SecondaryButton}" Command="{Binding RevokeSessionsCommand}" />
                         <Button Text="{x:Static strings:AppResources.AdminResetPassword}" Style="{StaticResource SecondaryButton}" Command="{Binding ResetPasswordCommand}" />
@@ -79,8 +77,8 @@
                             <DataTemplate x:DataType="platform:PlatformAdminRowViewModel">
                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                     <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                        <Label Text="{Binding Name}" FontFamily="BarlowSemiBold" />
-                                        <Label Text="{Binding Email}" Style="{StaticResource Hint}" FontSize="13" />
+                                        <Label Style="{StaticResource Strong}" Text="{Binding Name}" />
+                                        <Label Text="{Binding Email}" Style="{StaticResource Hint}" />
                                     </VerticalStackLayout>
                                     <Button Grid.Column="1" Text="{x:Static strings:AppResources.PlatformRevokeAdmin}" Style="{StaticResource OptionButton}" Command="{Binding RevokeCommand}" />
                                 </Grid>

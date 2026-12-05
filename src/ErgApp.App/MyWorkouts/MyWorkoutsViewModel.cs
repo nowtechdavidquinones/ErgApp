@@ -77,6 +77,10 @@ public sealed partial class MyWorkoutsViewModel : ObservableObject
     [ObservableProperty]
     public partial bool HasItems { get; private set; }
 
+    /// <summary>None saved at all: the list explains what goes here instead of an empty search.</summary>
+    [ObservableProperty]
+    public partial bool IsEmpty { get; private set; }
+
     partial void OnSearchTextChanged(string value) => Show();
 
     [RelayCommand]
@@ -95,6 +99,12 @@ public sealed partial class MyWorkoutsViewModel : ObservableObject
             Status = AppResources.MyWorkoutsLoadFailed;
         }
     }
+
+    [RelayCommand]
+    private Task FreeWorkoutAsync() => _navigator.GoToAsync(Routes.Free);
+
+    [RelayCommand]
+    private Task ManualResultAsync() => _navigator.GoToAsync(Routes.ManualResult);
 
     [RelayCommand]
     private Task NewWorkoutAsync()
@@ -195,7 +205,8 @@ public sealed partial class MyWorkoutsViewModel : ObservableObject
 
         HasItems = Items.Count > 0;
         Count = _all.Count == 0 ? string.Empty : Localized.Format(AppResources.MyWorkoutsCount, Items.Count, _all.Count);
-        Status = _all.Count == 0 ? AppResources.MyWorkoutsEmpty : Items.Count == 0 ? AppResources.MyWorkoutsNoMatch : string.Empty;
+        IsEmpty = _all.Count == 0;
+        Status = _all.Count == 0 ? string.Empty : Items.Count == 0 ? AppResources.MyWorkoutsNoMatch : string.Empty;
     }
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The saved workouts could not be read.")]

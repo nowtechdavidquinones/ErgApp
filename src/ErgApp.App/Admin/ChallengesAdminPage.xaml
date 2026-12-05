@@ -10,8 +10,6 @@
 
     <ScrollView>
         <VerticalStackLayout Padding="20,16,20,28" Spacing="12">
-            <Label Text="{x:Static strings:AppResources.AdminCoachKicker}" Style="{StaticResource Kicker}" />
-            <Label Text="{x:Static strings:AppResources.AdminChallenges}" Style="{StaticResource ScreenTitle}" />
             <Button Text="{x:Static strings:AppResources.AdminNewChallenge}" Style="{StaticResource ActionButton}" Command="{Binding NewCommand}" />
             <Label Text="{Binding Status}" Style="{StaticResource Hint}" />
             <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Challenges}">
@@ -22,9 +20,9 @@
                                 <TapGestureRecognizer Command="{Binding EditCommand}" />
                             </Border.GestureRecognizers>
                             <VerticalStackLayout Spacing="4">
-                                <Label Text="{Binding Name}" Style="{StaticResource Figure}" FontSize="20" />
-                                <Label Text="{Binding PeriodText}" FontFamily="BarlowSemiBold" />
-                                <Label Text="{Binding Detail}" Style="{StaticResource Hint}" FontSize="13" />
+                                <Label Text="{Binding Name}" Style="{StaticResource FigureSmall}" />
+                                <Label Style="{StaticResource Strong}" Text="{Binding PeriodText}" />
+                                <Label Text="{Binding Detail}" Style="{StaticResource Hint}" />
                             </VerticalStackLayout>
                         </Border>
                     </DataTemplate>

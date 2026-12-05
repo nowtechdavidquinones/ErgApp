@@ -31,7 +31,10 @@ public sealed partial class HistoryViewModel(
     HistorySelection selection,
     HistoryCalendarViewModel calendar,
     IShare share,
-    Contests.WorkoutShare workoutShare) : ObservableObject, IHistoryActions
+    Contests.WorkoutShare workoutShare,
+    IDialogs dialogs,
+    Settings.IHeartRateSettings heartRateSettings,
+    TimeProvider timeProvider) : ObservableObject, IHistoryActions
 {
     private readonly List<HistoryItemViewModel> _all = [];
     private bool _listening;
@@ -75,6 +78,16 @@ public sealed partial class HistoryViewModel(
     [ObservableProperty]
     public partial string Status { get; private set; } = string.Empty;
 
+    /// <summary>Nothing done yet (not just nothing for the filters): the page shows the way to a first workout instead of a calendar and filters.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasWorkouts))]
+    public partial bool IsEmpty { get; private set; }
+
+    public bool HasWorkouts => !IsEmpty;
+
+    [RelayCommand]
+    private Task StartFirstAsync() => navigator.GoToAsync(Routes.Workouts);
+
     [RelayCommand]
     private async Task LoadAsync(CancellationToken cancellationToken)
     {
@@ -85,10 +98,11 @@ public sealed partial class HistoryViewModel(
             IsSignedIn = signedIn;
             IReadOnlyDictionary<CompletedWorkoutId, ResultUpload> sent = signedIn ? await uploads.ListAsync(cancellationToken) : new Dictionary<CompletedWorkoutId, ResultUpload>();
             _all.Clear();
+            int? maximumHeartRate = heartRateSettings.EffectiveMaximum(DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime));
             foreach (CompletedWorkout workout in workouts)
             {
                 string upload = signedIn ? UploadFormat.Describe(sent.GetValueOrDefault(workout.Id)) : string.Empty;
-                _all.Add(new HistoryItemViewModel(workout, fileSystem, upload, this));
+                _all.Add(new HistoryItemViewModel(workout, fileSystem, upload, this, maximumHeartRate));
             }
 
             Calendar.Show(workouts.Select(workout => workout.StartedAt));
@@ -149,7 +163,8 @@ public sealed partial class HistoryViewModel(
             Items.Add(item);
         }
 
-        Status = _all.Count == 0 ? AppResources.HistoryEmpty
+        IsEmpty = _all.Count == 0;
+        Status = _all.Count == 0 ? string.Empty
             : Items.Count == _all.Count ? (Items.Count == 1 ? AppResources.HistoryCountOne : Localized.Format(AppResources.HistoryCount, Items.Count))
             : Localized.Format(AppResources.HistoryFiltered, Items.Count, _all.Count);
     }
@@ -162,6 +177,33 @@ public sealed partial class HistoryViewModel(
 
     [RelayCommand]
     private Task AddManualResultAsync() => navigator.GoToAsync(Routes.ManualResult);
+
+    /// <summary>What is not done every day, out of the way: a result by hand, the spreadsheet, the history from the server.</summary>
+    [RelayCommand]
+    private async Task MoreAsync()
+    {
+        List<string> choices = [AppResources.ManualResultAdd, AppResources.HistoryExport];
+        if (IsSignedIn)
+        {
+            choices.Add(AppResources.HistoryImport);
+        }
+
+        string? chosen = await dialogs.ChooseAsync(AppResources.MoreOptions, AppResources.Cancel, choices);
+        if (chosen == AppResources.ManualResultAdd)
+        {
+            await AddManualResultAsync();
+        }
+        else if (chosen == AppResources.HistoryExport)
+        {
+            await ExportCsvCommand.ExecuteAsync(null);
+        }
+        else if (chosen == AppResources.HistoryImport)
+        {
+            await ImportFromCloudCommand.ExecuteAsync(null);
+        }
+    }
+
+    public Task<string?> ChooseAsync(IReadOnlyList<string> choices) => dialogs.ChooseAsync(AppResources.MoreOptions, AppResources.Cancel, choices);
 
     [RelayCommand]
     private Task OpenBestsAsync() => navigator.GoToAsync(Routes.PersonalBests);

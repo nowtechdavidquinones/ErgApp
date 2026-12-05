@@ -100,7 +100,7 @@ jobs:
     needs: apk
     if: ${{ inputs.capturas }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
 
@@ -108,6 +108,34 @@ jobs:
         with:
           name: ErgApp-android
           path: apk
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Start a server with a box for the app to sign in to
+        env:
+          SERVER_LOG: ${{ github.workspace }}/server.log
+          SCREENS_PASSWORD: PantallasSplitbox2026
+        run: |
+          dotnet build server/src/ErgApp.Server.Api/ErgApp.Server.Api.csproj --configuration Release
+          mkdir -p "$RUNNER_TEMP/keys"
+          ASPNETCORE_ENVIRONMENT=Development \
+          ASPNETCORE_URLS=http://localhost:5000 \
+          Database__Provider=Sqlite \
+          Database__ConnectionString="Data Source=$RUNNER_TEMP/screens.db" \
+          Tokens__KeyDirectory="$RUNNER_TEMP/keys" \
+          Bootstrap__Box__Name="Box Prueba" \
+          Bootstrap__Box__Admin__Email=coach@prueba.com \
+          Bootstrap__Box__Admin__Name="Coach Prueba" \
+          BreachedPasswords__Enabled=false \
+          nohup dotnet run --project server/src/ErgApp.Server.Api --configuration Release --no-build --no-launch-profile > "$SERVER_LOG" 2>&1 &
+          for i in $(seq 1 90); do curl -fs http://localhost:5000/health/live && break; sleep 1; done
+          node .github/scripts/seed-screens.mjs
 
       - name: Let the emulator use hardware acceleration
         run: |
@@ -123,11 +151,14 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
-          script: bash .github/scripts/android-screenshots.sh "$(ls apk/*.apk)" screenshots
+          script: python3 .github/scripts/android_tour.py "$(ls apk/*.apk)" screenshots PantallasSplitbox2026
 
       - uses: actions/upload-artifact@v5
+        if: always()
         with:
           name: ErgApp-capturas
-          path: screenshots
+          path: |
+            screenshots
+            server.log
           if-no-files-found: error
           retention-days: 14

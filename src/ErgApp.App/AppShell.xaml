@@ -35,7 +35,7 @@
             IsVisible="False"
             Route="manage" />
         <ShellContent
-            Title="{x:Static strings:AppResources.TabSettings}"
+            Title="{x:Static strings:AppResources.TabProfile}"
             Icon="tab_settings.png"
             ContentTemplate="{DataTemplate settings:SettingsPage}"
             Route="settings" />

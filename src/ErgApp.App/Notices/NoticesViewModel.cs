@@ -22,6 +22,10 @@ public sealed partial class NoticesViewModel(Inbox inbox, NoticeWatcher watcher,
 
     public bool HasStatus => Status.Length > 0;
 
+    /// <summary>Signed in and nothing to read: a calm empty page that says what will arrive here.</summary>
+    [ObservableProperty]
+    public partial bool IsEmpty { get; private set; }
+
     [RelayCommand]
     private async Task LoadAsync(CancellationToken cancellationToken)
     {
@@ -38,9 +42,9 @@ public sealed partial class NoticesViewModel(Inbox inbox, NoticeWatcher watcher,
         {
             CloudProblem.NotSignedIn or CloudProblem.Blocked or CloudProblem.SessionEnded => AppResources.NoticesSignedOut,
             _ when now.FromPhone => AppResources.NoticesFromPhone,
-            _ when Items.Count == 0 => AppResources.NoticesEmpty,
             _ => string.Empty,
         };
+        IsEmpty = Status.Length == 0 && Items.Count == 0;
 
         if (!now.FromPhone && now.Problem == CloudProblem.None && now.Page.Unread > 0)
         {

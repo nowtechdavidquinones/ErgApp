@@ -11,7 +11,6 @@
 
     <Grid Padding="20,24,20,16" RowSpacing="14" RowDefinitions="Auto,Auto,Auto,Auto,Auto,*">
 
-        <Label Grid.Row="1" Text="{x:Static strings:AppResources.ErgTestTitle}" Style="{StaticResource ScreenTitle}" />
         <Label Grid.Row="2" Text="{Binding Status}" Style="{StaticResource Hint}" />
 
         <Button Grid.Row="3" Text="{x:Static strings:AppResources.SearchPm5}" Command="{Binding ScanCommand}" />
@@ -24,7 +23,7 @@
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="ergs:DiscoveredErg">
                     <Border Style="{StaticResource Card}" Margin="0,0,0,8" Padding="16,12">
-                        <Label FontFamily="BarlowCondensedExtraBold" FontSize="20" Text="{Binding SerialNumber, StringFormat='PM5 {0}'}" />
+                        <Label Style="{StaticResource CardTitle}" Text="{Binding SerialNumber, StringFormat='PM5 {0}'}" />
                     </Border>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
@@ -39,9 +38,9 @@
                             <Label Text="{Binding ElapsedTime}" Style="{StaticResource BigFigure}" />
                             <Label Text="{Binding Distance}" Style="{StaticResource Figure}" />
                             <HorizontalStackLayout Spacing="16">
-                                <Label Text="{Binding StrokeRate}" FontFamily="BarlowSemiBold" FontSize="17" />
-                                <Label Text="{Binding Watts}" FontFamily="BarlowSemiBold" FontSize="17" />
-                                <Label Text="{Binding HeartRate}" FontFamily="BarlowSemiBold" FontSize="17" />
+                                <Label Style="{StaticResource Strong}" Text="{Binding StrokeRate}" />
+                                <Label Style="{StaticResource Strong}" Text="{Binding Watts}" />
+                                <Label Style="{StaticResource Strong}" Text="{Binding HeartRate}" />
                             </HorizontalStackLayout>
                             <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                                 <Button Grid.Column="0" Text="{x:Static strings:AppResources.Segment500}" Style="{StaticResource SecondaryButton}" Command="{Binding ProgramFiveHundredMetersCommand}" />

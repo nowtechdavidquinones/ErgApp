@@ -5,6 +5,7 @@
              xmlns:history="clr-namespace:ErgApp.App.History"
              xmlns:workout="clr-namespace:ErgApp.App.Workout"
              xmlns:editor="clr-namespace:ErgApp.App.Workout.Editor"
+             xmlns:controls="clr-namespace:ErgApp.App.Controls"
              x:Class="ErgApp.App.History.HistoryPage"
              x:DataType="history:HistoryViewModel"
              Shell.NavBarIsVisible="False"
@@ -15,29 +16,32 @@
             <CollectionView.Header>
                 <VerticalStackLayout Spacing="14" Padding="0,24,0,14">
                 <Image Source="{AppThemeBinding Light=splitbox_symbol_dark.png, Dark=splitbox_symbol.png}" HeightRequest="28" HorizontalOptions="Start" />
-                <Label Text="{x:Static strings:AppResources.HistoryTitle}" Style="{StaticResource ScreenTitle}" />
-                <Label Text="{Binding Status}" Style="{StaticResource Hint}" />
-                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="8">
-                    <Button Grid.Row="0" Grid.Column="0" Text="{x:Static strings:AppResources.ManualResultAdd}" Style="{StaticResource SecondaryButton}" Command="{Binding AddManualResultCommand}" />
-                    <Button Grid.Row="0" Grid.Column="1" Text="{x:Static strings:AppResources.PersonalBestsTitle}" Style="{StaticResource SecondaryButton}" Command="{Binding OpenBestsCommand}" />
-                    <Button Grid.Row="1" Grid.Column="0" Text="{x:Static strings:AppResources.HistoryExport}" Style="{StaticResource SecondaryButton}" Command="{Binding ExportCsvCommand}" />
-                    <Button Grid.Row="1" Grid.Column="1" Text="{x:Static strings:AppResources.HistoryImport}" Style="{StaticResource SecondaryButton}" Command="{Binding ImportFromCloudCommand}" IsVisible="{Binding IsSignedIn}" />
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Grid.Column="0" Text="{x:Static strings:AppResources.HistoryTitle}" Style="{StaticResource ScreenTitle}" VerticalOptions="Center" />
+                    <Button Grid.Column="1" Text="⋯" Style="{StaticResource IconButton}" Command="{Binding MoreCommand}" SemanticProperties.Description="{x:Static strings:AppResources.MoreOptions}" />
                 </Grid>
-                <VerticalStackLayout Spacing="8">
+                <Label Text="{Binding Status}" Style="{StaticResource Hint}" IsVisible="{Binding HasWorkouts}" />
+                <controls:EmptyState IsVisible="{Binding IsEmpty}" Symbol="▶"
+                                     Title="{x:Static strings:AppResources.HistoryEmpty}" Detail="{x:Static strings:AppResources.HistoryEmptyDetail}"
+                                     ActionText="{x:Static strings:AppResources.HistoryEmptyAction}" Command="{Binding StartFirstCommand}" />
+                <Border Style="{StaticResource Card}" Padding="0" IsVisible="{Binding HasWorkouts}">
+                    <controls:ListRow Title="{x:Static strings:AppResources.PersonalBestsTitle}" Command="{Binding OpenBestsCommand}" />
+                </Border>
+                <VerticalStackLayout Spacing="8" IsVisible="{Binding HasWorkouts}">
                     <Border Style="{StaticResource Card}" Padding="12,10">
                         <VerticalStackLayout Spacing="8">
                             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
                                 <Button Grid.Column="0" Text="‹" Style="{StaticResource IconButton}" Command="{Binding Calendar.PreviousMonthCommand}" SemanticProperties.Description="{x:Static strings:AppResources.HistoryPreviousMonth}" />
                                 <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="0">
-                                    <Label Text="{Binding Calendar.MonthText}" Style="{StaticResource SectionTitle}" HorizontalTextAlignment="Center" />
-                                    <Label Text="{Binding Calendar.StatsText}" Style="{StaticResource Hint}" FontSize="13" HorizontalTextAlignment="Center" />
+                                    <Label Text="{Binding Calendar.MonthText}" Style="{StaticResource CardTitleSmall}" HorizontalTextAlignment="Center" />
+                                    <Label Text="{Binding Calendar.StatsText}" Style="{StaticResource Hint}" HorizontalTextAlignment="Center" />
                                 </VerticalStackLayout>
                                 <Button Grid.Column="2" Text="›" Style="{StaticResource IconButton}" Command="{Binding Calendar.NextMonthCommand}" SemanticProperties.Description="{x:Static strings:AppResources.HistoryNextMonth}" />
                             </Grid>
                             <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Calendar.WeekDays}">
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate x:DataType="x:String">
-                                        <Label FlexLayout.Basis="14.28%" Text="{Binding .}" Style="{StaticResource Hint}" FontSize="12" HorizontalTextAlignment="Center" />
+                                        <Label FlexLayout.Basis="14.28%" Text="{Binding .}" Style="{StaticResource Hint}" HorizontalTextAlignment="Center" />
                                     </DataTemplate>
                                 </BindableLayout.ItemTemplate>
                             </FlexLayout>
@@ -79,7 +83,7 @@
                                 </BindableLayout.ItemTemplate>
                             </FlexLayout>
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding Calendar.HasChosenDay}">
-                                <Label Grid.Column="0" Text="{Binding Calendar.ChosenText}" FontFamily="BarlowSemiBold" FontSize="16" VerticalOptions="Center" />
+                                <Label Style="{StaticResource Strong}" Grid.Column="0" Text="{Binding Calendar.ChosenText}" VerticalOptions="Center" />
                                 <Button Grid.Column="1" Text="{x:Static strings:AppResources.HistoryDayClear}" Style="{StaticResource OptionButton}" Margin="0" Command="{Binding Calendar.ClearDayCommand}" />
                             </Grid>
                         </VerticalStackLayout>
@@ -133,13 +137,13 @@
                                     <Label Grid.Column="0" Text="{Binding Summary.Kicker}" Style="{StaticResource Kicker}" />
                                     <Label Grid.Column="1" Text="{Binding Date}" Style="{StaticResource Hint}" />
                                 </Grid>
-                                <Label Text="{Binding Summary.Headline}" Style="{StaticResource Figure}" FontSize="40" />
-                                <Label Text="{Binding Machines}" FontFamily="BarlowCondensedExtraBold" FontSize="16" />
+                                <Label Text="{Binding Summary.Headline}" Style="{StaticResource FigureLarge}" />
+                                <Label Style="{StaticResource CardTitleSmall}" Text="{Binding Machines}" />
                                 <Label Text="{x:Static strings:AppResources.ManualResultBadge}" Style="{StaticResource Kicker}" IsVisible="{Binding IsManualEntry}" />
                                 <Label Text="{Binding WodTitle}" Style="{StaticResource Kicker}" IsVisible="{Binding IsForWod}" />
                                 <Label Text="{Binding Flags}" Style="{StaticResource Kicker}" IsVisible="{Binding HasFlags}" />
                                 <Label Text="{Binding Summary.Detail}" Style="{StaticResource Hint}" />
-                                <Label Text="{Binding UploadText}" Style="{StaticResource Hint}" FontSize="13" IsVisible="{Binding HasUploadText}" />
+                                <Label Text="{Binding UploadText}" Style="{StaticResource Hint}" IsVisible="{Binding HasUploadText}" />
                                 <VerticalStackLayout Spacing="4" IsVisible="{Binding IsExpanded}" Margin="0,8,0,0">
                                     <Image Source="{Binding PhotoPath}" HeightRequest="220" Aspect="AspectFit" IsVisible="{Binding HasPhoto}" />
                                     <Label Text="{x:Static strings:AppResources.ByMachine}" Style="{StaticResource SectionTitle}" />
@@ -151,14 +155,11 @@
                                         </BindableLayout.ItemTemplate>
                                     </VerticalStackLayout>
                                     <workout:SegmentResultsView BindingContext="{Binding Summary}" Margin="0,8,0,0" />
-                                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="8" Margin="0,8,0,0" IsVisible="{Binding HasActions}">
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,8,0,0" IsVisible="{Binding HasActions}">
                                         <Button Grid.Column="0" Text="{x:Static strings:AppResources.HistoryRepeat}" Style="{StaticResource SecondaryButton}" Command="{Binding RepeatCommand}" />
-                                        <Button Grid.Column="1" Text="{x:Static strings:AppResources.HistorySaveAsMine}" Style="{StaticResource SecondaryButton}" Command="{Binding SaveAsMineCommand}" />
-                                        <Button Grid.Row="1" Grid.Column="0" Text="{x:Static strings:AppResources.Share}" Style="{StaticResource SecondaryButton}" Command="{Binding ShareCommand}" />
-                                        <Button Grid.Row="1" Grid.Column="1" Text="{x:Static strings:AppResources.SameWorkoutOpen}" Style="{StaticResource SecondaryButton}" Command="{Binding SameWorkoutCommand}" />
+                                        <Button Grid.Column="1" Text="{x:Static strings:AppResources.Share}" Style="{StaticResource SecondaryButton}" Command="{Binding ShareCommand}" />
                                     </Grid>
-                                    <Button Text="{x:Static strings:AppResources.ShareWorkout}" Style="{StaticResource SecondaryButton}" Command="{Binding ShareWorkoutCommand}" IsVisible="{Binding CanShareWorkout}" Margin="0,4,0,0" />
-                                    <Button Text="{Binding HideText}" Style="{StaticResource SecondaryButton}" Command="{Binding HideCommand}" IsVisible="{Binding CanHide}" Margin="0,4,0,0" />
+                                    <Button Text="{x:Static strings:AppResources.MoreButton}" Style="{StaticResource TextButton}" Command="{Binding MoreCommand}" IsVisible="{Binding CanHide}" HorizontalOptions="Center" />
                                 </VerticalStackLayout>
                             </VerticalStackLayout>
                         </Border>

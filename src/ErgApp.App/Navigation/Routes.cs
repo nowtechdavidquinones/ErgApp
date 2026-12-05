@@ -15,6 +15,12 @@ public static class Routes
 
     public const string Diagnostics = "diagnostics";
 
+    public const string YourData = "yourdata";
+
+    public const string BoxData = "boxdata";
+
+    public const string HeartRateMonitor = "heartratemonitor";
+
     public const string ManualResult = "manualresult";
 
     public const string PersonalBests = "personalbests";

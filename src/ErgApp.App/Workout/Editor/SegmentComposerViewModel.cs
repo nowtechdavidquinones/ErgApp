@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 using ErgApp.App.Resources.Strings;
 using ErgApp.Domain.Machines;
@@ -46,7 +47,18 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
         Picker.Reset();
         OtherName = LoadText = AmountText = RestText = TargetRateText = RateCapText = SplitText = NotesText = string.Empty;
         PaceForm.Load(null);
+        ShowsMore = false;
     }
+
+    /// <summary>The machine's finer settings (cadence, its cap, the pace, the split) are folded away until asked for, so the form stays short.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MoreChevron))]
+    public partial bool ShowsMore { get; set; }
+
+    public string MoreChevron => ShowsMore ? "⌃" : "⌄";
+
+    [RelayCommand]
+    private void ToggleMore() => ShowsMore = !ShowsMore;
 
     public IReadOnlyList<OptionViewModel> Activities { get; }
 
@@ -180,6 +192,9 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
         SplitText = segment.Split is SegmentTarget split ? Amount(split) : string.Empty;
         NotesText = segment.Notes ?? string.Empty;
         PaceForm.Load(segment.PaceTarget, segment.PowerTarget);
+        // A segment that already uses one of them opens with them in view.
+        ShowsMore = TargetRateText.Length > 0 || RateCapText.Length > 0 || SplitText.Length > 0
+            || segment.PaceTarget is not null || segment.PowerTarget is not null;
     }
 
     public bool TryBuild([NotNullWhen(true)] out WorkoutSegment? segment, [NotNullWhen(false)] out string? problem)

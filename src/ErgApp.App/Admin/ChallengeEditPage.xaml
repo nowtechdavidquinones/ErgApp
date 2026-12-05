@@ -65,13 +65,13 @@
                     </FlexLayout>
             <Label Text="{x:Static strings:AppResources.AdminGoal}" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
             <Entry Text="{Binding GoalText}" Keyboard="Numeric" />
-            <Label Text="{x:Static strings:AppResources.AdminGoalHint}" Style="{StaticResource Hint}" FontSize="13" />
+            <Label Text="{x:Static strings:AppResources.AdminGoalHint}" Style="{StaticResource Hint}" />
             <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
                 <Label Grid.Column="0" Text="{x:Static strings:AppResources.AdminHideRankingChallenge}" VerticalOptions="Center" />
                 <Switch Grid.Column="1" IsToggled="{Binding HideRanking}" />
             </Grid>
-            <Label Text="{x:Static strings:AppResources.AdminHideRankingHint}" Style="{StaticResource Hint}" FontSize="13" />
-            <Label Text="{x:Static strings:AppResources.AdminChallengeFrozenHint}" Style="{StaticResource Hint}" FontSize="13" />
+            <Label Text="{x:Static strings:AppResources.AdminHideRankingHint}" Style="{StaticResource Hint}" />
+            <Label Text="{x:Static strings:AppResources.AdminChallengeFrozenHint}" Style="{StaticResource Hint}" />
 
             <Button Text="{x:Static strings:AppResources.Save}" Style="{StaticResource ActionButton}" Command="{Binding SaveCommand}" Margin="0,8,0,0" />
             <Button Text="{x:Static strings:AppResources.Delete}" Style="{StaticResource SecondaryButton}" Command="{Binding DeleteCommand}" IsVisible="{Binding CanDelete}" />
