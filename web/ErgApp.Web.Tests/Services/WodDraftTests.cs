@@ -135,4 +135,24 @@ public sealed class WodDraftTests
         Assert.Equal([ResultTargets.Meters], running.Targets);
         Assert.Contains(ResultTargets.Repetitions, byHand.Targets);
     }
+
+    [Fact]
+    public void ACopy_IsANewWod_WithThePlan_OnTheNewDay_AndItsOwnHoursMoved()
+    {
+        using Panel panel = new();
+        DateOnly monday = new(2026, 12, 7);
+        DateTimeOffset opens = new(2026, 12, 7, 18, 0, 0, TimeZoneInfo.Local.GetUtcOffset(new DateTime(2026, 12, 7)));
+        WodResponse wod = new(Guid.NewGuid(), Panel.BoxId, monday, "Clase de tarde", "Ritmo de 2k", ResultScorings.ForTime, true, null,
+            [new WodSegmentDto(ResultMachines.Row, null, ResultTargets.Meters, 2000)], opens, opens.AddHours(3), WodKinds.Extra, WodAttemptRules.Best);
+        WodResponse allDay = wod with { OpensAt = opens.AddHours(-18), ClosesAt = opens.AddHours(6), Kind = WodKinds.Daily };
+
+        WodDraft evening = WodDraft.CopyOf(wod, monday.AddDays(7));
+        WodDraft daily = WodDraft.CopyOf(allDay, monday.AddDays(1));
+
+        Assert.Equal(((Guid?)null, monday.AddDays(7), "Clase de tarde", false), (evening.Id, evening.Day, evening.Title, evening.AllDay));
+        Assert.Equal(new DateTime(2026, 12, 14, 18, 0, 0), evening.OpensAt);
+        Assert.Equal(1, evening.SegmentCount);
+        Assert.True(daily.AllDay);
+        Assert.Equal(WodKinds.Daily, daily.Kind);
+    }
 }

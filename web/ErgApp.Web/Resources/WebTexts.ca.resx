@@ -303,6 +303,12 @@
   <data name="LayoutNavReview" xml:space="preserve"><value>Revisar resultats</value></data>
   <data name="LayoutNavWods" xml:space="preserve"><value>WODs</value></data>
   <data name="LayoutNoStaffBox" xml:space="preserve"><value>No ets coach ni gestor de cap box en ús. El panell web només serveix per a això.</value></data>
+  <data name="LibraryFind" xml:space="preserve"><value>Cercar</value></data>
+  <data name="LibraryHint" xml:space="preserve"><value>Tots els WOD que ha fet el box, l'últim de cada títol: fes-ne servir un i canvia el que vulguis abans de desar.</value></data>
+  <data name="LibraryNothing" xml:space="preserve"><value>Cap WOD amb aquest títol.</value></data>
+  <data name="LibrarySearch" xml:space="preserve"><value>Part del títol (buit: tots)</value></data>
+  <data name="LibraryTitle" xml:space="preserve"><value>Des de la biblioteca</value></data>
+  <data name="LibraryUse" xml:space="preserve"><value>Fer servir aquest</value></data>
   <data name="LiveAddByHand" xml:space="preserve"><value>Afegir algú sense el mòbil a mà…</value></data>
   <data name="LiveAllSessions" xml:space="preserve"><value>‹ Tots els directes</value></data>
   <data name="LiveAthletes" xml:space="preserve"><value>Atletes</value></data>
@@ -582,7 +588,13 @@
   <data name="WodsAdd" xml:space="preserve"><value>+ WOD</value></data>
   <data name="WodsCloses" xml:space="preserve"><value>{0} · tanca {1}</value></data>
   <data name="WodsConfirmDelete" xml:space="preserve"><value>Esborrar-lo? No es pot desfer.</value></data>
+  <data name="WodsCopied" xml:space="preserve"><value>{0} WOD copiats. Només s'ha avisat dels que obren fins demà.</value></data>
+  <data name="WodsCopiedSkipped" xml:space="preserve"><value>{0} WOD copiats; {1} WOD del dia no s'han copiat perquè el seu dia ja en tenia un.</value></data>
+  <data name="WodsCopyQuestion" xml:space="preserve"><value>Copiar tots els WOD d'aquesta setmana a la setmana del {0}? Els dies que ja tinguin WOD del dia el mantenen.</value></data>
+  <data name="WodsCopyWeek" xml:space="preserve"><value>Copiar aquesta setmana a la següent</value></data>
+  <data name="WodsCopyYes" xml:space="preserve"><value>Copiar</value></data>
   <data name="WodsDaily" xml:space="preserve"><value>WOD DEL DIA</value></data>
+  <data name="WodsDuplicate" xml:space="preserve"><value>Duplicar</value></data>
   <data name="WodsExtra" xml:space="preserve"><value>EXTRA</value></data>
   <data name="WodsNextWeek" xml:space="preserve"><value>Setmana següent ›</value></data>
   <data name="WodsNoDaily" xml:space="preserve"><value>Sense WOD diari</value></data>

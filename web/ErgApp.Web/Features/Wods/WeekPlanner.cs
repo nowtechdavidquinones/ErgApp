@@ -2,6 +2,7 @@ using System.Globalization;
 
 using ErgApp.Contracts.V1;
 using ErgApp.Contracts.V1.Wods;
+using ErgApp.Web.Resources;
 using ErgApp.Web.Services;
 
 namespace ErgApp.Web.Features.Wods;
@@ -17,6 +18,12 @@ public sealed class WeekPlanner(Api api, Session session)
     public IReadOnlyList<WodResponse> Wods { get; private set; } = [];
 
     public string? Problem { get; private set; }
+
+    /// <summary>What the last copy did, said once on the week it went to.</summary>
+    public string? Notice { get; private set; }
+
+    /// <summary>The coach asked to copy the week and has to confirm.</summary>
+    public bool ConfirmingCopy { get; set; }
 
     /// <summary>The WOD waiting for the coach to confirm its deletion, if any.</summary>
     public Guid? Confirming { get; set; }
@@ -34,8 +41,37 @@ public sealed class WeekPlanner(Api api, Session session)
 
     public bool HasDaily(DateOnly day) => Wods.Any(wod => wod.Day == day && wod.Kind == WodKinds.Daily);
 
+    /// <summary>Copies this week's WODs to the next week and moves there; false (and <see cref="Problem"/> said) when refused.</summary>
+    public async Task<bool> CopyToNextWeekAsync()
+    {
+        ConfirmingCopy = false;
+        if (session.Box is null)
+        {
+            return false;
+        }
+
+        try
+        {
+            CopyWeekResponse? copy = await api.SendAsync(
+                HttpMethod.Post, $"v1/boxes/{session.Box.BoxId}/wods/copy-week", new CopyWeekRequest(Monday, Monday.AddDays(7)),
+                ContractsJsonContext.Default.CopyWeekRequest, ContractsJsonContext.Default.CopyWeekResponse);
+            Monday = Monday.AddDays(7);
+            await LoadAsync();
+            Notice = copy is null ? null : copy.Skipped == 0
+                ? Text.Format(WebTexts.WodsCopied, copy.Copied.Count)
+                : Text.Format(WebTexts.WodsCopiedSkipped, copy.Copied.Count, copy.Skipped);
+            return true;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            Problem = Problems.Of(exception);
+            return false;
+        }
+    }
+
     public async Task MoveAsync(int weeks)
     {
+        Notice = null;
         Monday = Monday.AddDays(7 * weeks);
         await LoadAsync();
     }
