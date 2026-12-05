@@ -103,11 +103,11 @@ internal static class ResultEndpoints
 
         RouteGroupBuilder box = endpoints.MapGroup("/v1/boxes/{boxId:guid}/results").WithTags("Results");
 
-        box.MapGet("/", async (Guid boxId, bool? pending, bool? flagged, DateTimeOffset? before, int? take, HttpContext context, UseCases.BoxResults boxResults, CancellationToken cancellationToken) =>
+        box.MapGet("/", async (Guid boxId, bool? pending, bool? flagged, Guid? athlete, DateTimeOffset? before, int? take, HttpContext context, UseCases.BoxResults boxResults, CancellationToken cancellationToken) =>
         {
             int size = take ?? DefaultPage;
             BoxResultFilter filter = flagged == true ? BoxResultFilter.Flagged : pending == true ? BoxResultFilter.Pending : BoxResultFilter.All;
-            Outcome<IReadOnlyList<BoxResult>> outcome = await boxResults.ListAsync(context.Caller(), boxId, filter, before, size, cancellationToken);
+            Outcome<IReadOnlyList<BoxResult>> outcome = await boxResults.ListAsync(context.Caller(), boxId, filter, before, size, cancellationToken, athlete);
             return outcome.Succeeded
                 ? Http.Ok(ResultMapping.ToPage([.. outcome.Value!.Select(row => (row.Result, (string?)row.DisplayName))], size))
                 : Problems.For(outcome.Error!.Value);

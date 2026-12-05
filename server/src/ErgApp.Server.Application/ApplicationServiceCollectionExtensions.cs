@@ -66,6 +66,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<Live.LiveScreenAccess>();
         services.AddScoped<BoxChallenges>();
         services.AddScoped<Announcements.BoxAnnouncements>();
+        services.AddScoped<Stats.BoxStats>();
         services.AddScoped<ChallengeRanking>();
         services.AddScoped<FriendContests>();
         services.AddScoped<PlatformEvents.GlobalEvents>();

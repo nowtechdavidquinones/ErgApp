@@ -14,7 +14,7 @@ public interface IResultStore
     Task<IReadOnlyList<WorkoutResult>> OfUserWithSegmentsAsync(Guid userId, DateTimeOffset? before, int take, CancellationToken cancellationToken);
 
     /// <summary>The results shared with a box (all, those waiting for a coach, or those flagged), newest first, with the name of who did each.</summary>
-    Task<IReadOnlyList<BoxResult>> OfBoxAsync(Guid boxId, BoxResultFilter filter, DateTimeOffset? before, int take, CancellationToken cancellationToken);
+    Task<IReadOnlyList<BoxResult>> OfBoxAsync(Guid boxId, BoxResultFilter filter, DateTimeOffset? before, int take, CancellationToken cancellationToken, Guid? athleteId = null);
 
     /// <summary>The results shared with a box that started in that span (the first moment included, the last excluded), with their segments.</summary>
     Task<IReadOnlyList<WorkoutResult>> OfBoxBetweenAsync(Guid boxId, DateTimeOffset since, DateTimeOffset until, CancellationToken cancellationToken);

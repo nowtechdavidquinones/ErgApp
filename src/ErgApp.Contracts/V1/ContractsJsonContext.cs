@@ -6,6 +6,7 @@ using ErgApp.Contracts.V1.Athletes;
 using ErgApp.Contracts.V1.Boxes;
 using ErgApp.Contracts.V1.Announcements;
 using ErgApp.Contracts.V1.Challenges;
+using ErgApp.Contracts.V1.Stats;
 using ErgApp.Contracts.V1.Contests;
 using ErgApp.Contracts.V1.GlobalEvents;
 using ErgApp.Contracts.V1.Inbox;
@@ -48,6 +49,7 @@ namespace ErgApp.Contracts.V1;
 [JsonSerializable(typeof(WodResponse))]
 [JsonSerializable(typeof(IReadOnlyList<WodResponse>))]
 [JsonSerializable(typeof(CopyWeekRequest))]
+[JsonSerializable(typeof(BoxStatsResponse))]
 [JsonSerializable(typeof(CopyWeekResponse))]
 [JsonSerializable(typeof(WodRankingResponse))]
 [JsonSerializable(typeof(AnnouncementRequest))]

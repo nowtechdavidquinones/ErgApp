@@ -14,7 +14,8 @@ namespace ErgApp.Server.Application.Results;
 /// </summary>
 public sealed class BoxResults(IResultStore results, IAccountStore accounts, BoxAccess boxes, NoticePoster notices, TimeProvider timeProvider)
 {
-    public async Task<Outcome<IReadOnlyList<BoxResult>>> ListAsync(Caller caller, Guid boxId, BoxResultFilter filter, DateTimeOffset? before, int take, CancellationToken cancellationToken)
+    /// <summary>The box's results, newest first; with <paramref name="athleteId"/>, one athlete's history in the box (only what they shared with it).</summary>
+    public async Task<Outcome<IReadOnlyList<BoxResult>>> ListAsync(Caller caller, Guid boxId, BoxResultFilter filter, DateTimeOffset? before, int take, CancellationToken cancellationToken, Guid? athleteId = null)
     {
         Outcome<BoxCaller> coach = await boxes.RequireAsync(caller, boxId, BoxPermissions.Coach, cancellationToken);
         if (!coach.Succeeded)
@@ -22,7 +23,7 @@ public sealed class BoxResults(IResultStore results, IAccountStore accounts, Box
             return Outcome.Fail<IReadOnlyList<BoxResult>>(coach.Error!.Value);
         }
 
-        return Outcome.Success(await results.OfBoxAsync(boxId, filter, before, Math.Clamp(take, 1, MyResults.LargestPage), cancellationToken));
+        return Outcome.Success(await results.OfBoxAsync(boxId, filter, before, Math.Clamp(take, 1, MyResults.LargestPage), cancellationToken, athleteId));
     }
 
     /// <summary>
