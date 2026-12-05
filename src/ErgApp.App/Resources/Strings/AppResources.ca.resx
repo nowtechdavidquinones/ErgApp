@@ -1153,4 +1153,10 @@
   <data name="ProgressAttempts" xml:space="preserve"><value>{0} intents · {1} des del primer</value></data>
   <data name="ProgressAttemptsOne" xml:space="preserve"><value>Només un cop: repeteix-lo per veure com millores.</value></data>
   <data name="ProgressBestsTitle" xml:space="preserve"><value>Les teves marques</value></data>
+  <data name="VoiceSetting" xml:space="preserve"><value>Veu durant l'entrenament</value></data>
+  <data name="VoiceSettingHint" xml:space="preserve"><value>Diu el temps, el ritme i els watts de cada tram, i els descansos.</value></data>
+  <data name="VoiceSegment" xml:space="preserve"><value>Tram {0}: {1}. Ritme {2}. {3} watts.</value></data>
+  <data name="VoiceSegmentShort" xml:space="preserve"><value>Tram {0}: {1}.</value></data>
+  <data name="VoiceRest" xml:space="preserve"><value>Descans, {0} segons.</value></data>
+  <data name="VoiceFinished" xml:space="preserve"><value>Entrenament acabat.</value></data>
 </root>

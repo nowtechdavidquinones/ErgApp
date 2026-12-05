@@ -47,6 +47,8 @@
                     <controls:ListRow Title="{x:Static strings:AppResources.ProfileMonitor}" Value="{Binding MonitorSummary}" Command="{Binding OpenMonitorCommand}" />
                     <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
                     <controls:ListRow Title="{x:Static strings:AppResources.ProfileChooseCountdown}" Value="{Binding CountdownText}" Command="{Binding ChooseCountdownCommand}" ShowsChevron="False" />
+                    <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
+                    <controls:SwitchRow Title="{x:Static strings:AppResources.VoiceSetting}" Detail="{x:Static strings:AppResources.VoiceSettingHint}" IsToggled="{Binding SpeaksDuringWorkout}" />
                 </VerticalStackLayout>
             </Border>
 

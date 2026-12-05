@@ -1153,4 +1153,10 @@
   <data name="ProgressAttempts" xml:space="preserve"><value>{0} essais · {1} depuis le premier</value></data>
   <data name="ProgressAttemptsOne" xml:space="preserve"><value>Une seule fois : refais-le pour voir tes progrès.</value></data>
   <data name="ProgressBestsTitle" xml:space="preserve"><value>Tes records</value></data>
+  <data name="VoiceSetting" xml:space="preserve"><value>Voix pendant la séance</value></data>
+  <data name="VoiceSettingHint" xml:space="preserve"><value>Annonce le temps, l'allure et les watts de chaque segment, et les repos.</value></data>
+  <data name="VoiceSegment" xml:space="preserve"><value>Segment {0} : {1}. Allure {2}. {3} watts.</value></data>
+  <data name="VoiceSegmentShort" xml:space="preserve"><value>Segment {0} : {1}.</value></data>
+  <data name="VoiceRest" xml:space="preserve"><value>Repos, {0} secondes.</value></data>
+  <data name="VoiceFinished" xml:space="preserve"><value>Séance terminée.</value></data>
 </root>

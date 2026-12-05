@@ -27,6 +27,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
     private readonly RunWorkout _runWorkout;
     private readonly INavigator _navigator;
     private readonly IWorkoutFeedback _feedback;
+    private readonly WorkoutVoice? _voice;
     private readonly IStartSettings _startSettings;
     private readonly IWorkoutKeepAlive _keepAlive;
     private readonly WorkoutLibrary _library;
@@ -63,7 +64,8 @@ public sealed partial class WorkoutViewModel : ObservableObject
         IPowerSettings powerSettings,
         BoxLive boxLive,
         LiveBroadcast broadcast,
-        ILogger<WorkoutViewModel> logger)
+        ILogger<WorkoutViewModel> logger,
+        WorkoutVoice? voice = null)
     {
         _boxLive = boxLive;
         _powerSettings = powerSettings;
@@ -81,6 +83,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         _runWorkout = runWorkout;
         _navigator = navigator;
         _feedback = feedback;
+        _voice = voice;
         Editor = new WorkoutEditorViewModel();
         Extras = new RunExtrasViewModel(history, heartRate, heartRateSettings, timeProvider);
         Machines = new MachineChoiceViewModel(search);
@@ -390,6 +393,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         Live.IsTableView = _liveViewSettings.PrefersTable;
         IsRunning = true;
         _feedback.KeepScreenOn(true);
+        _voice?.Reset();
         _keepAlive.Hold();
         if (_stayOnLivePage)
         {
@@ -664,6 +668,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         }
 
         Live.ShowProgress(progress, _timeProvider.GetUtcNow());
+        _voice?.Follow(progress, _timeProvider.GetUtcNow());
         if (progress.IsFinished)
         {
             // The very end, right when it happens, not after saving: the athlete may still be going flat out.

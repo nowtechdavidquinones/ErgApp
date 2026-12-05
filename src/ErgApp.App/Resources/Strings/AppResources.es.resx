@@ -1153,4 +1153,10 @@
   <data name="ProgressAttempts" xml:space="preserve"><value>{0} intentos · {1} desde el primero</value></data>
   <data name="ProgressAttemptsOne" xml:space="preserve"><value>Solo una vez: repítelo para ver cómo mejoras.</value></data>
   <data name="ProgressBestsTitle" xml:space="preserve"><value>Tus marcas</value></data>
+  <data name="VoiceSetting" xml:space="preserve"><value>Voz durante el entreno</value></data>
+  <data name="VoiceSettingHint" xml:space="preserve"><value>Dice el tiempo, el ritmo y los vatios de cada tramo, y los descansos.</value></data>
+  <data name="VoiceSegment" xml:space="preserve"><value>Tramo {0}: {1}. Ritmo {2}. {3} vatios.</value></data>
+  <data name="VoiceSegmentShort" xml:space="preserve"><value>Tramo {0}: {1}.</value></data>
+  <data name="VoiceRest" xml:space="preserve"><value>Descanso, {0} segundos.</value></data>
+  <data name="VoiceFinished" xml:space="preserve"><value>Entreno terminado.</value></data>
 </root>

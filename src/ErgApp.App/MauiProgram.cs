@@ -154,6 +154,9 @@ public static class MauiProgram
         builder.Services.AddSingleton<IThemeSettings, ThemeSettings>();
         builder.Services.AddSingleton<ILanguageSettings, LanguageSettings>();
         builder.Services.AddSingleton<IStartSettings, StartSettings>();
+        builder.Services.AddSingleton<IVoiceSettings, VoiceSettings>();
+        builder.Services.AddSingleton<ISpeech>(new DeviceSpeech(TextToSpeech.Default));
+        builder.Services.AddSingleton<WorkoutVoice>();
         builder.Services.AddSingleton<ILiveViewSettings, LiveViewSettings>();
         builder.Services.AddSingleton<IPowerSettings, PowerSettings>();
         builder.Services.AddSingleton<IBatteryOptimization, BatteryOptimization>();

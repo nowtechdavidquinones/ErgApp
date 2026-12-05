@@ -1153,4 +1153,10 @@
   <data name="ProgressAttempts" xml:space="preserve"><value>{0} attempts · {1} since the first</value></data>
   <data name="ProgressAttemptsOne" xml:space="preserve"><value>Only once so far: do it again to see how you improve.</value></data>
   <data name="ProgressBestsTitle" xml:space="preserve"><value>Your bests</value></data>
+  <data name="VoiceSetting" xml:space="preserve"><value>Voice during the workout</value></data>
+  <data name="VoiceSettingHint" xml:space="preserve"><value>Says each segment's time, pace and watts, and the rests.</value></data>
+  <data name="VoiceSegment" xml:space="preserve"><value>Segment {0}: {1}. Pace {2}. {3} watts.</value></data>
+  <data name="VoiceSegmentShort" xml:space="preserve"><value>Segment {0}: {1}.</value></data>
+  <data name="VoiceRest" xml:space="preserve"><value>Rest, {0} seconds.</value></data>
+  <data name="VoiceFinished" xml:space="preserve"><value>Workout done.</value></data>
 </root>

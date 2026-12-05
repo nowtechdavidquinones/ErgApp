@@ -28,9 +28,12 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly TimeProvider _timeProvider;
     private readonly IDialogs _dialogs;
     private readonly CloudConnection _cloud;
+    private readonly IVoiceSettings _voiceSettings;
 
-    public SettingsViewModel(IThemeSettings themeSettings, ISimulationSettings simulationSettings, INavigator navigator, ILanguageSettings languageSettings, IAppInfo appInfo, IStartSettings startSettings, IBatteryOptimization battery, INoticeSettings noticeSettings, ILocalNotifier notifier, PushRegistration push, IHeartRateSettings heartRateSettings, IHeartRateMonitors monitors, TimeProvider timeProvider, IPowerSettings powerSettings, IDialogs dialogs, CloudConnection cloud)
+    public SettingsViewModel(IThemeSettings themeSettings, ISimulationSettings simulationSettings, INavigator navigator, ILanguageSettings languageSettings, IAppInfo appInfo, IStartSettings startSettings, IBatteryOptimization battery, INoticeSettings noticeSettings, ILocalNotifier notifier, PushRegistration push, IHeartRateSettings heartRateSettings, IHeartRateMonitors monitors, TimeProvider timeProvider, IPowerSettings powerSettings, IDialogs dialogs, CloudConnection cloud, IVoiceSettings voiceSettings)
     {
+        _voiceSettings = voiceSettings;
+        SpeaksDuringWorkout = voiceSettings.Speaks;
         _dialogs = dialogs;
         _cloud = cloud;
         ArgumentNullException.ThrowIfNull(powerSettings);
@@ -178,6 +181,12 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [RelayCommand]
     private Task OpenMonitorAsync() => _navigator.GoToAsync(Routes.HeartRateMonitor);
+
+    /// <summary>The phone says each segment's figures and the rests during the workout.</summary>
+    [ObservableProperty]
+    public partial bool SpeaksDuringWorkout { get; set; }
+
+    partial void OnSpeaksDuringWorkoutChanged(bool value) => _voiceSettings.Speaks = value;
 
     public IReadOnlyList<LanguageOptionViewModel> Languages { get; }
 
