@@ -4,6 +4,7 @@
              xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
              xmlns:admin="clr-namespace:ErgApp.App.Admin"
              xmlns:editor="clr-namespace:ErgApp.App.Workout.Editor"
+             xmlns:controls="clr-namespace:ErgApp.App.Controls"
              x:Class="ErgApp.App.Admin.MembersPage"
              x:DataType="admin:MembersViewModel"
              Title="{x:Static strings:AppResources.AdminMembers}">
@@ -120,14 +121,20 @@
                                     <Label Style="{StaticResource Strong}" Text="{Binding Name}" LineBreakMode="TailTruncation" />
                                     <Label Text="{Binding Email}" Style="{StaticResource Hint}" LineBreakMode="TailTruncation" />
                                 </VerticalStackLayout>
-                                <Label Grid.Column="1" Text="{Binding RoleText}" Style="{StaticResource Hint}" VerticalOptions="Center" />
+                                <Label Grid.Column="1" Text="{Binding RoleText}" Style="{StaticResource Overline}" VerticalOptions="Center" />
                             </Grid>
-                            <VerticalStackLayout Spacing="6" IsVisible="{Binding IsExpanded}">
-                                <Button Text="{Binding CoachText}" Style="{StaticResource SecondaryButton}" Command="{Binding ToggleCoachCommand}" />
-                                <Button Text="{Binding ManagerText}" Style="{StaticResource SecondaryButton}" Command="{Binding ToggleManagerCommand}" />
-                                <Button Text="{Binding SuspendText}" Style="{StaticResource SecondaryButton}" Command="{Binding SuspendCommand}" />
-                                <Button Text="{x:Static strings:AppResources.AdminResetPassword}" Style="{StaticResource SecondaryButton}" Command="{Binding ResetPasswordCommand}" IsVisible="{Binding CanReset}" />
-                                <Button Text="{x:Static strings:AppResources.AdminRemove}" Style="{StaticResource SecondaryButton}" TextColor="{StaticResource BrandRed}" Command="{Binding RemoveCommand}" />
+                            <!-- Opened: what can be done with this member, as a list; removing them stands apart, in red. -->
+                            <VerticalStackLayout Spacing="0" IsVisible="{Binding IsExpanded}" Margin="-16,6,-16,-8">
+                                <BoxView Style="{StaticResource Separator}" />
+                                <controls:ListRow Title="{Binding CoachText}" Command="{Binding ToggleCoachCommand}" ShowsChevron="False" />
+                                <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
+                                <controls:ListRow Title="{Binding ManagerText}" Command="{Binding ToggleManagerCommand}" ShowsChevron="False" />
+                                <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
+                                <controls:ListRow Title="{Binding SuspendText}" Command="{Binding SuspendCommand}" ShowsChevron="False" />
+                                <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" IsVisible="{Binding CanReset}" />
+                                <controls:ListRow Title="{x:Static strings:AppResources.AdminResetPassword}" Command="{Binding ResetPasswordCommand}" ShowsChevron="False" IsVisible="{Binding CanReset}" />
+                                <BoxView Style="{StaticResource Separator}" />
+                                <Button Text="{x:Static strings:AppResources.AdminRemove}" Style="{StaticResource TextButton}" Command="{Binding RemoveCommand}" HorizontalOptions="Center" Margin="0,4" />
                             </VerticalStackLayout>
                         </VerticalStackLayout>
                     </Border>
