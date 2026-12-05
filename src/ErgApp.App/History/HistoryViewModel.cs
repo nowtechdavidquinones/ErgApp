@@ -78,6 +78,16 @@ public sealed partial class HistoryViewModel(
     [ObservableProperty]
     public partial string Status { get; private set; } = string.Empty;
 
+    /// <summary>Nothing done yet (not just nothing for the filters): the page shows the way to a first workout instead of a calendar and filters.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasWorkouts))]
+    public partial bool IsEmpty { get; private set; }
+
+    public bool HasWorkouts => !IsEmpty;
+
+    [RelayCommand]
+    private Task StartFirstAsync() => navigator.GoToAsync(Routes.Workouts);
+
     [RelayCommand]
     private async Task LoadAsync(CancellationToken cancellationToken)
     {
@@ -153,7 +163,8 @@ public sealed partial class HistoryViewModel(
             Items.Add(item);
         }
 
-        Status = _all.Count == 0 ? AppResources.HistoryEmpty
+        IsEmpty = _all.Count == 0;
+        Status = _all.Count == 0 ? string.Empty
             : Items.Count == _all.Count ? (Items.Count == 1 ? AppResources.HistoryCountOne : Localized.Format(AppResources.HistoryCount, Items.Count))
             : Localized.Format(AppResources.HistoryFiltered, Items.Count, _all.Count);
     }

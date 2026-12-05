@@ -1163,4 +1163,8 @@
   <data name="TechniqueWork" xml:space="preserve"><value>{0} J por palada</value></data>
   <data name="EditorMoreOptions" xml:space="preserve"><value>Más opciones</value></data>
   <data name="EditorMoreOptionsDetail" xml:space="preserve"><value>Cadencia, ritmo objetivo y parciales</value></data>
+  <data name="HistoryEmptyDetail" xml:space="preserve"><value>Cada entreno que acabes aparece aquí, con sus parciales, sus gráficas y tus marcas.</value></data>
+  <data name="HistoryEmptyAction" xml:space="preserve"><value>Empezar un entreno</value></data>
+  <data name="MyWorkoutsEmptyDetail" xml:space="preserve"><value>Crea uno arriba, o guarda como tuyo un WOD o un resultado pasado para repetirlo cuando quieras.</value></data>
+  <data name="NoticesEmptyDetail" xml:space="preserve"><value>Aquí verás los WOD nuevos, los retos y los mensajes de tu box.</value></data>
 </root>

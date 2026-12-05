@@ -75,6 +75,8 @@
                     </Grid>
 
                     <Label Text="{Binding Status}" Style="{StaticResource Hint}" />
+                    <controls:EmptyState IsVisible="{Binding IsEmpty}" Symbol="☰"
+                                         Title="{x:Static strings:AppResources.MyWorkoutsEmpty}" Detail="{x:Static strings:AppResources.MyWorkoutsEmptyDetail}" />
                 </VerticalStackLayout>
             </CollectionView.Header>
             <CollectionView.ItemsLayout>

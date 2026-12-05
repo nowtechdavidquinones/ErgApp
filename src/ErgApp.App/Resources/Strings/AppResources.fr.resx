@@ -1163,4 +1163,8 @@
   <data name="TechniqueWork" xml:space="preserve"><value>{0} J par coup</value></data>
   <data name="EditorMoreOptions" xml:space="preserve"><value>Plus d'options</value></data>
   <data name="EditorMoreOptionsDetail" xml:space="preserve"><value>Cadence, allure cible et fractions</value></data>
+  <data name="HistoryEmptyDetail" xml:space="preserve"><value>Chaque séance terminée arrive ici, avec ses fractions, ses graphiques et vos records.</value></data>
+  <data name="HistoryEmptyAction" xml:space="preserve"><value>Commencer une séance</value></data>
+  <data name="MyWorkoutsEmptyDetail" xml:space="preserve"><value>Créez-en une ci-dessus, ou enregistrez un WOD ou un résultat passé pour le refaire quand vous voulez.</value></data>
+  <data name="NoticesEmptyDetail" xml:space="preserve"><value>Les nouveaux WOD, défis et messages de votre box apparaîtront ici.</value></data>
 </root>

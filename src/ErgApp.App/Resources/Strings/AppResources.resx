@@ -1163,4 +1163,8 @@
   <data name="TechniqueWork" xml:space="preserve"><value>{0} J per stroke</value></data>
   <data name="EditorMoreOptions" xml:space="preserve"><value>More options</value></data>
   <data name="EditorMoreOptionsDetail" xml:space="preserve"><value>Stroke rate, target pace and split</value></data>
+  <data name="HistoryEmptyDetail" xml:space="preserve"><value>Every workout you finish lands here, with its splits, its charts and your bests.</value></data>
+  <data name="HistoryEmptyAction" xml:space="preserve"><value>Start a workout</value></data>
+  <data name="MyWorkoutsEmptyDetail" xml:space="preserve"><value>Create one above, or save a WOD or a past result as yours to do it again whenever you like.</value></data>
+  <data name="NoticesEmptyDetail" xml:space="preserve"><value>New WODs, challenges and messages from your box will show up here.</value></data>
 </root>

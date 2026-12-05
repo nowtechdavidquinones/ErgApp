@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
              xmlns:notices="clr-namespace:ErgApp.App.Notices"
+             xmlns:controls="clr-namespace:ErgApp.App.Controls"
              x:Class="ErgApp.App.Notices.NoticesPage"
              x:DataType="notices:NoticesViewModel"
              Title="{x:Static strings:AppResources.NoticesTitle}">
@@ -11,6 +12,8 @@
         <CollectionView.Header>
             <VerticalStackLayout Spacing="8" Padding="0,16,0,8">
                 <Label Text="{Binding Status}" Style="{StaticResource Hint}" IsVisible="{Binding HasStatus}" />
+                <controls:EmptyState IsVisible="{Binding IsEmpty}" Symbol="✓"
+                                     Title="{x:Static strings:AppResources.NoticesEmpty}" Detail="{x:Static strings:AppResources.NoticesEmptyDetail}" />
             </VerticalStackLayout>
         </CollectionView.Header>
         <CollectionView.ItemTemplate>
