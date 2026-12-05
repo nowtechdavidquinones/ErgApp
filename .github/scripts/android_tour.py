@@ -207,7 +207,18 @@ def shots_down(name, pages=3):
     to_top()
 
 
+def ensure_app():
+    """Back in the app if a step left it (a back too many, the notification shade pulled down)."""
+    adb("shell", "cmd", "statusbar", "collapse", check=False)
+    focus = adb("shell", "dumpsys", "window", "windows", check=False)
+    if PACKAGE.encode() not in b"".join(line for line in focus.splitlines() if b"mCurrentFocus" in line or b"mFocusedApp" in line):
+        note("the app was not in front: opening it again")
+        adb("shell", "monkey", "-p", PACKAGE, "-c", "android.intent.category.LAUNCHER", "1", check=False)
+        time.sleep(6)
+
+
 def step(title, action):
+    ensure_app()
     try:
         action()
     except Exception as problem:  # noqa: BLE001 - one failed step must not stop the tour
@@ -256,8 +267,9 @@ def sign_in():
     hide_keyboard()
     tap("Entrar")
     time.sleep(8)
-    shots_down("20-cuenta", pages=2)
-    back()
+    # Signed in, the app goes back to Home by itself.
+    shots_down("20-inicio-recien-entrado", pages=1)
+    tap_tab("Perfil", "Profile")
     shots_down("21-perfil-con-cuenta", pages=3)
     step("your data", lambda: (tap("Tus datos"), shot("22-tus-datos"), back()))
     step("monitor", lambda: (tap("Pulsómetro o reloj"), shot("23-pulsometro"), back()))
