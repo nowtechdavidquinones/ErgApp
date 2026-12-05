@@ -23,6 +23,7 @@ namespace ErgApp.App.Workout;
 public sealed partial class WorkoutViewModel : ObservableObject
 {
     private readonly TimeProvider _timeProvider;
+    private readonly IHeartRateSettings _heartRateSettings;
     private readonly RunWorkout _runWorkout;
     private readonly INavigator _navigator;
     private readonly IWorkoutFeedback _feedback;
@@ -76,6 +77,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         _logger = logger;
         _startSettings = startSettings;
         _timeProvider = timeProvider;
+        _heartRateSettings = heartRateSettings;
         _runWorkout = runWorkout;
         _navigator = navigator;
         _feedback = feedback;
@@ -424,7 +426,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
                 // The finish on the box's screen at once, not at the next second (which will not come).
                 _ = _boxLive.SendAsync(finished.SessionId, liveSample.Build(_timeProvider.GetUtcNow(), Live.IsOverRateCap), CancellationToken.None);
             }
-            Summary.Show(workout);
+            Summary.Show(workout, _heartRateSettings.EffectiveMaximum(DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime)));
             Summary.IsPersonalBest = PersonalBests.IsNewBest(workout, await _history.ListAsync(CancellationToken.None));
         }
         catch (WorkoutPreparationException exception)
@@ -445,7 +447,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
                 : Localized.Format(AppResources.NothingSaved, lost);
             if (exception.IncompleteWorkout is CompletedWorkout done)
             {
-                Summary.Show(done);
+                Summary.Show(done, _heartRateSettings.EffectiveMaximum(DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime)));
             }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

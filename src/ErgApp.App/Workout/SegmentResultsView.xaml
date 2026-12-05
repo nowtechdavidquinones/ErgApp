@@ -9,6 +9,42 @@
         <Label Text="{x:Static strings:AppResources.ChartTitle}" Style="{StaticResource SectionTitle}" IsVisible="{Binding HasChart}" />
         <GraphicsView Drawable="{Binding Chart}" HeightRequest="200" IsVisible="{Binding HasChart}" SemanticProperties.Description="{x:Static strings:AppResources.ChartTitle}" />
         <Label Text="{Binding ChartLegend}" Style="{StaticResource Hint}" IsVisible="{Binding HasChart}" />
+        <!-- Time in each heart rate zone, a bar per zone in the zone's colour. -->
+        <Label Text="{x:Static strings:AppResources.HeartRateZonesTitle}" Style="{StaticResource SectionTitle}" IsVisible="{Binding HasZones}" Margin="4,8,0,0" />
+        <Border Style="{StaticResource Card}" IsVisible="{Binding HasZones}">
+            <VerticalStackLayout Spacing="10">
+                <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Zones}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="workout:HeartRateZoneRow">
+                            <Grid ColumnDefinitions="88,*,56" ColumnSpacing="10">
+                                <HorizontalStackLayout Grid.Column="0" Spacing="6" VerticalOptions="Center">
+                                    <Label Text="{Binding Name}" Style="{StaticResource TableCellStrong}" />
+                                    <Label Text="{Binding Range}" Style="{StaticResource Hint}" FontSize="12" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                                <ProgressBar Grid.Column="1" Progress="{Binding Share}" VerticalOptions="Center" HeightRequest="8">
+                                    <ProgressBar.Triggers>
+                                        <DataTrigger TargetType="ProgressBar" Binding="{Binding Zone}" Value="1">
+                                            <Setter Property="ProgressColor" Value="{AppThemeBinding Light={StaticResource LightSecondaryText}, Dark={StaticResource DarkSecondaryText}}" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="ProgressBar" Binding="{Binding Zone}" Value="2">
+                                            <Setter Property="ProgressColor" Value="{StaticResource RestBlue}" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="ProgressBar" Binding="{Binding Zone}" Value="3">
+                                            <Setter Property="ProgressColor" Value="{StaticResource ReadyGreen}" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="ProgressBar" Binding="{Binding Zone}" Value="4">
+                                            <Setter Property="ProgressColor" Value="{StaticResource WaitAmber}" />
+                                        </DataTrigger>
+                                    </ProgressBar.Triggers>
+                                </ProgressBar>
+                                <Label Grid.Column="2" Text="{Binding Time}" Style="{StaticResource TableCellStrong}" HorizontalTextAlignment="End" VerticalOptions="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+                <Label Text="{Binding ZonesHint}" Style="{StaticResource Hint}" />
+            </VerticalStackLayout>
+        </Border>
         <Label Text="{x:Static strings:AppResources.SegmentsTitle}" Style="{StaticResource SectionTitle}" />
         <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Segments}">
             <BindableLayout.ItemTemplate>

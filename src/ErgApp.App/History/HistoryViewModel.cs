@@ -32,7 +32,9 @@ public sealed partial class HistoryViewModel(
     HistoryCalendarViewModel calendar,
     IShare share,
     Contests.WorkoutShare workoutShare,
-    IDialogs dialogs) : ObservableObject, IHistoryActions
+    IDialogs dialogs,
+    Settings.IHeartRateSettings heartRateSettings,
+    TimeProvider timeProvider) : ObservableObject, IHistoryActions
 {
     private readonly List<HistoryItemViewModel> _all = [];
     private bool _listening;
@@ -86,10 +88,11 @@ public sealed partial class HistoryViewModel(
             IsSignedIn = signedIn;
             IReadOnlyDictionary<CompletedWorkoutId, ResultUpload> sent = signedIn ? await uploads.ListAsync(cancellationToken) : new Dictionary<CompletedWorkoutId, ResultUpload>();
             _all.Clear();
+            int? maximumHeartRate = heartRateSettings.EffectiveMaximum(DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime));
             foreach (CompletedWorkout workout in workouts)
             {
                 string upload = signedIn ? UploadFormat.Describe(sent.GetValueOrDefault(workout.Id)) : string.Empty;
-                _all.Add(new HistoryItemViewModel(workout, fileSystem, upload, this));
+                _all.Add(new HistoryItemViewModel(workout, fileSystem, upload, this, maximumHeartRate));
             }
 
             Calendar.Show(workouts.Select(workout => workout.StartedAt));

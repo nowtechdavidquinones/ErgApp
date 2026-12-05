@@ -55,8 +55,18 @@ public sealed partial class WorkoutSummaryViewModel : ObservableObject
     /// <summary>The workout shown, to share it.</summary>
     public CompletedWorkout? Workout { get; private set; }
 
-    public void Show(CompletedWorkout workout)
+    /// <summary>Time in each of the five heart rate zones, when the workout has pulse and the maximum is known.</summary>
+    public ObservableCollection<HeartRateZoneRow> Zones { get; } = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasZones))]
+    public partial string ZonesHint { get; private set; } = string.Empty;
+
+    public bool HasZones => ZonesHint.Length > 0;
+
+    public void Show(CompletedWorkout workout, int? maximumHeartRate = null)
     {
+        ShowZones(workout, maximumHeartRate);
         ArgumentNullException.ThrowIfNull(workout);
         Workout = workout;
         IsPersonalBest = false;
@@ -121,9 +131,44 @@ public sealed partial class WorkoutSummaryViewModel : ObservableObject
         Segments.Clear();
     }
 
+    private void ShowZones(CompletedWorkout workout, int? maximumHeartRate)
+    {
+        Zones.Clear();
+        IReadOnlyList<TimeSpan> times = maximumHeartRate is int maximum ? HeartRateZoneTimes.Of(workout, maximum) : [];
+        TimeSpan longest = times.Count > 0 ? times.Max() : TimeSpan.Zero;
+        if (longest <= TimeSpan.Zero)
+        {
+            ZonesHint = string.Empty;
+            return;
+        }
+
+        string[] ranges = ["< 60 %", "60–70 %", "70–80 %", "80–90 %", "> 90 %"];
+        for (int zone = 0; zone < times.Count; zone++)
+        {
+            Zones.Add(new HeartRateZoneRow(zone + 1, ranges[zone], times[zone], times[zone].TotalSeconds / longest.TotalSeconds));
+        }
+
+        ZonesHint = Localized.Format(AppResources.HeartRateZonesHint, maximumHeartRate!.Value);
+    }
+
     private static string LegendOf(WorkoutChart chart)
     {
         string legend = chart.HasLines ? AppResources.ChartLegendLines : AppResources.ChartLegendBars;
         return chart.MaximumHeartRate > 0 ? legend + AppResources.ChartLegendHeart : legend;
     }
+}
+
+/// <summary>One heart rate zone in the result: its name and range, the time spent in it, and a bar as long as that time
+/// against the zone where the most time went.</summary>
+public sealed class HeartRateZoneRow(int zone, string range, TimeSpan time, double share)
+{
+    public string Name { get; } = $"Z{zone}";
+
+    public string Range { get; } = range;
+
+    public string Time { get; } = time.ToString(time >= TimeSpan.FromHours(1) ? @"h\:mm\:ss" : @"m\:ss", System.Globalization.CultureInfo.InvariantCulture);
+
+    public double Share { get; } = share;
+
+    public int Zone { get; } = zone;
 }

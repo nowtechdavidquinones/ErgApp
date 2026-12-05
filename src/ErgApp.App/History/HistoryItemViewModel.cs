@@ -14,7 +14,7 @@ public sealed partial class HistoryItemViewModel : ObservableObject
 {
     private readonly IHistoryActions? _actions;
 
-    public HistoryItemViewModel(CompletedWorkout workout, IFileSystem fileSystem, string uploadText = "", IHistoryActions? actions = null)
+    public HistoryItemViewModel(CompletedWorkout workout, IFileSystem fileSystem, string uploadText = "", IHistoryActions? actions = null, int? maximumHeartRate = null)
     {
         UploadText = uploadText;
         _actions = actions;
@@ -25,7 +25,7 @@ public sealed partial class HistoryItemViewModel : ObservableObject
         PhotoPath = workout.PhotoFileName is string photo ? ManualResultViewModel.PhotoPathOf(fileSystem, photo) : null;
         Workout = workout;
         CanHide = actions is not null;
-        Summary.Show(workout);
+        Summary.Show(workout, maximumHeartRate);
         Date = workout.StartedAt.ToLocalTime().ToString(AppResources.DateFormat, CultureInfo.CurrentCulture);
         Machines = string.Join(", ", workout.Plan.RequiredMachines);
     }

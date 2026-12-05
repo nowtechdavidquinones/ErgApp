@@ -1146,4 +1146,6 @@
   <data name="A11yFewerRounds" xml:space="preserve"><value>Una vuelta menos</value></data>
   <data name="A11yMoreRounds" xml:space="preserve"><value>Una vuelta más</value></data>
   <data name="A11yRemoveBlock" xml:space="preserve"><value>Quitar este bloque</value></data>
+  <data name="HeartRateZonesTitle" xml:space="preserve"><value>Tiempo en cada zona de pulso</value></data>
+  <data name="HeartRateZonesHint" xml:space="preserve"><value>Zonas con un máximo de {0} ppm (Perfil › Tus datos).</value></data>
 </root>
