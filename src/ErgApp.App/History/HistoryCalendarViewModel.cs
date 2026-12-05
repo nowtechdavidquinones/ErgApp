@@ -10,7 +10,7 @@ using ErgApp.Application.CompletedWorkouts;
 namespace ErgApp.App.History;
 
 /// <summary>
-/// The history's calendar: one month at a time, back to the first month with a workout, with the days trained
+/// The history's calendar: folded to this week by default, so the workouts come first; opened, one month at a time, back to the first month with a workout, with the days trained
 /// filled in. Tapping one of those days narrows the list to it; tapping it again, or clearing, shows everything.
 /// </summary>
 public sealed partial class HistoryCalendarViewModel(TimeProvider timeProvider) : ObservableObject
@@ -20,6 +20,18 @@ public sealed partial class HistoryCalendarViewModel(TimeProvider timeProvider) 
 
     /// <summary>The month's days, Monday first, with blanks before the 1st.</summary>
     public ObservableCollection<CalendarDayViewModel> Days { get; } = [];
+
+    /// <summary>The seven days of the week folded calendar shows: this week, or the chosen day's.</summary>
+    public ObservableCollection<CalendarDayViewModel> Week { get; } = [];
+
+    /// <summary>The whole month is open (with its arrows); folded, only the week shows.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsWeek), nameof(FoldGlyph))]
+    public partial bool ShowsMonth { get; private set; }
+
+    public bool ShowsWeek => !ShowsMonth;
+
+    public string FoldGlyph => ShowsMonth ? "⌃" : "⌄";
 
     /// <summary>The initials of the week, Monday first, in the app's language.</summary>
     [ObservableProperty]
@@ -85,6 +97,19 @@ public sealed partial class HistoryCalendarViewModel(TimeProvider timeProvider) 
     [RelayCommand]
     private void ClearDay() => ChooseDay(null);
 
+    /// <summary>Opens the month, or folds back to the week (of the chosen day, when there is one).</summary>
+    [RelayCommand]
+    private void ToggleMonth()
+    {
+        ShowsMonth = !ShowsMonth;
+        if (!ShowsMonth)
+        {
+            _month = FirstOfMonth(ChosenDay ?? Today);
+        }
+
+        Draw();
+    }
+
     private bool CanGoBack() => _active.Count > 0 && FirstOfMonth(_active.Min()) < _month;
 
     private bool CanGoForward() => _month < FirstOfMonth(Today);
@@ -96,7 +121,7 @@ public sealed partial class HistoryCalendarViewModel(TimeProvider timeProvider) 
     {
         ChosenDay = day;
         ChosenText = day is DateOnly chosen ? Localized.Format(AppResources.HistoryDayFilter, DayText(chosen)) : string.Empty;
-        foreach (CalendarDayViewModel shown in Days)
+        foreach (CalendarDayViewModel shown in Days.Concat(Week))
         {
             shown.IsSelected = shown.Date is not null && shown.Date == day;
         }
@@ -119,6 +144,14 @@ public sealed partial class HistoryCalendarViewModel(TimeProvider timeProvider) 
         for (DateOnly day = _month; day.Month == _month.Month; day = day.AddDays(1))
         {
             Days.Add(new CalendarDayViewModel(day, day.Day.ToString(culture), _active.Contains(day), day == today, Toggle) { IsSelected = day == ChosenDay });
+        }
+
+        Week.Clear();
+        DateOnly weekDay = ChosenDay ?? today;
+        DateOnly monday = weekDay.AddDays(-(((int)weekDay.DayOfWeek + 6) % 7));
+        for (DateOnly day = monday; day < monday.AddDays(7); day = day.AddDays(1))
+        {
+            Week.Add(new CalendarDayViewModel(day, day.Day.ToString(culture), _active.Contains(day), day == today, Toggle) { IsSelected = day == ChosenDay });
         }
 
         int trained = _active.Count(day => day.Year == _month.Year && day.Month == _month.Month);

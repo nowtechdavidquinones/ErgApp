@@ -1169,4 +1169,11 @@
   <data name="NoticesEmptyDetail" xml:space="preserve"><value>Aquí veuràs els WOD nous, els reptes i els missatges del teu box.</value></data>
   <data name="LivePaceChartHint" xml:space="preserve"><value>El teu ritme segon a segon: més amunt és més ràpid. A traços, la mitjana del tram; en verd, l'objectiu.</value></data>
   <data name="LivePaceChartWaiting" xml:space="preserve"><value>La línia comença amb les primeres palades.</value></data>
+  <data name="HistoryShowMonth" xml:space="preserve"><value>Veure el mes sencer</value></data>
+  <data name="FilterSex" xml:space="preserve"><value>Sexe</value></data>
+  <data name="FilterOrigin" xml:space="preserve"><value>Origen</value></data>
+  <data name="FilterAge" xml:space="preserve"><value>Edat</value></data>
+  <data name="FilterDivision" xml:space="preserve"><value>Divisió</value></data>
+  <data name="FilterMachine" xml:space="preserve"><value>Màquina</value></data>
+  <data name="FilterPeriod" xml:space="preserve"><value>Període</value></data>
 </root>

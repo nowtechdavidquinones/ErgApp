@@ -22,4 +22,7 @@
          still reads (4.5:1 or more on the cards). BrandRed stays for buttons, the active tab and the logo. -->
     <Color x:Key="RedTextDark">#FF5A52</Color>
     <Color x:Key="RedTextLight">#C40500</Color>
+    <!-- Text fields: a step apart from both the page and the cards, so a field shows on either. -->
+    <Color x:Key="FieldDark">#2B2B30</Color>
+    <Color x:Key="FieldLight">#E7E7EC</Color>
 </ResourceDictionary>

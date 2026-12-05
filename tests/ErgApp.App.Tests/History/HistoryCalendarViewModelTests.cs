@@ -68,4 +68,31 @@ public sealed class HistoryCalendarViewModelTests
 
         Assert.False(_calendar.Days.Single(day => day.Date == new DateOnly(2026, 12, 2)).ChooseCommand.CanExecute(null));
     }
+    [Fact]
+    public void ItStartsFolded_OnThisWeek_MondayToSunday()
+    {
+        _calendar.Show([s_now.AddDays(-1)]);
+
+        Assert.True(_calendar.ShowsWeek);
+        Assert.Equal(new DateOnly(2026, 11, 30), _calendar.Week[0].Date);
+        Assert.Equal(new DateOnly(2026, 12, 6), _calendar.Week[^1].Date);
+        Assert.True(_calendar.Week.Single(day => day.Date == new DateOnly(2026, 12, 1)).IsActive);
+        Assert.True(_calendar.Week.Single(day => day.Date == new DateOnly(2026, 12, 2)).IsToday);
+    }
+
+    [Fact]
+    public void FoldedAgain_ItShowsTheChosenDaysWeek()
+    {
+        _calendar.Show([s_now.AddMonths(-1)]);
+        _calendar.ToggleMonthCommand.Execute(null);
+        _calendar.PreviousMonthCommand.Execute(null);
+        _calendar.Days.Single(day => day.Date == new DateOnly(2026, 11, 2)).ChooseCommand.Execute(null);
+
+        _calendar.ToggleMonthCommand.Execute(null);
+
+        Assert.True(_calendar.ShowsWeek);
+        Assert.Equal("NOVEMBER 2026", _calendar.MonthText);
+        Assert.Equal(new DateOnly(2026, 11, 2), _calendar.Week[0].Date);
+        Assert.True(_calendar.Week[0].IsSelected);
+    }
 }

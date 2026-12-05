@@ -1169,4 +1169,11 @@
   <data name="NoticesEmptyDetail" xml:space="preserve"><value>Les nouveaux WOD, défis et messages de votre box apparaîtront ici.</value></data>
   <data name="LivePaceChartHint" xml:space="preserve"><value>Votre allure seconde par seconde : plus haut, c'est plus rapide. En pointillé, la moyenne de la portion ; en vert, l'objectif.</value></data>
   <data name="LivePaceChartWaiting" xml:space="preserve"><value>La courbe commence avec vos premiers coups.</value></data>
+  <data name="HistoryShowMonth" xml:space="preserve"><value>Voir tout le mois</value></data>
+  <data name="FilterSex" xml:space="preserve"><value>Sexe</value></data>
+  <data name="FilterOrigin" xml:space="preserve"><value>Origine</value></data>
+  <data name="FilterAge" xml:space="preserve"><value>Âge</value></data>
+  <data name="FilterDivision" xml:space="preserve"><value>Division</value></data>
+  <data name="FilterMachine" xml:space="preserve"><value>Machine</value></data>
+  <data name="FilterPeriod" xml:space="preserve"><value>Période</value></data>
 </root>
