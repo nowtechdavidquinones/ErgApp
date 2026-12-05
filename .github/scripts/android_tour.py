@@ -55,13 +55,21 @@ class Node:
 
 
 def screen():
-    for _ in range(3):
-        try:
-            adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
-            root = ElementTree.fromstring(adb("exec-out", "cat", "/sdcard/ui.xml"))
-            return [node for node in map(Node, root.iter("node")) if node.visible]
-        except (subprocess.CalledProcessError, ElementTree.ParseError):
-            time.sleep(1)
+    """The views on screen, from uiautomator. It sometimes answers nothing (an app still settling): it is asked again."""
+    problem = ""
+    for _ in range(6):
+        dump = adb("exec-out", "uiautomator", "dump", "/dev/tty", check=False)
+        end = dump.rfind(b"</hierarchy>")
+        if end > 0:
+            try:
+                root = ElementTree.fromstring(dump[dump.find(b"<?xml"):end + len(b"</hierarchy>")])
+                return [node for node in map(Node, root.iter("node")) if node.visible]
+            except ElementTree.ParseError as error:
+                problem = str(error)
+        else:
+            problem = dump[-200:].decode(errors="replace").strip()
+        time.sleep(2)
+    note(f"uiautomator gave no screen: {problem}")
     return []
 
 
