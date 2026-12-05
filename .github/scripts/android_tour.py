@@ -37,6 +37,7 @@ class Node:
         self.cls = element.get("class") or ""
         self.checked = element.get("checked") == "true"
         self.clickable = element.get("clickable") == "true"
+        self.package = element.get("package") or ""
         left, top, right, bottom = map(int, re.findall(r"\d+", element.get("bounds") or "[0,0][0,0]"))
         self.left, self.top, self.right, self.bottom = left, top, right, bottom
 
@@ -210,8 +211,7 @@ def shots_down(name, pages=3):
 def ensure_app():
     """Back in the app if a step left it (a back too many, the notification shade pulled down)."""
     adb("shell", "cmd", "statusbar", "collapse", check=False)
-    focus = adb("shell", "dumpsys", "window", "windows", check=False)
-    if PACKAGE.encode() not in b"".join(line for line in focus.splitlines() if b"mCurrentFocus" in line or b"mFocusedApp" in line):
+    if not any(node.package == PACKAGE for node in screen()):
         note("the app was not in front: opening it again")
         adb("shell", "monkey", "-p", PACKAGE, "-c", "android.intent.category.LAUNCHER", "1", check=False)
         time.sleep(6)
