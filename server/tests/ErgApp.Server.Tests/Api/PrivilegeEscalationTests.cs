@@ -38,6 +38,9 @@ public sealed class PrivilegeEscalationTests
         "POST /v1/boxes/{boxId:guid}/challenges",
         "PUT /v1/boxes/{boxId:guid}/challenges/{challengeId:guid}",
         "DELETE /v1/boxes/{boxId:guid}/challenges/{challengeId:guid}",
+        "POST /v1/boxes/{boxId:guid}/announcements",
+        "PUT /v1/boxes/{boxId:guid}/announcements/{announcementId:guid}",
+        "DELETE /v1/boxes/{boxId:guid}/announcements/{announcementId:guid}",
 
         // Live sessions are run by coaches (and managers).
         "POST /v1/boxes/{boxId:guid}/live",

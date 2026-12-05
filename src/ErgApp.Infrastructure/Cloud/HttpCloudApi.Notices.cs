@@ -27,6 +27,7 @@ public sealed partial class HttpCloudApi : ICloudNotices
             NoticeKinds.ResultArchived => CloudNoticeKind.ResultArchived,
             NoticeKinds.ResultReceived => CloudNoticeKind.ResultReceived,
             NoticeKinds.ResultGivenAway => CloudNoticeKind.ResultGivenAway,
+            NoticeKinds.Announcement => CloudNoticeKind.Announcement,
             _ => CloudNoticeKind.Other,
         },
         notice.CreatedAt,

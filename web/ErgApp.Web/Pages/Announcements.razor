@@ -1,0 +1,74 @@
+@page "/announcements"
+@using ErgApp.Web.Features.Announcements
+@using ErgApp.Contracts.V1.Announcements
+@inject AnnouncementsDesk Desk
+@* The box's announcements: writing one tells the whole box with a push; it shows on their home screen until its last day. *@
+
+<PageTitle>@WebTexts.AnnouncementsTitle · Splitbox</PageTitle>
+<div class="head">
+    <h1>@WebTexts.AnnouncementsTitle</h1>
+</div>
+<Said Problem="@Desk.Problem" Notice="@Desk.Notice" />
+
+@if (!Desk.CanEdit)
+{
+    <p class="notice">@WebTexts.EditorNotCoach</p>
+}
+else
+{
+    <form class="card stack" @onsubmit="Desk.SaveAsync" @onsubmit:preventDefault>
+        <h2>@(Desk.Draft.Id is null ? WebTexts.AnnouncementNew : WebTexts.AnnouncementEdit)</h2>
+        <label>@WebTexts.AnnouncementTitleLabel
+            <input @bind="Desk.Draft.Title" maxlength="80" required placeholder="@WebTexts.AnnouncementTitleExample" />
+        </label>
+        <label>@WebTexts.AnnouncementTextLabel
+            <textarea @bind="Desk.Draft.Text" maxlength="1000" rows="3"></textarea>
+        </label>
+        <label>@WebTexts.AnnouncementLastDay
+            <input type="date" @bind="Desk.Draft.LastDay" />
+        </label>
+        <p class="muted small">@(Desk.Draft.Id is null ? WebTexts.AnnouncementPushHint : WebTexts.AnnouncementChangeHint)</p>
+        <div class="row">
+            <button type="submit" disabled="@Desk.Busy">@(Desk.Busy ? WebTexts.CommonSaving : Desk.Draft.Id is null ? WebTexts.AnnouncementPost : WebTexts.CommonSave)</button>
+            @if (Desk.Draft.Id is not null)
+            {
+                <button type="button" class="ghost" @onclick="Desk.New">@WebTexts.CommonCancel</button>
+            }
+        </div>
+    </form>
+
+    <section class="card">
+        @if (Desk.Announcements.Count == 0 && !Desk.Busy)
+        {
+            <p class="muted">@WebTexts.AnnouncementNone</p>
+        }
+        @foreach (AnnouncementResponse announcement in Desk.Announcements)
+        {
+            <article class="result">
+                <p class="result-line"><strong>@announcement.Title</strong>
+                    <span class="muted small">· @(announcement.IsShown ? Text.Format(WebTexts.AnnouncementUntil, Format.Day(DateOnly.FromDateTime(announcement.ExpiresAt.ToLocalTime().AddMinutes(-1).DateTime))) : WebTexts.AnnouncementExpired)</span></p>
+                @if (!string.IsNullOrWhiteSpace(announcement.Text))
+                {
+                    <p class="small">@announcement.Text</p>
+                }
+                <div class="row wrap">
+                    <button class="ghost small" @onclick="() => Desk.Edit(announcement)">@(announcement.IsShown ? WebTexts.CommonEdit : WebTexts.AnnouncementAgain)</button>
+                    @if (Desk.Confirming == announcement.Id)
+                    {
+                        <span class="small">@WebTexts.AnnouncementDeleteQuestion</span>
+                        <button class="danger small" @onclick="() => Desk.DeleteAsync(announcement)">@WebTexts.CommonDelete</button>
+                        <button class="ghost small" @onclick="() => Desk.Confirming = null">@WebTexts.CommonNo</button>
+                    }
+                    else
+                    {
+                        <button class="ghost small" @onclick="() => Desk.Confirming = announcement.Id">@WebTexts.CommonDelete</button>
+                    }
+                </div>
+            </article>
+        }
+    </section>
+}
+
+@code {
+    protected override Task OnInitializedAsync() => Desk.LoadAsync();
+}

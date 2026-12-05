@@ -39,6 +39,10 @@ public static class PushTexts
         [(NoticeKind.ResultGivenAway, "ca")] = "Un coach ha assignat el teu resultat de {0} a un altre atleta",
         [(NoticeKind.ResultGivenAway, "en")] = "A coach assigned your result in {0} to another athlete",
         [(NoticeKind.ResultGivenAway, "fr")] = "Un coach a attribué ton résultat de {0} à un autre athlète",
+        [(NoticeKind.Announcement, "es")] = "Anuncio del box: {0}",
+        [(NoticeKind.Announcement, "ca")] = "Anunci del box: {0}",
+        [(NoticeKind.Announcement, "en")] = "Box announcement: {0}",
+        [(NoticeKind.Announcement, "fr")] = "Annonce du box : {0}",
     };
 
     private static readonly Dictionary<(bool Approved, string Language), string> s_reviewed = new()

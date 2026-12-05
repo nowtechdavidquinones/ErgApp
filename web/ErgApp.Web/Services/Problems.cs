@@ -40,6 +40,7 @@ public static class Problems
             ErrorCodes.ReasonRequired => WebTexts.ProblemReasonRequired,
             ErrorCodes.ChallengeStarted => WebTexts.AdminChallengeStarted,
             ErrorCodes.InvalidChallenge => Text.Format(WebTexts.AdminInvalidChallenge, string.Join(", ", problem.Details)),
+            ErrorCodes.InvalidAnnouncement => WebTexts.AnnouncementInvalid,
             ErrorCodes.LastManager => WebTexts.AdminLastManager,
             ErrorCodes.AlreadyMember => WebTexts.AdminAlreadyMember,
             ErrorCodes.InvalidEmail => WebTexts.AdminInvalidEmail,

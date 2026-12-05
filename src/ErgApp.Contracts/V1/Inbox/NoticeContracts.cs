@@ -29,4 +29,7 @@ public static class NoticeKinds
     public const string ResultArchived = "result_archived";
     public const string ResultReceived = "result_received";
     public const string ResultGivenAway = "result_given_away";
+
+    /// <summary>A coach's announcement for the box (apps before it show it as a generic notice).</summary>
+    public const string Announcement = "announcement";
 }

@@ -122,4 +122,7 @@ public enum AccountError
 
     /// <summary>The athlete is not in the live session (they left or a coach took them out).</summary>
     LiveNotJoined,
+
+    /// <summary>An announcement cannot be like that (no title, too long, or an end in the past or too far); the details say which.</summary>
+    InvalidAnnouncement,
 }

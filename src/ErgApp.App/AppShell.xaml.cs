@@ -36,6 +36,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(Routes.WodEdit, typeof(Admin.WodEditPage));
         Routing.RegisterRoute(Routes.ChallengesAdmin, typeof(Admin.ChallengesAdminPage));
         Routing.RegisterRoute(Routes.ChallengeEdit, typeof(Admin.ChallengeEditPage));
+        Routing.RegisterRoute(Routes.AnnouncementsAdmin, typeof(Admin.AnnouncementsAdminPage));
         Routing.RegisterRoute(Routes.Review, typeof(Admin.ReviewPage));
         Routing.RegisterRoute(Routes.BoxResults, typeof(Admin.BoxResultsPage));
         Routing.RegisterRoute(Routes.GlobalEvents, typeof(Events.GlobalEventsPage));

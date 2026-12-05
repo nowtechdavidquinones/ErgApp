@@ -24,6 +24,7 @@ public static class AdminText
             "invalid_wod" when details.Contains("window", StringComparison.Ordinal) => AppResources.AdminBadWindow,
             "invalid_wod" => Localized.Format(AppResources.AdminInvalidWod, details),
             "invalid_challenge" => Localized.Format(AppResources.AdminInvalidChallenge, details),
+            "invalid_announcement" => AppResources.AnnouncementInvalid,
             "last_manager" => AppResources.AdminLastManager,
             "already_member" => AppResources.AdminAlreadyMember,
             "invalid_email" => AppResources.AdminInvalidEmail,

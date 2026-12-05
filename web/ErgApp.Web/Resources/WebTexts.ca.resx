@@ -105,6 +105,26 @@
   <data name="AdminTransferred" xml:space="preserve"><value>Ara és de {0}.</value></data>
   <data name="AdminWodHasResultsAdmin" xml:space="preserve"><value>Ja té resultats: només es pot canviar el títol, les notes o tancar-lo més tard.</value></data>
   <data name="AdminYou" xml:space="preserve"><value>tu</value></data>
+  <data name="AnnouncementAgain" xml:space="preserve"><value>Tornar a publicar</value></data>
+  <data name="AnnouncementChangeHint" xml:space="preserve"><value>Canviar-lo no torna a avisar ningú.</value></data>
+  <data name="AnnouncementChanged" xml:space="preserve"><value>Anunci canviat.</value></data>
+  <data name="AnnouncementDays" xml:space="preserve"><value>L'últim dia ha de ser entre avui i d'aquí a 59 dies.</value></data>
+  <data name="AnnouncementDeleteQuestion" xml:space="preserve"><value>Treure'l per a tothom?</value></data>
+  <data name="AnnouncementEdit" xml:space="preserve"><value>Canviar l'anunci</value></data>
+  <data name="AnnouncementExpired" xml:space="preserve"><value>caducat</value></data>
+  <data name="AnnouncementInvalid" xml:space="preserve"><value>L'anunci no és vàlid: revisa el títol, el text i l'últim dia.</value></data>
+  <data name="AnnouncementLastDay" xml:space="preserve"><value>Es veu fins a (inclòs)</value></data>
+  <data name="AnnouncementNew" xml:space="preserve"><value>Nou anunci</value></data>
+  <data name="AnnouncementNoTitle" xml:space="preserve"><value>Posa un títol a l'anunci.</value></data>
+  <data name="AnnouncementNone" xml:space="preserve"><value>Encara no hi ha anuncis. El primer que publiquis arriba a tot el box.</value></data>
+  <data name="AnnouncementPost" xml:space="preserve"><value>Publicar i avisar</value></data>
+  <data name="AnnouncementPosted" xml:space="preserve"><value>Publicat: el box ja té l'avís.</value></data>
+  <data name="AnnouncementPushHint" xml:space="preserve"><value>Tot el box rep un avís al mòbil i el veu a l'Inici fins a aquell dia.</value></data>
+  <data name="AnnouncementTextLabel" xml:space="preserve"><value>Text (opcional)</value></data>
+  <data name="AnnouncementTitleExample" xml:space="preserve"><value>p. ex. Dissabte: open box</value></data>
+  <data name="AnnouncementTitleLabel" xml:space="preserve"><value>Títol</value></data>
+  <data name="AnnouncementUntil" xml:space="preserve"><value>fins al {0}</value></data>
+  <data name="AnnouncementsTitle" xml:space="preserve"><value>Anuncis</value></data>
   <data name="AppLoading" xml:space="preserve"><value>Carregant el panell del coach…</value></data>
   <data name="AppPanelName" xml:space="preserve"><value>Panell del coach</value></data>
   <data name="BackupAddressS3" xml:space="preserve"><value>Endpoint (https://s3.…)</value></data>
@@ -273,6 +293,7 @@
   <data name="GlobalWodEditTitle" xml:space="preserve"><value>WOD global</value></data>
   <data name="GlobalWodsTitle" xml:space="preserve"><value>WOD</value></data>
   <data name="LayoutBox" xml:space="preserve"><value>Box</value></data>
+  <data name="LayoutNavAnnouncements" xml:space="preserve"><value>Anuncis</value></data>
   <data name="LayoutNavBox" xml:space="preserve"><value>Box</value></data>
   <data name="LayoutNavChallenges" xml:space="preserve"><value>Reptes</value></data>
   <data name="LayoutNavLive" xml:space="preserve"><value>Directe</value></data>

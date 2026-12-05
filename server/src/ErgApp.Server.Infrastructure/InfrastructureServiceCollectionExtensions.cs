@@ -25,6 +25,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IWodStore, EfWodStore>();
         services.AddScoped<IContestStore, EfContestStore>();
         services.AddScoped<IChallengeStore, EfChallengeStore>();
+        services.AddScoped<IAnnouncementStore, EfAnnouncementStore>();
         services.AddScoped<INoticeStore, EfNoticeStore>();
         services.AddScoped<Application.Push.IPushDeviceStore, EfPushDeviceStore>();
         services.AddOptions<Push.PushOptions>().Bind(configuration.GetSection(Push.PushOptions.Section));

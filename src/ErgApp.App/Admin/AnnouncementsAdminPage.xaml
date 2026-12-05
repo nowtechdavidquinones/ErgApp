@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
+             xmlns:admin="clr-namespace:ErgApp.App.Admin"
+             xmlns:controls="clr-namespace:ErgApp.App.Controls"
+             x:Class="ErgApp.App.Admin.AnnouncementsAdminPage"
+             x:DataType="admin:AnnouncementsAdminViewModel"
+             Title="{x:Static strings:AppResources.AnnouncementsTitle}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,28" Spacing="12">
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding FormTitle}" Style="{StaticResource SectionTitle}" />
+                    <Entry Text="{Binding TitleText}" MaxLength="80" Placeholder="{x:Static strings:AppResources.AnnouncementTitleExample}"
+                           SemanticProperties.Description="{x:Static strings:AppResources.AnnouncementTitleLabel}" />
+                    <Editor Text="{Binding Text}" MaxLength="1000" AutoSize="TextChanges" MinimumHeightRequest="80" Placeholder="{x:Static strings:AppResources.AnnouncementTextLabel}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <Label Grid.Column="0" Text="{x:Static strings:AppResources.AnnouncementLastDay}" Style="{StaticResource Strong}" VerticalOptions="Center" />
+                        <DatePicker Grid.Column="1" Date="{Binding LastDay}" MinimumDate="{Binding FirstAllowedDay}" MaximumDate="{Binding LastAllowedDay}" />
+                    </Grid>
+                    <Label Text="{Binding SaveHint}" Style="{StaticResource Hint}" />
+                    <Button Text="{Binding SaveText}" Style="{StaticResource ActionButton}" Command="{Binding SaveCommand}" />
+                    <Button Text="{x:Static strings:AppResources.Cancel}" Style="{StaticResource TextButton}" Command="{Binding NewCommand}" IsVisible="{Binding IsEditing}" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </Border>
+            <Label Text="{Binding Status}" Style="{StaticResource Hint}" IsVisible="{Binding HasStatus}" />
+
+            <controls:EmptyState IsVisible="{Binding IsEmpty}" Symbol="📣"
+                                 Title="{x:Static strings:AppResources.AnnouncementNoneTitle}" Detail="{x:Static strings:AppResources.AnnouncementNone}" />
+            <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Announcements}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="admin:AdminAnnouncementViewModel">
+                        <Border Style="{StaticResource Card}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding EditCommand}" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="{Binding StateText}" Style="{StaticResource Kicker}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsShown}" Value="False">
+                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LightSecondaryText}, Dark={StaticResource DarkSecondaryText}}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                                <Label Text="{Binding Title}" Style="{StaticResource CardTitleSmall}" />
+                                <Label Text="{Binding Text}" IsVisible="{Binding HasText}" MaxLines="3" LineBreakMode="TailTruncation" />
+                                <Button Text="{x:Static strings:AppResources.AnnouncementTakeDown}" Style="{StaticResource TextButton}" Command="{Binding DeleteCommand}" HorizontalOptions="Start" Padding="0" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -122,6 +122,7 @@ internal static class ServerHosting
         app.MapBackupEndpoints();
         app.MapNoticeEndpoints();
         app.MapChallengeEndpoints();
+        app.MapAnnouncementEndpoints();
         app.MapLiveEndpoints();
         app.MapWebEndpoints();
 

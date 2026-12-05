@@ -1179,4 +1179,29 @@
   <data name="AdminNoWodYet" xml:space="preserve"><value>Nada programado</value></data>
   <data name="AdminNothingPendingDetail" xml:space="preserve"><value>Aquí llegan los resultados escritos a mano desde la foto del monitor, para que los compruebes antes de que cuenten.</value></data>
   <data name="AdminNoResultsDetail" xml:space="preserve"><value>Aquí aparece cada resultado que tus atletas guardan en un WOD o reto del box.</value></data>
+  <data name="NoticeAnnouncementTitle" xml:space="preserve"><value>Anuncio del box</value></data>
+  <data name="NoticeAnnouncementText" xml:space="preserve"><value>{0} ha publicado: {1}</value></data>
+  <data name="AnnouncementKicker" xml:space="preserve"><value>Anuncio</value></data>
+  <data name="AnnouncementUntil" xml:space="preserve"><value>Hasta el {0}</value></data>
+  <data name="AnnouncementsTitle" xml:space="preserve"><value>Anuncios</value></data>
+  <data name="AnnouncementsRowHint" xml:space="preserve"><value>Un aviso para todo el box, con notificación</value></data>
+  <data name="AnnouncementNew" xml:space="preserve"><value>Nuevo anuncio</value></data>
+  <data name="AnnouncementEdit" xml:space="preserve"><value>Cambiar el anuncio</value></data>
+  <data name="AnnouncementTitleLabel" xml:space="preserve"><value>Título</value></data>
+  <data name="AnnouncementTitleExample" xml:space="preserve"><value>Título, p. ej. Sábado: open box</value></data>
+  <data name="AnnouncementTextLabel" xml:space="preserve"><value>Texto (opcional)</value></data>
+  <data name="AnnouncementLastDay" xml:space="preserve"><value>Se ve hasta</value></data>
+  <data name="AnnouncementPushHint" xml:space="preserve"><value>Todo el box recibe un aviso en el móvil y lo ve en Inicio hasta ese día.</value></data>
+  <data name="AnnouncementChangeHint" xml:space="preserve"><value>Cambiarlo no vuelve a avisar a nadie.</value></data>
+  <data name="AnnouncementPost" xml:space="preserve"><value>Publicar y avisar</value></data>
+  <data name="AnnouncementPosted" xml:space="preserve"><value>Publicado: el box ya tiene el aviso.</value></data>
+  <data name="AnnouncementChanged" xml:space="preserve"><value>Anuncio cambiado.</value></data>
+  <data name="AnnouncementExpired" xml:space="preserve"><value>Caducado</value></data>
+  <data name="AnnouncementTakeDown" xml:space="preserve"><value>Quitar</value></data>
+  <data name="AnnouncementDeleteQuestion" xml:space="preserve"><value>¿Quitarlo para todos?</value></data>
+  <data name="AnnouncementNoneTitle" xml:space="preserve"><value>Aún no hay anuncios</value></data>
+  <data name="AnnouncementNone" xml:space="preserve"><value>El primero que publiques le llega a todo el box.</value></data>
+  <data name="AnnouncementNoTitle" xml:space="preserve"><value>Ponle un título al anuncio.</value></data>
+  <data name="AnnouncementDays" xml:space="preserve"><value>El último día tiene que estar entre hoy y dentro de 59 días.</value></data>
+  <data name="AnnouncementInvalid" xml:space="preserve"><value>El anuncio no es válido: revisa el título, el texto y el último día.</value></data>
 </root>

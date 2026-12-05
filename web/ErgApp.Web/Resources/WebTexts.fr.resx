@@ -105,6 +105,26 @@
   <data name="AdminTransferred" xml:space="preserve"><value>Il est maintenant à {0}.</value></data>
   <data name="AdminWodHasResultsAdmin" xml:space="preserve"><value>Il a déjà des résultats : seuls le titre, les notes ou une fermeture plus tardive peuvent changer.</value></data>
   <data name="AdminYou" xml:space="preserve"><value>toi</value></data>
+  <data name="AnnouncementAgain" xml:space="preserve"><value>Republier</value></data>
+  <data name="AnnouncementChangeHint" xml:space="preserve"><value>La modifier ne renvoie aucune notification.</value></data>
+  <data name="AnnouncementChanged" xml:space="preserve"><value>Annonce modifiée.</value></data>
+  <data name="AnnouncementDays" xml:space="preserve"><value>Le dernier jour doit être entre aujourd'hui et dans 59 jours.</value></data>
+  <data name="AnnouncementDeleteQuestion" xml:space="preserve"><value>La retirer pour tous ?</value></data>
+  <data name="AnnouncementEdit" xml:space="preserve"><value>Modifier l'annonce</value></data>
+  <data name="AnnouncementExpired" xml:space="preserve"><value>expirée</value></data>
+  <data name="AnnouncementInvalid" xml:space="preserve"><value>L'annonce n'est pas valide : vérifiez le titre, le texte et le dernier jour.</value></data>
+  <data name="AnnouncementLastDay" xml:space="preserve"><value>Visible jusqu'au (inclus)</value></data>
+  <data name="AnnouncementNew" xml:space="preserve"><value>Nouvelle annonce</value></data>
+  <data name="AnnouncementNoTitle" xml:space="preserve"><value>Donnez un titre à l'annonce.</value></data>
+  <data name="AnnouncementNone" xml:space="preserve"><value>Aucune annonce. La première que vous publiez arrive à tout le box.</value></data>
+  <data name="AnnouncementPost" xml:space="preserve"><value>Publier et avertir</value></data>
+  <data name="AnnouncementPosted" xml:space="preserve"><value>Publiée : le box a été averti.</value></data>
+  <data name="AnnouncementPushHint" xml:space="preserve"><value>Tout le box reçoit une notification et la voit sur l'accueil de l'app jusqu'à ce jour.</value></data>
+  <data name="AnnouncementTextLabel" xml:space="preserve"><value>Texte (facultatif)</value></data>
+  <data name="AnnouncementTitleExample" xml:space="preserve"><value>p. ex. Samedi : open box</value></data>
+  <data name="AnnouncementTitleLabel" xml:space="preserve"><value>Titre</value></data>
+  <data name="AnnouncementUntil" xml:space="preserve"><value>jusqu'au {0}</value></data>
+  <data name="AnnouncementsTitle" xml:space="preserve"><value>Annonces</value></data>
   <data name="AppLoading" xml:space="preserve"><value>Chargement du panneau du coach…</value></data>
   <data name="AppPanelName" xml:space="preserve"><value>Panneau du coach</value></data>
   <data name="BackupAddressS3" xml:space="preserve"><value>Endpoint (https://s3.…)</value></data>
@@ -273,6 +293,7 @@
   <data name="GlobalWodEditTitle" xml:space="preserve"><value>WOD global</value></data>
   <data name="GlobalWodsTitle" xml:space="preserve"><value>WOD</value></data>
   <data name="LayoutBox" xml:space="preserve"><value>Box</value></data>
+  <data name="LayoutNavAnnouncements" xml:space="preserve"><value>Annonces</value></data>
   <data name="LayoutNavBox" xml:space="preserve"><value>Box</value></data>
   <data name="LayoutNavChallenges" xml:space="preserve"><value>Défis</value></data>
   <data name="LayoutNavLive" xml:space="preserve"><value>Direct</value></data>
