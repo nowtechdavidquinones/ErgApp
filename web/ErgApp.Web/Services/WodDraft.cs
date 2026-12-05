@@ -52,6 +52,46 @@ public sealed class WodDraft
 
     public int SegmentCount => Blocks.Sum(block => block.Segments.Count * block.Rounds);
 
+    /// <summary>Just a workout (a plan's session): its title, notes, scoring and segments, as one block of one round.</summary>
+    public static WodDraft ForWorkout(string title, string? description, string scoring, bool transitionsIncluded, int? timeCapMs, IEnumerable<WodSegmentDto> segments)
+    {
+        WodDraft draft = new()
+        {
+            Title = title,
+            Description = description,
+            Scoring = scoring,
+            TransitionsIncluded = transitionsIncluded,
+            TimeCap = timeCapMs is int cap ? Format.Time(cap) : string.Empty,
+        };
+        BlockDraft block = new();
+        block.Segments.AddRange(segments.Select(SegmentDraft.From));
+        draft.Blocks.Add(block);
+        return draft;
+    }
+
+    /// <summary>A copy to change on its own: the same workout, block by block.</summary>
+    public WodDraft Copy()
+    {
+        WodDraft copy = new()
+        {
+            Id = Id,
+            Day = Day,
+            Title = Title,
+            Description = Description,
+            Kind = Kind,
+            Attempts = Attempts,
+            Scoring = Scoring,
+            TransitionsIncluded = TransitionsIncluded,
+            TimeCap = TimeCap,
+            AllDay = AllDay,
+            OpensAt = OpensAt,
+            ClosesAt = ClosesAt,
+            HideRanking = HideRanking,
+        };
+        copy.Blocks.AddRange(Blocks.Select(block => block.Copy()));
+        return copy;
+    }
+
     public static WodDraft From(WodResponse wod)
     {
         ArgumentNullException.ThrowIfNull(wod);

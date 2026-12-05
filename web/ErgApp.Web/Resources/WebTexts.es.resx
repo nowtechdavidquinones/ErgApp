@@ -301,6 +301,7 @@
   <data name="LayoutNavChallenges" xml:space="preserve"><value>Retos</value></data>
   <data name="LayoutNavLive" xml:space="preserve"><value>Directo</value></data>
   <data name="LayoutNavMembers" xml:space="preserve"><value>Miembros</value></data>
+  <data name="LayoutNavPlans" xml:space="preserve"><value>Planes</value></data>
   <data name="LayoutNavPlatform" xml:space="preserve"><value>Plataforma</value></data>
   <data name="LayoutNavResults" xml:space="preserve"><value>Resultados</value></data>
   <data name="LayoutNavReview" xml:space="preserve"><value>Revisar resultados</value></data>
@@ -431,9 +432,20 @@
   <data name="PasswordPageTitle" xml:space="preserve"><value>Contraseña</value></data>
   <data name="PasswordTemporary" xml:space="preserve"><value>Has entrado con una contraseña temporal: pon una tuya antes de seguir. Se cerrarán tus otras sesiones.</value></data>
   <data name="PasswordTitle" xml:space="preserve"><value>Cambia la contraseña</value></data>
+  <data name="PlanAddTo" xml:space="preserve"><value>Añadir una sesión el {0} de la semana {1}</value></data>
   <data name="PlanAmrap" xml:space="preserve"><value>AMRAP {0}</value></data>
+  <data name="PlanAthlete" xml:space="preserve"><value>Atleta</value></data>
   <data name="PlanBike" xml:space="preserve"><value>Bici</value></data>
   <data name="PlanCalories" xml:space="preserve"><value>{0} cal</value></data>
+  <data name="PlanCopyQuestion" xml:space="preserve"><value>La semana {0} tendrá exactamente estas sesiones (lo que tenía se quita). ¿Copiar?</value></data>
+  <data name="PlanCopyWeek" xml:space="preserve"><value>Copiar a la semana {0}</value></data>
+  <data name="PlanDelete" xml:space="preserve"><value>Borrar plan</value></data>
+  <data name="PlanDeleteQuestion" xml:space="preserve"><value>¿Borrar este plan? Quienes lo siguen lo pierden.</value></data>
+  <data name="PlanDuplicateNextDay" xml:space="preserve"><value>Duplicar al día siguiente</value></data>
+  <data name="PlanEdit" xml:space="preserve"><value>Plan</value></data>
+  <data name="PlanEditorHint" xml:space="preserve"><value>Hasta dos sesiones al día; los días sin sesión son de descanso. Nada cambia para los atletas hasta que guardes.</value></data>
+  <data name="PlanFacts" xml:space="preserve"><value>{0} semanas · {1} sesiones · {2} lo siguen</value></data>
+  <data name="PlanFinished" xml:space="preserve"><value>Terminado</value></data>
   <data name="PlanForTime" xml:space="preserve"><value>Por tiempo</value></data>
   <data name="PlanGroupCardio" xml:space="preserve"><value>Cardio</value></data>
   <data name="PlanGroupCore" xml:space="preserve"><value>Core</value></data>
@@ -444,14 +456,39 @@
   <data name="PlanGroupStrongman" xml:space="preserve"><value>Strongman</value></data>
   <data name="PlanGroupWeightlifting" xml:space="preserve"><value>Halterofilia</value></data>
   <data name="PlanIntervals" xml:space="preserve"><value>Intervalos</value></data>
+  <data name="PlanInvalid" xml:space="preserve"><value>El plan no es correcto: revisa sus semanas y sesiones.</value></data>
   <data name="PlanMovement" xml:space="preserve"><value>Movimiento</value></data>
+  <data name="PlanName" xml:space="preserve"><value>Nombre</value></data>
+  <data name="PlanNameExample" xml:space="preserve"><value>Base aeróbica 6 semanas</value></data>
+  <data name="PlanNew" xml:space="preserve"><value>Nuevo plan</value></data>
+  <data name="PlanNoName" xml:space="preserve"><value>Ponle un nombre al plan.</value></data>
+  <data name="PlanNotYet" xml:space="preserve"><value>Sin empezar</value></data>
+  <data name="PlanRemoveSession" xml:space="preserve"><value>Quitar sesión</value></data>
+  <data name="PlanRoster" xml:space="preserve"><value>Quién lo sigue</value></data>
+  <data name="PlanRosterNone" xml:space="preserve"><value>Nadie se ha apuntado aún. Los atletas se apuntan desde la app, en Planes.</value></data>
   <data name="PlanRow" xml:space="preserve"><value>Remo</value></data>
   <data name="PlanRun" xml:space="preserve"><value>Correr</value></data>
+  <data name="PlanSaved" xml:space="preserve"><value>Plan guardado.</value></data>
+  <data name="PlanSession" xml:space="preserve"><value>sesión</value></data>
+  <data name="PlanSessionDefault" xml:space="preserve"><value>Semana {0} · día {1}</value></data>
+  <data name="PlanSessionDone" xml:space="preserve"><value>Listo</value></data>
+  <data name="PlanSessionOf" xml:space="preserve"><value>{0}, semana {1}</value></data>
+  <data name="PlanSessionProblem" xml:space="preserve"><value>Semana {0}, {1}: {2}</value></data>
+  <data name="PlanSessionsPastEnd" xml:space="preserve"><value>Hay sesiones después de la semana {0}: quítalas o añade semanas.</value></data>
   <data name="PlanSki" xml:space="preserve"><value>Ski</value></data>
+  <data name="PlanStarted" xml:space="preserve"><value>Empieza</value></data>
   <data name="PlanTargetCalories" xml:space="preserve"><value>Calorías</value></data>
   <data name="PlanTargetMeters" xml:space="preserve"><value>Metros</value></data>
   <data name="PlanTargetRepetitions" xml:space="preserve"><value>Repeticiones</value></data>
   <data name="PlanTargetTime" xml:space="preserve"><value>Tiempo (m:ss)</value></data>
+  <data name="PlanWeek" xml:space="preserve"><value>Semana {0}</value></data>
+  <data name="PlanWeekCopied" xml:space="preserve"><value>Semana {0} copiada a la semana {1}: {2} sesiones. Guarda para quedártelo.</value></data>
+  <data name="PlanWeekNow" xml:space="preserve"><value>Ahora</value></data>
+  <data name="PlanWeeks" xml:space="preserve"><value>Semanas</value></data>
+  <data name="PlanWeeksRange" xml:space="preserve"><value>Un plan dura de 1 a 12 semanas.</value></data>
+  <data name="PlansHint" xml:space="preserve"><value>Un plan son unas semanas de sesiones. Los atletas se apuntan desde la app, eligen el lunes en que empiezan y ven la sesión de cada día en Inicio.</value></data>
+  <data name="PlansNone" xml:space="preserve"><value>Aún no hay planes. Escribe el primero: cuatro semanas de base, un bloque de 2k…</value></data>
+  <data name="PlansTitle" xml:space="preserve"><value>Planes de entrenamiento</value></data>
   <data name="PlatformAccount" xml:space="preserve"><value>Cuenta</value></data>
   <data name="PlatformActive" xml:space="preserve"><value>activa</value></data>
   <data name="PlatformAdminEmail" xml:space="preserve"><value>Correo del nuevo admin</value></data>

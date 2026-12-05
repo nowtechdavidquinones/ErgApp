@@ -13,8 +13,11 @@ public static class Plan
     public static string Summary(WodResponse wod)
     {
         ArgumentNullException.ThrowIfNull(wod);
-        return $"{Scoring(wod.Scoring, wod.TimeCapMs)} · {string.Join(" + ", wod.Segments.Select(Segment))}";
+        return Summary(wod.Scoring, wod.TimeCapMs, wod.Segments);
     }
+
+    public static string Summary(string scoring, int? timeCapMs, IEnumerable<WodSegmentDto> segments)
+        => $"{Scoring(scoring, timeCapMs)} · {string.Join(" + ", segments.Select(Segment))}";
 
     public static string Scoring(string scoring, int? timeCapMs) => scoring switch
     {

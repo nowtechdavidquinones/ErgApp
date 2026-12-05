@@ -57,6 +57,11 @@ public static class Format
     /// <summary>A day as the panel's language writes it: «jueves 4 de diciembre», «Thursday, 4 December».</summary>
     public static string Day(DateOnly day) => day.ToString(WebTexts.FormatDayPattern, CultureInfo.CurrentCulture);
 
+    /// <summary>The name of a day of the week, 1 Monday … 7 Sunday, as a plan numbers them.</summary>
+    public static string WeekDay(int day) => CultureInfo.CurrentCulture.DateTimeFormat.GetDayName((DayOfWeek)(day % 7));
+
+    public static string ShortWeekDay(int day) => CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)(day % 7));
+
     /// <summary>A moment in this computer's time, short: «jue 4 dic, 18:30».</summary>
     public static string Moment(DateTimeOffset moment) => moment.ToLocalTime().ToString(WebTexts.FormatMomentPattern, CultureInfo.CurrentCulture);
 }

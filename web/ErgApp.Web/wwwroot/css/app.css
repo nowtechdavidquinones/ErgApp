@@ -143,3 +143,16 @@ tr.idle td { color: var(--soft); }
 .bar.now .fill { background: var(--red); }
 .bar .label { font-size: 11px; color: var(--soft); text-align: center; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: clip; }
 @media (max-width: 700px) { .bar .label { font-size: 9px; } }
+
+/* A plan, week by week: seven days side by side (stacked on a phone), each with its sessions; the open one in red. */
+.plan-week-head { justify-content: space-between; align-items: center; }
+.plan-week-head h2 { margin: 0; }
+.plan-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.plan-day { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 10px; }
+.plan-day-name { margin: 0; font-size: 12px; font-weight: 700; color: var(--soft); text-transform: uppercase; }
+.plan-session { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; background: var(--panel); color: var(--ink); border: 1px solid var(--line); padding: 8px; border-radius: 8px; min-width: 0; }
+.plan-session strong, .plan-session span { overflow-wrap: anywhere; }
+.plan-session.open { border-color: var(--red); }
+.plan-editor { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.plan-editor h3 { margin: 0; }
+@media (max-width: 900px) { .plan-days { grid-template-columns: 1fr; } .plan-day { flex-direction: row; flex-wrap: wrap; align-items: center; } .plan-day-name { flex-basis: 100%; } }

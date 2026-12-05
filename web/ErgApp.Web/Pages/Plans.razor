@@ -1,0 +1,45 @@
+@page "/plans"
+@using ErgApp.Web.Features.Plans
+@using ErgApp.Contracts.V1.Plans
+@inject PlansDesk Desk
+@* The box's training plans: each a few weeks of sessions that athletes join from the app and see every day on their home screen. *@
+
+<PageTitle>@WebTexts.PlansTitle · Splitbox</PageTitle>
+<div class="head">
+    <h1>@WebTexts.PlansTitle</h1>
+    @if (Desk.CanEdit)
+    {
+        <a class="button" href="plans/new">@WebTexts.PlanNew</a>
+    }
+</div>
+<Said Problem="@Desk.Problem" Notice="@Desk.Notice" />
+
+@if (!Desk.CanEdit)
+{
+    <p class="notice">@WebTexts.EditorNotCoach</p>
+}
+else
+{
+    <p class="muted">@WebTexts.PlansHint</p>
+    <section class="card">
+        @if (Desk.Plans.Count == 0 && !Desk.Busy)
+        {
+            <p class="muted">@WebTexts.PlansNone</p>
+        }
+        @foreach (PlanSummaryResponse plan in Desk.Plans)
+        {
+            <article class="result">
+                <p class="result-line"><a href="@($"plans/{plan.Id}")"><strong>@plan.Name</strong></a>
+                    <span class="muted small">· @Text.Format(WebTexts.PlanFacts, plan.Weeks, plan.Sessions, plan.Athletes)</span></p>
+                @if (!string.IsNullOrWhiteSpace(plan.Description))
+                {
+                    <p class="small">@plan.Description</p>
+                }
+            </article>
+        }
+    </section>
+}
+
+@code {
+    protected override Task OnInitializedAsync() => Desk.LoadListAsync();
+}
