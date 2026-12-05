@@ -29,6 +29,10 @@ public partial class App : Microsoft.Maui.Controls.Application
 		languageSettings.ApplySaved();
 		InitializeComponent();
 		UserAppTheme = themeSettings.Current;
+#if ANDROID
+		// The system bars follow the theme the app shows, also when it changes while open.
+		RequestedThemeChanged += (_, changed) => Platforms.Android.StatusBarLook.Apply(changed.RequestedTheme);
+#endif
 	}
 
 	/// <summary>Opening the app, or coming back to it, sends whatever results are waiting, looks at the inbox and tells the server where pushes go.</summary>

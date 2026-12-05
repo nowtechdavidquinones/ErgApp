@@ -574,7 +574,7 @@
   <data name="ContestsOffline" xml:space="preserve"><value>Offline: showing what's saved on this phone.</value></data>
   <data name="ContestsSignIn" xml:space="preserve"><value>Sign in to compete with friends.</value></data>
   <data name="ContestJoin" xml:space="preserve"><value>Join</value></data>
-  <data name="ContestCreate" xml:space="preserve"><value>+ Share</value></data>
+  <data name="ContestCreate" xml:space="preserve"><value>+ Create</value></data>
   <data name="ContestJoinTitle" xml:space="preserve"><value>Join a contest</value></data>
   <data name="ContestJoinMessage" xml:space="preserve"><value>Contest code (e.g. ABCD-2345).</value></data>
   <data name="ContestNotFound" xml:space="preserve"><value>No contest has that code.</value></data>
@@ -1176,4 +1176,7 @@
   <data name="FilterDivision" xml:space="preserve"><value>Division</value></data>
   <data name="FilterMachine" xml:space="preserve"><value>Machine</value></data>
   <data name="FilterPeriod" xml:space="preserve"><value>Period</value></data>
+  <data name="AdminNoWodYet" xml:space="preserve"><value>Nothing planned</value></data>
+  <data name="AdminNothingPendingDetail" xml:space="preserve"><value>Results typed in from the monitor's photo land here for you to check before they count.</value></data>
+  <data name="AdminNoResultsDetail" xml:space="preserve"><value>Every result your athletes save in a WOD or challenge of the box shows up here.</value></data>
 </root>

@@ -574,7 +574,7 @@
   <data name="ContestsOffline" xml:space="preserve"><value>Hors ligne : données enregistrées sur le téléphone.</value></data>
   <data name="ContestsSignIn" xml:space="preserve"><value>Connecte-toi pour défier tes amis.</value></data>
   <data name="ContestJoin" xml:space="preserve"><value>Rejoindre</value></data>
-  <data name="ContestCreate" xml:space="preserve"><value>+ Partager</value></data>
+  <data name="ContestCreate" xml:space="preserve"><value>+ Créer</value></data>
   <data name="ContestJoinTitle" xml:space="preserve"><value>Rejoindre une compétition</value></data>
   <data name="ContestJoinMessage" xml:space="preserve"><value>Code de la compétition (ex. ABCD-2345).</value></data>
   <data name="ContestNotFound" xml:space="preserve"><value>Aucune compétition n'a ce code.</value></data>
@@ -1176,4 +1176,7 @@
   <data name="FilterDivision" xml:space="preserve"><value>Division</value></data>
   <data name="FilterMachine" xml:space="preserve"><value>Machine</value></data>
   <data name="FilterPeriod" xml:space="preserve"><value>Période</value></data>
+  <data name="AdminNoWodYet" xml:space="preserve"><value>Rien de prévu</value></data>
+  <data name="AdminNothingPendingDetail" xml:space="preserve"><value>Les résultats saisis depuis la photo du moniteur arrivent ici pour que vous les vérifiiez avant qu'ils comptent.</value></data>
+  <data name="AdminNoResultsDetail" xml:space="preserve"><value>Chaque résultat enregistré par vos athlètes dans un WOD ou un défi du box apparaît ici.</value></data>
 </root>
