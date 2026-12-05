@@ -99,6 +99,16 @@ def to_top():
 
 def dismiss_system_dialogs():
     nodes = screen()
+    # "Pixel Launcher isn't responding" (the emulator's own home screen, slow on CI): it covers everything until answered.
+    stuck = next((n for n in nodes if "isn't responding" in n.text), None)
+    if stuck:
+        answer = "Wait" if PACKAGE in stuck.text or "Splitbox" in stuck.text else "Close app"
+        node = find(answer, nodes)
+        if node:
+            note(f"system dialog: {stuck.text} -> {answer}")
+            adb("shell", "input", "tap", *map(str, node.middle))
+            time.sleep(2)
+            return True
     for words in ("Allow", "While using the app", "Only this time", "Wait"):
         node = next((n for n in nodes if n.says(words, exact=True) and "Button" in n.cls), None)
         if node:
@@ -211,6 +221,9 @@ def shots_down(name, pages=3):
 def ensure_app():
     """Back in the app if a step left it (a back too many, the notification shade pulled down)."""
     adb("shell", "cmd", "statusbar", "collapse", check=False)
+    for _ in range(3):
+        if not dismiss_system_dialogs():
+            break
     if not any(node.package == PACKAGE for node in screen()):
         note("the app was not in front: opening it again")
         adb("shell", "monkey", "-p", PACKAGE, "-c", "android.intent.category.LAUNCHER", "1", check=False)
@@ -238,6 +251,8 @@ def step(title, action):
 
 def start_app():
     adb("shell", "cmd", "uimode", "night", "yes")
+    # A slow app in the background (the launcher, on CI) must not cover the app being photographed.
+    adb("shell", "settings", "put", "global", "anr_show_background", "0", check=False)
     adb("install", "-r", APK)
     for permission in ("BLUETOOTH_SCAN", "BLUETOOTH_CONNECT", "POST_NOTIFICATIONS", "CAMERA"):
         adb("shell", "pm", "grant", PACKAGE, f"android.permission.{permission}", check=False)
