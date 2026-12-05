@@ -141,6 +141,9 @@ public sealed partial class BoxAdminViewModel : ObservableObject
     private Task PlatformAsync() => _navigator.GoToAsync(Routes.Platform);
 
     [RelayCommand]
+    private Task BoxDataAsync() => _navigator.GoToAsync(Routes.BoxData);
+
+    [RelayCommand]
     private async Task SaveBoxAsync(CancellationToken cancellationToken)
     {
         CloudReply<bool> renamed = await _admin.RunAsync((api, server, token, call) => api.RenameAsync(server, token, _boxId, NameText.Trim(), call), cancellationToken);

@@ -154,6 +154,7 @@ jobs:
           script: python3 .github/scripts/android_tour.py "$(ls apk/*.apk)" screenshots PantallasSplitbox2026
 
       - uses: actions/upload-artifact@v5
+        if: always()
         with:
           name: ErgApp-capturas
           path: |

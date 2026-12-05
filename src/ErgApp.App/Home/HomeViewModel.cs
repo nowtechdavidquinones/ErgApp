@@ -198,7 +198,11 @@ public sealed partial class HomeViewModel : ObservableObject
     public bool HasWodsStatus => WodsStatus.Length > 0;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSignedIn))]
     public partial bool IsSignedOut { get; private set; }
+
+    /// <summary>Competing with friends needs an account: without one, that part of the screen is not shown.</summary>
+    public bool IsSignedIn => !IsSignedOut;
 
     /// <summary>The box's challenges that are on or coming, with the athlete's progress.</summary>
     public ObservableCollection<ChallengeCardViewModel> Challenges { get; } = [];

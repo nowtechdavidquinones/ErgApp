@@ -97,6 +97,12 @@ public sealed partial class MyWorkoutsViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private Task FreeWorkoutAsync() => _navigator.GoToAsync(Routes.Free);
+
+    [RelayCommand]
+    private Task ManualResultAsync() => _navigator.GoToAsync(Routes.ManualResult);
+
+    [RelayCommand]
     private Task NewWorkoutAsync()
     {
         _session.NewWorkout();

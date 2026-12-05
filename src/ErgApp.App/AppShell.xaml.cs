@@ -12,6 +12,9 @@ public partial class AppShell : Shell
     static AppShell()
     {
         Routing.RegisterRoute(Routes.Train, typeof(WorkoutEditorPage));
+        Routing.RegisterRoute(Routes.YourData, typeof(Settings.YourDataPage));
+        Routing.RegisterRoute(Routes.BoxData, typeof(Admin.BoxDataPage));
+        Routing.RegisterRoute(Routes.HeartRateMonitor, typeof(Settings.HeartRateMonitorPage));
         Routing.RegisterRoute(Routes.Notices, typeof(Notices.NoticesPage));
         Routing.RegisterRoute(Routes.Free, typeof(FreeWorkoutPage));
         Routing.RegisterRoute(Routes.Machines, typeof(WorkoutMachinesPage));

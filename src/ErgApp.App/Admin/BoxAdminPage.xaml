@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
              xmlns:admin="clr-namespace:ErgApp.App.Admin"
-             xmlns:editor="clr-namespace:ErgApp.App.Workout.Editor"
+             xmlns:controls="clr-namespace:ErgApp.App.Controls"
              x:Class="ErgApp.App.Admin.BoxAdminPage"
              x:DataType="admin:BoxAdminViewModel"
              Shell.NavBarIsVisible="False"
@@ -22,52 +22,38 @@
             <Border Style="{StaticResource Card}" IsVisible="{Binding HasBox}" Stroke="{StaticResource BrandRed}" StrokeThickness="2">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                     <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
-                        <Label Text="{x:Static strings:AppResources.LiveControlTitle}" Style="{StaticResource SectionTitle}" />
+                        <Label Text="{x:Static strings:AppResources.LiveControlTitle}" Style="{StaticResource CardTitleSmall}" />
                         <Label Text="{x:Static strings:AppResources.AdminLiveHint}" Style="{StaticResource Hint}" />
                     </VerticalStackLayout>
                     <Button Grid.Column="1" Text="{x:Static strings:AppResources.AdminLiveOpen}" Style="{StaticResource ActionButton}" Command="{Binding LiveCommand}" VerticalOptions="Center" />
                 </Grid>
             </Border>
 
-            <Border Style="{StaticResource Card}" IsVisible="{Binding IsCoach}">
-                <VerticalStackLayout Spacing="10">
-                    <Label Text="{x:Static strings:AppResources.AdminCoachSection}" Style="{StaticResource SectionTitle}" />
-                    <Button Text="{x:Static strings:AppResources.AdminPlanWods}" Style="{StaticResource ActionButton}" Command="{Binding PlanWodsCommand}" />
-                    <Button Text="{x:Static strings:AppResources.AdminChallenges}" Style="{StaticResource SecondaryButton}" Command="{Binding ChallengesCommand}" />
-                    <Button Text="{x:Static strings:AppResources.AdminReview}" Style="{StaticResource SecondaryButton}" Command="{Binding ReviewCommand}" />
-                    <Button Text="{x:Static strings:AppResources.AdminBoxResults}" Style="{StaticResource SecondaryButton}" Command="{Binding ResultsCommand}" />
-                    <Label Text="{Binding PendingText}" Style="{StaticResource Hint}" />
+            <Label Text="{x:Static strings:AppResources.AdminCoachSection}" Style="{StaticResource SectionTitle}" Margin="4,10,0,0" IsVisible="{Binding IsCoach}" />
+            <Border Style="{StaticResource Card}" Padding="0" IsVisible="{Binding IsCoach}">
+                <VerticalStackLayout>
+                    <controls:ListRow Title="{x:Static strings:AppResources.AdminPlanWods}" Command="{Binding PlanWodsCommand}" />
+                    <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
+                    <controls:ListRow Title="{x:Static strings:AppResources.AdminReview}" Detail="{Binding PendingText}" Command="{Binding ReviewCommand}" />
+                    <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
+                    <controls:ListRow Title="{x:Static strings:AppResources.AdminBoxResults}" Command="{Binding ResultsCommand}" />
+                    <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
+                    <controls:ListRow Title="{x:Static strings:AppResources.AdminChallenges}" Command="{Binding ChallengesCommand}" />
                 </VerticalStackLayout>
             </Border>
 
-            <Border Style="{StaticResource Card}" IsVisible="{Binding CanManage}">
-                <VerticalStackLayout Spacing="10">
-                    <Label Text="{x:Static strings:AppResources.AdminManageSection}" Style="{StaticResource SectionTitle}" />
-                    <Button Text="{x:Static strings:AppResources.AdminMembers}" Style="{StaticResource ActionButton}" Command="{Binding MembersCommand}" />
-                    <Label Text="{Binding RequestsText}" Style="{StaticResource Alert}" IsVisible="{Binding HasRequests}" />
-                    <Label Text="{x:Static strings:AppResources.AdminBoxName}" Style="{StaticResource Hint}" />
-                    <Entry Text="{Binding NameText}" />
-                    <Label Text="{x:Static strings:AppResources.AdminTimeZone}" Style="{StaticResource Hint}" />
-                    <Entry Text="{Binding TimeZoneText}" Placeholder="Europe/Madrid" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
-                    <Label Text="{x:Static strings:AppResources.AdminAgeGroups}" Style="{StaticResource Hint}" />
-                    <Entry Text="{Binding AgeLimitsText}" Keyboard="Text" Placeholder="19, 30, 40, 50, 60, 70" />
-                    <Label Text="{x:Static strings:AppResources.AdminAgeGroupsHint}" Style="{StaticResource Hint}" />
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                        <VerticalStackLayout Grid.Column="0" Spacing="2">
-                            <Label Style="{StaticResource Strong}" Text="{x:Static strings:AppResources.AdminHideRankingsDefault}" />
-                            <Label Text="{x:Static strings:AppResources.AdminHideRankingsDefaultHint}" Style="{StaticResource Hint}" />
-                        </VerticalStackLayout>
-                        <Switch Grid.Column="1" IsToggled="{Binding HideRankingsByDefault}" VerticalOptions="Center" />
-                    </Grid>
-                    <Button Text="{x:Static strings:AppResources.Save}" Style="{StaticResource SecondaryButton}" Command="{Binding SaveBoxCommand}" />
+            <Label Text="{x:Static strings:AppResources.AdminManageSection}" Style="{StaticResource SectionTitle}" Margin="4,10,0,0" IsVisible="{Binding CanManage}" />
+            <Border Style="{StaticResource Card}" Padding="0" IsVisible="{Binding CanManage}">
+                <VerticalStackLayout>
+                    <controls:ListRow Title="{x:Static strings:AppResources.AdminMembers}" Detail="{Binding RequestsText}" Command="{Binding MembersCommand}" />
+                    <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
+                    <controls:ListRow Title="{x:Static strings:AppResources.AdminBoxData}" Detail="{x:Static strings:AppResources.AdminBoxDataDetail}" Command="{Binding BoxDataCommand}" />
                 </VerticalStackLayout>
             </Border>
 
-            <Border Style="{StaticResource Card}" IsVisible="{Binding RunsPlatform}">
-                <VerticalStackLayout Spacing="10">
-                    <Label Text="{x:Static strings:AppResources.PlatformKicker}" Style="{StaticResource SectionTitle}" />
-                    <Button Text="{x:Static strings:AppResources.PlatformTitle}" Style="{StaticResource SecondaryButton}" Command="{Binding PlatformCommand}" />
-                </VerticalStackLayout>
+            <Label Text="{x:Static strings:AppResources.AdminPlatformSection}" Style="{StaticResource SectionTitle}" Margin="4,10,0,0" IsVisible="{Binding RunsPlatform}" />
+            <Border Style="{StaticResource Card}" Padding="0" IsVisible="{Binding RunsPlatform}">
+                <controls:ListRow Title="{x:Static strings:AppResources.PlatformTitle}" Command="{Binding PlatformCommand}" />
             </Border>
 
             <Label Text="{Binding Status}" Style="{StaticResource Hint}" />

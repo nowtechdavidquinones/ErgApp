@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- A row of a list with a switch: what it turns on, an optional line under it. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ErgApp.App.Controls"
+             x:Class="ErgApp.App.Controls.SwitchRow"
+             x:Name="Root">
+    <Grid Padding="16,10" ColumnDefinitions="*,Auto" ColumnSpacing="10" MinimumHeightRequest="52"
+          BindingContext="{x:Reference Root}" x:DataType="controls:SwitchRow">
+        <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+            <Label Text="{Binding Title}" Style="{StaticResource Strong}" />
+            <Label Text="{Binding Detail}" Style="{StaticResource Hint}" IsVisible="{Binding HasDetail}" />
+        </VerticalStackLayout>
+        <Switch Grid.Column="1" IsToggled="{Binding IsToggled}" VerticalOptions="Center" SemanticProperties.Description="{Binding Title}" />
+    </Grid>
+</ContentView>

@@ -204,9 +204,11 @@ def start_app():
 
 
 def in_spanish_with_simulated_machines():
-    tap_tab("Settings")
-    tap("Castellano", scrolls=10)
-    time.sleep(3)
+    tap_tab("Profile")
+    tap("Language", scrolls=10)
+    tap("Castellano", scrolls=0)
+    time.sleep(4)
+    tap_tab("Perfil")
     to_top()
     for _ in range(10):
         if find("Máquinas simuladas"):
@@ -216,9 +218,9 @@ def in_spanish_with_simulated_machines():
 
 
 def sign_in():
-    tap_tab("Ajustes")
+    tap_tab("Perfil")
     to_top()
-    tap("Cuenta")
+    tap("Entrar")
     type_into(0, "http://localhost:5000")
     type_into(1, "coach@prueba.com")
     type_into(2, PASSWORD)
@@ -227,6 +229,9 @@ def sign_in():
     time.sleep(8)
     shots_down("20-cuenta", pages=2)
     back()
+    shots_down("21-perfil-con-cuenta", pages=3)
+    step("your data", lambda: (tap("Tus datos"), shot("22-tus-datos"), back()))
+    step("monitor", lambda: (tap("Pulsómetro o reloj"), shot("23-pulsometro"), back()))
 
 
 def do_the_wod():
@@ -261,14 +266,16 @@ def admin_screens():
         ("Resultados del box", "54-resultados"),
         ("Retos", "55-retos"),
         ("Miembros", "56-miembros"),
+        ("Datos del box", "57-datos-del-box"),
     ):
         step(name, lambda w=words, n=name: (tap(w), shots_down(n, pages=2), back()))
 
 
 def editor():
-    tap_tab("Entrenos")
-    shots_down("40-entrenos", pages=2)
-    tap("Nuevo entreno", scrolls=2)
+    tap_tab("Entrenar")
+    shots_down("40-entrenar", pages=3)
+    to_top()
+    tap("Crear entreno", scrolls=2)
     shots_down("41-editor", pages=3)
     back()
 
@@ -282,10 +289,11 @@ def history():
 
 
 def light_theme():
-    tap_tab("Ajustes")
-    tap("Claro", scrolls=10)
+    tap_tab("Perfil")
+    tap("Apariencia", scrolls=10)
+    tap("Claro", scrolls=0)
     to_top()
-    shot("80-ajustes-claro")
+    shot("80-perfil-claro")
     for tab, name in (("Inicio", "81-inicio-claro"), ("Gestión", "82-gestion-claro"), ("Historial", "83-historial-claro")):
         step(name, lambda t=tab, n=name: (tap_tab(t), to_top(), shot(n)))
 
@@ -293,7 +301,7 @@ def light_theme():
 step("start", start_app)
 step("first screen", lambda: shot("00-primera-pantalla"))
 step("spanish and simulated machines", in_spanish_with_simulated_machines)
-step("settings", lambda: shots_down("10-ajustes", pages=5))
+step("profile", lambda: shots_down("10-perfil", pages=4))
 step("home signed out", lambda: (tap_tab("Inicio"), shots_down("11-inicio-sin-cuenta", pages=2)))
 step("sign in", sign_in)
 step("home signed in", lambda: (tap_tab("Inicio"), shots_down("30-inicio", pages=3)))

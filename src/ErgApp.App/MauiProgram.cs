@@ -99,6 +99,7 @@ public static class MauiProgram
         builder.Services.AddTransient<PlatformPage>();
         builder.Services.AddTransient<BoxAdminViewModel>();
         builder.Services.AddTransient<BoxAdminPage>();
+        builder.Services.AddTransient<BoxDataPage>();
         builder.Services.AddTransient<WodPlannerViewModel>();
         builder.Services.AddTransient<WodPlannerPage>();
         builder.Services.AddTransient<WodEditViewModel>();
@@ -159,6 +160,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<IWorkoutKeepAlive, WorkoutKeepAlive>();
         builder.Services.AddTransient<SettingsViewModel>();
         builder.Services.AddTransient<SettingsPage>();
+        builder.Services.AddTransient<YourDataPage>();
+        builder.Services.AddTransient<HeartRateMonitorPage>();
 
 #if DEBUG
         builder.Logging.AddDebug();

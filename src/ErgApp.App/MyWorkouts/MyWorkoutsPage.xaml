@@ -5,6 +5,7 @@
              xmlns:mine="clr-namespace:ErgApp.App.MyWorkouts"
              xmlns:home="clr-namespace:ErgApp.App.Home"
              xmlns:editor="clr-namespace:ErgApp.App.Workout.Editor"
+             xmlns:controls="clr-namespace:ErgApp.App.Controls"
              x:Class="ErgApp.App.MyWorkouts.MyWorkoutsPage"
              x:DataType="mine:MyWorkoutsViewModel"
              Shell.NavBarIsVisible="False"
@@ -13,7 +14,7 @@
     <Grid RowDefinitions="Auto,*" Padding="16,20,16,0">
         <VerticalStackLayout Grid.Row="0" Padding="0,0,0,10" Spacing="12">
             <Grid ColumnDefinitions="*,Auto">
-                <Label Grid.Column="0" Text="{x:Static strings:AppResources.MyWorkoutsTitle}" Style="{StaticResource ScreenTitle}" VerticalOptions="Center" />
+                <Label Grid.Column="0" Text="{x:Static strings:AppResources.TabWorkouts}" Style="{StaticResource ScreenTitle}" VerticalOptions="Center" />
                 <Button Grid.Column="1" Text="+" FontSize="28" Padding="0" WidthRequest="48" HeightRequest="48" CornerRadius="24"
                         Style="{StaticResource ActionButton}" Command="{Binding NewWorkoutCommand}"
                         SemanticProperties.Description="{x:Static strings:AppResources.EditorNewTitle}" />
@@ -63,6 +64,21 @@
         </VerticalStackLayout>
         <!-- Search and filters stay on top; the CollectionView only draws the rows on screen, so hundreds scroll like ten. -->
         <CollectionView Grid.Row="1" ItemsSource="{Binding Items}" SelectionMode="None">
+            <!-- First the ways to start right now; then the saved workouts. -->
+            <CollectionView.Header>
+                <VerticalStackLayout Spacing="10" Padding="0,0,0,14">
+                    <Button Text="{x:Static strings:AppResources.HomeFreeWorkout}" Style="{StaticResource ActionButton}" Command="{Binding FreeWorkoutCommand}" />
+                    <Label Text="{x:Static strings:AppResources.HomeFreeWorkoutHint}" Style="{StaticResource Hint}" HorizontalTextAlignment="Center" />
+                    <Border Style="{StaticResource Card}" Padding="0" Margin="0,4,0,0">
+                        <VerticalStackLayout>
+                            <controls:ListRow Title="{x:Static strings:AppResources.HomeCreateWorkout}" Detail="{x:Static strings:AppResources.HomeCreateWorkoutHint}" Command="{Binding NewWorkoutCommand}" />
+                            <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
+                            <controls:ListRow Title="{x:Static strings:AppResources.ManualResultTitle}" Detail="{x:Static strings:AppResources.HomeManualResultHint}" Command="{Binding ManualResultCommand}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Label Text="{x:Static strings:AppResources.MyWorkoutsTitle}" Style="{StaticResource SectionTitle}" Margin="4,12,0,0" />
+                </VerticalStackLayout>
+            </CollectionView.Header>
             <CollectionView.ItemsLayout>
                 <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
             </CollectionView.ItemsLayout>
@@ -135,7 +151,7 @@
                 <VerticalStackLayout Padding="0,10,0,32" Spacing="10">
                     <Label Text="{x:Static strings:AppResources.MyWorkoutsSwipeHint}" Style="{StaticResource Hint}" IsVisible="{Binding HasItems}" />
 
-                    <Label Text="{x:Static strings:AppResources.HomeTemplates}" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
+                    <Label Text="{x:Static strings:AppResources.HomeTemplates}" Style="{StaticResource SectionTitle}" Margin="4,8,0,0" />
                     <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Templates}">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="home:TemplateViewModel">
@@ -148,7 +164,7 @@
                                             <Label Style="{StaticResource CardTitle}" Text="{Binding Name}" />
                                             <Label Text="{Binding Description}" Style="{StaticResource Hint}" />
                                         </VerticalStackLayout>
-                                        <Label Grid.Column="1" Text="›" FontSize="30" TextColor="{StaticResource BrandRed}" VerticalOptions="Center" />
+                                        <Label Grid.Column="1" Text="›" FontSize="28" VerticalOptions="Center" TextColor="{AppThemeBinding Light={StaticResource LightSecondaryText}, Dark={StaticResource DarkSecondaryText}}" />
                                     </Grid>
                                 </Border>
                             </DataTemplate>

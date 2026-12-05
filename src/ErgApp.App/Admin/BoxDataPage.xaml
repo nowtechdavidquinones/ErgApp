@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The box's own details, for its managers: name, time zone, age groups and whether new rankings start hidden. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
+             xmlns:admin="clr-namespace:ErgApp.App.Admin"
+             x:Class="ErgApp.App.Admin.BoxDataPage"
+             x:DataType="admin:BoxAdminViewModel"
+             Title="{x:Static strings:AppResources.AdminBoxData}">
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,32" Spacing="12">
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{x:Static strings:AppResources.AdminBoxName}" Style="{StaticResource Overline}" />
+                    <Entry Text="{Binding NameText}" />
+                    <Label Text="{x:Static strings:AppResources.AdminTimeZone}" Style="{StaticResource Overline}" Margin="0,8,0,0" />
+                    <Entry Text="{Binding TimeZoneText}" Placeholder="Europe/Madrid" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
+                    <Label Text="{x:Static strings:AppResources.AdminAgeGroups}" Style="{StaticResource Overline}" Margin="0,8,0,0" />
+                    <Entry Text="{Binding AgeLimitsText}" Keyboard="Text" Placeholder="19, 30, 40, 50, 60, 70" />
+                    <Label Text="{x:Static strings:AppResources.AdminAgeGroupsHint}" Style="{StaticResource Hint}" />
+                </VerticalStackLayout>
+            </Border>
+            <Border Style="{StaticResource Card}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <VerticalStackLayout Grid.Column="0" Spacing="2">
+                        <Label Style="{StaticResource Strong}" Text="{x:Static strings:AppResources.AdminHideRankingsDefault}" />
+                        <Label Text="{x:Static strings:AppResources.AdminHideRankingsDefaultHint}" Style="{StaticResource Hint}" />
+                    </VerticalStackLayout>
+                    <Switch Grid.Column="1" IsToggled="{Binding HideRankingsByDefault}" VerticalOptions="Center" />
+                </Grid>
+            </Border>
+            <Button Text="{x:Static strings:AppResources.Save}" Style="{StaticResource ActionButton}" Command="{Binding SaveBoxCommand}" />
+            <Label Text="{Binding Status}" Style="{StaticResource Hint}" HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

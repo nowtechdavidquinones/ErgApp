@@ -290,7 +290,7 @@
   <data name="EditorEditSegment" xml:space="preserve"><value>Modifier le segment</value></data>
   <data name="EditorSaved" xml:space="preserve"><value>Enregistré dans Mes séances : {0}</value></data>
   <data name="EditorSaveFailed" xml:space="preserve"><value>Impossible d'enregistrer la séance. Réessaie.</value></data>
-  <data name="TabWorkouts" xml:space="preserve"><value>Séances</value></data>
+  <data name="TabWorkouts" xml:space="preserve"><value>S'entraîner</value></data>
   <data name="MyWorkoutsTitle" xml:space="preserve"><value>Mes séances</value></data>
   <data name="MyWorkoutsSearch" xml:space="preserve"><value>Rechercher</value></data>
   <data name="MyWorkoutsAll" xml:space="preserve"><value>Toutes</value></data>
@@ -1121,4 +1121,21 @@
   <data name="ChartLegendBars" xml:space="preserve"><value>Chaque barre est un segment, aussi haute que ses watts · pointillés : moyenne de la séance · les vides sont des repos</value></data>
   <data name="ChartLegendHeart" xml:space="preserve"><value> · bleu : pouls</value></data>
   <data name="SegmentChartTitle" xml:space="preserve"><value>Watts et pouls dans ce segment</value></data>
+  <data name="TabProfile" xml:space="preserve"><value>Profil</value></data>
+  <data name="ProfileNoAccount" xml:space="preserve"><value>Pas encore de compte</value></data>
+  <data name="ProfileTraining" xml:space="preserve"><value>Entraînement</value></data>
+  <data name="ProfileYourData" xml:space="preserve"><value>Tes données</value></data>
+  <data name="ProfileYourDataDetail" xml:space="preserve"><value>FC maximale et FTP</value></data>
+  <data name="ProfileMonitor" xml:space="preserve"><value>Ceinture ou montre cardio</value></data>
+  <data name="ProfileMonitorNone" xml:space="preserve"><value>Aucun</value></data>
+  <data name="ProfileHelp" xml:space="preserve"><value>Aide</value></data>
+  <data name="ProfileFtpNotSet" xml:space="preserve"><value>Non défini</value></data>
+  <data name="ProfileChooseTheme" xml:space="preserve"><value>Apparence</value></data>
+  <data name="ProfileChooseLanguage" xml:space="preserve"><value>Langue</value></data>
+  <data name="ProfileChooseCountdown" xml:space="preserve"><value>Compte à rebours au départ</value></data>
+  <data name="ProfileBattery" xml:space="preserve"><value>Batterie</value></data>
+  <data name="ProfileVersion" xml:space="preserve"><value>Version</value></data>
+  <data name="AdminBoxData" xml:space="preserve"><value>Infos du box</value></data>
+  <data name="AdminBoxDataDetail" xml:space="preserve"><value>Nom, fuseau horaire, âges et classements</value></data>
+  <data name="AdminPlatformSection" xml:space="preserve"><value>Plateforme</value></data>
 </root>

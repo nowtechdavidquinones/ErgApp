@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The strap or watch the workouts take the heart rate from: find one nearby, choose it, forget it. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
+             xmlns:settings="clr-namespace:ErgApp.App.Settings"
+             x:Class="ErgApp.App.Settings.HeartRateMonitorPage"
+             x:DataType="settings:SettingsViewModel"
+             Title="{x:Static strings:AppResources.ProfileMonitor}">
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,32" Spacing="12">
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{x:Static strings:AppResources.HeartRateMonitor}" Style="{StaticResource Overline}" />
+                    <Label Text="{Binding MonitorSummary}" Style="{StaticResource CardTitle}" />
+                    <Label Text="{x:Static strings:AppResources.HeartRateMonitorHint}" Style="{StaticResource Hint}" />
+                </VerticalStackLayout>
+            </Border>
+            <Button Text="{x:Static strings:AppResources.HeartRateFind}" Style="{StaticResource ActionButton}" Command="{Binding FindMonitorsCommand}" />
+            <Label Text="{Binding MonitorStatus}" Style="{StaticResource Hint}" HorizontalTextAlignment="Center" />
+            <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding FoundMonitors}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="settings:MonitorOptionViewModel">
+                        <Button Text="{Binding Name}" Style="{StaticResource SecondaryButton}" Command="{Binding ChooseCommand}" />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+            <Button Text="{x:Static strings:AppResources.HeartRateForget}" Style="{StaticResource TextButton}" Command="{Binding ForgetMonitorCommand}" IsVisible="{Binding HasMonitor}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

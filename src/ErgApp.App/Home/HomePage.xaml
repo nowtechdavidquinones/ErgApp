@@ -7,6 +7,7 @@
              xmlns:contests="clr-namespace:ErgApp.App.Contests"
              xmlns:home="clr-namespace:ErgApp.App.Home"
              xmlns:history="clr-namespace:ErgApp.App.History"
+             xmlns:controls="clr-namespace:ErgApp.App.Controls"
              x:Class="ErgApp.App.Home.HomePage"
              x:DataType="home:HomeViewModel"
              Shell.NavBarIsVisible="False"
@@ -28,7 +29,7 @@
                     </Button.Triggers>
                 </Button>
             </Grid>
-            <Label Text="{Binding Greeting}" Style="{StaticResource ScreenTitle}" />
+            <Label Text="{Binding Greeting}" Style="{StaticResource ScreenTitle}" Margin="0,0,0,4" />
 
             <VerticalStackLayout Spacing="10">
                 <Label Text="{Binding WodsTitle}" Style="{StaticResource SectionTitle}">
@@ -68,9 +69,15 @@
                                         <Label Grid.Column="0" Text="{Binding KindText}" Style="{StaticResource Kicker}" />
                                         <Label Grid.Column="1" Text="{Binding ClosesText}" Style="{StaticResource Hint}" />
                                     </Grid>
-                                    <Label Style="{StaticResource CardTitle}" Text="{Binding Title}" />
-                                    <Label Text="{Binding Summary}" Style="{StaticResource Hint}" />
-                                    <Label Style="{StaticResource Hint}" Text="{Binding AttemptsText}" FontFamily="BarlowSemiBold" />
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                            <Label Style="{StaticResource CardTitle}" Text="{Binding Title}" />
+                                            <Label Text="{Binding Summary}" Style="{StaticResource Hint}" />
+                                            <Label Style="{StaticResource Hint}" Text="{Binding AttemptsText}" FontFamily="BarlowSemiBold" />
+                                        </VerticalStackLayout>
+                                        <Label Grid.Column="1" Text="›" FontSize="28" VerticalOptions="Center"
+                                               TextColor="{AppThemeBinding Light={StaticResource LightSecondaryText}, Dark={StaticResource DarkSecondaryText}}" />
+                                    </Grid>
                                 </VerticalStackLayout>
                             </Border>
                         </DataTemplate>
@@ -79,10 +86,10 @@
                 <Border Style="{StaticResource Card}" IsVisible="{Binding HasWodsStatus}">
                     <VerticalStackLayout Spacing="8">
                         <Label Text="{Binding WodsStatus}" Style="{StaticResource Hint}" />
-                        <Button Text="{x:Static strings:AppResources.AccountOpen}" Style="{StaticResource SecondaryButton}" Command="{Binding OpenAccountCommand}" IsVisible="{Binding IsSignedOut}" />
+                        <Button Text="{x:Static strings:AppResources.AccountSignIn}" Style="{StaticResource ActionButton}" Command="{Binding OpenAccountCommand}" IsVisible="{Binding IsSignedOut}" />
                     </VerticalStackLayout>
                 </Border>
-                <Label Text="{x:Static strings:AppResources.HomeChallenges}" Style="{StaticResource SectionTitle}" Margin="0,6,0,0" IsVisible="{Binding HasChallenges}" />
+                <Label Text="{x:Static strings:AppResources.HomeChallenges}" Style="{StaticResource SectionTitle}" Margin="4,10,0,0" IsVisible="{Binding HasChallenges}" />
                 <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Challenges}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="challenges:ChallengeCardViewModel">
@@ -101,13 +108,15 @@
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
 
-                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" Margin="0,6,0,0">
+                <!-- Competing: with friends (needs an account) and the global events. -->
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" Margin="0,10,0,0" IsVisible="{Binding IsSignedIn}">
                     <Label Grid.Column="0" Text="{x:Static strings:AppResources.ContestsTitle}" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
-                    <Button Grid.Column="1" Text="{x:Static strings:AppResources.ContestJoin}" Style="{StaticResource OptionButton}" Command="{Binding JoinContestCommand}" />
-                    <Button Grid.Column="2" Text="{x:Static strings:AppResources.ContestCreate}" Style="{StaticResource OptionButton}" Command="{Binding CreateContestCommand}" />
+                    <Button Grid.Column="1" Text="{x:Static strings:AppResources.ContestJoin}" Style="{StaticResource TextButton}" Command="{Binding JoinContestCommand}" />
+                    <Button Grid.Column="2" Text="{x:Static strings:AppResources.ContestCreate}" Style="{StaticResource TextButton}" Command="{Binding CreateContestCommand}" />
                 </Grid>
-                <Button Text="{x:Static strings:AppResources.GlobalEventsOpen}" Style="{StaticResource SecondaryButton}" Command="{Binding GlobalEventsCommand}" />
-                <Label Text="{Binding ContestsStatus}" Style="{StaticResource Hint}" IsVisible="{Binding HasContestsStatus}" />
+                <Border Style="{StaticResource Card}" Padding="0" IsVisible="{Binding IsSignedIn}">
+                    <controls:ListRow Title="{x:Static strings:AppResources.GlobalEventsOpen}" Command="{Binding GlobalEventsCommand}" />
+                </Border>
                 <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Contests}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="contests:ContestCardViewModel">
@@ -131,50 +140,7 @@
                 </VerticalStackLayout>
             </VerticalStackLayout>
 
-            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
-                <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource Card}" Padding="14,12" MinimumHeightRequest="96">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding FreeWorkoutCommand}" />
-                    </Border.GestureRecognizers>
-                    <VerticalStackLayout Spacing="4" SemanticProperties.Description="{x:Static strings:AppResources.HomeFreeWorkout}">
-                        <Label Style="{StaticResource Headline}" Text="▶" TextColor="{StaticResource WaitAmber}" />
-                        <Label Style="{StaticResource Strong}" Text="{x:Static strings:AppResources.HomeFreeWorkout}" />
-                        <Label Text="{x:Static strings:AppResources.HomeFreeWorkoutHint}" Style="{StaticResource Hint}" />
-                    </VerticalStackLayout>
-                </Border>
-                <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource Card}" Padding="14,12" MinimumHeightRequest="96">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding CreateWorkoutCommand}" />
-                    </Border.GestureRecognizers>
-                    <VerticalStackLayout Spacing="4" SemanticProperties.Description="{x:Static strings:AppResources.HomeCreateWorkout}">
-                        <Label Style="{StaticResource Headline}" Text="+" TextColor="{StaticResource BrandRed}" />
-                        <Label Style="{StaticResource Strong}" Text="{x:Static strings:AppResources.HomeCreateWorkout}" />
-                        <Label Text="{x:Static strings:AppResources.HomeCreateWorkoutHint}" Style="{StaticResource Hint}" />
-                    </VerticalStackLayout>
-                </Border>
-                <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource Card}" Padding="14,12" MinimumHeightRequest="96">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding MyWorkoutsCommand}" />
-                    </Border.GestureRecognizers>
-                    <VerticalStackLayout Spacing="4" SemanticProperties.Description="{x:Static strings:AppResources.MyWorkoutsTitle}">
-                        <Label Style="{StaticResource Headline}" Text="≡" TextColor="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}" />
-                        <Label Style="{StaticResource Strong}" Text="{x:Static strings:AppResources.MyWorkoutsTitle}" />
-                        <Label Text="{x:Static strings:AppResources.HomeMyWorkoutsHint}" Style="{StaticResource Hint}" />
-                    </VerticalStackLayout>
-                </Border>
-                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}" Padding="14,12" MinimumHeightRequest="96">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding ManualResultCommand}" />
-                    </Border.GestureRecognizers>
-                    <VerticalStackLayout Spacing="4" SemanticProperties.Description="{x:Static strings:AppResources.ManualResultTitle}">
-                        <Label Style="{StaticResource Headline}" Text="✎" TextColor="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}" />
-                        <Label Style="{StaticResource Strong}" Text="{x:Static strings:AppResources.ManualResultTitle}" />
-                        <Label Text="{x:Static strings:AppResources.HomeManualResultHint}" Style="{StaticResource Hint}" />
-                    </VerticalStackLayout>
-                </Border>
-            </Grid>
-
-            <Label Text="{x:Static strings:AppResources.HomeThisWeek}" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
+            <Label Text="{x:Static strings:AppResources.HomeThisWeek}" Style="{StaticResource SectionTitle}" Margin="4,10,0,0" />
             <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
                     <Border Grid.Column="0" Style="{StaticResource Card}" Padding="12,10">
                         <VerticalStackLayout Spacing="2">
@@ -196,7 +162,7 @@
                     </Border>
             </Grid>
 
-            <Label Text="{x:Static strings:AppResources.HomeLastWorkout}" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" IsVisible="{Binding HasWorkouts}" />
+            <Label Text="{x:Static strings:AppResources.HomeLastWorkout}" Style="{StaticResource SectionTitle}" Margin="4,10,0,0" IsVisible="{Binding HasWorkouts}" />
             <VerticalStackLayout BindableLayout.ItemsSource="{Binding LastWorkout}">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="history:HistoryItemViewModel">
@@ -206,7 +172,7 @@
                                     <Label Grid.Column="0" Text="{Binding Summary.Kicker}" Style="{StaticResource Kicker}" />
                                     <Label Grid.Column="1" Text="{Binding Date}" Style="{StaticResource Hint}" />
                                 </Grid>
-                                <Label Text="{Binding Summary.Headline}" Style="{StaticResource Figure}" FontSize="36" />
+                                <Label Text="{Binding Summary.Headline}" Style="{StaticResource FigureLarge}" />
                                 <Label Style="{StaticResource CardTitleSmall}" Text="{Binding Machines}" />
                                 <Label Text="{Binding Summary.Detail}" Style="{StaticResource Hint}" />
                             </VerticalStackLayout>
