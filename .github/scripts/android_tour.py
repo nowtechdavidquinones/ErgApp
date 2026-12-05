@@ -125,9 +125,15 @@ def tap(words, scrolls=6, settle=1.5):
     raise LookupError(f"Not on screen: {words}")
 
 
-def tap_tab(words):
-    # The tab bar is always at the bottom; never scroll for it.
-    tap(words, scrolls=0)
+def tap_tab(*names):
+    """A tab by any of its names (the app may still be in English); the tab bar is always at the bottom."""
+    for name in names:
+        node = find(name)
+        if node:
+            adb("shell", "input", "tap", *map(str, node.middle))
+            time.sleep(1.5)
+            return True
+    raise LookupError(f"No tab called {' or '.join(names)}")
 
 
 def wait_for(words, seconds):
@@ -218,16 +224,20 @@ def start_app():
         adb("shell", "pm", "grant", PACKAGE, f"android.permission.{permission}", check=False)
     adb("reverse", "tcp:5000", "tcp:5000")
     adb("shell", "monkey", "-p", PACKAGE, "-c", "android.intent.category.LAUNCHER", "1")
-    time.sleep(20)
-    dismiss_system_dialogs()
+    # A cold start on the emulator can take a while: wait for the tab bar rather than a fixed time.
+    deadline = time.time() + 120
+    while time.time() < deadline and not (find("Home") or find("Inicio")):
+        dismiss_system_dialogs()
+        time.sleep(3)
+    time.sleep(3)
 
 
 def in_spanish_with_simulated_machines():
-    tap_tab("Profile")
+    tap_tab("Profile", "Perfil")
     tap("Language", scrolls=10)
     tap("Castellano", scrolls=0)
     time.sleep(4)
-    tap_tab("Perfil")
+    tap_tab("Perfil", "Profile")
     to_top()
     for _ in range(10):
         if find("Máquinas simuladas"):
@@ -237,7 +247,7 @@ def in_spanish_with_simulated_machines():
 
 
 def sign_in():
-    tap_tab("Perfil")
+    tap_tab("Perfil", "Profile")
     to_top()
     tap("Entrar")
     type_into(0, "http://localhost:5000")
@@ -254,7 +264,7 @@ def sign_in():
 
 
 def do_the_wod():
-    tap_tab("Inicio")
+    tap_tab("Inicio", "Home")
     to_top()
     tap("Intervalos 2×100")
     shots_down("31-wod", pages=2)
@@ -276,7 +286,7 @@ def do_the_wod():
 
 
 def admin_screens():
-    tap_tab("Gestión")
+    tap_tab("Gestión", "Manage")
     shots_down("50-gestion", pages=2)
     for words, name in (
         ("Planificar WODs", "51-planificar"),
@@ -291,7 +301,7 @@ def admin_screens():
 
 
 def editor():
-    tap_tab("Entrenar")
+    tap_tab("Entrenar", "Train")
     shots_down("40-entrenar", pages=3)
     to_top()
     tap("Crear entreno", scrolls=2)
@@ -300,7 +310,7 @@ def editor():
 
 
 def history():
-    tap_tab("Historial")
+    tap_tab("Historial", "History")
     shots_down("60-historial", pages=2)
     tap("Marcas personales", scrolls=1)
     shot("61-marcas")
@@ -308,7 +318,7 @@ def history():
 
 
 def light_theme():
-    tap_tab("Perfil")
+    tap_tab("Perfil", "Profile")
     tap("Apariencia", scrolls=10)
     tap("Claro", scrolls=0)
     to_top()
@@ -321,15 +331,15 @@ step("start", start_app)
 step("first screen", lambda: shot("00-primera-pantalla"))
 step("spanish and simulated machines", in_spanish_with_simulated_machines)
 step("profile", lambda: shots_down("10-perfil", pages=4))
-step("home signed out", lambda: (tap_tab("Inicio"), shots_down("11-inicio-sin-cuenta", pages=2)))
+step("home signed out", lambda: (tap_tab("Inicio", "Home"), shots_down("11-inicio-sin-cuenta", pages=2)))
 step("sign in", sign_in)
-step("home signed in", lambda: (tap_tab("Inicio"), shots_down("30-inicio", pages=3)))
+step("home signed in", lambda: (tap_tab("Inicio", "Home"), shots_down("30-inicio", pages=3)))
 step("wod", do_the_wod)
-step("wod after", lambda: (tap_tab("Inicio"), to_top(), tap("Intervalos 2×100"), shots_down("37-wod-con-resultado", pages=3), back()))
+step("wod after", lambda: (tap_tab("Inicio", "Home"), to_top(), tap("Intervalos 2×100"), shots_down("37-wod-con-resultado", pages=3), back()))
 step("workouts and editor", editor)
 step("admin", admin_screens)
 step("history", history)
-step("notices", lambda: (tap_tab("Inicio"), to_top(), tap("Avisos", scrolls=0), shot("70-avisos"), back()))
+step("notices", lambda: (tap_tab("Inicio", "Home"), to_top(), tap("Avisos", scrolls=0), shot("70-avisos"), back()))
 step("light theme", light_theme)
 (OUT / "crash-log.txt").write_bytes(adb("logcat", "-d", "-b", "crash", check=False))
 note("done")
