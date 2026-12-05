@@ -732,7 +732,7 @@
   <data name="AdminJoinRequests" xml:space="preserve"><value>{0} esperant que els acceptis</value></data>
   <data name="AccountActiveBox" xml:space="preserve"><value>Box actiu</value></data>
   <data name="AccountActiveBoxHint" xml:space="preserve"><value>Els teus resultats es comparteixen amb aquest box.</value></data>
-  <data name="HistoryAllTime" xml:space="preserve"><value>Tot</value></data>
+  <data name="HistoryAllTime" xml:space="preserve"><value>Sempre</value></data>
   <data name="HistoryWeek" xml:space="preserve"><value>Setmana</value></data>
   <data name="HistoryMonth" xml:space="preserve"><value>Mes</value></data>
   <data name="HistoryYear" xml:space="preserve"><value>Any</value></data>
