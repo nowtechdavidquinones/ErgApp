@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ErgApp.App.Controls"
              xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
              xmlns:challenges="clr-namespace:ErgApp.App.Challenges"
              xmlns:editor="clr-namespace:ErgApp.App.Workout.Editor"
@@ -35,38 +36,8 @@
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="8">
                     <Label Text="{x:Static strings:AppResources.RankingTitle}" Style="{StaticResource SectionTitle}" />
-                    <HorizontalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Sexes}">
-                        <BindableLayout.ItemTemplate>
-                            <DataTemplate x:DataType="editor:OptionViewModel">
-                                <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
-                                    <Button.Triggers>
-                                        <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
-                                            <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
-                                            <Setter Property="BorderColor" Value="{StaticResource BrandRed}" />
-                                            <Setter Property="TextColor" Value="{StaticResource White}" />
-                                        </DataTrigger>
-                                    </Button.Triggers>
-                                </Button>
-                            </DataTemplate>
-                        </BindableLayout.ItemTemplate>
-                    </HorizontalStackLayout>
-                    <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
-                        <HorizontalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Ages.Options}">
-                                    <BindableLayout.ItemTemplate>
-                                        <DataTemplate x:DataType="editor:OptionViewModel">
-                                            <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
-                                                <Button.Triggers>
-                                                    <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
-                                                        <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
-                                                        <Setter Property="BorderColor" Value="{StaticResource BrandRed}" />
-                                                        <Setter Property="TextColor" Value="{StaticResource White}" />
-                                                    </DataTrigger>
-                                                </Button.Triggers>
-                                            </Button>
-                                        </DataTemplate>
-                                    </BindableLayout.ItemTemplate>
-                                </HorizontalStackLayout>
-                    </ScrollView>
+                    <controls:ChipRow Title="{x:Static strings:AppResources.FilterSex}" ItemsSource="{Binding Sexes}" />
+                    <controls:ChipRow Title="{x:Static strings:AppResources.FilterAge}" ItemsSource="{Binding Ages.Options}" />
                     <Label Text="{Binding Status}" Style="{StaticResource Hint}" />
                     <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Rows}">
                         <BindableLayout.ItemTemplate>

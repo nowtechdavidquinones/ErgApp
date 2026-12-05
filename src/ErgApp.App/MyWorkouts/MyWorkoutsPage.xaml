@@ -37,23 +37,7 @@
                     <Label Text="{x:Static strings:AppResources.MyWorkoutsTitle}" Style="{StaticResource SectionTitle}" Margin="4,12,0,0" />
                     <Entry Text="{Binding SearchText}" Placeholder="{x:Static strings:AppResources.MyWorkoutsSearch}" ClearButtonVisibility="WhileEditing" />
 
-                    <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
-                        <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Filters}">
-                            <BindableLayout.ItemTemplate>
-                                <DataTemplate x:DataType="editor:OptionViewModel">
-                                    <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
-                                        <Button.Triggers>
-                                            <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
-                                                <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
-                                                <Setter Property="BorderColor" Value="{StaticResource BrandRed}" />
-                                                <Setter Property="TextColor" Value="{StaticResource White}" />
-                                            </DataTrigger>
-                                        </Button.Triggers>
-                                    </Button>
-                                </DataTemplate>
-                            </BindableLayout.ItemTemplate>
-                        </HorizontalStackLayout>
-                    </ScrollView>
+                    <controls:ChipRow ItemsSource="{Binding Filters}" />
 
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <Label Grid.Column="0" Text="{Binding Count}" Style="{StaticResource Hint}" VerticalOptions="Center" />
