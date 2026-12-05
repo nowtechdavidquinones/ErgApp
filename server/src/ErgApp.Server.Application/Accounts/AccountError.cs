@@ -125,4 +125,7 @@ public enum AccountError
 
     /// <summary>An announcement cannot be like that (no title, too long, or an end in the past or too far); the details say which.</summary>
     InvalidAnnouncement,
+
+    /// <summary>A training plan cannot be like that (no name, weeks out of range, a session that is not a valid workout, or a start that is not a Monday near today); the details say which.</summary>
+    InvalidPlan,
 }

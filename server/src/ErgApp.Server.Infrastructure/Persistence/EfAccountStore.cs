@@ -106,6 +106,7 @@ internal sealed class EfAccountStore(ErgAppDbContext database) : IAccountStore
         database.RemoveRange(await database.Set<ContestMember>().Where(member => member.UserId == user.Id).ToListAsync(cancellationToken));
         database.RemoveRange(await database.Set<Domain.Challenges.ChallengeMember>().Where(member => member.UserId == user.Id).ToListAsync(cancellationToken));
         database.RemoveRange(await database.Set<ResultLike>().Where(like => like.UserId == user.Id).ToListAsync(cancellationToken));
+        database.RemoveRange(await database.Set<Domain.Plans.PlanEnrollment>().Where(enrollment => enrollment.UserId == user.Id).ToListAsync(cancellationToken));
         database.RemoveRange(await database.Set<Notice>().Where(notice => notice.UserId == user.Id || notice.ActorId == user.Id).ToListAsync(cancellationToken));
         database.Remove(user);
     }
