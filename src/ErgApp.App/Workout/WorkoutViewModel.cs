@@ -235,6 +235,12 @@ public sealed partial class WorkoutViewModel : ObservableObject
         }
     }
 
+    /// <summary>The cards' figures again, after the athlete changed them (from the workout screen before starting).</summary>
+    public void RefreshFigures() => Live.UseFigures(_liveViewSettings.Figures);
+
+    [RelayCommand]
+    private Task ChooseFiguresAsync() => _navigator.GoToAsync(Routes.LiveFigures);
+
     /// <summary>A blank workout in the editor.</summary>
     public void NewWorkout()
     {
@@ -411,6 +417,7 @@ public sealed partial class WorkoutViewModel : ObservableObject
         Live.Start(plan, countdown);
         Live.WaitsForCoach = Box.WaitsForCoach;
         Live.IsTableView = _liveViewSettings.PrefersTable;
+        Live.UseFigures(_liveViewSettings.Figures);
         IsRunning = true;
         _feedback.KeepScreenOn(true);
         _voice?.Reset();

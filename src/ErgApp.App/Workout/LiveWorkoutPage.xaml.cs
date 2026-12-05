@@ -10,5 +10,11 @@ public partial class LiveWorkoutPage : ContentPage
         BindingContext = _viewModel = viewModel;
     }
 
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        _viewModel.RefreshFigures();
+    }
+
     protected override bool OnBackButtonPressed() => _viewModel.IsRunning || base.OnBackButtonPressed();
 }

@@ -176,6 +176,8 @@ public static class MauiProgram
         builder.Services.AddTransient<SettingsViewModel>();
         builder.Services.AddTransient<SettingsPage>();
         builder.Services.AddTransient<YourDataPage>();
+        builder.Services.AddTransient<LiveFiguresViewModel>();
+        builder.Services.AddTransient<LiveFiguresPage>();
         builder.Services.AddTransient<HeartRateMonitorPage>();
 
 #if DEBUG

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
+             xmlns:settings="clr-namespace:ErgApp.App.Settings"
+             x:Class="ErgApp.App.Settings.LiveFiguresPage"
+             x:DataType="settings:LiveFiguresViewModel"
+             Title="{x:Static strings:AppResources.LiveFiguresTitle}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,28" Spacing="10">
+            <Label Text="{x:Static strings:AppResources.LiveFiguresHint}" Style="{StaticResource Hint}" />
+            <Border Style="{StaticResource Card}" Padding="0">
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Options}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="settings:LiveFigureOptionViewModel">
+                            <Grid ColumnDefinitions="28,*,Auto,Auto,Auto" ColumnSpacing="6" Padding="14,6" MinimumHeightRequest="52">
+                                <Label Grid.Column="0" Text="{Binding PositionText}" Style="{StaticResource Overline}" VerticalOptions="Center">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsLarge}" Value="True">
+                                            <Setter Property="TextColor" Value="{StaticResource BrandRed}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                                <Label Grid.Column="1" Text="{Binding Name}" Style="{StaticResource Strong}" VerticalOptions="Center" />
+                                <Button Grid.Column="2" Text="↑" Style="{StaticResource TextButton}" Command="{Binding UpCommand}" MinimumWidthRequest="44"
+                                        SemanticProperties.Description="{x:Static strings:AppResources.LiveFiguresUp}" />
+                                <Button Grid.Column="3" Text="↓" Style="{StaticResource TextButton}" Command="{Binding DownCommand}" MinimumWidthRequest="44"
+                                        SemanticProperties.Description="{x:Static strings:AppResources.LiveFiguresDown}" />
+                                <Switch Grid.Column="4" IsToggled="{Binding IsShown}" VerticalOptions="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </Border>
+            <Button Text="{x:Static strings:AppResources.LiveFiguresReset}" Style="{StaticResource SecondaryButton}" Command="{Binding ResetCommand}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
