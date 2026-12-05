@@ -13,12 +13,8 @@
 
     <Grid RowDefinitions="Auto,*" Padding="16,20,16,0">
         <VerticalStackLayout Grid.Row="0" Padding="0,0,0,10" Spacing="12">
-            <Grid ColumnDefinitions="*,Auto">
-                <Label Grid.Column="0" Text="{x:Static strings:AppResources.TabWorkouts}" Style="{StaticResource ScreenTitle}" VerticalOptions="Center" />
-                <Button Grid.Column="1" Text="+" FontSize="28" Padding="0" WidthRequest="48" HeightRequest="48" CornerRadius="24"
-                        Style="{StaticResource ActionButton}" Command="{Binding NewWorkoutCommand}"
-                        SemanticProperties.Description="{x:Static strings:AppResources.EditorNewTitle}" />
-            </Grid>
+            <!-- One red action per screen: Free workout below; creating one is the first row under it. -->
+            <Label Text="{x:Static strings:AppResources.TabWorkouts}" Style="{StaticResource ScreenTitle}" />
         </VerticalStackLayout>
         <!-- The CollectionView only draws the rows on screen, so hundreds scroll like ten. -->
         <CollectionView Grid.Row="1" ItemsSource="{Binding Items}" SelectionMode="None">

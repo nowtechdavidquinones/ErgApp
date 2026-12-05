@@ -51,7 +51,6 @@
         <CollectionView ItemsSource="{Binding Items}" SelectionMode="None">
             <CollectionView.Header>
                 <VerticalStackLayout Spacing="14" Padding="0,24,0,14">
-                <Image Source="{AppThemeBinding Light=splitbox_symbol_dark.png, Dark=splitbox_symbol.png}" HeightRequest="28" HorizontalOptions="Start" />
                 <Grid ColumnDefinitions="*,Auto">
                     <Label Grid.Column="0" Text="{x:Static strings:AppResources.HistoryTitle}" Style="{StaticResource ScreenTitle}" VerticalOptions="Center" />
                     <Button Grid.Column="1" Text="⋯" Style="{StaticResource IconButton}" Command="{Binding MoreCommand}" SemanticProperties.Description="{x:Static strings:AppResources.MoreOptions}" />

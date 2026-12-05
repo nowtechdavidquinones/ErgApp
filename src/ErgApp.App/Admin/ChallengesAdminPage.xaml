@@ -19,11 +19,15 @@
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding EditCommand}" />
                             </Border.GestureRecognizers>
-                            <VerticalStackLayout Spacing="4">
-                                <Label Text="{Binding Name}" Style="{StaticResource FigureSmall}" />
-                                <Label Style="{StaticResource Strong}" Text="{Binding PeriodText}" />
-                                <Label Text="{Binding Detail}" Style="{StaticResource Hint}" />
-                            </VerticalStackLayout>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                    <Label Text="{Binding Name}" Style="{StaticResource FigureSmall}" />
+                                    <Label Style="{StaticResource Strong}" Text="{Binding PeriodText}" />
+                                    <Label Text="{Binding Detail}" Style="{StaticResource Hint}" />
+                                </VerticalStackLayout>
+                                <Label Grid.Column="1" Text="›" FontSize="22" VerticalOptions="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource LightSecondaryText}, Dark={StaticResource DarkSecondaryText}}" />
+                            </Grid>
                         </Border>
                     </DataTemplate>
                 </BindableLayout.ItemTemplate>

@@ -13,7 +13,6 @@
     <ScrollView>
         <VerticalStackLayout Padding="20,24,20,32" Spacing="10">
 
-            <Image Source="{AppThemeBinding Light=splitbox_symbol_dark.png, Dark=splitbox_symbol.png}" HeightRequest="28" HorizontalOptions="Start" />
             <Label Text="{x:Static strings:AppResources.TabProfile}" Style="{StaticResource ScreenTitle}" Margin="0,0,0,6" />
 
             <!-- The account: tap to open it. -->

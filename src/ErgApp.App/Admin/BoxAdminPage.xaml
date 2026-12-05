@@ -11,7 +11,6 @@
 
     <ScrollView>
         <VerticalStackLayout Padding="20,24,20,32" Spacing="14">
-            <Image Source="{AppThemeBinding Light=splitbox_symbol_dark.png, Dark=splitbox_symbol.png}" HeightRequest="28" HorizontalOptions="Start" />
             <Label Text="{x:Static strings:AppResources.TabManage}" Style="{StaticResource ScreenTitle}" />
             <VerticalStackLayout Spacing="2" IsVisible="{Binding HasBox}">
                 <Label Text="{Binding RoleText}" Style="{StaticResource Kicker}" />
