@@ -574,7 +574,7 @@
   <data name="ContestsOffline" xml:space="preserve"><value>Hors ligne : données enregistrées sur le téléphone.</value></data>
   <data name="ContestsSignIn" xml:space="preserve"><value>Connecte-toi pour défier tes amis.</value></data>
   <data name="ContestJoin" xml:space="preserve"><value>Rejoindre</value></data>
-  <data name="ContestCreate" xml:space="preserve"><value>+ Partager</value></data>
+  <data name="ContestCreate" xml:space="preserve"><value>+ Créer</value></data>
   <data name="ContestJoinTitle" xml:space="preserve"><value>Rejoindre une compétition</value></data>
   <data name="ContestJoinMessage" xml:space="preserve"><value>Code de la compétition (ex. ABCD-2345).</value></data>
   <data name="ContestNotFound" xml:space="preserve"><value>Aucune compétition n'a ce code.</value></data>
@@ -1169,4 +1169,14 @@
   <data name="NoticesEmptyDetail" xml:space="preserve"><value>Les nouveaux WOD, défis et messages de votre box apparaîtront ici.</value></data>
   <data name="LivePaceChartHint" xml:space="preserve"><value>Votre allure seconde par seconde : plus haut, c'est plus rapide. En pointillé, la moyenne de la portion ; en vert, l'objectif.</value></data>
   <data name="LivePaceChartWaiting" xml:space="preserve"><value>La courbe commence avec vos premiers coups.</value></data>
+  <data name="HistoryShowMonth" xml:space="preserve"><value>Voir tout le mois</value></data>
+  <data name="FilterSex" xml:space="preserve"><value>Sexe</value></data>
+  <data name="FilterOrigin" xml:space="preserve"><value>Origine</value></data>
+  <data name="FilterAge" xml:space="preserve"><value>Âge</value></data>
+  <data name="FilterDivision" xml:space="preserve"><value>Division</value></data>
+  <data name="FilterMachine" xml:space="preserve"><value>Machine</value></data>
+  <data name="FilterPeriod" xml:space="preserve"><value>Période</value></data>
+  <data name="AdminNoWodYet" xml:space="preserve"><value>Rien de prévu</value></data>
+  <data name="AdminNothingPendingDetail" xml:space="preserve"><value>Les résultats saisis depuis la photo du moniteur arrivent ici pour que vous les vérifiiez avant qu'ils comptent.</value></data>
+  <data name="AdminNoResultsDetail" xml:space="preserve"><value>Chaque résultat enregistré par vos athlètes dans un WOD ou un défi du box apparaît ici.</value></data>
 </root>

@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
              xmlns:admin="clr-namespace:ErgApp.App.Admin"
+             xmlns:controls="clr-namespace:ErgApp.App.Controls"
              xmlns:editor="clr-namespace:ErgApp.App.Workout.Editor"
              x:Class="ErgApp.App.Admin.ReviewPage"
              x:DataType="admin:ReviewViewModel"
@@ -11,7 +12,9 @@
     <ScrollView>
         <VerticalStackLayout Padding="20,16,20,28" Spacing="12">
             <Label Text="{x:Static strings:AppResources.AdminReviewHint}" Style="{StaticResource Hint}" />
-            <Label Text="{Binding Status}" Style="{StaticResource Hint}" />
+            <Label Text="{Binding Status}" Style="{StaticResource Hint}" IsVisible="{Binding ShowsStatus}" />
+            <controls:EmptyState IsVisible="{Binding IsNothingPending}" Symbol="✓"
+                                 Title="{x:Static strings:AppResources.AdminNothingPending}" Detail="{x:Static strings:AppResources.AdminNothingPendingDetail}" />
             <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Results}">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="admin:PendingResultViewModel">

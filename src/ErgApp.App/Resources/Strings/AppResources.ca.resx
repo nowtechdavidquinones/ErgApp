@@ -574,7 +574,7 @@
   <data name="ContestsOffline" xml:space="preserve"><value>Sense connexió: dades desades al mòbil.</value></data>
   <data name="ContestsSignIn" xml:space="preserve"><value>Inicia la sessió per competir amb amics.</value></data>
   <data name="ContestJoin" xml:space="preserve"><value>Unir-me</value></data>
-  <data name="ContestCreate" xml:space="preserve"><value>+ Compartir</value></data>
+  <data name="ContestCreate" xml:space="preserve"><value>+ Crear</value></data>
   <data name="ContestJoinTitle" xml:space="preserve"><value>Unir-me a una competició</value></data>
   <data name="ContestJoinMessage" xml:space="preserve"><value>Codi de la competició (p. ex. ABCD-2345).</value></data>
   <data name="ContestNotFound" xml:space="preserve"><value>No hi ha cap competició amb aquest codi.</value></data>
@@ -1169,4 +1169,14 @@
   <data name="NoticesEmptyDetail" xml:space="preserve"><value>Aquí veuràs els WOD nous, els reptes i els missatges del teu box.</value></data>
   <data name="LivePaceChartHint" xml:space="preserve"><value>El teu ritme segon a segon: més amunt és més ràpid. A traços, la mitjana del tram; en verd, l'objectiu.</value></data>
   <data name="LivePaceChartWaiting" xml:space="preserve"><value>La línia comença amb les primeres palades.</value></data>
+  <data name="HistoryShowMonth" xml:space="preserve"><value>Veure el mes sencer</value></data>
+  <data name="FilterSex" xml:space="preserve"><value>Sexe</value></data>
+  <data name="FilterOrigin" xml:space="preserve"><value>Origen</value></data>
+  <data name="FilterAge" xml:space="preserve"><value>Edat</value></data>
+  <data name="FilterDivision" xml:space="preserve"><value>Divisió</value></data>
+  <data name="FilterMachine" xml:space="preserve"><value>Màquina</value></data>
+  <data name="FilterPeriod" xml:space="preserve"><value>Període</value></data>
+  <data name="AdminNoWodYet" xml:space="preserve"><value>Res programat</value></data>
+  <data name="AdminNothingPendingDetail" xml:space="preserve"><value>Aquí arriben els resultats escrits a mà des de la foto del monitor, perquè els comprovis abans que comptin.</value></data>
+  <data name="AdminNoResultsDetail" xml:space="preserve"><value>Aquí apareix cada resultat que els teus atletes desen en un WOD o repte del box.</value></data>
 </root>

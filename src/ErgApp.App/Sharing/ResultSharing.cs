@@ -51,7 +51,7 @@ public sealed partial class ResultSharing(IShare share, IResultCardRenderer rend
             : workout.Contest is { } contest ? Localized.Format(AppResources.HistoryForContest, contest.Title)
             : workout.IsManualEntry ? AppResources.ShareManual
             : AppResources.ShareKicker;
-        string headline = score.IsFinished && workout.Plan.IsIntervals
+        string headline = score.IsFinished && WorkoutFormat.IsScoredByWork(workout.Plan)
             ? $"{workout.TotalDistance.Meters.ToString("N0", CultureInfo.CurrentCulture)} m"
             : score.IsFinished ? WorkoutFormat.Time(score.Time)
             : workout.Plan.IsAmrap ? Localized.Format(AppResources.HeadlineAmrap, score.CompletedRounds, score.CompletedSegmentsInRound)

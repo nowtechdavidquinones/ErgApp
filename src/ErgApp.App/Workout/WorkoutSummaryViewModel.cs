@@ -76,7 +76,7 @@ public sealed partial class WorkoutSummaryViewModel : ObservableObject
         ChartLegend = chart.HasData ? LegendOf(chart) : string.Empty;
         WorkoutScore score = workout.Score;
         Kicker = workout.IsInterrupted ? AppResources.WorkoutIncomplete : score.IsFinished ? AppResources.WorkoutCompleted : AppResources.TimeCapReached;
-        Headline = score.IsFinished && workout.Plan.IsIntervals
+        Headline = score.IsFinished && WorkoutFormat.IsScoredByWork(workout.Plan)
             ? Localized.Format(AppResources.HeadlineIntervals, workout.TotalDistance.Meters, workout.TotalCalories)
             : score.IsFinished
             ? WorkoutFormat.Time(score.Time)

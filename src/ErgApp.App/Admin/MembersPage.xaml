@@ -86,23 +86,7 @@
             <Label Text="{Binding Status}" Style="{StaticResource Alert}" />
 
             <Entry Text="{Binding SearchText}" Placeholder="{x:Static strings:AppResources.MembersSearch}" ClearButtonVisibility="WhileEditing" IsSpellCheckEnabled="False" />
-            <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
-                <HorizontalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Filters}">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="editor:OptionViewModel">
-                            <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
-                                <Button.Triggers>
-                                    <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
-                                        <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
-                                        <Setter Property="BorderColor" Value="{StaticResource BrandRed}" />
-                                        <Setter Property="TextColor" Value="{StaticResource White}" />
-                                    </DataTrigger>
-                                </Button.Triggers>
-                            </Button>
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
-                </HorizontalStackLayout>
-            </ScrollView>
+            <controls:ChipRow ItemsSource="{Binding Filters}" />
             <Label Text="{Binding CountText}" Style="{StaticResource Hint}" />
             </VerticalStackLayout>
         </CollectionView.Header>

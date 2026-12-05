@@ -42,6 +42,7 @@ public static class MauiProgram
 #if ANDROID
                 // Tapping the tab you are in takes you back to its first screen, as on iPhone.
                 handlers.AddHandler<Shell, Platforms.Android.TabReselectShellRenderer>();
+                Platforms.Android.FieldLook.Register();
 #endif
             });
 

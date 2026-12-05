@@ -13,12 +13,8 @@
 
     <Grid RowDefinitions="Auto,*" Padding="16,20,16,0">
         <VerticalStackLayout Grid.Row="0" Padding="0,0,0,10" Spacing="12">
-            <Grid ColumnDefinitions="*,Auto">
-                <Label Grid.Column="0" Text="{x:Static strings:AppResources.TabWorkouts}" Style="{StaticResource ScreenTitle}" VerticalOptions="Center" />
-                <Button Grid.Column="1" Text="+" FontSize="28" Padding="0" WidthRequest="48" HeightRequest="48" CornerRadius="24"
-                        Style="{StaticResource ActionButton}" Command="{Binding NewWorkoutCommand}"
-                        SemanticProperties.Description="{x:Static strings:AppResources.EditorNewTitle}" />
-            </Grid>
+            <!-- One red action per screen: Free workout below; creating one is the first row under it. -->
+            <Label Text="{x:Static strings:AppResources.TabWorkouts}" Style="{StaticResource ScreenTitle}" />
         </VerticalStackLayout>
         <!-- The CollectionView only draws the rows on screen, so hundreds scroll like ten. -->
         <CollectionView Grid.Row="1" ItemsSource="{Binding Items}" SelectionMode="None">
@@ -37,23 +33,7 @@
                     <Label Text="{x:Static strings:AppResources.MyWorkoutsTitle}" Style="{StaticResource SectionTitle}" Margin="4,12,0,0" />
                     <Entry Text="{Binding SearchText}" Placeholder="{x:Static strings:AppResources.MyWorkoutsSearch}" ClearButtonVisibility="WhileEditing" />
 
-                    <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
-                        <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Filters}">
-                            <BindableLayout.ItemTemplate>
-                                <DataTemplate x:DataType="editor:OptionViewModel">
-                                    <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
-                                        <Button.Triggers>
-                                            <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
-                                                <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
-                                                <Setter Property="BorderColor" Value="{StaticResource BrandRed}" />
-                                                <Setter Property="TextColor" Value="{StaticResource White}" />
-                                            </DataTrigger>
-                                        </Button.Triggers>
-                                    </Button>
-                                </DataTemplate>
-                            </BindableLayout.ItemTemplate>
-                        </HorizontalStackLayout>
-                    </ScrollView>
+                    <controls:ChipRow ItemsSource="{Binding Filters}" />
 
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <Label Grid.Column="0" Text="{Binding Count}" Style="{StaticResource Hint}" VerticalOptions="Center" />

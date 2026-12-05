@@ -14,7 +14,7 @@
                 <VerticalStackLayout Spacing="8">
                     <Grid ColumnDefinitions="*,100" ColumnSpacing="8">
                         <Label Grid.Column="0" Text="{x:Static strings:AppResources.HeartRateMax}" Style="{StaticResource Strong}" VerticalOptions="Center" />
-                        <Entry Grid.Column="1" Text="{Binding MaxHeartRateText}" Keyboard="Numeric" HorizontalTextAlignment="Center" />
+                        <Entry Grid.Column="1" Text="{Binding MaxHeartRateText}" Keyboard="Numeric" HorizontalTextAlignment="Center" Placeholder="185" SemanticProperties.Description="{x:Static strings:AppResources.HeartRateMax}" />
                     </Grid>
                     <Label Text="{Binding MaxHeartRateHint}" Style="{StaticResource Hint}" />
                 </VerticalStackLayout>
@@ -28,7 +28,7 @@
                             <DataTemplate x:DataType="settings:FtpEntryViewModel">
                                 <Grid ColumnDefinitions="*,100,Auto" ColumnSpacing="8">
                                     <Label Grid.Column="0" Text="{Binding Name}" Style="{StaticResource Strong}" VerticalOptions="Center" />
-                                    <Entry Grid.Column="1" Text="{Binding Text}" Keyboard="Numeric" HorizontalTextAlignment="Center" />
+                                    <Entry Grid.Column="1" Text="{Binding Text}" Keyboard="Numeric" HorizontalTextAlignment="Center" Placeholder="200" SemanticProperties.Description="{Binding Name}" />
                                     <Label Grid.Column="2" Text="{x:Static strings:AppResources.PowerWattsUnit}" Style="{StaticResource Hint}" VerticalOptions="Center" />
                                 </Grid>
                             </DataTemplate>

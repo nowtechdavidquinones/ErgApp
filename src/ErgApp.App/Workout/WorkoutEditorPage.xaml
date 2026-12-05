@@ -271,7 +271,8 @@
                                                 <Label Text="{x:Static strings:AppResources.EditorMoreOptions}" Style="{StaticResource Strong}" />
                                                 <Label Text="{x:Static strings:AppResources.EditorMoreOptionsDetail}" Style="{StaticResource Hint}" />
                                             </VerticalStackLayout>
-                                            <Label Grid.Column="1" Text="{Binding Composer.MoreChevron}" Style="{StaticResource Headline}" VerticalOptions="Center" />
+                                            <Label Grid.Column="1" Text="›" Rotation="{Binding Composer.MoreRotation}" FontSize="24" VerticalOptions="Center" HorizontalTextAlignment="Center" WidthRequest="24"
+                                                   TextColor="{AppThemeBinding Light={StaticResource LightSecondaryText}, Dark={StaticResource DarkSecondaryText}}" />
                                         </Grid>
                                         <VerticalStackLayout Spacing="10" IsVisible="{Binding Composer.ShowsMore}">
                                         <VerticalStackLayout.Triggers>

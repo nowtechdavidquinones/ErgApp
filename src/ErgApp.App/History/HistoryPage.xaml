@@ -11,11 +11,46 @@
              Shell.NavBarIsVisible="False"
              Title="{x:Static strings:AppResources.HistoryTitle}">
 
+    <ContentPage.Resources>
+        <DataTemplate x:Key="CalendarDay" x:DataType="history:CalendarDayViewModel">
+                <Border FlexLayout.Basis="14.28%" HeightRequest="44" StrokeThickness="0" BackgroundColor="Transparent" Padding="2">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ChooseCommand}" />
+                    </Border.GestureRecognizers>
+                    <Border StrokeThickness="0" BackgroundColor="Transparent">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="8" />
+                        </Border.StrokeShape>
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsActive}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}" />
+                                <Setter Property="StrokeThickness" Value="3" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Label Text="{Binding Number}" FontSize="14" HorizontalTextAlignment="Center" VerticalTextAlignment="Center">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding IsToday}" Value="True">
+                                    <Setter Property="FontFamily" Value="BarlowSemiBold" />
+                                    <Setter Property="TextDecorations" Value="Underline" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Label" Binding="{Binding IsActive}" Value="True">
+                                    <Setter Property="TextColor" Value="{StaticResource White}" />
+                                    <Setter Property="FontFamily" Value="BarlowSemiBold" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                    </Border>
+                </Border>
+        </DataTemplate>
+    </ContentPage.Resources>
+
     <Grid Padding="20,0,20,0">
         <CollectionView ItemsSource="{Binding Items}" SelectionMode="None">
             <CollectionView.Header>
                 <VerticalStackLayout Spacing="14" Padding="0,24,0,14">
-                <Image Source="{AppThemeBinding Light=splitbox_symbol_dark.png, Dark=splitbox_symbol.png}" HeightRequest="28" HorizontalOptions="Start" />
                 <Grid ColumnDefinitions="*,Auto">
                     <Label Grid.Column="0" Text="{x:Static strings:AppResources.HistoryTitle}" Style="{StaticResource ScreenTitle}" VerticalOptions="Center" />
                     <Button Grid.Column="1" Text="⋯" Style="{StaticResource IconButton}" Command="{Binding MoreCommand}" SemanticProperties.Description="{x:Static strings:AppResources.MoreOptions}" />
@@ -28,15 +63,20 @@
                     <controls:ListRow Title="{x:Static strings:AppResources.PersonalBestsTitle}" Command="{Binding OpenBestsCommand}" />
                 </Border>
                 <VerticalStackLayout Spacing="8" IsVisible="{Binding HasWorkouts}">
+                    <!-- Folded to this week so the workouts come first; the month opens with the arrow. -->
                     <Border Style="{StaticResource Card}" Padding="12,10">
                         <VerticalStackLayout Spacing="8">
-                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                                <Button Grid.Column="0" Text="‹" Style="{StaticResource IconButton}" Command="{Binding Calendar.PreviousMonthCommand}" SemanticProperties.Description="{x:Static strings:AppResources.HistoryPreviousMonth}" />
-                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="0">
-                                    <Label Text="{Binding Calendar.MonthText}" Style="{StaticResource CardTitleSmall}" HorizontalTextAlignment="Center" />
-                                    <Label Text="{Binding Calendar.StatsText}" Style="{StaticResource Hint}" HorizontalTextAlignment="Center" />
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="4">
+                                <Button Grid.Column="0" Text="‹" Style="{StaticResource IconButton}" Command="{Binding Calendar.PreviousMonthCommand}" IsVisible="{Binding Calendar.ShowsMonth}" SemanticProperties.Description="{x:Static strings:AppResources.HistoryPreviousMonth}" />
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="0" Padding="4,0">
+                                    <VerticalStackLayout.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding Calendar.ToggleMonthCommand}" />
+                                    </VerticalStackLayout.GestureRecognizers>
+                                    <Label Text="{Binding Calendar.MonthText}" Style="{StaticResource CardTitleSmall}" />
+                                    <Label Text="{Binding Calendar.StatsText}" Style="{StaticResource Hint}" />
                                 </VerticalStackLayout>
-                                <Button Grid.Column="2" Text="›" Style="{StaticResource IconButton}" Command="{Binding Calendar.NextMonthCommand}" SemanticProperties.Description="{x:Static strings:AppResources.HistoryNextMonth}" />
+                                <Button Grid.Column="2" Text="›" Style="{StaticResource IconButton}" Command="{Binding Calendar.NextMonthCommand}" IsVisible="{Binding Calendar.ShowsMonth}" SemanticProperties.Description="{x:Static strings:AppResources.HistoryNextMonth}" />
+                                <Button Grid.Column="3" Text="›" Rotation="{Binding Calendar.FoldRotation}" Style="{StaticResource IconButton}" Command="{Binding Calendar.ToggleMonthCommand}" SemanticProperties.Description="{x:Static strings:AppResources.HistoryShowMonth}" />
                             </Grid>
                             <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Calendar.WeekDays}">
                                 <BindableLayout.ItemTemplate>
@@ -45,43 +85,8 @@
                                     </DataTemplate>
                                 </BindableLayout.ItemTemplate>
                             </FlexLayout>
-                            <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Calendar.Days}">
-                                <BindableLayout.ItemTemplate>
-                                    <DataTemplate x:DataType="history:CalendarDayViewModel">
-                                        <Border FlexLayout.Basis="14.28%" HeightRequest="38" StrokeThickness="0" BackgroundColor="Transparent" Padding="2">
-                                            <Border.GestureRecognizers>
-                                                <TapGestureRecognizer Command="{Binding ChooseCommand}" />
-                                            </Border.GestureRecognizers>
-                                            <Border StrokeThickness="0" BackgroundColor="Transparent">
-                                                <Border.StrokeShape>
-                                                    <RoundRectangle CornerRadius="8" />
-                                                </Border.StrokeShape>
-                                                <Border.Triggers>
-                                                    <DataTrigger TargetType="Border" Binding="{Binding IsActive}" Value="True">
-                                                        <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
-                                                    </DataTrigger>
-                                                    <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
-                                                        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}" />
-                                                        <Setter Property="StrokeThickness" Value="3" />
-                                                    </DataTrigger>
-                                                </Border.Triggers>
-                                                <Label Text="{Binding Number}" FontSize="13" HorizontalTextAlignment="Center" VerticalTextAlignment="Center">
-                                                    <Label.Triggers>
-                                                        <DataTrigger TargetType="Label" Binding="{Binding IsToday}" Value="True">
-                                                            <Setter Property="FontFamily" Value="BarlowSemiBold" />
-                                                            <Setter Property="TextDecorations" Value="Underline" />
-                                                        </DataTrigger>
-                                                        <DataTrigger TargetType="Label" Binding="{Binding IsActive}" Value="True">
-                                                            <Setter Property="TextColor" Value="{StaticResource White}" />
-                                                            <Setter Property="FontFamily" Value="BarlowSemiBold" />
-                                                        </DataTrigger>
-                                                    </Label.Triggers>
-                                                </Label>
-                                            </Border>
-                                        </Border>
-                                    </DataTemplate>
-                                </BindableLayout.ItemTemplate>
-                            </FlexLayout>
+                            <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Calendar.Week}" BindableLayout.ItemTemplate="{StaticResource CalendarDay}" IsVisible="{Binding Calendar.ShowsWeek}" />
+                            <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Calendar.Days}" BindableLayout.ItemTemplate="{StaticResource CalendarDay}" IsVisible="{Binding Calendar.ShowsMonth}" />
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding Calendar.HasChosenDay}">
                                 <Label Style="{StaticResource Strong}" Grid.Column="0" Text="{Binding Calendar.ChosenText}" VerticalOptions="Center" />
                                 <Button Grid.Column="1" Text="{x:Static strings:AppResources.HistoryDayClear}" Style="{StaticResource OptionButton}" Margin="0" Command="{Binding Calendar.ClearDayCommand}" />
@@ -89,40 +94,8 @@
                         </VerticalStackLayout>
                     </Border>
                     <Entry Text="{Binding SearchText}" Placeholder="{x:Static strings:AppResources.MyWorkoutsSearch}" ClearButtonVisibility="WhileEditing" />
-                    <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
-                        <HorizontalStackLayout Spacing="6">
-                            <HorizontalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Machines}">
-                            <BindableLayout.ItemTemplate>
-                                <DataTemplate x:DataType="editor:OptionViewModel">
-                                    <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
-                                        <Button.Triggers>
-                                            <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
-                                                <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
-                                                <Setter Property="BorderColor" Value="{StaticResource BrandRed}" />
-                                                <Setter Property="TextColor" Value="{StaticResource White}" />
-                                            </DataTrigger>
-                                        </Button.Triggers>
-                                    </Button>
-                                </DataTemplate>
-                            </BindableLayout.ItemTemplate>
-                            </HorizontalStackLayout>
-                            <HorizontalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Periods}">
-                            <BindableLayout.ItemTemplate>
-                                <DataTemplate x:DataType="editor:OptionViewModel">
-                                    <Button Text="{Binding Label}" Style="{StaticResource OptionButton}" Command="{Binding ChooseCommand}">
-                                        <Button.Triggers>
-                                            <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
-                                                <Setter Property="BackgroundColor" Value="{StaticResource BrandRed}" />
-                                                <Setter Property="BorderColor" Value="{StaticResource BrandRed}" />
-                                                <Setter Property="TextColor" Value="{StaticResource White}" />
-                                            </DataTrigger>
-                                        </Button.Triggers>
-                                    </Button>
-                                </DataTemplate>
-                            </BindableLayout.ItemTemplate>
-                            </HorizontalStackLayout>
-                        </HorizontalStackLayout>
-                    </ScrollView>
+                    <controls:ChipRow Title="{x:Static strings:AppResources.FilterMachine}" ItemsSource="{Binding Machines}" />
+                    <controls:ChipRow Title="{x:Static strings:AppResources.FilterPeriod}" ItemsSource="{Binding Periods}" />
                 </VerticalStackLayout>
                 </VerticalStackLayout>
             </CollectionView.Header>

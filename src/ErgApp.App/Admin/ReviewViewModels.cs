@@ -39,7 +39,13 @@ public sealed partial class ReviewViewModel : ObservableObject
     public partial bool HasFlagged { get; private set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsNothingPending), nameof(ShowsStatus))]
     public partial string Status { get; private set; }
+
+    /// <summary>All reviewed: the page shows its calm empty state instead of a line of text.</summary>
+    public bool IsNothingPending => Status == AppResources.AdminNothingPending;
+
+    public bool ShowsStatus => Status.Length > 0 && !IsNothingPending;
 
     [RelayCommand]
     private async Task LoadAsync(CancellationToken cancellationToken)
