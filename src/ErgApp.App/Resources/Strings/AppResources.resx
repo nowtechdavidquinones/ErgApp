@@ -1204,4 +1204,14 @@
   <data name="AnnouncementNoTitle" xml:space="preserve"><value>Give the announcement a title.</value></data>
   <data name="AnnouncementDays" xml:space="preserve"><value>The last day has to be between today and 59 days from now.</value></data>
   <data name="AnnouncementInvalid" xml:space="preserve"><value>The announcement is not valid: check the title, the text and the last day.</value></data>
+  <data name="WodDuplicate" xml:space="preserve"><value>Duplicate to another day</value></data>
+  <data name="WodCopyHint" xml:space="preserve"><value>A copy, a week later: change the day if you like and save. The original stays as it was.</value></data>
+  <data name="WodFromLibrary" xml:space="preserve"><value>From the library</value></data>
+  <data name="WodFromLibraryHint" xml:space="preserve"><value>A WOD the box did before, to reuse</value></data>
+  <data name="WodLibraryEmpty" xml:space="preserve"><value>The box has no WODs yet to reuse.</value></data>
+  <data name="WodCopyWeek" xml:space="preserve"><value>Copy this week to the next one</value></data>
+  <data name="WodCopyWeekQuestion" xml:space="preserve"><value>Every WOD goes to the same day of the week of {0}. Days that already have a daily WOD keep it.</value></data>
+  <data name="WodCopyWeekYes" xml:space="preserve"><value>Copy</value></data>
+  <data name="WodCopied" xml:space="preserve"><value>{0} WODs copied.</value></data>
+  <data name="WodCopiedSkipped" xml:space="preserve"><value>{0} WODs copied; {1} daily ones left out because their day already had one.</value></data>
 </root>

@@ -11,6 +11,9 @@ public interface IWodStore
     /// <summary>A box's WODs between those days (both included), with their segments.</summary>
     Task<IReadOnlyList<Wod>> OfBoxAsync(Guid boxId, DateOnly firstDay, DateOnly lastDay, CancellationToken cancellationToken);
 
+    /// <summary>The box's last <paramref name="take"/> WODs by day, newest first, with their segments.</summary>
+    Task<IReadOnlyList<Wod>> LatestOfBoxAsync(Guid boxId, int take, CancellationToken cancellationToken);
+
     /// <summary>The results done for a WOD (without their segments).</summary>
     Task<IReadOnlyList<WorkoutResult>> ResultsOfAsync(Guid wodId, CancellationToken cancellationToken);
 

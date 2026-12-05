@@ -20,10 +20,12 @@ public sealed partial class WodPlannerViewModel : ObservableObject
     private readonly AdminSelection _selection;
     private readonly INavigator _navigator;
     private readonly TimeProvider _timeProvider;
+    private readonly IDialogs _dialogs;
     private DateOnly _monday;
 
-    public WodPlannerViewModel(BoxAdminService admin, AdminSelection selection, INavigator navigator, TimeProvider timeProvider)
+    public WodPlannerViewModel(BoxAdminService admin, AdminSelection selection, INavigator navigator, TimeProvider timeProvider, IDialogs dialogs)
     {
+        _dialogs = dialogs;
         _admin = admin;
         _selection = selection;
         _navigator = navigator;
@@ -67,6 +69,32 @@ public sealed partial class WodPlannerViewModel : ObservableObject
         }
 
         Status = AdminText.Of(week);
+    }
+
+    /// <summary>Copies the week shown to the next one (asked first) and shows it, saying what was copied.</summary>
+    [RelayCommand]
+    private async Task CopyWeekAsync(CancellationToken cancellationToken)
+    {
+        DateOnly next = _monday.AddDays(7);
+        if (!await _dialogs.ConfirmAsync(AppResources.WodCopyWeek, Localized.Format(AppResources.WodCopyWeekQuestion, next.ToString("d MMM", CultureInfo.CurrentCulture)), AppResources.WodCopyWeekYes, AppResources.Cancel))
+        {
+            return;
+        }
+
+        Guid boxId = _selection.BoxId;
+        DateOnly from = _monday;
+        CloudReply<CloudWeekCopy> copy = await _admin.RunAsync((api, server, token, call) => api.CopyWeekAsync(server, token, boxId, from, next, call), cancellationToken);
+        if (!copy.Succeeded)
+        {
+            Status = AdminText.Of(copy);
+            return;
+        }
+
+        _monday = next;
+        await LoadAsync(cancellationToken);
+        Status = copy.Value!.Skipped == 0
+            ? Localized.Format(AppResources.WodCopied, copy.Value.Copied)
+            : Localized.Format(AppResources.WodCopiedSkipped, copy.Value.Copied, copy.Value.Skipped);
     }
 
     [RelayCommand]

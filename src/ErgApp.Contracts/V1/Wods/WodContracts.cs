@@ -131,3 +131,9 @@ public sealed record WodRankingRowResponse(
     int Likes = 0,
     bool LikedByMe = false,
     bool Scaled = false);
+
+/// <summary>Copies the WODs of the week starting <see cref="FromMonday"/> to the week starting <see cref="ToMonday"/> (both Mondays).</summary>
+public sealed record CopyWeekRequest(DateOnly FromMonday, DateOnly ToMonday);
+
+/// <summary>The WODs planned by a copy, and how many daily ones were left out because their day already had one.</summary>
+public sealed record CopyWeekResponse(IReadOnlyList<WodResponse> Copied, int Skipped);

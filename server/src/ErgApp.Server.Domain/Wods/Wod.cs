@@ -200,6 +200,34 @@ public sealed class Wod
     /// <summary>A result started at that moment counts for this WOD: only while it is open.</summary>
     public bool IsOpenAt(DateTimeOffset moment) => moment >= OpensAt && moment < ClosesAt;
 
+    /// <summary>The plan as a coach would type it again: to copy the WOD to another day or reuse it from the library.</summary>
+    public WodInput ToInput() => new(
+        Title,
+        Description,
+        Scoring,
+        TransitionsIncluded,
+        TimeCap,
+        [.. _segments.OrderBy(segment => segment.Position).Select(segment => new WodSegmentInput(
+            segment.Machine,
+            segment.Activity,
+            segment.TargetKind,
+            segment.TargetValue,
+            segment.RestAfter,
+            segment.TargetStrokeRate,
+            segment.Note,
+            segment.Movement,
+            segment.LoadKilograms,
+            segment.StrokeRateCap,
+            segment.PaceKind,
+            segment.PaceMs,
+            segment.PaceMarginMs,
+            segment.PowerKind,
+            segment.PowerValue,
+            segment.PowerMarginPercent))],
+        Kind,
+        Attempts,
+        HidesRankingUntilClosed);
+
     /// <summary>A window is kept to the second, in UTC: every database stores that exactly, so it compares the same later.</summary>
     private static DateTimeOffset ToSecond(DateTimeOffset moment)
     {

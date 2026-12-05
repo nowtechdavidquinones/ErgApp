@@ -78,6 +78,22 @@ public sealed class WodDraft
         return draft;
     }
 
+    /// <summary>
+    /// A new WOD with the plan of another, for another day: the same title, notes, kind, rules and segments. A WOD open
+    /// the whole day stays so; one with its own hours keeps them on the new day.
+    /// </summary>
+    public static WodDraft CopyOf(WodResponse wod, DateOnly day)
+    {
+        WodDraft draft = From(wod);
+        int shift = day.DayNumber - wod.Day.DayNumber;
+        draft.Id = null;
+        draft.Day = day;
+        draft.AllDay = wod.ClosesAt - wod.OpensAt == TimeSpan.FromDays(1);
+        draft.OpensAt = draft.AllDay ? day.ToDateTime(new TimeOnly(6, 0)) : wod.OpensAt.LocalDateTime.AddDays(shift);
+        draft.ClosesAt = draft.AllDay ? day.ToDateTime(new TimeOnly(23, 59)) : wod.ClosesAt.LocalDateTime.AddDays(shift);
+        return draft;
+    }
+
     /// <summary>A machine segment of so many meters, as the editor's quick buttons add, at the end of that block (the last one by default).</summary>
     public void AddMachine(string machine, int meters, int? block = null)
         => BlockFor(block).Segments.Add(new SegmentDraft { Kind = SegmentDraft.MachineKind, Machine = machine, Target = ResultTargets.Meters, Value = meters.ToString(CultureInfo.InvariantCulture) });

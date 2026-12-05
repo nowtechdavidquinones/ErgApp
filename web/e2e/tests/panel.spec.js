@@ -109,6 +109,27 @@ test('planifica un WOD por bloques con vatios, lo cambia, ve su clasificación y
   }
 });
 
+test('duplica un WOD a la semana siguiente, usa la biblioteca y copia la semana', async ({ page }) => {
+  await signIn(page);
+  const today = page.locator('section.day.today');
+  await today.getByRole('link', { name: 'Duplicar' }).first().click();
+  await expect(page.getByLabel('Título')).toHaveValue('Web por bloques (cambiado)');
+  await page.getByLabel('Título').fill('Copia de la semana que viene');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByRole('heading', { name: 'Copia de la semana que viene' })).toBeVisible();
+
+  await page.getByRole('link', { name: '+ WOD' }).first().click();
+  await page.getByRole('button', { name: 'Buscar' }).click();
+  const found = page.locator('article', { hasText: 'Web por bloques (cambiado)' });
+  await found.getByRole('button', { name: 'Usar este' }).click();
+  await expect(page.getByLabel('Título')).toHaveValue('Web por bloques (cambiado)');
+  await page.getByRole('link', { name: 'Cancelar' }).click();
+
+  await page.getByRole('button', { name: 'Copiar esta semana a la siguiente' }).click();
+  await page.getByRole('button', { name: 'Copiar', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('copiados');
+});
+
 test('directo libre: se ve a quien está dentro, la tele se empareja y pasa sola al siguiente', async ({ page, context }) => {
   await signIn(page);
   await page.getByRole('link', { name: 'Directo' }).click();

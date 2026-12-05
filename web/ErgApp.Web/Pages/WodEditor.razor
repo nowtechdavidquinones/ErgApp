@@ -21,6 +21,30 @@ else if (_loading)
 }
 else
 {
+    @if (_draft.Id is null)
+    {
+        <section class="card stack">
+            <h2>@WebTexts.LibraryTitle</h2>
+            <p class="muted small">@WebTexts.LibraryHint</p>
+            <form class="row" @onsubmit="SearchLibraryAsync" @onsubmit:preventDefault>
+                <input @bind="_search" placeholder="@WebTexts.LibrarySearch" aria-label="@WebTexts.LibraryTitle" />
+                <button type="submit" class="ghost">@WebTexts.LibraryFind</button>
+            </form>
+            @if (_library is { Count: 0 })
+            {
+                <p class="muted small">@WebTexts.LibraryNothing</p>
+            }
+            @foreach (WodResponse found in _library ?? [])
+            {
+                <article class="result">
+                    <p class="result-line"><strong>@found.Title</strong> <span class="muted small">· @Format.Day(found.Day)</span></p>
+                    <p class="muted small">@Plan.Summary(found)</p>
+                    <button type="button" class="ghost small" @onclick="() => Use(found)">@WebTexts.LibraryUse</button>
+                </article>
+            }
+        </section>
+    }
+
     <form @onsubmit="SaveAsync" @onsubmit:preventDefault class="stack">
         <section class="card">
             <div class="grid">
@@ -91,6 +115,13 @@ else
     [SupplyParameterFromQuery(Name = "day")]
     public string? DayText { get; set; }
 
+    /// <summary>A WOD to duplicate: its plan comes in, for the day given (or a week later).</summary>
+    [SupplyParameterFromQuery(Name = "from")]
+    public Guid? FromId { get; set; }
+
+    private string _search = string.Empty;
+    private IReadOnlyList<WodResponse>? _library;
+
     private WodDraft _draft = new();
     private bool _loading;
     private bool _busy;
@@ -115,10 +146,55 @@ else
                 _loading = false;
             }
         }
+        else if (FromId is Guid source && Session.Box is BoxMembershipResponse sourceBox)
+        {
+            _loading = true;
+            try
+            {
+                WodResponse wod = await Api.GetAsync($"v1/boxes/{sourceBox.BoxId}/wods/{source}", ContractsJsonContext.Default.WodResponse) ?? throw new ApiException(404, ErrorCodes.NotFound, []);
+                bool hasDay = DateOnly.TryParseExact(DayText, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly asked);
+                _draft = WodDraft.CopyOf(wod, hasDay ? asked : wod.Day.AddDays(7));
+            }
+            catch (Exception exception) when (exception is ApiException or HttpRequestException)
+            {
+                _problem = Problems.Of(exception);
+            }
+            finally
+            {
+                _loading = false;
+            }
+        }
         else if (DateOnly.TryParseExact(DayText, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly day))
         {
             _draft = WodDraft.ForDay(day);
         }
+    }
+
+    /// <summary>The box's past WODs whose title has what was typed (all of them, the latest of each title, when nothing).</summary>
+    private async Task SearchLibraryAsync()
+    {
+        if (Session.Box is not BoxMembershipResponse box)
+        {
+            return;
+        }
+
+        _problem = null;
+        try
+        {
+            _library = await Api.GetAsync($"v1/boxes/{box.BoxId}/wods/library?search={Uri.EscapeDataString(_search.Trim())}", ContractsJsonContext.Default.IReadOnlyListWodResponse) ?? [];
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            _problem = Problems.Of(exception);
+        }
+    }
+
+    /// <summary>A WOD from the library becomes this one, on the day already chosen.</summary>
+    private void Use(WodResponse wod)
+    {
+        _draft = WodDraft.CopyOf(wod, _draft.Day);
+        _library = null;
+        _search = string.Empty;
     }
 
     private async Task SaveAsync()

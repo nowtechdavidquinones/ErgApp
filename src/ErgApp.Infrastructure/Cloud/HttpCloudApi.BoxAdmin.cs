@@ -94,6 +94,17 @@ public sealed partial class HttpCloudApi
     public Task DeleteWodAsync(Uri server, string accessToken, Guid boxId, Guid wodId, CancellationToken cancellationToken)
         => SendBodyAsync(server, HttpMethod.Delete, $"v1/boxes/{boxId}/wods/{wodId}", accessToken, null, cancellationToken);
 
+    public Task<IReadOnlyList<CloudWod>> WodLibraryAsync(Uri server, string accessToken, Guid boxId, string? search, CancellationToken cancellationToken)
+        => SendAsync<object, IReadOnlyList<WodResponse>, IReadOnlyList<CloudWod>>(
+            server, HttpMethod.Get, $"v1/boxes/{boxId}/wods/library?search={Uri.EscapeDataString(search?.Trim() ?? string.Empty)}", accessToken, null, null,
+            ContractsJsonContext.Default.IReadOnlyListWodResponse, list => [.. list.Select(WodPlanMapping.ToWod)], cancellationToken);
+
+    public Task<CloudWeekCopy> CopyWeekAsync(Uri server, string accessToken, Guid boxId, DateOnly fromMonday, DateOnly toMonday, CancellationToken cancellationToken)
+        => SendAsync(
+            server, HttpMethod.Post, $"v1/boxes/{boxId}/wods/copy-week", accessToken,
+            new CopyWeekRequest(fromMonday, toMonday), ContractsJsonContext.Default.CopyWeekRequest, ContractsJsonContext.Default.CopyWeekResponse,
+            copy => new CloudWeekCopy(copy.Copied.Count, copy.Skipped), cancellationToken);
+
     public Task<IReadOnlyList<CloudChallenge>> AllChallengesAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken)
         => ListAsync(server, accessToken, boxId, cancellationToken);
 

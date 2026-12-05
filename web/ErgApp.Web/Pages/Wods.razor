@@ -20,9 +20,28 @@
 {
     <p class="error" role="alert">@Planner.Problem</p>
 }
+@if (Planner.Notice is not null)
+{
+    <p class="notice" role="status">@Planner.Notice</p>
+}
 @if (!Session.CanCoach)
 {
     <p class="notice">@WebTexts.WodsNotCoach</p>
+}
+else if (Planner.Wods.Count > 0)
+{
+    <div class="row wrap copyweek">
+        @if (Planner.ConfirmingCopy)
+        {
+            <span class="small">@Text.Format(WebTexts.WodsCopyQuestion, Format.Day(Planner.Monday.AddDays(7)))</span>
+            <button class="small" @onclick="CopyWeekAsync">@WebTexts.WodsCopyYes</button>
+            <button class="ghost small" @onclick="() => Planner.ConfirmingCopy = false">@WebTexts.CommonNo</button>
+        }
+        else
+        {
+            <button class="ghost small" @onclick="() => Planner.ConfirmingCopy = true">@WebTexts.WodsCopyWeek</button>
+        }
+    </div>
 }
 
 <div class="week">
@@ -52,6 +71,7 @@
                     @if (Session.CanCoach)
                     {
                             <a class="button ghost small" href="@($"wods/{wod.Id}")">@WebTexts.CommonEdit</a>
+                            <a class="button ghost small" href="@($"wods/new?from={wod.Id}&day={wod.Day.AddDays(7):yyyy-MM-dd}")">@WebTexts.WodsDuplicate</a>
                             @if (Planner.Confirming == wod.Id)
                             {
                                 <span class="small">@WebTexts.WodsConfirmDelete</span>
@@ -79,6 +99,15 @@
         Session.Changed += Reload;
         Planner.ShowWeekOf(Week);
         await Planner.LoadAsync();
+    }
+
+    /// <summary>Copies the week to the next one and shows it, with what was copied said.</summary>
+    private async Task CopyWeekAsync()
+    {
+        if (await Planner.CopyToNextWeekAsync())
+        {
+            Navigation.NavigateTo($"wods?week={Planner.Monday:yyyy-MM-dd}", replace: true);
+        }
     }
 
     private async Task MoveAsync(int weeks)
