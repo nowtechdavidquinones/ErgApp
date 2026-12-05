@@ -102,6 +102,12 @@ public interface ICloudBoxAdmin
 
     Task DeleteWodAsync(Uri server, string accessToken, Guid boxId, Guid wodId, CancellationToken cancellationToken);
 
+    /// <summary>The box's WODs to reuse: the latest of each title, newest first, found by part of the title.</summary>
+    Task<IReadOnlyList<CloudWod>> WodLibraryAsync(Uri server, string accessToken, Guid boxId, string? search, CancellationToken cancellationToken);
+
+    /// <summary>Copies a week's WODs (Monday to Sunday) to another week; daily ones whose day already has one are left out.</summary>
+    Task<CloudWeekCopy> CopyWeekAsync(Uri server, string accessToken, Guid boxId, DateOnly fromMonday, DateOnly toMonday, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<CloudChallenge>> AllChallengesAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken);
 
     Task<CloudChallenge> SaveChallengeAsync(Uri server, string accessToken, Guid boxId, Guid? challengeId, ChallengeDraft draft, CancellationToken cancellationToken);
@@ -169,3 +175,6 @@ public sealed class BoxAdmin(CloudConnection cloud, ICloudBoxAdmin api)
         return CloudReplies.RunAsync(cloud, (server, token, call) => action(api, server, token, call), cancellationToken);
     }
 }
+
+/// <summary>What copying a week did: how many WODs it planned and how many daily ones it left out.</summary>
+public sealed record CloudWeekCopy(int Copied, int Skipped);

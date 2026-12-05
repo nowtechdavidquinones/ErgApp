@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ErgApp.App.Controls"
              xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
              xmlns:admin="clr-namespace:ErgApp.App.Admin"
              xmlns:editor="clr-namespace:ErgApp.App.Workout.Editor"
@@ -11,6 +12,10 @@
     <ScrollView>
         <VerticalStackLayout Padding="20,16,20,28" Spacing="10">
             <Label Text="{x:Static strings:AppResources.AdminCoachKicker}" Style="{StaticResource Kicker}" />
+            <!-- Starting from a WOD the box did before: a new WOD with its plan. -->
+            <Border Style="{StaticResource Card}" Padding="0" IsVisible="{Binding IsNew}">
+                <controls:ListRow Title="{x:Static strings:AppResources.WodFromLibrary}" Detail="{x:Static strings:AppResources.WodFromLibraryHint}" Command="{Binding FromLibraryCommand}" />
+            </Border>
             <Label Text="{x:Static strings:AppResources.AdminWodName}" Style="{StaticResource Hint}" />
             <Entry Text="{Binding TitleText}" />
             <Label Text="{x:Static strings:AppResources.AdminWodNotes}" Style="{StaticResource Hint}" />
@@ -84,7 +89,8 @@
             <Label Text="{x:Static strings:AppResources.AdminWodFrozenHint}" Style="{StaticResource Hint}" />
 
             <Button Text="{x:Static strings:AppResources.Save}" Style="{StaticResource ActionButton}" Command="{Binding SaveCommand}" Margin="0,8,0,0" />
-            <Button Text="{x:Static strings:AppResources.Delete}" Style="{StaticResource SecondaryButton}" Command="{Binding DeleteCommand}" IsVisible="{Binding CanDelete}" />
+            <Button Text="{x:Static strings:AppResources.WodDuplicate}" Style="{StaticResource SecondaryButton}" Command="{Binding DuplicateCommand}" IsVisible="{Binding CanDelete}" />
+            <Button Text="{x:Static strings:AppResources.Delete}" Style="{StaticResource TextButton}" Command="{Binding DeleteCommand}" IsVisible="{Binding CanDelete}" HorizontalOptions="Center" />
             <Label Text="{Binding Status}" Style="{StaticResource Alert}" />
         </VerticalStackLayout>
     </ScrollView>

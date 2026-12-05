@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -35,6 +36,7 @@ public sealed partial class WodEditViewModel : ObservableObject
     private readonly INavigator _navigator;
     private readonly IDialogs _dialogs;
     private CloudWod? _wod;
+    private WorkoutPlan? _copiedPlan;
     private List<WorkoutPlan> _plans = [];
 
     public WodEditViewModel(BoxAdminService admin, AdminSelection selection, WorkoutLibrary library, INavigator navigator, IDialogs dialogs)
@@ -116,6 +118,7 @@ public sealed partial class WodEditViewModel : ObservableObject
     private async Task LoadAsync(CancellationToken cancellationToken)
     {
         _wod = _selection.Wod;
+        _copiedPlan = null;
         OnPropertyChanged(nameof(IsNew));
         CanDelete = _wod is not null;
         IReadOnlyList<SavedWorkoutEntry> saved = await _library.ListAsync(cancellationToken);
@@ -155,7 +158,7 @@ public sealed partial class WodEditViewModel : ObservableObject
     [RelayCommand]
     private async Task SaveAsync(CancellationToken cancellationToken)
     {
-        WorkoutPlan? plan = PlanIndex >= 0 && PlanIndex < _plans.Count ? _plans[PlanIndex] : _wod?.Plan;
+        WorkoutPlan? plan = PlanIndex >= 0 && PlanIndex < _plans.Count ? _plans[PlanIndex] : _wod?.Plan ?? _copiedPlan;
         if (plan is null)
         {
             Status = AppResources.AdminPickPlan;
@@ -191,6 +194,67 @@ public sealed partial class WodEditViewModel : ObservableObject
         }
 
         Status = AdminText.Of(saved);
+    }
+
+    /// <summary>
+    /// The WOD being looked at becomes a new one with the same plan, a week later: the coach changes the day if they
+    /// like and saves it; the original stays as it was.
+    /// </summary>
+    [RelayCommand]
+    private void Duplicate()
+    {
+        if (_wod is null)
+        {
+            return;
+        }
+
+        UseAsCopy(_wod, DateOnly.FromDateTime(Day ?? DateTime.Today).AddDays(7));
+        Status = AppResources.WodCopyHint;
+    }
+
+    /// <summary>A WOD the box did before, chosen by its title, becomes this new one (on the day already chosen).</summary>
+    [RelayCommand]
+    private async Task FromLibraryAsync(CancellationToken cancellationToken)
+    {
+        Guid boxId = _selection.BoxId;
+        CloudReply<IReadOnlyList<CloudWod>> found = await _admin.RunAsync((api, server, token, call) => api.WodLibraryAsync(server, token, boxId, null, call), cancellationToken);
+        if (!found.Succeeded)
+        {
+            Status = AdminText.Of(found);
+            return;
+        }
+
+        IReadOnlyList<CloudWod> library = found.Value ?? [];
+        if (library.Count == 0)
+        {
+            Status = AppResources.WodLibraryEmpty;
+            return;
+        }
+
+        List<string> titles = [.. library.Take(30).Select(wod => $"{wod.Title} · {wod.Day.ToString("d MMM", CultureInfo.CurrentCulture)}")];
+        string? chosen = await _dialogs.ChooseAsync(AppResources.WodFromLibrary, AppResources.Cancel, titles);
+        int index = chosen is null ? -1 : titles.IndexOf(chosen);
+        if (index >= 0)
+        {
+            UseAsCopy(library[index], DateOnly.FromDateTime(Day ?? DateTime.Today));
+            Status = string.Empty;
+        }
+    }
+
+    private void UseAsCopy(CloudWod source, DateOnly day)
+    {
+        _copiedPlan = source.Plan;
+        _wod = null;
+        OnPropertyChanged(nameof(IsNew));
+        CanDelete = false;
+        PlanIndex = -1;
+        TitleText = source.Title;
+        DescriptionText = source.Description ?? string.Empty;
+        Day = day.ToDateTime(TimeOnly.MinValue);
+        Pick(Kinds, Kinds[source.Kind == CloudWodKind.Extra ? 1 : 0]);
+        Pick(AttemptRules, AttemptRules[source.Attempts == CloudWodAttempts.First ? 1 : 0]);
+        HideRanking = source.HidesRanking;
+        CurrentPlanText = Localized.Format(AppResources.AdminCurrentPlan, source.Plan?.Name ?? source.Title);
     }
 
     [RelayCommand]

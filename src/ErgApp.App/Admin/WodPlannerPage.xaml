@@ -65,6 +65,7 @@
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
             </Border>
+            <Button Text="{x:Static strings:AppResources.WodCopyWeek}" Style="{StaticResource SecondaryButton}" Command="{Binding CopyWeekCommand}" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

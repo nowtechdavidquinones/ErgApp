@@ -1204,4 +1204,14 @@
   <data name="AnnouncementNoTitle" xml:space="preserve"><value>Ponle un título al anuncio.</value></data>
   <data name="AnnouncementDays" xml:space="preserve"><value>El último día tiene que estar entre hoy y dentro de 59 días.</value></data>
   <data name="AnnouncementInvalid" xml:space="preserve"><value>El anuncio no es válido: revisa el título, el texto y el último día.</value></data>
+  <data name="WodDuplicate" xml:space="preserve"><value>Duplicar en otro día</value></data>
+  <data name="WodCopyHint" xml:space="preserve"><value>Una copia, una semana después: cambia el día si quieres y guarda. El original no cambia.</value></data>
+  <data name="WodFromLibrary" xml:space="preserve"><value>Desde la biblioteca</value></data>
+  <data name="WodFromLibraryHint" xml:space="preserve"><value>Un WOD que ya hizo el box, para reutilizarlo</value></data>
+  <data name="WodLibraryEmpty" xml:space="preserve"><value>El box aún no tiene WOD para reutilizar.</value></data>
+  <data name="WodCopyWeek" xml:space="preserve"><value>Copiar esta semana a la siguiente</value></data>
+  <data name="WodCopyWeekQuestion" xml:space="preserve"><value>Cada WOD pasa al mismo día de la semana del {0}. Los días que ya tengan WOD del día lo mantienen.</value></data>
+  <data name="WodCopyWeekYes" xml:space="preserve"><value>Copiar</value></data>
+  <data name="WodCopied" xml:space="preserve"><value>{0} WOD copiados.</value></data>
+  <data name="WodCopiedSkipped" xml:space="preserve"><value>{0} WOD copiados; {1} del día no, porque su día ya tenía uno.</value></data>
 </root>
