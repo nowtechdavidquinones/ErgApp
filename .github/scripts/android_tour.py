@@ -1,0 +1,308 @@
+"""A tour of the app on an emulator, signed in to a local server with a seeded box, taking a screenshot of each screen.
+
+Every step is tried on its own: a step that cannot find what it taps is written to tour.txt and the tour goes on, so
+one moved button costs one screenshot, not the rest. Run: python3 android_tour.py <apk> <output folder> <password>.
+"""
+
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ElementTree
+from pathlib import Path
+
+PACKAGE = "com.codetersolutions.splitbox"
+APK, OUT, PASSWORD = sys.argv[1], Path(sys.argv[2]), sys.argv[3]
+OUT.mkdir(parents=True, exist_ok=True)
+LOG = (OUT / "tour.txt").open("w", encoding="utf-8")
+
+
+def note(text):
+    print(text, flush=True)
+    LOG.write(text + "\n")
+    LOG.flush()
+
+
+def adb(*arguments, check=True):
+    return subprocess.run(["adb", *arguments], check=check, capture_output=True).stdout
+
+
+WIDTH, HEIGHT = map(int, re.findall(r"(\d+)x(\d+)", adb("shell", "wm", "size").decode())[-1])
+
+
+class Node:
+    def __init__(self, element):
+        self.text = (element.get("text") or "").strip()
+        self.desc = (element.get("content-desc") or "").strip()
+        self.cls = element.get("class") or ""
+        self.checked = element.get("checked") == "true"
+        left, top, right, bottom = map(int, re.findall(r"\d+", element.get("bounds") or "[0,0][0,0]"))
+        self.left, self.top, self.right, self.bottom = left, top, right, bottom
+
+    @property
+    def visible(self):
+        return self.right > self.left and self.bottom > self.top and self.top >= 0 and self.bottom <= HEIGHT
+
+    @property
+    def middle(self):
+        return (self.left + self.right) // 2, (self.top + self.bottom) // 2
+
+    def says(self, words, exact):
+        labels = [self.text.lower(), self.desc.lower()]
+        words = words.lower()
+        return words in labels if exact else any(words in label for label in labels)
+
+
+def screen():
+    for _ in range(3):
+        try:
+            adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
+            root = ElementTree.fromstring(adb("exec-out", "cat", "/sdcard/ui.xml"))
+            return [node for node in map(Node, root.iter("node")) if node.visible]
+        except (subprocess.CalledProcessError, ElementTree.ParseError):
+            time.sleep(1)
+    return []
+
+
+def find(words, nodes=None):
+    nodes = screen() if nodes is None else nodes
+    return next((n for n in nodes if n.says(words, exact=True)), None) or next((n for n in nodes if n.says(words, exact=False)), None)
+
+
+def swipe_up():
+    adb("shell", "input", "swipe", str(WIDTH // 2), str(HEIGHT * 3 // 4), str(WIDTH // 2), str(HEIGHT // 3), "350")
+    time.sleep(1)
+
+
+def to_top():
+    for _ in range(5):
+        adb("shell", "input", "swipe", str(WIDTH // 2), str(HEIGHT // 3), str(WIDTH // 2), str(HEIGHT * 5 // 6), "250")
+    time.sleep(1)
+
+
+def dismiss_system_dialogs():
+    nodes = screen()
+    for words in ("Allow", "While using the app", "Only this time", "Wait"):
+        node = next((n for n in nodes if n.says(words, exact=True) and "Button" in n.cls), None)
+        if node:
+            adb("shell", "input", "tap", *map(str, node.middle))
+            time.sleep(1)
+            return True
+    return False
+
+
+def tap(words, scrolls=6, settle=1.5):
+    for attempt in range(scrolls + 1):
+        node = find(words)
+        if node:
+            adb("shell", "input", "tap", *map(str, node.middle))
+            time.sleep(settle)
+            dismiss_system_dialogs()
+            return True
+        if dismiss_system_dialogs():
+            continue
+        if attempt < scrolls:
+            swipe_up()
+    raise LookupError(f"Not on screen: {words}")
+
+
+def tap_tab(words):
+    # The tab bar is always at the bottom; never scroll for it.
+    tap(words, scrolls=0)
+
+
+def wait_for(words, seconds):
+    deadline = time.time() + seconds
+    while time.time() < deadline:
+        if find(words):
+            return True
+        dismiss_system_dialogs()
+        time.sleep(3)
+    raise TimeoutError(f"Still not on screen after {seconds} s: {words}")
+
+
+def type_into(index, text):
+    fields = [n for n in screen() if n.cls.endswith("EditText")]
+    if len(fields) <= index:
+        raise LookupError(f"Only {len(fields)} text fields; wanted number {index + 1}")
+    adb("shell", "input", "tap", *map(str, fields[index].middle))
+    time.sleep(0.5)
+    adb("shell", "input", "keyevent", "KEYCODE_MOVE_END")
+    for _ in range(40):
+        adb("shell", "input", "keyevent", "KEYCODE_DEL")
+    adb("shell", "input", "text", text.replace(" ", "%s"))
+    time.sleep(0.5)
+
+
+def switch_beside(words):
+    nodes = screen()
+    label = find(words, nodes)
+    if not label:
+        raise LookupError(f"Not on screen: {words}")
+    switches = [n for n in nodes if n.cls.endswith("Switch")]
+    switch = min(switches, key=lambda n: abs(n.middle[1] - label.middle[1]), default=None)
+    if switch is None or abs(switch.middle[1] - label.middle[1]) > 200:
+        raise LookupError(f"No switch beside {words}")
+    if not switch.checked:
+        adb("shell", "input", "tap", *map(str, switch.middle))
+        time.sleep(1)
+
+
+def hide_keyboard():
+    if b"mInputShown=true" in adb("shell", "dumpsys", "input_method"):
+        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1)
+
+
+def back():
+    hide_keyboard()
+    adb("shell", "input", "keyevent", "KEYCODE_BACK")
+    time.sleep(1.5)
+
+
+def shot(name):
+    time.sleep(1.5)
+    dismiss_system_dialogs()
+    (OUT / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p"))
+    note(f"shot {name}")
+
+
+def shots_down(name, pages=3):
+    """The screen from the top, then as far down as it goes, one screenshot per screenful."""
+    to_top()
+    shot(f"{name}-1")
+    previous = adb("exec-out", "screencap", "-p")
+    for page in range(2, pages + 1):
+        swipe_up()
+        current = adb("exec-out", "screencap", "-p")
+        if current == previous:
+            break
+        shot(f"{name}-{page}")
+        previous = current
+    to_top()
+
+
+def step(title, action):
+    try:
+        action()
+    except Exception as problem:  # noqa: BLE001 - one failed step must not stop the tour
+        note(f"FAILED {title}: {problem}")
+        name = re.sub(r"[^A-Za-z0-9]+", "-", title)
+        (OUT / f"failed-{name}.xml").write_bytes(adb("exec-out", "uiautomator", "dump", "/dev/tty", check=False))
+        (OUT / f"failed-{re.sub(r'[^A-Za-z0-9]+', '-', title)}.png").write_bytes(adb("exec-out", "screencap", "-p"))
+
+
+def start_app():
+    adb("shell", "cmd", "uimode", "night", "yes")
+    adb("install", "-r", APK)
+    for permission in ("BLUETOOTH_SCAN", "BLUETOOTH_CONNECT", "POST_NOTIFICATIONS", "CAMERA"):
+        adb("shell", "pm", "grant", PACKAGE, f"android.permission.{permission}", check=False)
+    adb("reverse", "tcp:5000", "tcp:5000")
+    adb("shell", "monkey", "-p", PACKAGE, "-c", "android.intent.category.LAUNCHER", "1")
+    time.sleep(20)
+    dismiss_system_dialogs()
+
+
+def in_spanish_with_simulated_machines():
+    tap_tab("Settings")
+    tap("Castellano", scrolls=10)
+    time.sleep(3)
+    to_top()
+    for _ in range(10):
+        if find("Máquinas simuladas"):
+            break
+        swipe_up()
+    switch_beside("Máquinas simuladas")
+
+
+def sign_in():
+    tap_tab("Ajustes")
+    to_top()
+    tap("Cuenta")
+    type_into(0, "http://localhost:5000")
+    type_into(1, "coach@prueba.com")
+    type_into(2, PASSWORD)
+    hide_keyboard()
+    tap("Entrar")
+    time.sleep(8)
+    shots_down("20-cuenta", pages=2)
+    back()
+
+
+def do_the_wod():
+    tap_tab("Inicio")
+    to_top()
+    tap("Intervalos 2×100")
+    shots_down("31-wod", pages=2)
+    tap("Empezar")
+    time.sleep(3)
+    shot("32-maquinas")
+    tap("Elige un PM5", scrolls=2)
+    tap("SIM-ROW", scrolls=0)
+    shot("33-maquinas-elegidas")
+    tap("Empezar")
+    time.sleep(10)
+    shot("34-directo-tramo")
+    time.sleep(25)
+    shot("35-directo-descanso-o-segundo")
+    wait_for("Hecho", 240)
+    shots_down("36-resumen", pages=5)
+    tap("Hecho")
+    time.sleep(3)
+
+
+def admin_screens():
+    tap_tab("Gestión")
+    shots_down("50-gestion", pages=2)
+    for words, name in (
+        ("Planificar WODs", "51-planificar"),
+        ("Directo", "52-directo-control"),
+        ("Revisar resultados", "53-revisar"),
+        ("Resultados del box", "54-resultados"),
+        ("Retos", "55-retos"),
+        ("Miembros", "56-miembros"),
+    ):
+        step(name, lambda w=words, n=name: (tap(w), shots_down(n, pages=2), back()))
+
+
+def editor():
+    tap_tab("Entrenos")
+    shots_down("40-entrenos", pages=2)
+    tap("Nuevo entreno", scrolls=2)
+    shots_down("41-editor", pages=3)
+    back()
+
+
+def history():
+    tap_tab("Historial")
+    shots_down("60-historial", pages=2)
+    tap("Marcas personales", scrolls=1)
+    shot("61-marcas")
+    back()
+
+
+def light_theme():
+    tap_tab("Ajustes")
+    tap("Claro", scrolls=10)
+    to_top()
+    shot("80-ajustes-claro")
+    for tab, name in (("Inicio", "81-inicio-claro"), ("Gestión", "82-gestion-claro"), ("Historial", "83-historial-claro")):
+        step(name, lambda t=tab, n=name: (tap_tab(t), to_top(), shot(n)))
+
+
+step("start", start_app)
+step("first screen", lambda: shot("00-primera-pantalla"))
+step("spanish and simulated machines", in_spanish_with_simulated_machines)
+step("settings", lambda: shots_down("10-ajustes", pages=5))
+step("home signed out", lambda: (tap_tab("Inicio"), shots_down("11-inicio-sin-cuenta", pages=2)))
+step("sign in", sign_in)
+step("home signed in", lambda: (tap_tab("Inicio"), shots_down("30-inicio", pages=3)))
+step("wod", do_the_wod)
+step("wod after", lambda: (tap_tab("Inicio"), to_top(), tap("Intervalos 2×100"), shots_down("37-wod-con-resultado", pages=3), back()))
+step("workouts and editor", editor)
+step("admin", admin_screens)
+step("history", history)
+step("notices", lambda: (tap_tab("Inicio"), to_top(), tap("Avisos", scrolls=0), shot("70-avisos"), back()))
+step("light theme", light_theme)
+(OUT / "crash-log.txt").write_bytes(adb("logcat", "-d", "-b", "crash", check=False))
+note("done")
