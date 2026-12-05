@@ -44,7 +44,13 @@ public sealed partial class BoxResultsViewModel : ObservableObject
     public partial bool HasMore { get; private set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNoResults), nameof(ShowsStatus))]
     public partial string Status { get; private set; }
+
+    /// <summary>Nothing in the box yet: an empty state that says where results come from.</summary>
+    public bool HasNoResults => Status == AppResources.AdminNoResults;
+
+    public bool ShowsStatus => Status.Length > 0 && !HasNoResults;
 
     [RelayCommand]
     private async Task LoadAsync(CancellationToken cancellationToken)

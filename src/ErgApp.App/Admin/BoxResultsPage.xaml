@@ -3,14 +3,21 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
              xmlns:admin="clr-namespace:ErgApp.App.Admin"
+             xmlns:controls="clr-namespace:ErgApp.App.Controls"
              x:Class="ErgApp.App.Admin.BoxResultsPage"
              x:DataType="admin:BoxResultsViewModel"
              Title="{x:Static strings:AppResources.AdminBoxResults}">
 
+    <!-- The export is an occasional job: in the menu of the bar, not ahead of the results. -->
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="{x:Static strings:AppResources.AdminExportCsv}" Order="Secondary" Command="{Binding ExportCsvCommand}" />
+    </ContentPage.ToolbarItems>
+
     <ScrollView>
         <VerticalStackLayout Padding="20,16,20,28" Spacing="12">
-            <Button Text="{x:Static strings:AppResources.AdminExportCsv}" Style="{StaticResource SecondaryButton}" Command="{Binding ExportCsvCommand}" />
-            <Label Text="{Binding Status}" Style="{StaticResource Hint}" />
+            <Label Text="{Binding Status}" Style="{StaticResource Hint}" IsVisible="{Binding ShowsStatus}" />
+            <controls:EmptyState IsVisible="{Binding HasNoResults}" Symbol="☰"
+                                 Title="{x:Static strings:AppResources.AdminNoResults}" Detail="{x:Static strings:AppResources.AdminNoResultsDetail}" />
             <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Results}">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="admin:BoxResultRowViewModel">
