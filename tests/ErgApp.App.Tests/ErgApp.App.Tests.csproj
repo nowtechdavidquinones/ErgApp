@@ -50,6 +50,7 @@
     <Compile Include="$(AppSources)Admin/*.cs" Exclude="$(AppSources)Admin/*Page.xaml.cs" />
     <Compile Include="$(AppSources)Navigation/IDialogs.cs" />
     <Compile Include="$(AppSources)Challenges/*.cs" Exclude="$(AppSources)Challenges/*Page.xaml.cs" />
+    <Compile Include="$(AppSources)Plans/*.cs" Exclude="$(AppSources)Plans/*Page.xaml.cs" />
     <Compile Include="$(AppSources)Bluetooth/*.cs" />
     <Compile Include="$(AppSources)Resources/Strings/Localized.cs" />
     <Compile Include="$(AppSources)Workout/Editor/*.cs" />

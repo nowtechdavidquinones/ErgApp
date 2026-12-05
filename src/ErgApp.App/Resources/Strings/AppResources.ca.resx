@@ -1233,4 +1233,32 @@
   <data name="AthleteHistoryHint" xml:space="preserve"><value>Només el que ha compartit amb el box, el més recent primer.</value></data>
   <data name="AthleteHistoryNone" xml:space="preserve"><value>Encara no ha compartit res amb el box</value></data>
   <data name="MemberHistory" xml:space="preserve"><value>Historial al box</value></data>
+  <data name="PlansTitle" xml:space="preserve"><value>Plans d'entrenament</value></data>
+  <data name="PlansHint" xml:space="preserve"><value>Plans que han escrit els coaches del teu box: unes setmanes de sessions. Apunta-t'hi i cada dia en veuràs la sessió a Inici.</value></data>
+  <data name="PlansNone" xml:space="preserve"><value>Encara no hi ha plans</value></data>
+  <data name="PlansNoneHint" xml:space="preserve"><value>Quan un coach n'escrigui un (al panell web) apareixerà aquí.</value></data>
+  <data name="PlansNoBox" xml:space="preserve"><value>Uneix-te a un box per veure'n els plans.</value></data>
+  <data name="PlansRowHint" xml:space="preserve"><value>Setmanes de sessions dels teus coaches</value></data>
+  <data name="PlanFacts" xml:space="preserve"><value>{0} setmanes · {1} sessions</value></data>
+  <data name="PlanFactsFollowing" xml:space="preserve"><value>{0} setmanes · {1} sessions · {2} el segueixen</value></data>
+  <data name="PlanFollowingWeek" xml:space="preserve"><value>El segueixes · setmana {0}</value></data>
+  <data name="PlanStartsOn" xml:space="preserve"><value>Comença el {0}</value></data>
+  <data name="PlanStartedWeek" xml:space="preserve"><value>Vas començar el {0} · ets a la setmana {1}</value></data>
+  <data name="PlanFinished" xml:space="preserve"><value>Acabat</value></data>
+  <data name="PlanWeekOf" xml:space="preserve"><value>Setmana {0} de {1}</value></data>
+  <data name="PlanWhenStart" xml:space="preserve"><value>Quan comences?</value></data>
+  <data name="PlanStartThisWeek" xml:space="preserve"><value>Aquesta setmana (des del {0})</value></data>
+  <data name="PlanStartNextWeek" xml:space="preserve"><value>La setmana que ve ({0})</value></data>
+  <data name="PlanJoined" xml:space="preserve"><value>Fet: cada dia en veuràs la sessió a Inici.</value></data>
+  <data name="PlanLeave" xml:space="preserve"><value>Deixar el pla</value></data>
+  <data name="PlanLeaveQuestion" xml:space="preserve"><value>Les seves sessions deixaran de sortir a Inici. Els teus entrenaments es queden.</value></data>
+  <data name="PlanLeft" xml:space="preserve"><value>Has deixat el pla.</value></data>
+  <data name="PlanYours" xml:space="preserve"><value>El teu pla</value></data>
+  <data name="PlanMoveStart" xml:space="preserve"><value>Canviar l'inici</value></data>
+  <data name="PlanJoin" xml:space="preserve"><value>Apuntar-me a aquest pla</value></data>
+  <data name="PlanRestWeek" xml:space="preserve"><value>Sense sessions aquesta setmana.</value></data>
+  <data name="PlanStart" xml:space="preserve"><value>Començar</value></data>
+  <data name="PlanTodayKicker" xml:space="preserve"><value>El teu pla avui</value></data>
+  <data name="PlanRestDay" xml:space="preserve"><value>Avui toca descans.</value></data>
+  <data name="TrainingPlanInvalid" xml:space="preserve"><value>Això no es pot fer amb aquest pla: l'inici ha de ser un dilluns proper.</value></data>
 </root>

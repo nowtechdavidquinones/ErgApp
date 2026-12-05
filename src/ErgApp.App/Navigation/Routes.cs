@@ -55,6 +55,10 @@ public static class Routes
 
     public const string AthleteHistory = "athletehistory";
 
+    public const string TrainingPlans = "trainingplans";
+
+    public const string TrainingPlan = "trainingplan";
+
     public const string Review = "review";
 
     public const string BoxResults = "boxresults";

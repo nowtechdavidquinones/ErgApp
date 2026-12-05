@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
+             xmlns:plans="clr-namespace:ErgApp.App.Plans"
+             x:Class="ErgApp.App.Plans.TrainingPlanPage"
+             x:DataType="plans:TrainingPlanViewModel"
+             Title="{Binding Name}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,28" Spacing="10">
+            <Label Text="{Binding Facts}" Style="{StaticResource Hint}" />
+            <Label Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
+            <Label Text="{Binding Status}" Style="{StaticResource Alert}" IsVisible="{Binding HasStatus}" />
+
+            <!-- Following it: since when and the week now; otherwise, joining. -->
+            <Border Style="{StaticResource Card}" IsVisible="{Binding IsMine}" Stroke="{StaticResource BrandRed}" StrokeThickness="2">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{x:Static strings:AppResources.PlanYours}" Style="{StaticResource Kicker}" />
+                    <Label Text="{Binding MineText}" Style="{StaticResource Strong}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button Grid.Column="0" Text="{x:Static strings:AppResources.PlanMoveStart}" Style="{StaticResource SecondaryButton}" Command="{Binding JoinCommand}" />
+                        <Button Grid.Column="1" Text="{x:Static strings:AppResources.PlanLeave}" Style="{StaticResource TextButton}" Command="{Binding LeaveCommand}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+            <Button Text="{x:Static strings:AppResources.PlanJoin}" Style="{StaticResource ActionButton}" Command="{Binding JoinCommand}" IsVisible="{Binding IsNotMine}" />
+
+            <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Weeks}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="plans:PlanWeekViewModel">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{Binding Title}" Style="{StaticResource SectionTitle}" Margin="4,8,0,0">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsCurrent}" Value="True">
+                                        <Setter Property="TextColor" Value="{StaticResource BrandRed}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                            <Label Text="{x:Static strings:AppResources.PlanRestWeek}" Style="{StaticResource Hint}" IsVisible="{Binding IsRestWeek}" Margin="4,0,0,0" />
+                            <Border Style="{StaticResource Card}" Padding="0" IsVisible="{Binding HasSessions}">
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Sessions}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="plans:PlanSessionViewModel">
+                                            <Grid ColumnDefinitions="44,*,Auto" ColumnSpacing="10" Padding="14,10">
+                                                <Label Grid.Column="0" Text="{Binding DayText}" Style="{StaticResource Overline}" VerticalOptions="Center">
+                                                    <Label.Triggers>
+                                                        <DataTrigger TargetType="Label" Binding="{Binding IsToday}" Value="True">
+                                                            <Setter Property="TextColor" Value="{StaticResource BrandRed}" />
+                                                        </DataTrigger>
+                                                    </Label.Triggers>
+                                                </Label>
+                                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                                    <Label Text="{Binding Title}" Style="{StaticResource Strong}" />
+                                                    <Label Text="{Binding Summary}" Style="{StaticResource Hint}" />
+                                                    <Label Text="{Binding Notes}" Style="{StaticResource Hint}" IsVisible="{Binding HasNotes}" />
+                                                </VerticalStackLayout>
+                                                <Button Grid.Column="2" Text="{x:Static strings:AppResources.PlanStart}" Style="{StaticResource TextButton}" Command="{Binding StartCommand}" VerticalOptions="Center" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </Border>
+                        </VerticalStackLayout>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

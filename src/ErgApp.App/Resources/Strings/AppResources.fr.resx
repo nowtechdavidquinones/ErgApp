@@ -1233,4 +1233,32 @@
   <data name="AthleteHistoryHint" xml:space="preserve"><value>Seulement ce qu'il a partagé avec le box, le plus récent d'abord.</value></data>
   <data name="AthleteHistoryNone" xml:space="preserve"><value>Rien de partagé avec le box</value></data>
   <data name="MemberHistory" xml:space="preserve"><value>Historique dans le box</value></data>
+  <data name="PlansTitle" xml:space="preserve"><value>Plans d'entraînement</value></data>
+  <data name="PlansHint" xml:space="preserve"><value>Les plans écrits par les coachs de ta box : quelques semaines de séances. Inscris-toi et chaque jour sa séance apparaît sur ton accueil.</value></data>
+  <data name="PlansNone" xml:space="preserve"><value>Pas encore de plan</value></data>
+  <data name="PlansNoneHint" xml:space="preserve"><value>Quand un coach en écrit un (dans le panneau web), il apparaît ici.</value></data>
+  <data name="PlansNoBox" xml:space="preserve"><value>Rejoins une box pour voir ses plans.</value></data>
+  <data name="PlansRowHint" xml:space="preserve"><value>Des semaines de séances de tes coachs</value></data>
+  <data name="PlanFacts" xml:space="preserve"><value>{0} semaines · {1} séances</value></data>
+  <data name="PlanFactsFollowing" xml:space="preserve"><value>{0} semaines · {1} séances · {2} le suivent</value></data>
+  <data name="PlanFollowingWeek" xml:space="preserve"><value>Tu le suis · semaine {0}</value></data>
+  <data name="PlanStartsOn" xml:space="preserve"><value>Commence le {0}</value></data>
+  <data name="PlanStartedWeek" xml:space="preserve"><value>Commencé le {0} · tu es en semaine {1}</value></data>
+  <data name="PlanFinished" xml:space="preserve"><value>Terminé</value></data>
+  <data name="PlanWeekOf" xml:space="preserve"><value>Semaine {0} sur {1}</value></data>
+  <data name="PlanWhenStart" xml:space="preserve"><value>Quand commences-tu ?</value></data>
+  <data name="PlanStartThisWeek" xml:space="preserve"><value>Cette semaine (depuis le {0})</value></data>
+  <data name="PlanStartNextWeek" xml:space="preserve"><value>La semaine prochaine ({0})</value></data>
+  <data name="PlanJoined" xml:space="preserve"><value>C'est fait : chaque jour sa séance apparaît sur ton accueil.</value></data>
+  <data name="PlanLeave" xml:space="preserve"><value>Quitter le plan</value></data>
+  <data name="PlanLeaveQuestion" xml:space="preserve"><value>Ses séances n'apparaîtront plus sur ton accueil. Tes entraînements restent.</value></data>
+  <data name="PlanLeft" xml:space="preserve"><value>Tu as quitté le plan.</value></data>
+  <data name="PlanYours" xml:space="preserve"><value>Ton plan</value></data>
+  <data name="PlanMoveStart" xml:space="preserve"><value>Changer le début</value></data>
+  <data name="PlanJoin" xml:space="preserve"><value>M'inscrire à ce plan</value></data>
+  <data name="PlanRestWeek" xml:space="preserve"><value>Pas de séance cette semaine.</value></data>
+  <data name="PlanStart" xml:space="preserve"><value>Commencer</value></data>
+  <data name="PlanTodayKicker" xml:space="preserve"><value>Ton plan aujourd'hui</value></data>
+  <data name="PlanRestDay" xml:space="preserve"><value>Aujourd'hui, repos.</value></data>
+  <data name="TrainingPlanInvalid" xml:space="preserve"><value>Impossible avec ce plan : le début doit être un lundi proche.</value></data>
 </root>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
+             xmlns:plans="clr-namespace:ErgApp.App.Plans"
+             xmlns:controls="clr-namespace:ErgApp.App.Controls"
+             x:Class="ErgApp.App.Plans.TrainingPlansPage"
+             x:DataType="plans:TrainingPlansViewModel"
+             Title="{x:Static strings:AppResources.PlansTitle}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,28" Spacing="10">
+            <Label Text="{x:Static strings:AppResources.PlansHint}" Style="{StaticResource Hint}" />
+            <Label Text="{Binding Status}" Style="{StaticResource Alert}" IsVisible="{Binding HasStatus}" />
+            <controls:EmptyState IsVisible="{Binding IsEmpty}" Symbol="▦"
+                                 Title="{x:Static strings:AppResources.PlansNone}" Detail="{x:Static strings:AppResources.PlansNoneHint}" />
+            <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Plans}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="plans:TrainingPlanRowViewModel">
+                        <Border Style="{StaticResource Card}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding OpenCommand}" />
+                            </Border.GestureRecognizers>
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsMine}" Value="True">
+                                    <Setter Property="Stroke" Value="{StaticResource BrandRed}" />
+                                    <Setter Property="StrokeThickness" Value="2" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                    <Label Text="{Binding MineText}" Style="{StaticResource Kicker}" IsVisible="{Binding IsMine}" />
+                                    <Label Text="{Binding Name}" Style="{StaticResource CardTitle}" />
+                                    <Label Text="{Binding Facts}" Style="{StaticResource Hint}" />
+                                </VerticalStackLayout>
+                                <Label Grid.Column="1" Text="›" FontSize="28" VerticalOptions="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource LightSecondaryText}, Dark={StaticResource DarkSecondaryText}}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
