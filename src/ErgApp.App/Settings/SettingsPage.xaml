@@ -24,7 +24,7 @@
                 <VerticalStackLayout Spacing="12">
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
                         <Border Grid.Column="0" WidthRequest="52" HeightRequest="52" StrokeShape="RoundRectangle 26" StrokeThickness="0"
-                                BackgroundColor="{StaticResource BrandRed}" VerticalOptions="Center">
+                                BackgroundColor="{StaticResource BrandRed}" VerticalOptions="Center" IsVisible="{Binding IsSignedIn}">
                             <Label Text="{Binding AccountInitials}" Style="{StaticResource CardTitle}" TextColor="{StaticResource White}"
                                    HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>

@@ -36,6 +36,7 @@ class Node:
         self.desc = (element.get("content-desc") or "").strip()
         self.cls = element.get("class") or ""
         self.checked = element.get("checked") == "true"
+        self.clickable = element.get("clickable") == "true"
         left, top, right, bottom = map(int, re.findall(r"\d+", element.get("bounds") or "[0,0][0,0]"))
         self.left, self.top, self.right, self.bottom = left, top, right, bottom
 
@@ -65,8 +66,15 @@ def screen():
 
 
 def find(words, nodes=None):
+    """What says these words: something tappable first (a button over a label in capitals that says the same), exact
+    words before a part of a longer text."""
     nodes = screen() if nodes is None else nodes
-    return next((n for n in nodes if n.says(words, exact=True)), None) or next((n for n in nodes if n.says(words, exact=False)), None)
+    exact = [n for n in nodes if n.says(words, exact=True)]
+    partial = [n for n in nodes if n.says(words, exact=False)]
+    for group in (exact, partial):
+        if group:
+            return next((n for n in group if n.clickable), group[0])
+    return None
 
 
 def swipe_up():
@@ -92,6 +100,7 @@ def dismiss_system_dialogs():
 
 
 def tap(words, scrolls=6, settle=1.5):
+    """Taps it where it is; if it is not on screen, looks for it from the top of the page down."""
     for attempt in range(scrolls + 1):
         node = find(words)
         if node:
@@ -101,7 +110,9 @@ def tap(words, scrolls=6, settle=1.5):
             return True
         if dismiss_system_dialogs():
             continue
-        if attempt < scrolls:
+        if attempt == 0 and scrolls > 0:
+            to_top()
+        elif attempt < scrolls:
             swipe_up()
     raise LookupError(f"Not on screen: {words}")
 
