@@ -288,8 +288,6 @@
                 <VisualStateGroup x:Name="CommonStates">
                     <VisualState x:Name="Normal" />
                     <VisualState x:Name="Disabled" />
-                </VisualStateGroup>
-                <VisualStateGroup x:Name="ToggleStates">
                     <VisualState x:Name="On">
                         <VisualState.Setters>
                             <Setter Property="ThumbColor" Value="{StaticResource White}" />

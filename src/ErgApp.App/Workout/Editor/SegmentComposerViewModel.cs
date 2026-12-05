@@ -52,10 +52,11 @@ public sealed partial class SegmentComposerViewModel : ObservableObject
 
     /// <summary>The machine's finer settings (cadence, its cap, the pace, the split) are folded away until asked for, so the form stays short.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(MoreChevron))]
+    [NotifyPropertyChangedFor(nameof(MoreRotation))]
     public partial bool ShowsMore { get; set; }
 
-    public string MoreChevron => ShowsMore ? "⌃" : "⌄";
+    /// <summary>The "›" beside «More options» turned down (folded) or up (open).</summary>
+    public double MoreRotation => ShowsMore ? -90 : 90;
 
     [RelayCommand]
     private void ToggleMore() => ShowsMore = !ShowsMore;

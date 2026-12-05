@@ -26,12 +26,13 @@ public sealed partial class HistoryCalendarViewModel(TimeProvider timeProvider) 
 
     /// <summary>The whole month is open (with its arrows); folded, only the week shows.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsWeek), nameof(FoldGlyph))]
+    [NotifyPropertyChangedFor(nameof(ShowsWeek), nameof(FoldRotation))]
     public partial bool ShowsMonth { get; private set; }
 
     public bool ShowsWeek => !ShowsMonth;
 
-    public string FoldGlyph => ShowsMonth ? "⌃" : "⌄";
+    /// <summary>The "›" of the fold button turned to point down (folded) or up (open).</summary>
+    public double FoldRotation => ShowsMonth ? -90 : 90;
 
     /// <summary>The initials of the week, Monday first, in the app's language.</summary>
     [ObservableProperty]

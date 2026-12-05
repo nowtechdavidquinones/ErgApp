@@ -76,7 +76,7 @@
                                     <Label Text="{Binding Calendar.StatsText}" Style="{StaticResource Hint}" />
                                 </VerticalStackLayout>
                                 <Button Grid.Column="2" Text="›" Style="{StaticResource IconButton}" Command="{Binding Calendar.NextMonthCommand}" IsVisible="{Binding Calendar.ShowsMonth}" SemanticProperties.Description="{x:Static strings:AppResources.HistoryNextMonth}" />
-                                <Button Grid.Column="3" Text="{Binding Calendar.FoldGlyph}" Style="{StaticResource IconButton}" Command="{Binding Calendar.ToggleMonthCommand}" SemanticProperties.Description="{x:Static strings:AppResources.HistoryShowMonth}" />
+                                <Button Grid.Column="3" Text="›" Rotation="{Binding Calendar.FoldRotation}" Style="{StaticResource IconButton}" Command="{Binding Calendar.ToggleMonthCommand}" SemanticProperties.Description="{x:Static strings:AppResources.HistoryShowMonth}" />
                             </Grid>
                             <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Calendar.WeekDays}">
                                 <BindableLayout.ItemTemplate>
