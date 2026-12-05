@@ -68,7 +68,11 @@ public sealed partial class WorkoutEditorViewModel : ObservableObject, IBlockHos
     public partial bool CountTransitions { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsProblem))]
     public partial string? Problem { get; set; }
+
+    /// <summary>A real problem to fix, not the blank page's «add a segment» (the empty block already says so, calmly).</summary>
+    public bool ShowsProblem => !string.IsNullOrEmpty(Problem) && Problem != AppResources.EmptyPlanHint;
 
     [ObservableProperty]
     public partial string Overview { get; private set; }

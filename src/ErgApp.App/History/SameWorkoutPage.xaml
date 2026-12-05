@@ -10,7 +10,6 @@
     <ScrollView>
         <VerticalStackLayout Padding="20,16,20,28" Spacing="10">
             <Label Text="{x:Static strings:AppResources.SameWorkoutKicker}" Style="{StaticResource Kicker}" />
-            <Label Text="{Binding Title}" Style="{StaticResource ScreenTitle}" />
             <Label Style="{StaticResource Strong}" Text="{Binding Summary}" />
             <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Attempts}">
                 <BindableLayout.ItemTemplate>

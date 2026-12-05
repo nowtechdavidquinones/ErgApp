@@ -199,6 +199,7 @@ def back():
 def shot(name):
     time.sleep(1.5)
     dismiss_system_dialogs()
+    adb("shell", "cmd", "statusbar", "collapse", check=False)
     (OUT / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p"))
     note(f"shot {name}")
 
@@ -274,7 +275,9 @@ def in_spanish_with_simulated_machines():
     tap_tab("Perfil", "Profile")
     to_top()
     for _ in range(10):
-        if find("Máquinas simuladas"):
+        label = find("Máquinas simuladas")
+        # Its switch must be on screen too: the label alone can show at the very bottom edge.
+        if label and label.middle[1] < HEIGHT * 3 // 4:
             break
         swipe_up()
     switch_beside("Máquinas simuladas")

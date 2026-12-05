@@ -10,8 +10,6 @@
 
     <ScrollView>
         <VerticalStackLayout Padding="20,16,20,28" Spacing="12">
-            <Label Text="{x:Static strings:AppResources.PlatformKicker}" Style="{StaticResource Kicker}" />
-            <Label Text="{x:Static strings:AppResources.BackupTitle}" Style="{StaticResource ScreenTitle}" />
             <Label Text="{x:Static strings:AppResources.BackupHint}" Style="{StaticResource Hint}" />
             <Border Style="{StaticResource Card}">
                 <Label Style="{StaticResource Strong}" Text="{Binding LastCopyText}" />

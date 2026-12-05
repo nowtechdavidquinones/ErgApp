@@ -9,8 +9,6 @@
 
     <ScrollView>
         <VerticalStackLayout Padding="20,16,20,28" Spacing="12">
-            <Label Text="{x:Static strings:AppResources.AdminCoachKicker}" Style="{StaticResource Kicker}" />
-            <Label Text="{x:Static strings:AppResources.AdminBoxResults}" Style="{StaticResource ScreenTitle}" />
             <Button Text="{x:Static strings:AppResources.AdminExportCsv}" Style="{StaticResource SecondaryButton}" Command="{Binding ExportCsvCommand}" />
             <Label Text="{Binding Status}" Style="{StaticResource Hint}" />
             <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Results}">

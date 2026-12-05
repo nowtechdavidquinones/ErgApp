@@ -13,12 +13,11 @@
 
     <Grid RowDefinitions="Auto,Auto,*,Auto">
         <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Padding="8,10,12,4">
-            <Button Grid.Column="0" Text="‹" FontSize="30" Padding="0" WidthRequest="44" HeightRequest="44" BackgroundColor="Transparent" BorderWidth="0"
+            <Button Grid.Column="0" Text="←" FontSize="24" Padding="0" WidthRequest="44" HeightRequest="44" BackgroundColor="Transparent" BorderWidth="0"
                     TextColor="{AppThemeBinding Light={StaticResource BrandBlack}, Dark={StaticResource White}}"
                     Command="{Binding BackCommand}" SemanticProperties.Description="{x:Static strings:AppResources.Back}" />
             <Label Style="{StaticResource Headline}" Grid.Column="1" Text="{Binding EditorTitle}" HorizontalOptions="Center" VerticalOptions="Center" />
-            <Button Grid.Column="2" Text="{x:Static strings:AppResources.Save}" FontFamily="BarlowSemiBold" FontSize="16" Padding="12,0" HeightRequest="44" BackgroundColor="Transparent" BorderWidth="0"
-                    TextColor="{StaticResource BrandRed}" Command="{Binding SaveCommand}">
+            <Button Grid.Column="2" Text="{x:Static strings:AppResources.Save}" Style="{StaticResource TextButton}" FontSize="16" Padding="12,0" HeightRequest="44" Command="{Binding SaveCommand}">
                 <Button.Triggers>
                     <DataTrigger TargetType="Button" Binding="{Binding JustSaved}" Value="True">
                         <Setter Property="Text" Value="{x:Static strings:AppResources.SavedCheck}" />
@@ -332,7 +331,7 @@
 
                 <Button Text="{x:Static strings:AppResources.AddBlock}" Style="{StaticResource SecondaryButton}" Command="{Binding Editor.AddBlockCommand}" IsVisible="{Binding Editor.ShowsBlocks}" />
                 <Label Text="{x:Static strings:AppResources.AmrapRepeat}" Style="{StaticResource Hint}" IsVisible="{Binding Editor.IsAmrap}" />
-                <Label Text="{Binding Editor.Problem}" Style="{StaticResource Alert}" />
+                <Label Text="{Binding Editor.Problem}" Style="{StaticResource Alert}" IsVisible="{Binding Editor.ShowsProblem}" />
             </VerticalStackLayout>
         </ScrollView>
 

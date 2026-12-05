@@ -9,7 +9,6 @@
 
     <ScrollView>
         <VerticalStackLayout Padding="20,16,20,28" Spacing="14">
-            <Label Text="{x:Static strings:AppResources.SecurityTitle}" Style="{StaticResource ScreenTitle}" />
             <Label Text="{Binding Status}" Style="{StaticResource Alert}" />
 
             <Border Style="{StaticResource Card}">

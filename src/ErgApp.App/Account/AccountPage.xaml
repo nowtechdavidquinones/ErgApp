@@ -10,7 +10,6 @@
 
     <ScrollView>
         <VerticalStackLayout Padding="20,16,20,32" Spacing="16">
-            <Label Text="{x:Static strings:AppResources.AccountTitle}" Style="{StaticResource ScreenTitle}" />
             <Label Text="{x:Static strings:AppResources.AccountIntro}" Style="{StaticResource Hint}" />
 
             <Border Style="{StaticResource Card}" IsVisible="{Binding HasNotice}">

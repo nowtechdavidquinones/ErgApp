@@ -12,8 +12,6 @@
     <CollectionView ItemsSource="{Binding Members}" SelectionMode="None" Margin="20,0">
         <CollectionView.Header>
             <VerticalStackLayout Padding="0,16,0,12" Spacing="12">
-            <Label Text="{x:Static strings:AppResources.AdminManageSection}" Style="{StaticResource Kicker}" />
-            <Label Text="{x:Static strings:AppResources.AdminMembers}" Style="{StaticResource ScreenTitle}" />
 
             <Border Style="{StaticResource Card}" IsVisible="{Binding HasPassword}">
                 <VerticalStackLayout Spacing="8">

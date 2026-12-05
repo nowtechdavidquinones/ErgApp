@@ -21,7 +21,7 @@
                     <Button Grid.Column="1" Text="⋯" Style="{StaticResource IconButton}" Command="{Binding MoreCommand}" SemanticProperties.Description="{x:Static strings:AppResources.MoreOptions}" />
                 </Grid>
                 <Label Text="{Binding Status}" Style="{StaticResource Hint}" IsVisible="{Binding HasWorkouts}" />
-                <controls:EmptyState IsVisible="{Binding IsEmpty}" Symbol="◷"
+                <controls:EmptyState IsVisible="{Binding IsEmpty}" Symbol="▶"
                                      Title="{x:Static strings:AppResources.HistoryEmpty}" Detail="{x:Static strings:AppResources.HistoryEmptyDetail}"
                                      ActionText="{x:Static strings:AppResources.HistoryEmptyAction}" Command="{Binding StartFirstCommand}" />
                 <Border Style="{StaticResource Card}" Padding="0" IsVisible="{Binding HasWorkouts}">

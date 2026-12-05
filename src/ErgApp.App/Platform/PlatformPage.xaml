@@ -9,8 +9,6 @@
 
     <ScrollView>
         <VerticalStackLayout Padding="20,16,20,28" Spacing="14">
-            <Label Text="{x:Static strings:AppResources.PlatformKicker}" Style="{StaticResource Kicker}" />
-            <Label Text="{x:Static strings:AppResources.PlatformTitle}" Style="{StaticResource ScreenTitle}" />
             <Label Text="{x:Static strings:AppResources.PlatformHint}" Style="{StaticResource Hint}" />
             <Label Text="{Binding Status}" Style="{StaticResource Alert}" />
             <Grid ColumnDefinitions="*,*" ColumnSpacing="10">

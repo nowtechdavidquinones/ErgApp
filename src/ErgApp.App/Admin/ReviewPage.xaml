@@ -10,8 +10,6 @@
 
     <ScrollView>
         <VerticalStackLayout Padding="20,16,20,28" Spacing="12">
-            <Label Text="{x:Static strings:AppResources.AdminCoachKicker}" Style="{StaticResource Kicker}" />
-            <Label Text="{x:Static strings:AppResources.AdminReview}" Style="{StaticResource ScreenTitle}" />
             <Label Text="{x:Static strings:AppResources.AdminReviewHint}" Style="{StaticResource Hint}" />
             <Label Text="{Binding Status}" Style="{StaticResource Hint}" />
             <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Results}">

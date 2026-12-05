@@ -10,8 +10,6 @@
 
     <ScrollView>
         <VerticalStackLayout Padding="20,16,20,32" Spacing="14">
-            <Label Text="{x:Static strings:AppResources.AdminCoachSection}" Style="{StaticResource Kicker}" />
-            <Label Text="{x:Static strings:AppResources.LiveControlTitle}" Style="{StaticResource ScreenTitle}" />
             <Label Text="{Binding Status}" Style="{StaticResource Alert}" IsVisible="{Binding HasStatus}" />
 
             <!-- Opening a live session: how they start, then with today's WOD or a quick one. -->

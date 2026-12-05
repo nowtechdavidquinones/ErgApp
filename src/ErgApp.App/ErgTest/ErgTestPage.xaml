@@ -11,7 +11,6 @@
 
     <Grid Padding="20,24,20,16" RowSpacing="14" RowDefinitions="Auto,Auto,Auto,Auto,Auto,*">
 
-        <Label Grid.Row="1" Text="{x:Static strings:AppResources.ErgTestTitle}" Style="{StaticResource ScreenTitle}" />
         <Label Grid.Row="2" Text="{Binding Status}" Style="{StaticResource Hint}" />
 
         <Button Grid.Row="3" Text="{x:Static strings:AppResources.SearchPm5}" Command="{Binding ScanCommand}" />
