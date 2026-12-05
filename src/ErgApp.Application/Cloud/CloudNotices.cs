@@ -21,6 +21,9 @@ public enum CloudNoticeKind
 
     /// <summary>A kind a newer server sends that this version does not know: shown plainly.</summary>
     Other,
+
+    /// <summary>A coach put up an announcement for the box (after <see cref="Other"/>, so saved notices keep their kind).</summary>
+    Announcement,
 }
 
 /// <summary>A notice in the athlete's inbox: what happened, who did it (empty once their account is gone) and what it is about.</summary>

@@ -1179,4 +1179,29 @@
   <data name="AdminNoWodYet" xml:space="preserve"><value>Res programat</value></data>
   <data name="AdminNothingPendingDetail" xml:space="preserve"><value>Aquí arriben els resultats escrits a mà des de la foto del monitor, perquè els comprovis abans que comptin.</value></data>
   <data name="AdminNoResultsDetail" xml:space="preserve"><value>Aquí apareix cada resultat que els teus atletes desen en un WOD o repte del box.</value></data>
+  <data name="NoticeAnnouncementTitle" xml:space="preserve"><value>Anunci del box</value></data>
+  <data name="NoticeAnnouncementText" xml:space="preserve"><value>{0} ha publicat: {1}</value></data>
+  <data name="AnnouncementKicker" xml:space="preserve"><value>Anunci</value></data>
+  <data name="AnnouncementUntil" xml:space="preserve"><value>Fins al {0}</value></data>
+  <data name="AnnouncementsTitle" xml:space="preserve"><value>Anuncis</value></data>
+  <data name="AnnouncementsRowHint" xml:space="preserve"><value>Un avís per a tot el box, amb notificació</value></data>
+  <data name="AnnouncementNew" xml:space="preserve"><value>Nou anunci</value></data>
+  <data name="AnnouncementEdit" xml:space="preserve"><value>Canviar l'anunci</value></data>
+  <data name="AnnouncementTitleLabel" xml:space="preserve"><value>Títol</value></data>
+  <data name="AnnouncementTitleExample" xml:space="preserve"><value>Títol, p. ex. Dissabte: open box</value></data>
+  <data name="AnnouncementTextLabel" xml:space="preserve"><value>Text (opcional)</value></data>
+  <data name="AnnouncementLastDay" xml:space="preserve"><value>Es veu fins a</value></data>
+  <data name="AnnouncementPushHint" xml:space="preserve"><value>Tot el box rep un avís al mòbil i el veu a l'Inici fins a aquell dia.</value></data>
+  <data name="AnnouncementChangeHint" xml:space="preserve"><value>Canviar-lo no torna a avisar ningú.</value></data>
+  <data name="AnnouncementPost" xml:space="preserve"><value>Publicar i avisar</value></data>
+  <data name="AnnouncementPosted" xml:space="preserve"><value>Publicat: el box ja té l'avís.</value></data>
+  <data name="AnnouncementChanged" xml:space="preserve"><value>Anunci canviat.</value></data>
+  <data name="AnnouncementExpired" xml:space="preserve"><value>Caducat</value></data>
+  <data name="AnnouncementTakeDown" xml:space="preserve"><value>Treure</value></data>
+  <data name="AnnouncementDeleteQuestion" xml:space="preserve"><value>Treure'l per a tothom?</value></data>
+  <data name="AnnouncementNoneTitle" xml:space="preserve"><value>Encara no hi ha anuncis</value></data>
+  <data name="AnnouncementNone" xml:space="preserve"><value>El primer que publiquis arriba a tot el box.</value></data>
+  <data name="AnnouncementNoTitle" xml:space="preserve"><value>Posa un títol a l'anunci.</value></data>
+  <data name="AnnouncementDays" xml:space="preserve"><value>L'últim dia ha de ser entre avui i d'aquí a 59 dies.</value></data>
+  <data name="AnnouncementInvalid" xml:space="preserve"><value>L'anunci no és vàlid: revisa el títol, el text i l'últim dia.</value></data>
 </root>

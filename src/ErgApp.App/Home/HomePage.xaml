@@ -37,6 +37,23 @@
                         <TapGestureRecognizer Command="{Binding SwitchBoxCommand}" />
                     </Label.GestureRecognizers>
                 </Label>
+                <!-- The coaches' announcements, first: they are what the box wants everyone to read. -->
+                <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Announcements}" IsVisible="{Binding HasAnnouncements}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="home:AnnouncementCardViewModel">
+                            <Border Style="{StaticResource Card}">
+                                <VerticalStackLayout Spacing="4">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <Label Grid.Column="0" Text="{x:Static strings:AppResources.AnnouncementKicker}" Style="{StaticResource Kicker}" />
+                                        <Label Grid.Column="1" Text="{Binding UntilText}" Style="{StaticResource Hint}" />
+                                    </Grid>
+                                    <Label Text="{Binding Title}" Style="{StaticResource CardTitleSmall}" />
+                                    <Label Text="{Binding Text}" IsVisible="{Binding HasText}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
                 <!-- The box's live session for one of today's WODs. -->
                 <Border Style="{StaticResource Card}" IsVisible="{Binding HasLive}" Stroke="{StaticResource BrandRed}" StrokeThickness="2">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">

@@ -109,6 +109,8 @@ public static class MauiProgram
         builder.Services.AddTransient<ChallengesAdminPage>();
         builder.Services.AddTransient<ChallengeEditViewModel>();
         builder.Services.AddTransient<ChallengeEditPage>();
+        builder.Services.AddTransient<AnnouncementsAdminViewModel>();
+        builder.Services.AddTransient<AnnouncementsAdminPage>();
         builder.Services.AddTransient<ReviewViewModel>();
         builder.Services.AddTransient<ReviewPage>();
         builder.Services.AddTransient<BoxResultsViewModel>();

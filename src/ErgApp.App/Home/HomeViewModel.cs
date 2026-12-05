@@ -43,6 +43,7 @@ public sealed partial class HomeViewModel : ObservableObject
     private readonly IResultUploadTrigger _uploads;
     private readonly BoxLive _live;
     private readonly LiveSelection _liveSelection;
+    private readonly BoxAnnouncements? _announcements;
     private CloudLiveSession? _liveSession;
 
     public HomeViewModel(
@@ -64,8 +65,10 @@ public sealed partial class HomeViewModel : ObservableObject
         BoxLive live,
         LiveSelection liveSelection,
         ErgApp.Application.SavedWorkouts.WorkoutLibrary library,
-        WorkoutShare workoutShare)
+        WorkoutShare workoutShare,
+        BoxAnnouncements? announcements = null)
     {
+        _announcements = announcements;
         ArgumentNullException.ThrowIfNull(notices);
         _library = library;
         _workoutShare = workoutShare;
@@ -219,6 +222,12 @@ public sealed partial class HomeViewModel : ObservableObject
     [ObservableProperty]
     public partial bool HasChallenges { get; private set; }
 
+    /// <summary>The coaches' announcements still up in the box, newest first.</summary>
+    public ObservableCollection<AnnouncementCardViewModel> Announcements { get; } = [];
+
+    [ObservableProperty]
+    public partial bool HasAnnouncements { get; private set; }
+
     [ObservableProperty]
     public partial string Greeting { get; private set; }
 
@@ -266,10 +275,35 @@ public sealed partial class HomeViewModel : ObservableObject
         }
 
         HasWorkouts = workouts.Count > 0;
+        await LoadAnnouncementsAsync(cancellationToken);
         await LoadWodsAsync(cancellationToken);
         await LoadLiveAsync(cancellationToken);
         await LoadChallengesAsync(cancellationToken);
         await LoadContestsAsync(cancellationToken);
+    }
+
+    private async Task LoadAnnouncementsAsync(CancellationToken cancellationToken)
+    {
+        IReadOnlyList<CloudAnnouncement> shown = [];
+        if (_announcements is not null)
+        {
+            try
+            {
+                shown = await _announcements.ShownAsync(cancellationToken);
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException and not OutOfMemoryException)
+            {
+                shown = [];
+            }
+        }
+
+        Announcements.Clear();
+        foreach (CloudAnnouncement announcement in shown)
+        {
+            Announcements.Add(new AnnouncementCardViewModel(announcement));
+        }
+
+        HasAnnouncements = Announcements.Count > 0;
     }
 
     private async Task LoadContestsAsync(CancellationToken cancellationToken)

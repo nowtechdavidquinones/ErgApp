@@ -49,6 +49,8 @@ public static class Routes
 
     public const string ChallengeEdit = "challengeedit";
 
+    public const string AnnouncementsAdmin = "announcementsadmin";
+
     public const string Review = "review";
 
     public const string BoxResults = "boxresults";

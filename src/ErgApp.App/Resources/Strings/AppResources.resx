@@ -1179,4 +1179,29 @@
   <data name="AdminNoWodYet" xml:space="preserve"><value>Nothing planned</value></data>
   <data name="AdminNothingPendingDetail" xml:space="preserve"><value>Results typed in from the monitor's photo land here for you to check before they count.</value></data>
   <data name="AdminNoResultsDetail" xml:space="preserve"><value>Every result your athletes save in a WOD or challenge of the box shows up here.</value></data>
+  <data name="NoticeAnnouncementTitle" xml:space="preserve"><value>Box announcement</value></data>
+  <data name="NoticeAnnouncementText" xml:space="preserve"><value>{0} posted: {1}</value></data>
+  <data name="AnnouncementKicker" xml:space="preserve"><value>Announcement</value></data>
+  <data name="AnnouncementUntil" xml:space="preserve"><value>Until {0}</value></data>
+  <data name="AnnouncementsTitle" xml:space="preserve"><value>Announcements</value></data>
+  <data name="AnnouncementsRowHint" xml:space="preserve"><value>A notice for the whole box, with a push</value></data>
+  <data name="AnnouncementNew" xml:space="preserve"><value>New announcement</value></data>
+  <data name="AnnouncementEdit" xml:space="preserve"><value>Change the announcement</value></data>
+  <data name="AnnouncementTitleLabel" xml:space="preserve"><value>Title</value></data>
+  <data name="AnnouncementTitleExample" xml:space="preserve"><value>Title, e.g. Saturday: open box</value></data>
+  <data name="AnnouncementTextLabel" xml:space="preserve"><value>Text (optional)</value></data>
+  <data name="AnnouncementLastDay" xml:space="preserve"><value>Shown until</value></data>
+  <data name="AnnouncementPushHint" xml:space="preserve"><value>Everyone in the box gets a notification and sees it on Home until that day.</value></data>
+  <data name="AnnouncementChangeHint" xml:space="preserve"><value>Changing it does not notify anyone again.</value></data>
+  <data name="AnnouncementPost" xml:space="preserve"><value>Post and notify</value></data>
+  <data name="AnnouncementPosted" xml:space="preserve"><value>Posted: the box has been notified.</value></data>
+  <data name="AnnouncementChanged" xml:space="preserve"><value>Announcement changed.</value></data>
+  <data name="AnnouncementExpired" xml:space="preserve"><value>Expired</value></data>
+  <data name="AnnouncementTakeDown" xml:space="preserve"><value>Take down</value></data>
+  <data name="AnnouncementDeleteQuestion" xml:space="preserve"><value>Take it down for everyone?</value></data>
+  <data name="AnnouncementNoneTitle" xml:space="preserve"><value>No announcements yet</value></data>
+  <data name="AnnouncementNone" xml:space="preserve"><value>The first one you post reaches everyone in the box.</value></data>
+  <data name="AnnouncementNoTitle" xml:space="preserve"><value>Give the announcement a title.</value></data>
+  <data name="AnnouncementDays" xml:space="preserve"><value>The last day has to be between today and 59 days from now.</value></data>
+  <data name="AnnouncementInvalid" xml:space="preserve"><value>The announcement is not valid: check the title, the text and the last day.</value></data>
 </root>
