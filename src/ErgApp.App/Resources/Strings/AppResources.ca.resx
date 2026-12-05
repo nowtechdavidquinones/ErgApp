@@ -1261,4 +1261,14 @@
   <data name="PlanTodayKicker" xml:space="preserve"><value>El teu pla avui</value></data>
   <data name="PlanRestDay" xml:space="preserve"><value>Avui toca descans.</value></data>
   <data name="TrainingPlanInvalid" xml:space="preserve"><value>Això no es pot fer amb aquest pla: l'inici ha de ser un dilluns proper.</value></data>
+  <data name="LiveFiguresTitle" xml:space="preserve"><value>Xifres a la pantalla</value></data>
+  <data name="LiveFiguresRowHint" xml:space="preserve"><value>Quines targetes ensenya la pantalla de l'entrenament i en quin ordre</value></data>
+  <data name="LiveFiguresHint" xml:space="preserve"><value>Els dos ritmes continuen a dalt. A sota, les targetes que activis, en aquest ordre; les dues primeres es veuen grans. La llargada i la força de la palada només surten si el monitor les envia.</value></data>
+  <data name="LiveFiguresUp" xml:space="preserve"><value>Pujar</value></data>
+  <data name="LiveFiguresDown" xml:space="preserve"><value>Baixar</value></data>
+  <data name="LiveFiguresReset" xml:space="preserve"><value>Tornar a les xifres de sempre</value></data>
+  <data name="LiveFiguresChoose" xml:space="preserve"><value>Triar xifres</value></data>
+  <data name="LiveFigureRemaining" xml:space="preserve"><value>El que queda</value></data>
+  <data name="LiveFigureStrokeRate" xml:space="preserve"><value>Ritme de palades</value></data>
+  <data name="LiveFigureProjection" xml:space="preserve"><value>Final previst</value></data>
 </root>

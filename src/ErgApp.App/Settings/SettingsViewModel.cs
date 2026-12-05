@@ -182,6 +182,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private Task OpenMonitorAsync() => _navigator.GoToAsync(Routes.HeartRateMonitor);
 
+    [RelayCommand]
+    private Task OpenLiveFiguresAsync() => _navigator.GoToAsync(Routes.LiveFigures);
+
     /// <summary>The phone says each segment's figures and the rests during the workout.</summary>
     [ObservableProperty]
     public partial bool SpeaksDuringWorkout { get; set; }

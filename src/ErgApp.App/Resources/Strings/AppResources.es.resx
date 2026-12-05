@@ -1261,4 +1261,14 @@
   <data name="PlanTodayKicker" xml:space="preserve"><value>Tu plan hoy</value></data>
   <data name="PlanRestDay" xml:space="preserve"><value>Hoy toca descanso.</value></data>
   <data name="TrainingPlanInvalid" xml:space="preserve"><value>Eso no se puede con este plan: el inicio tiene que ser un lunes cercano.</value></data>
+  <data name="LiveFiguresTitle" xml:space="preserve"><value>Cifras en pantalla</value></data>
+  <data name="LiveFiguresRowHint" xml:space="preserve"><value>Qué tarjetas enseña la pantalla del entreno y en qué orden</value></data>
+  <data name="LiveFiguresHint" xml:space="preserve"><value>Los dos ritmos siguen arriba. Debajo, las tarjetas que actives, en este orden; las dos primeras se ven grandes. La longitud y la fuerza de la palada solo salen si el monitor las envía.</value></data>
+  <data name="LiveFiguresUp" xml:space="preserve"><value>Subir</value></data>
+  <data name="LiveFiguresDown" xml:space="preserve"><value>Bajar</value></data>
+  <data name="LiveFiguresReset" xml:space="preserve"><value>Volver a las cifras de siempre</value></data>
+  <data name="LiveFiguresChoose" xml:space="preserve"><value>Elegir cifras</value></data>
+  <data name="LiveFigureRemaining" xml:space="preserve"><value>Lo que queda</value></data>
+  <data name="LiveFigureStrokeRate" xml:space="preserve"><value>Ritmo de paladas</value></data>
+  <data name="LiveFigureProjection" xml:space="preserve"><value>Final previsto</value></data>
 </root>

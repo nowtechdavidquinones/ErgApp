@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Globalization;
 
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -37,6 +39,7 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
     public LiveWorkoutViewModel()
     {
         Clear();
+        UseFigures(LiveFigures.All);
     }
 
     /// <summary>Every segment of the workout (one round of an AMRAP), for the table view.</summary>
@@ -61,6 +64,33 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
     public partial bool IsPaceView { get; set; }
 
     public bool IsCardView => !IsTableView && !IsTechniqueView && !IsPaceView;
+
+    /// <summary>The cards of the card view: the figures the athlete chose, in their order (all of them, as always, by default).</summary>
+    public ObservableCollection<LiveFigureTileViewModel> Tiles { get; } = [];
+
+    public void UseFigures(IReadOnlyList<LiveFigure> figures)
+    {
+        ArgumentNullException.ThrowIfNull(figures);
+        if (Tiles.Select(tile => tile.Figure).SequenceEqual(figures))
+        {
+            return;
+        }
+
+        Tiles.Clear();
+        for (int index = 0; index < figures.Count; index++)
+        {
+            Tiles.Add(new LiveFigureTileViewModel(this, figures[index], isLarge: index < 2));
+        }
+    }
+
+    protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        foreach (LiveFigureTileViewModel tile in Tiles)
+        {
+            tile.Changed(e?.PropertyName);
+        }
+    }
 
     /// <summary>The segment's pace so far, as a line.</summary>
     [ObservableProperty]

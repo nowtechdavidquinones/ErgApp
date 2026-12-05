@@ -1261,4 +1261,14 @@
   <data name="PlanTodayKicker" xml:space="preserve"><value>Your plan today</value></data>
   <data name="PlanRestDay" xml:space="preserve"><value>Rest day today.</value></data>
   <data name="TrainingPlanInvalid" xml:space="preserve"><value>That cannot be done with this plan: the start has to be a Monday near today.</value></data>
+  <data name="LiveFiguresTitle" xml:space="preserve"><value>Figures on screen</value></data>
+  <data name="LiveFiguresRowHint" xml:space="preserve"><value>Which cards the workout screen shows, and their order</value></data>
+  <data name="LiveFiguresHint" xml:space="preserve"><value>The two paces stay on top. Below, the cards you switch on, in this order; the first two are shown large. Stroke length and force show only when the monitor sends them.</value></data>
+  <data name="LiveFiguresUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="LiveFiguresDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="LiveFiguresReset" xml:space="preserve"><value>Back to the usual figures</value></data>
+  <data name="LiveFiguresChoose" xml:space="preserve"><value>Choose figures</value></data>
+  <data name="LiveFigureRemaining" xml:space="preserve"><value>Remaining</value></data>
+  <data name="LiveFigureStrokeRate" xml:space="preserve"><value>Stroke rate</value></data>
+  <data name="LiveFigureProjection" xml:space="preserve"><value>Projected finish</value></data>
 </root>

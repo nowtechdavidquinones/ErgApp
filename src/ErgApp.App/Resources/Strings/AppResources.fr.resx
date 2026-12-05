@@ -1261,4 +1261,14 @@
   <data name="PlanTodayKicker" xml:space="preserve"><value>Ton plan aujourd'hui</value></data>
   <data name="PlanRestDay" xml:space="preserve"><value>Aujourd'hui, repos.</value></data>
   <data name="TrainingPlanInvalid" xml:space="preserve"><value>Impossible avec ce plan : le début doit être un lundi proche.</value></data>
+  <data name="LiveFiguresTitle" xml:space="preserve"><value>Chiffres à l'écran</value></data>
+  <data name="LiveFiguresRowHint" xml:space="preserve"><value>Quelles cartes l'écran d'entraînement montre, et dans quel ordre</value></data>
+  <data name="LiveFiguresHint" xml:space="preserve"><value>Les deux allures restent en haut. Dessous, les cartes que tu actives, dans cet ordre ; les deux premières sont affichées en grand. La longueur et la force du coup n'apparaissent que si le moniteur les envoie.</value></data>
+  <data name="LiveFiguresUp" xml:space="preserve"><value>Monter</value></data>
+  <data name="LiveFiguresDown" xml:space="preserve"><value>Descendre</value></data>
+  <data name="LiveFiguresReset" xml:space="preserve"><value>Revenir aux chiffres habituels</value></data>
+  <data name="LiveFiguresChoose" xml:space="preserve"><value>Choisir les chiffres</value></data>
+  <data name="LiveFigureRemaining" xml:space="preserve"><value>Ce qui reste</value></data>
+  <data name="LiveFigureStrokeRate" xml:space="preserve"><value>Cadence</value></data>
+  <data name="LiveFigureProjection" xml:space="preserve"><value>Fin prévue</value></data>
 </root>
