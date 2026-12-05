@@ -10,6 +10,16 @@ namespace ErgApp.App.Workout;
 
 public static class WorkoutFormat
 {
+    /// <summary>
+    /// Whether the big figure of a finished workout is the work rather than the clock: intervals that last a set time
+    /// (30 s on, 30 s off) score the metres they covered; everything else, intervals of a set distance included, the time.
+    /// </summary>
+    public static bool IsScoredByWork(WorkoutPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        return plan.IsIntervals && plan.Segments.All(segment => segment.Target is TimeTarget);
+    }
+
     public static string Time(TimeSpan time)
     {
         string format = time >= TimeSpan.FromHours(1) ? @"h\:mm\:ss\.f" : @"m\:ss\.f";
