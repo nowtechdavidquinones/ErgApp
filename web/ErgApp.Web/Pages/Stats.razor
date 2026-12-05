@@ -1,0 +1,111 @@
+@page "/stats"
+@using ErgApp.Web.Features.Stats
+@using ErgApp.Contracts.V1.Stats
+@inject StatsDesk Desk
+@inject NavigationManager Navigation
+@* The box's numbers: who trains, how much, week by week, and how many did each WOD; each athlete's history from here. *@
+
+<PageTitle>@WebTexts.StatsTitle · Splitbox</PageTitle>
+<div class="head">
+    <h1>@WebTexts.StatsTitle</h1>
+</div>
+<Said Problem="@Desk.Problem" />
+
+@if (!Desk.CanSee)
+{
+    <p class="notice">@WebTexts.ReviewNotCoach</p>
+}
+else if (Desk.Stats is BoxStatsResponse stats)
+{
+    BoxWeekResponse thisWeek = stats.Weeks[^1];
+    <section class="kpis">
+        <div class="card kpi"><p class="kicker">@WebTexts.StatsMembers</p><p class="figure">@stats.Members</p><p class="muted small">@Text.Format(WebTexts.StatsActive, stats.ActiveLast30Days)</p></div>
+        <div class="card kpi"><p class="kicker">@WebTexts.StatsThisWeek</p><p class="figure">@thisWeek.Workouts</p><p class="muted small">@Text.Format(WebTexts.StatsWorkoutsBy, thisWeek.Athletes)</p></div>
+        <div class="card kpi"><p class="kicker">@WebTexts.StatsMetersThisWeek</p><p class="figure">@StatsDesk.Meters(thisWeek.Meters)</p><p class="muted small">@Text.Format(WebTexts.StatsAverage, StatsDesk.Meters((long)stats.Weeks.Average(week => week.Meters)))</p></div>
+    </section>
+
+    <section class="card">
+        <h2>@WebTexts.StatsWeeksTitle</h2>
+        <div class="bars" role="img" aria-label="@WebTexts.StatsWeeksTitle">
+            @foreach (BoxWeekResponse week in stats.Weeks)
+            {
+                double share = (double)week.Meters / Desk.HighestMeters;
+                <div class="bar @(week == thisWeek ? "now" : "")" title="@($"{Format.Day(week.Monday)}: {StatsDesk.Meters(week.Meters)} · {week.Workouts} · {week.Athletes}")">
+                    <span class="fill" style="height:@((share * 100).ToString("0", CultureInfo.InvariantCulture))%"></span>
+                    <span class="label">@week.Monday.ToString("d MMM", CultureInfo.CurrentCulture)</span>
+                </div>
+            }
+        </div>
+        <p class="muted small">@WebTexts.StatsWeeksHint</p>
+    </section>
+
+    <section class="card">
+        <h2>@WebTexts.StatsTopTitle</h2>
+        @if (stats.TopThisMonth.Count == 0)
+        {
+            <p class="muted">@WebTexts.StatsNobodyYet</p>
+        }
+        <div class="table">
+            <table>
+                <tbody>
+                    @foreach ((BoxAthleteTotalResponse athlete, int position) in stats.TopThisMonth.Select((athlete, index) => (athlete, index + 1)))
+                    {
+                        <tr>
+                            <td>@position</td>
+                            <td><a href="@($"athletes/{athlete.UserId}")">@athlete.DisplayName</a></td>
+                            <td>@StatsDesk.Meters(athlete.Meters)</td>
+                            <td class="muted">@Text.Format(WebTexts.StatsWorkouts, athlete.Workouts)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>@WebTexts.StatsWodsTitle</h2>
+        @if (stats.Wods.Count == 0)
+        {
+            <p class="muted">@WebTexts.StatsNoWods</p>
+        }
+        <div class="table">
+            <table>
+                <tbody>
+                    @foreach (BoxWodTurnoutResponse wod in stats.Wods)
+                    {
+                        <tr>
+                            <td class="muted">@Format.Day(wod.Day)</td>
+                            <td><a href="@($"wods/{wod.WodId}/ranking")">@wod.Title</a></td>
+                            <td>@Text.Format(WebTexts.StatsAthletes, wod.Athletes)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card stack">
+        <h2>@WebTexts.StatsHistoryTitle</h2>
+        <label>@WebTexts.StatsPickAthlete
+            <select @onchange="OpenHistory">
+                <option value="">—</option>
+                @foreach (MemberResponse member in Desk.Members)
+                {
+                    <option value="@member.UserId">@member.DisplayName</option>
+                }
+            </select>
+        </label>
+    </section>
+}
+
+@code {
+    protected override Task OnInitializedAsync() => Desk.LoadAsync();
+
+    private void OpenHistory(ChangeEventArgs change)
+    {
+        if (Guid.TryParse(change.Value?.ToString(), out Guid athlete))
+        {
+            Navigation.NavigateTo($"athletes/{athlete}");
+        }
+    }
+}

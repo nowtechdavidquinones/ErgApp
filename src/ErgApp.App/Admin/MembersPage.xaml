@@ -108,6 +108,8 @@
                             <!-- Opened: what can be done with this member, as a list; removing them stands apart, in red. -->
                             <VerticalStackLayout Spacing="0" IsVisible="{Binding IsExpanded}" Margin="-16,6,-16,-8">
                                 <BoxView Style="{StaticResource Separator}" />
+                                <controls:ListRow Title="{x:Static strings:AppResources.MemberHistory}" Command="{Binding OpenHistoryCommand}" />
+                                <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
                                 <controls:ListRow Title="{Binding CoachText}" Command="{Binding ToggleCoachCommand}" ShowsChevron="False" />
                                 <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
                                 <controls:ListRow Title="{Binding ManagerText}" Command="{Binding ToggleManagerCommand}" ShowsChevron="False" />

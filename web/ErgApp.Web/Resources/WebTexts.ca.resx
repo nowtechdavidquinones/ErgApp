@@ -127,6 +127,9 @@
   <data name="AnnouncementsTitle" xml:space="preserve"><value>Anuncis</value></data>
   <data name="AppLoading" xml:space="preserve"><value>Carregant el panell del coach…</value></data>
   <data name="AppPanelName" xml:space="preserve"><value>Panell del coach</value></data>
+  <data name="AthleteHistoryHint" xml:space="preserve"><value>Només el que ha compartit amb el box, el més recent primer.</value></data>
+  <data name="AthleteHistoryNone" xml:space="preserve"><value>Encara no ha compartit res amb el box.</value></data>
+  <data name="AthleteHistoryTitle" xml:space="preserve"><value>Historial de l'atleta</value></data>
   <data name="BackupAddressS3" xml:space="preserve"><value>Endpoint (https://s3.…)</value></data>
   <data name="BackupAddressSftp" xml:space="preserve"><value>Servidor (host o host:port)</value></data>
   <data name="BackupAddressWebDav" xml:space="preserve"><value>Adreça (https://…)</value></data>
@@ -301,6 +304,7 @@
   <data name="LayoutNavPlatform" xml:space="preserve"><value>Plataforma</value></data>
   <data name="LayoutNavResults" xml:space="preserve"><value>Resultats</value></data>
   <data name="LayoutNavReview" xml:space="preserve"><value>Revisar resultats</value></data>
+  <data name="LayoutNavStats" xml:space="preserve"><value>Estadístiques</value></data>
   <data name="LayoutNavWods" xml:space="preserve"><value>WODs</value></data>
   <data name="LayoutNoStaffBox" xml:space="preserve"><value>No ets coach ni gestor de cap box en ús. El panell web només serveix per a això.</value></data>
   <data name="LibraryFind" xml:space="preserve"><value>Cercar</value></data>
@@ -575,6 +579,23 @@
   <data name="SegmentRest" xml:space="preserve"><value>Descans després</value></data>
   <data name="SegmentSecondsOver2k" xml:space="preserve"><value>Segons sobre el seu 2000 m</value></data>
   <data name="SegmentWhat" xml:space="preserve"><value>Què</value></data>
+  <data name="StatsActive" xml:space="preserve"><value>{0} han entrenat els últims 30 dies</value></data>
+  <data name="StatsAthletes" xml:space="preserve"><value>{0} atletes</value></data>
+  <data name="StatsAverage" xml:space="preserve"><value>mitjana de 12 setmanes: {0}</value></data>
+  <data name="StatsHistoryTitle" xml:space="preserve"><value>Historial d'un atleta</value></data>
+  <data name="StatsMembers" xml:space="preserve"><value>Membres</value></data>
+  <data name="StatsMetersThisWeek" xml:space="preserve"><value>Metres aquesta setmana</value></data>
+  <data name="StatsNoWods" xml:space="preserve"><value>No hi ha WOD les últimes quatre setmanes.</value></data>
+  <data name="StatsNobodyYet" xml:space="preserve"><value>Ningú no ha entrenat encara aquest mes.</value></data>
+  <data name="StatsPickAthlete" xml:space="preserve"><value>Atleta</value></data>
+  <data name="StatsThisWeek" xml:space="preserve"><value>Entrenaments aquesta setmana</value></data>
+  <data name="StatsTitle" xml:space="preserve"><value>Estadístiques del box</value></data>
+  <data name="StatsTopTitle" xml:space="preserve"><value>Aquest mes, metres per atleta</value></data>
+  <data name="StatsWeeksHint" xml:space="preserve"><value>Les últimes 12 setmanes, aquesta en vermell. Només compta el que els atletes comparteixen amb el box.</value></data>
+  <data name="StatsWeeksTitle" xml:space="preserve"><value>Metres per setmana</value></data>
+  <data name="StatsWodsTitle" xml:space="preserve"><value>WOD de les últimes quatre setmanes</value></data>
+  <data name="StatsWorkouts" xml:space="preserve"><value>{0} entrenaments</value></data>
+  <data name="StatsWorkoutsBy" xml:space="preserve"><value>de {0} atletes</value></data>
   <data name="SuspicionBadSignature" xml:space="preserve"><value>La signatura del mòbil no quadra amb el resultat</value></data>
   <data name="SuspicionHeartRate" xml:space="preserve"><value>Pols màxim per sota de la mitjana</value></data>
   <data name="SuspicionMaximumWatts" xml:space="preserve"><value>Watts màxims per sota de la mitjana</value></data>

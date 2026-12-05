@@ -28,8 +28,11 @@ public sealed partial class MembersViewModel : ObservableObject
     private Guid? _me;
     private string _boxName = string.Empty;
 
-    public MembersViewModel(BoxAdminService admin, AdminSelection selection, IDialogs dialogs, IClipboard clipboard, IShare share)
+    private readonly INavigator? _navigator;
+
+    public MembersViewModel(BoxAdminService admin, AdminSelection selection, IDialogs dialogs, IClipboard clipboard, IShare share, INavigator? navigator = null)
     {
+        _navigator = navigator;
         _admin = admin;
         _selection = selection;
         _dialogs = dialogs;
@@ -228,6 +231,13 @@ public sealed partial class MembersViewModel : ObservableObject
 
     internal bool IsMe(Guid userId) => userId == _me;
 
+    /// <summary>The member's history in the box (what they shared with it).</summary>
+    internal Task OpenHistoryAsync(MemberViewModel member)
+    {
+        _selection.Athlete = (member.UserId, member.DisplayName);
+        return _navigator?.GoToAsync(Routes.AthleteHistory) ?? Task.CompletedTask;
+    }
+
     internal async Task ChangeAsync(MemberViewModel member, bool canManage, bool isCoach, CancellationToken cancellationToken)
     {
         Guid boxId = _selection.BoxId;
@@ -375,6 +385,11 @@ public sealed partial class MemberViewModel(CloudMember member, MembersViewModel
     public string Name { get; } = members.IsMe(member.UserId) ? $"{member.DisplayName} ({AppResources.AdminYou})" : member.DisplayName;
 
     public string? Email { get; } = member.Email;
+
+    public string DisplayName { get; } = member.DisplayName;
+
+    [RelayCommand]
+    private Task OpenHistoryAsync() => members.OpenHistoryAsync(this);
 
     public bool IsCoach { get; } = member.IsCoach;
 

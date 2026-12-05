@@ -257,6 +257,18 @@ test('el coach publica un anuncio, lo cambia y lo quita', async ({ page }) => {
   await expect(page.locator('article', { hasText: 'Sábado: open box' })).toHaveCount(0);
 });
 
+test('las estadísticas del box se abren y llevan al historial de un atleta', async ({ page }) => {
+  await signIn(page);
+  await page.getByRole('link', { name: 'Estadísticas' }).click();
+  await expect(page.getByRole('heading', { name: 'Metros por semana' })).toBeVisible();
+  await expect(page.locator('.bar')).toHaveCount(12);
+  const athlete = page.getByLabel('Atleta');
+  const name = (await athlete.locator('option').nth(1).textContent()).trim();
+  await athlete.selectOption({ index: 1 });
+  await expect(page.getByRole('heading', { name })).toBeVisible();
+  await expect(page.getByText('Solo lo que ha compartido con el box')).toBeVisible();
+});
+
 test('revisar y resultados del box se abren aunque no haya nada', async ({ page }) => {
   await signIn(page);
   await page.getByRole('link', { name: 'Revisar resultados' }).click();

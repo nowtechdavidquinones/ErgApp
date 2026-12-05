@@ -127,7 +127,10 @@ public interface ICloudBoxAdmin
     Task<byte[]?> PhotoAsync(Uri server, string accessToken, Guid resultId, CancellationToken cancellationToken);
 
     /// <summary>The box's results, newest first, a page at a time.</summary>
-    Task<CloudBoxResultsPage> BoxResultsAsync(Uri server, string accessToken, Guid boxId, DateTimeOffset? before, CancellationToken cancellationToken);
+    Task<CloudBoxResultsPage> BoxResultsAsync(Uri server, string accessToken, Guid boxId, DateTimeOffset? before, CancellationToken cancellationToken, Guid? athleteId = null);
+
+    /// <summary>The box's numbers: 12 weeks, who is active, this month's metres per athlete, each recent WOD's turnout.</summary>
+    Task<CloudBoxStats> BoxStatsAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken);
 
     /// <summary>Takes a wrong result out of everything in the box, or puts it back.</summary>
     Task ArchiveResultAsync(Uri server, string accessToken, Guid boxId, Guid resultId, bool archived, CancellationToken cancellationToken);
@@ -178,3 +181,17 @@ public sealed class BoxAdmin(CloudConnection cloud, ICloudBoxAdmin api)
 
 /// <summary>What copying a week did: how many WODs it planned and how many daily ones it left out.</summary>
 public sealed record CloudWeekCopy(int Copied, int Skipped);
+
+/// <summary>The box's numbers for its coaches (only what the athletes shared with the box).</summary>
+public sealed record CloudBoxStats(
+    IReadOnlyList<CloudBoxWeek> Weeks,
+    int Members,
+    int ActiveLast30Days,
+    IReadOnlyList<CloudAthleteTotal> TopThisMonth,
+    IReadOnlyList<CloudWodTurnout> Wods);
+
+public sealed record CloudBoxWeek(DateOnly Monday, int Workouts, int Athletes, long Meters);
+
+public sealed record CloudAthleteTotal(Guid UserId, string DisplayName, long Meters, int Workouts);
+
+public sealed record CloudWodTurnout(Guid WodId, string Title, DateOnly Day, int Athletes);

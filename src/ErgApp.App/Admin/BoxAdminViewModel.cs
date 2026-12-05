@@ -128,6 +128,9 @@ public sealed partial class BoxAdminViewModel : ObservableObject
     private Task AnnouncementsAsync() => _navigator.GoToAsync(Routes.AnnouncementsAdmin);
 
     [RelayCommand]
+    private Task StatsAsync() => _navigator.GoToAsync(Routes.BoxStats);
+
+    [RelayCommand]
     private Task ReviewAsync() => _navigator.GoToAsync(Routes.Review);
 
     [RelayCommand]

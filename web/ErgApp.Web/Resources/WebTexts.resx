@@ -127,6 +127,9 @@
   <data name="AnnouncementsTitle" xml:space="preserve"><value>Announcements</value></data>
   <data name="AppLoading" xml:space="preserve"><value>Loading the coach panel…</value></data>
   <data name="AppPanelName" xml:space="preserve"><value>Coach panel</value></data>
+  <data name="AthleteHistoryHint" xml:space="preserve"><value>Only what they shared with the box, newest first.</value></data>
+  <data name="AthleteHistoryNone" xml:space="preserve"><value>Nothing shared with the box yet.</value></data>
+  <data name="AthleteHistoryTitle" xml:space="preserve"><value>Athlete history</value></data>
   <data name="BackupAddressS3" xml:space="preserve"><value>Endpoint (https://s3.…)</value></data>
   <data name="BackupAddressSftp" xml:space="preserve"><value>Server (host or host:port)</value></data>
   <data name="BackupAddressWebDav" xml:space="preserve"><value>Address (https://…)</value></data>
@@ -301,6 +304,7 @@
   <data name="LayoutNavPlatform" xml:space="preserve"><value>Platform</value></data>
   <data name="LayoutNavResults" xml:space="preserve"><value>Results</value></data>
   <data name="LayoutNavReview" xml:space="preserve"><value>Review results</value></data>
+  <data name="LayoutNavStats" xml:space="preserve"><value>Numbers</value></data>
   <data name="LayoutNavWods" xml:space="preserve"><value>WODs</value></data>
   <data name="LayoutNoStaffBox" xml:space="preserve"><value>You are not a coach or manager of any box in use. The web panel is only for that.</value></data>
   <data name="LibraryFind" xml:space="preserve"><value>Find</value></data>
@@ -575,6 +579,23 @@
   <data name="SegmentRest" xml:space="preserve"><value>Rest after</value></data>
   <data name="SegmentSecondsOver2k" xml:space="preserve"><value>Seconds over their 2000 m</value></data>
   <data name="SegmentWhat" xml:space="preserve"><value>What</value></data>
+  <data name="StatsActive" xml:space="preserve"><value>{0} trained in the last 30 days</value></data>
+  <data name="StatsAthletes" xml:space="preserve"><value>{0} athletes</value></data>
+  <data name="StatsAverage" xml:space="preserve"><value>average of 12 weeks: {0}</value></data>
+  <data name="StatsHistoryTitle" xml:space="preserve"><value>An athlete's history</value></data>
+  <data name="StatsMembers" xml:space="preserve"><value>Members</value></data>
+  <data name="StatsMetersThisWeek" xml:space="preserve"><value>Metres this week</value></data>
+  <data name="StatsNoWods" xml:space="preserve"><value>No WODs in the last four weeks.</value></data>
+  <data name="StatsNobodyYet" xml:space="preserve"><value>Nobody has trained this month yet.</value></data>
+  <data name="StatsPickAthlete" xml:space="preserve"><value>Athlete</value></data>
+  <data name="StatsThisWeek" xml:space="preserve"><value>Workouts this week</value></data>
+  <data name="StatsTitle" xml:space="preserve"><value>Box numbers</value></data>
+  <data name="StatsTopTitle" xml:space="preserve"><value>This month, metres per athlete</value></data>
+  <data name="StatsWeeksHint" xml:space="preserve"><value>The last 12 weeks, this one in red. Only what athletes shared with the box counts.</value></data>
+  <data name="StatsWeeksTitle" xml:space="preserve"><value>Metres per week</value></data>
+  <data name="StatsWodsTitle" xml:space="preserve"><value>WODs of the last four weeks</value></data>
+  <data name="StatsWorkouts" xml:space="preserve"><value>{0} workouts</value></data>
+  <data name="StatsWorkoutsBy" xml:space="preserve"><value>by {0} athletes</value></data>
   <data name="SuspicionBadSignature" xml:space="preserve"><value>The phone's signature doesn't match the result</value></data>
   <data name="SuspicionHeartRate" xml:space="preserve"><value>Maximum heart rate below the average</value></data>
   <data name="SuspicionMaximumWatts" xml:space="preserve"><value>Maximum watts below the average</value></data>

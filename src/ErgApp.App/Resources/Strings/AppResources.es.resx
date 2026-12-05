@@ -1214,4 +1214,23 @@
   <data name="WodCopyWeekYes" xml:space="preserve"><value>Copiar</value></data>
   <data name="WodCopied" xml:space="preserve"><value>{0} WOD copiados.</value></data>
   <data name="WodCopiedSkipped" xml:space="preserve"><value>{0} WOD copiados; {1} del día no, porque su día ya tenía uno.</value></data>
+  <data name="StatsTitle" xml:space="preserve"><value>Estadísticas del box</value></data>
+  <data name="StatsRowHint" xml:space="preserve"><value>Quién entrena, cuánto y cuántos hacen cada WOD</value></data>
+  <data name="StatsMembers" xml:space="preserve"><value>Miembros</value></data>
+  <data name="StatsActive" xml:space="preserve"><value>{0} activos en 30 días</value></data>
+  <data name="StatsThisWeek" xml:space="preserve"><value>Esta semana</value></data>
+  <data name="StatsWorkoutsBy" xml:space="preserve"><value>entrenos de {0}</value></data>
+  <data name="StatsMeters" xml:space="preserve"><value>Metros</value></data>
+  <data name="StatsAverage" xml:space="preserve"><value>media {0}</value></data>
+  <data name="StatsWeeksTitle" xml:space="preserve"><value>Metros por semana</value></data>
+  <data name="StatsWeeksHint" xml:space="preserve"><value>Solo cuenta lo que los atletas comparten con el box.</value></data>
+  <data name="StatsTopTitle" xml:space="preserve"><value>Este mes, metros por atleta</value></data>
+  <data name="StatsNobodyYet" xml:space="preserve"><value>Nadie ha entrenado aún este mes.</value></data>
+  <data name="StatsWorkouts" xml:space="preserve"><value>{0} entrenos</value></data>
+  <data name="StatsWodsTitle" xml:space="preserve"><value>WOD de las últimas cuatro semanas</value></data>
+  <data name="StatsNoWods" xml:space="preserve"><value>No hay WOD en las últimas cuatro semanas.</value></data>
+  <data name="StatsAthletes" xml:space="preserve"><value>{0} atletas</value></data>
+  <data name="AthleteHistoryHint" xml:space="preserve"><value>Solo lo que ha compartido con el box, lo más reciente primero.</value></data>
+  <data name="AthleteHistoryNone" xml:space="preserve"><value>Aún no ha compartido nada con el box</value></data>
+  <data name="MemberHistory" xml:space="preserve"><value>Historial en el box</value></data>
 </root>

@@ -133,3 +133,13 @@ tr.idle td { color: var(--soft); }
 .top .who span { white-space: nowrap; }
 .top .who { flex-wrap: wrap; }
 .row > select.narrow { flex: 0 0 auto; width: auto; }
+
+/* Box numbers: three figures, then twelve weeks as bars (this one in red). */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 4px; }
+.kpi .figure { font: italic 900 34px/1 var(--display); margin: 6px 0 4px; }
+.bars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; align-items: end; height: 180px; padding-top: 8px; }
+.bar { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; min-width: 0; }
+.bar .fill { display: block; background: var(--panel-2); border-radius: 6px 6px 2px 2px; min-height: 2px; }
+.bar.now .fill { background: var(--red); }
+.bar .label { font-size: 11px; color: var(--soft); text-align: center; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+@media (max-width: 700px) { .bar .label { font-size: 9px; } }

@@ -1,0 +1,43 @@
+@page "/athletes/{AthleteId:guid}"
+@using ErgApp.Web.Features.Stats
+@inject StatsDesk Desk
+@* One athlete's history in the box: what they shared with it, newest first. *@
+
+<PageTitle>@WebTexts.AthleteHistoryTitle · Splitbox</PageTitle>
+<div class="head">
+    <h1>@(Desk.NameOf(AthleteId) is { Length: > 0 } name ? name : WebTexts.AthleteHistoryTitle)</h1>
+    <a class="button ghost" href="stats">@WebTexts.CommonBack</a>
+</div>
+<Said Problem="@Desk.Problem" />
+
+@if (!Desk.CanSee)
+{
+    <p class="notice">@WebTexts.ReviewNotCoach</p>
+}
+else
+{
+    <p class="muted small">@WebTexts.AthleteHistoryHint</p>
+    <section class="card">
+        @if (Desk.History.Count == 0 && !Desk.Busy)
+        {
+            <p class="muted">@WebTexts.AthleteHistoryNone</p>
+        }
+        @foreach (ResultSummaryResponse result in Desk.History)
+        {
+            <article class="result @(result.Archived ? "archived" : "")">
+                <ResultLine Result="result" />
+            </article>
+        }
+        @if (Desk.Next is not null)
+        {
+            <button class="ghost" @onclick="() => Desk.MoreAsync(AthleteId)" disabled="@Desk.Busy">@WebTexts.AdminLoadMore</button>
+        }
+    </section>
+}
+
+@code {
+    [Parameter]
+    public Guid AthleteId { get; set; }
+
+    protected override Task OnParametersSetAsync() => Desk.HistoryAsync(AthleteId);
+}

@@ -26,6 +26,7 @@ builder.Services.AddTransient<ErgApp.Web.Features.Results.ReviewDesk>();
 builder.Services.AddTransient<ErgApp.Web.Features.Results.BoxResultsBook>();
 builder.Services.AddTransient<ErgApp.Web.Features.Challenges.ChallengesDesk>();
 builder.Services.AddTransient<ErgApp.Web.Features.Announcements.AnnouncementsDesk>();
+builder.Services.AddTransient<ErgApp.Web.Features.Stats.StatsDesk>();
 builder.Services.AddTransient<ErgApp.Web.Features.Box.MembersDesk>();
 builder.Services.AddTransient<ErgApp.Web.Features.Box.BoxSettings>();
 builder.Services.AddTransient<ErgApp.Web.Features.Platform.PlatformDesk>();
