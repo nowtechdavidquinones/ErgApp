@@ -216,6 +216,26 @@ test('el coach crea un reto, ve su clasificación y lo borra', async ({ page }) 
   await expect(page.locator('article', { hasText: 'Metros de diciembre' })).toHaveCount(0);
 });
 
+test('el coach publica un anuncio, lo cambia y lo quita', async ({ page }) => {
+  await signIn(page);
+  await page.getByRole('link', { name: 'Anuncios' }).click();
+  await expect(page.getByText('Aún no hay anuncios.', { exact: false })).toBeVisible();
+  await page.getByLabel('Título').fill('Sábado: open box');
+  await page.getByLabel('Texto (opcional)').fill('De 10:00 a 13:00');
+  await page.getByRole('button', { name: 'Publicar y avisar' }).click();
+  await expect(page.getByRole('status')).toHaveText('Publicado: el box ya tiene el aviso.');
+  const announcement = page.locator('article', { hasText: 'Sábado: open box' });
+  await expect(announcement).toContainText('hasta el');
+  await announcement.getByRole('button', { name: 'Cambiar' }).click();
+  await page.getByLabel('Título').fill('Sábado: open box hasta las 14:00');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByRole('status')).toHaveText('Anuncio cambiado.');
+  const changed = page.locator('article', { hasText: 'hasta las 14:00' });
+  await changed.getByRole('button', { name: 'Borrar' }).click();
+  await changed.locator('button.danger').click();
+  await expect(page.locator('article', { hasText: 'Sábado: open box' })).toHaveCount(0);
+});
+
 test('revisar y resultados del box se abren aunque no haya nada', async ({ page }) => {
   await signIn(page);
   await page.getByRole('link', { name: 'Revisar resultados' }).click();
