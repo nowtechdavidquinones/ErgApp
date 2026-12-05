@@ -21,4 +21,7 @@ public sealed class AdminSelection
 
     /// <summary>The challenge editor sets up a global challenge for every box (a platform admin), not one of the box.</summary>
     public bool EditsGlobalChallenge { get; set; }
+
+    /// <summary>The athlete whose history in the box the coach opened, with their name.</summary>
+    public (Guid UserId, string Name)? Athlete { get; set; }
 }

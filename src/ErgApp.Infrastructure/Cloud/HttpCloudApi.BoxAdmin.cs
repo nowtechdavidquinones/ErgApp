@@ -164,9 +164,20 @@ public sealed partial class HttpCloudApi
         return await response.Content.ReadAsByteArrayAsync(cancellationToken);
     }
 
-    public Task<CloudBoxResultsPage> BoxResultsAsync(Uri server, string accessToken, Guid boxId, DateTimeOffset? before, CancellationToken cancellationToken)
+    public Task<CloudBoxStats> BoxStatsAsync(Uri server, string accessToken, Guid boxId, CancellationToken cancellationToken)
+        => SendAsync<object, Contracts.V1.Stats.BoxStatsResponse, CloudBoxStats>(
+            server, HttpMethod.Get, $"v1/boxes/{boxId}/stats", accessToken, null, null, ContractsJsonContext.Default.BoxStatsResponse,
+            stats => new CloudBoxStats(
+                [.. stats.Weeks.Select(week => new CloudBoxWeek(week.Monday, week.Workouts, week.Athletes, week.Meters))],
+                stats.Members,
+                stats.ActiveLast30Days,
+                [.. stats.TopThisMonth.Select(athlete => new CloudAthleteTotal(athlete.UserId, athlete.DisplayName, athlete.Meters, athlete.Workouts))],
+                [.. stats.Wods.Select(wod => new CloudWodTurnout(wod.WodId, wod.Title, wod.Day, wod.Athletes))]),
+            cancellationToken);
+
+    public Task<CloudBoxResultsPage> BoxResultsAsync(Uri server, string accessToken, Guid boxId, DateTimeOffset? before, CancellationToken cancellationToken, Guid? athleteId = null)
         => SendAsync<object, ResultsPageResponse, CloudBoxResultsPage>(
-            server, HttpMethod.Get, $"v1/boxes/{boxId}/results?take=50{(before is DateTimeOffset until ? $"&before={Uri.EscapeDataString(until.ToString("O", System.Globalization.CultureInfo.InvariantCulture))}" : string.Empty)}",
+            server, HttpMethod.Get, $"v1/boxes/{boxId}/results?take=50{(athleteId is Guid athlete ? $"&athlete={athlete}" : string.Empty)}{(before is DateTimeOffset until ? $"&before={Uri.EscapeDataString(until.ToString("O", System.Globalization.CultureInfo.InvariantCulture))}" : string.Empty)}",
             accessToken, null, null, ContractsJsonContext.Default.ResultsPageResponse,
             page => new CloudBoxResultsPage(
                 [.. page.Items.Select(item => new CloudBoxResult(

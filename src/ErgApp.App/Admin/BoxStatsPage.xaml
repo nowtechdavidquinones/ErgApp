@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
+             xmlns:admin="clr-namespace:ErgApp.App.Admin"
+             x:Class="ErgApp.App.Admin.BoxStatsPage"
+             x:DataType="admin:BoxStatsViewModel"
+             Title="{x:Static strings:AppResources.StatsTitle}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,28" Spacing="12">
+            <Label Text="{Binding Status}" Style="{StaticResource Hint}" IsVisible="{Binding HasStatus}" />
+            <VerticalStackLayout Spacing="12" IsVisible="{Binding HasStats}">
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                    <Border Grid.Column="0" Style="{StaticResource Card}" Padding="12,10">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{x:Static strings:AppResources.StatsMembers}" Style="{StaticResource Overline}" />
+                            <Label Text="{Binding MembersText}" Style="{StaticResource FigureSmall}" />
+                            <Label Text="{Binding ActiveText}" Style="{StaticResource Hint}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource Card}" Padding="12,10">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{x:Static strings:AppResources.StatsThisWeek}" Style="{StaticResource Overline}" />
+                            <Label Text="{Binding WeekText}" Style="{StaticResource FigureSmall}" />
+                            <Label Text="{Binding WeekDetail}" Style="{StaticResource Hint}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource Card}" Padding="12,10">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{x:Static strings:AppResources.StatsMeters}" Style="{StaticResource Overline}" />
+                            <Label Text="{Binding MetersText}" Style="{StaticResource FigureSmall}" />
+                            <Label Text="{Binding MetersDetail}" Style="{StaticResource Hint}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <Label Text="{x:Static strings:AppResources.StatsWeeksTitle}" Style="{StaticResource SectionTitle}" Margin="4,8,0,0" />
+                <Border Style="{StaticResource Card}">
+                    <GraphicsView Drawable="{Binding Weeks}" HeightRequest="150" SemanticProperties.Description="{x:Static strings:AppResources.StatsWeeksTitle}" />
+                </Border>
+
+                <Label Text="{x:Static strings:AppResources.StatsTopTitle}" Style="{StaticResource SectionTitle}" Margin="4,8,0,0" />
+                <Border Style="{StaticResource Card}" Padding="0">
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Athletes}">
+                        <BindableLayout.EmptyView>
+                            <Label Text="{x:Static strings:AppResources.StatsNobodyYet}" Style="{StaticResource Hint}" Margin="16" />
+                        </BindableLayout.EmptyView>
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="admin:StatsAthleteViewModel">
+                                <Grid ColumnDefinitions="28,*,Auto,Auto" ColumnSpacing="8" Padding="16,12" MinimumHeightRequest="48">
+                                    <Grid.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding OpenCommand}" />
+                                    </Grid.GestureRecognizers>
+                                    <Label Grid.Column="0" Text="{Binding Position}" Style="{StaticResource Hint}" VerticalOptions="Center" />
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="0">
+                                        <Label Text="{Binding Name}" Style="{StaticResource Strong}" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding Workouts}" Style="{StaticResource Hint}" />
+                                    </VerticalStackLayout>
+                                    <Label Grid.Column="2" Text="{Binding Meters}" Style="{StaticResource TableCellStrong}" VerticalOptions="Center" />
+                                    <Label Grid.Column="3" Text="›" FontSize="22" VerticalOptions="Center"
+                                           TextColor="{AppThemeBinding Light={StaticResource LightSecondaryText}, Dark={StaticResource DarkSecondaryText}}" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="{x:Static strings:AppResources.StatsWodsTitle}" Style="{StaticResource SectionTitle}" Margin="4,8,0,0" />
+                <Border Style="{StaticResource Card}" Padding="0">
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Wods}">
+                        <BindableLayout.EmptyView>
+                            <Label Text="{x:Static strings:AppResources.StatsNoWods}" Style="{StaticResource Hint}" Margin="16" />
+                        </BindableLayout.EmptyView>
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="admin:StatsWodViewModel">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="16,12">
+                                    <VerticalStackLayout Grid.Column="0" Spacing="0">
+                                        <Label Text="{Binding Title}" Style="{StaticResource Strong}" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding Day}" Style="{StaticResource Hint}" />
+                                    </VerticalStackLayout>
+                                    <Label Grid.Column="1" Text="{Binding Athletes}" Style="{StaticResource TableCell}" VerticalOptions="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </Border>
+                <Label Text="{x:Static strings:AppResources.StatsWeeksHint}" Style="{StaticResource Hint}" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

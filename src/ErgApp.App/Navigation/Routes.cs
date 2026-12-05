@@ -51,6 +51,10 @@ public static class Routes
 
     public const string AnnouncementsAdmin = "announcementsadmin";
 
+    public const string BoxStats = "boxstats";
+
+    public const string AthleteHistory = "athletehistory";
+
     public const string Review = "review";
 
     public const string BoxResults = "boxresults";

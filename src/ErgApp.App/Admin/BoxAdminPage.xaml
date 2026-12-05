@@ -37,6 +37,8 @@
                     <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
                     <controls:ListRow Title="{x:Static strings:AppResources.AdminBoxResults}" Command="{Binding ResultsCommand}" />
                     <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
+                    <controls:ListRow Title="{x:Static strings:AppResources.StatsTitle}" Detail="{x:Static strings:AppResources.StatsRowHint}" Command="{Binding StatsCommand}" />
+                    <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
                     <controls:ListRow Title="{x:Static strings:AppResources.AdminChallenges}" Command="{Binding ChallengesCommand}" />
                     <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
                     <controls:ListRow Title="{x:Static strings:AppResources.AnnouncementsTitle}" Detail="{x:Static strings:AppResources.AnnouncementsRowHint}" Command="{Binding AnnouncementsCommand}" />

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
+             xmlns:admin="clr-namespace:ErgApp.App.Admin"
+             xmlns:controls="clr-namespace:ErgApp.App.Controls"
+             x:Class="ErgApp.App.Admin.AthleteHistoryPage"
+             x:DataType="admin:AthleteHistoryViewModel"
+             Title="{Binding Name}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,28" Spacing="10">
+            <Label Text="{x:Static strings:AppResources.AthleteHistoryHint}" Style="{StaticResource Hint}" />
+            <Label Text="{Binding Status}" Style="{StaticResource Alert}" IsVisible="{Binding HasStatus}" />
+            <controls:EmptyState IsVisible="{Binding IsEmpty}" Symbol="▶"
+                                 Title="{x:Static strings:AppResources.AthleteHistoryNone}" Detail="{x:Static strings:AppResources.AthleteHistoryHint}" />
+            <Border Style="{StaticResource Card}" Padding="0">
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Results}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="admin:AthleteResultViewModel">
+                            <VerticalStackLayout Padding="16,10" Spacing="2">
+                                <Label Text="{Binding Name}" Style="{StaticResource Strong}" />
+                                <Label Text="{Binding Figures}" Style="{StaticResource TableCell}" />
+                                <Label Text="{Binding When}" Style="{StaticResource Hint}" />
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </Border>
+            <Button Text="{x:Static strings:AppResources.AdminLoadMore}" Style="{StaticResource SecondaryButton}" Command="{Binding MoreCommand}" IsVisible="{Binding HasMore}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
