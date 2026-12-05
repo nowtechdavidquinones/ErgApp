@@ -682,7 +682,7 @@
   <data name="SecurityDeleteQuestion" xml:space="preserve"><value>Esborrar el teu compte i totes les teves dades del servidor? No es pot desfer. Els entrenaments d'aquest mòbil es conserven.</value></data>
   <data name="SecurityDeleted" xml:space="preserve"><value>Compte esborrat. Els teus entrenaments continuen en aquest mòbil.</value></data>
   <data name="SecurityLastManager" xml:space="preserve"><value>Ets l'únic gestor d'un box: assigna el rol a una altra persona abans.</value></data>
-  <data name="PersonalBestsTitle" xml:space="preserve"><value>Marques personals</value></data>
+  <data name="PersonalBestsTitle" xml:space="preserve"><value>Progrés i marques</value></data>
   <data name="PersonalBestsEmpty" xml:space="preserve"><value>Encara no hi ha marques. Fes una prova estàndard, com un 500 m o un 2000 m.</value></data>
   <data name="PersonalBestNew" xml:space="preserve"><value>NOVA MARCA PERSONAL!</value></data>
   <data name="HistoryImport" xml:space="preserve"><value>Descarregar entrenaments</value></data>
@@ -1148,4 +1148,9 @@
   <data name="A11yRemoveBlock" xml:space="preserve"><value>Treure aquest bloc</value></data>
   <data name="HeartRateZonesTitle" xml:space="preserve"><value>Temps a cada zona de pols</value></data>
   <data name="HeartRateZonesHint" xml:space="preserve"><value>Zones amb un màxim de {0} ppm (Perfil › Les teves dades).</value></data>
+  <data name="ProgressWeeklyTitle" xml:space="preserve"><value>Metres per setmana</value></data>
+  <data name="ProgressWeeklySummary" xml:space="preserve"><value>Aquesta setmana {0} m · mitjana de 12 setmanes {1} m</value></data>
+  <data name="ProgressAttempts" xml:space="preserve"><value>{0} intents · {1} des del primer</value></data>
+  <data name="ProgressAttemptsOne" xml:space="preserve"><value>Només un cop: repeteix-lo per veure com millores.</value></data>
+  <data name="ProgressBestsTitle" xml:space="preserve"><value>Les teves marques</value></data>
 </root>

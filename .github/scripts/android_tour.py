@@ -312,7 +312,7 @@ def editor():
 def history():
     tap_tab("Historial", "History")
     shots_down("60-historial", pages=2)
-    tap("Marcas personales", scrolls=1)
+    tap("Progreso y marcas", scrolls=1)
     shot("61-marcas")
     back()
 

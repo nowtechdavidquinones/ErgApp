@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
+<!-- Progress: the metres of the last weeks, then the bests in the standard tests; each best opens to every attempt. -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:strings="clr-namespace:ErgApp.App.Resources.Strings"
@@ -9,18 +10,37 @@
 
     <ScrollView>
         <VerticalStackLayout Padding="20,16,20,28" Spacing="10">
-            <Label Text="{x:Static strings:AppResources.PersonalBestsTitle}" Style="{StaticResource ScreenTitle}" />
+            <Label Text="{x:Static strings:AppResources.ProgressWeeklyTitle}" Style="{StaticResource SectionTitle}" IsVisible="{Binding HasWeekly}" />
+            <Border Style="{StaticResource Card}" IsVisible="{Binding HasWeekly}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding WeeklySummary}" Style="{StaticResource Strong}" />
+                    <GraphicsView Drawable="{Binding Weekly}" HeightRequest="140" SemanticProperties.Description="{Binding WeeklySummary}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="{x:Static strings:AppResources.ProgressBestsTitle}" Style="{StaticResource SectionTitle}" Margin="4,12,0,0" IsVisible="{Binding HasBests}" />
             <Label Text="{Binding Status}" Style="{StaticResource Hint}" />
-            <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Rows}">
+            <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Rows}">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="history:PersonalBestRowViewModel">
-                        <VerticalStackLayout Spacing="4">
-                            <Label Text="{Binding MachineHeader}" Style="{StaticResource SectionTitle}" IsVisible="{Binding HasHeader}" Margin="0,10,0,0" />
-                            <Grid ColumnDefinitions="90,*,Auto" ColumnSpacing="10">
-                                <Label Style="{StaticResource Strong}" Grid.Column="0" Text="{Binding Test}" />
-                                <Label Grid.Column="1" Text="{Binding Value}" Style="{StaticResource FigureSmall}" />
-                                <Label Grid.Column="2" Text="{Binding When}" Style="{StaticResource Hint}" VerticalOptions="Center" />
-                            </Grid>
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{Binding MachineHeader}" Style="{StaticResource Overline}" IsVisible="{Binding HasHeader}" Margin="4,8,0,0" />
+                            <Border Style="{StaticResource Card}" Padding="16,12">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding ToggleCommand}" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="8">
+                                    <Grid ColumnDefinitions="90,*,Auto" ColumnSpacing="10">
+                                        <Label Grid.Column="0" Text="{Binding Test}" Style="{StaticResource Strong}" VerticalOptions="Center" />
+                                        <Label Grid.Column="1" Text="{Binding Value}" Style="{StaticResource FigureSmall}" VerticalOptions="Center" />
+                                        <Label Grid.Column="2" Text="{Binding When}" Style="{StaticResource Hint}" VerticalOptions="Center" />
+                                    </Grid>
+                                    <VerticalStackLayout Spacing="6" IsVisible="{Binding IsExpanded}">
+                                        <GraphicsView Drawable="{Binding Trend}" HeightRequest="90" IsVisible="{Binding HasTrend}" />
+                                        <Label Text="{Binding Progress}" Style="{StaticResource Hint}" />
+                                    </VerticalStackLayout>
+                                </VerticalStackLayout>
+                            </Border>
                         </VerticalStackLayout>
                     </DataTemplate>
                 </BindableLayout.ItemTemplate>

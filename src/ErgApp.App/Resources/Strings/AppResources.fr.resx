@@ -682,7 +682,7 @@
   <data name="SecurityDeleteQuestion" xml:space="preserve"><value>Supprimer ton compte et toutes tes données du serveur ? C'est irréversible. Les séances de ce téléphone sont conservées.</value></data>
   <data name="SecurityDeleted" xml:space="preserve"><value>Compte supprimé. Tes séances restent sur ce téléphone.</value></data>
   <data name="SecurityLastManager" xml:space="preserve"><value>Tu es le seul gérant d'une box : donne d'abord le rôle à quelqu'un d'autre.</value></data>
-  <data name="PersonalBestsTitle" xml:space="preserve"><value>Records personnels</value></data>
+  <data name="PersonalBestsTitle" xml:space="preserve"><value>Progrès et records</value></data>
   <data name="PersonalBestsEmpty" xml:space="preserve"><value>Aucun record pour l'instant. Fais un test standard, comme un 500 m ou un 2000 m.</value></data>
   <data name="PersonalBestNew" xml:space="preserve"><value>NOUVEAU RECORD PERSONNEL !</value></data>
   <data name="HistoryImport" xml:space="preserve"><value>Télécharger les séances</value></data>
@@ -1148,4 +1148,9 @@
   <data name="A11yRemoveBlock" xml:space="preserve"><value>Retirer ce bloc</value></data>
   <data name="HeartRateZonesTitle" xml:space="preserve"><value>Temps dans chaque zone cardio</value></data>
   <data name="HeartRateZonesHint" xml:space="preserve"><value>Zones avec un maximum de {0} bpm (Profil › Tes données).</value></data>
+  <data name="ProgressWeeklyTitle" xml:space="preserve"><value>Mètres par semaine</value></data>
+  <data name="ProgressWeeklySummary" xml:space="preserve"><value>Cette semaine {0} m · moyenne sur 12 semaines {1} m</value></data>
+  <data name="ProgressAttempts" xml:space="preserve"><value>{0} essais · {1} depuis le premier</value></data>
+  <data name="ProgressAttemptsOne" xml:space="preserve"><value>Une seule fois : refais-le pour voir tes progrès.</value></data>
+  <data name="ProgressBestsTitle" xml:space="preserve"><value>Tes records</value></data>
 </root>

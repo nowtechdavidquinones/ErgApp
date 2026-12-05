@@ -682,7 +682,7 @@
   <data name="SecurityDeleteQuestion" xml:space="preserve"><value>Delete your account and all your data on the server? This can't be undone. Workouts on this phone are kept.</value></data>
   <data name="SecurityDeleted" xml:space="preserve"><value>Account deleted. Your workouts are still on this phone.</value></data>
   <data name="SecurityLastManager" xml:space="preserve"><value>You are the only manager of a box: give the role to someone else first.</value></data>
-  <data name="PersonalBestsTitle" xml:space="preserve"><value>Personal bests</value></data>
+  <data name="PersonalBestsTitle" xml:space="preserve"><value>Progress and bests</value></data>
   <data name="PersonalBestsEmpty" xml:space="preserve"><value>No bests yet. Do a standard test, such as a 500 m or a 2000 m.</value></data>
   <data name="PersonalBestNew" xml:space="preserve"><value>NEW PERSONAL BEST!</value></data>
   <data name="HistoryImport" xml:space="preserve"><value>Download workouts</value></data>
@@ -1148,4 +1148,9 @@
   <data name="A11yRemoveBlock" xml:space="preserve"><value>Remove this block</value></data>
   <data name="HeartRateZonesTitle" xml:space="preserve"><value>Time in each heart rate zone</value></data>
   <data name="HeartRateZonesHint" xml:space="preserve"><value>Zones from a maximum of {0} bpm (Profile › Your data).</value></data>
+  <data name="ProgressWeeklyTitle" xml:space="preserve"><value>Metres per week</value></data>
+  <data name="ProgressWeeklySummary" xml:space="preserve"><value>This week {0} m · average of the last 12 weeks {1} m</value></data>
+  <data name="ProgressAttempts" xml:space="preserve"><value>{0} attempts · {1} since the first</value></data>
+  <data name="ProgressAttemptsOne" xml:space="preserve"><value>Only once so far: do it again to see how you improve.</value></data>
+  <data name="ProgressBestsTitle" xml:space="preserve"><value>Your bests</value></data>
 </root>
