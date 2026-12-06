@@ -69,7 +69,7 @@ public sealed class PlansDesk(Api api, Session session) : Desk
     public void CopyWeek(int week)
     {
         int copied = Draft.CopyWeekToNext(week);
-        Notice = Text.Format(WebTexts.PlanWeekCopied, week, week + 1, copied);
+        Notice = Text.Format(WebTexts.PlanWeekCopied, week, week + 1, Text.Count(WebTexts.PlanSessionsCount, copied));
     }
 
     /// <summary>Sends the whole plan; a new one goes to its own page so that later saves change it.</summary>

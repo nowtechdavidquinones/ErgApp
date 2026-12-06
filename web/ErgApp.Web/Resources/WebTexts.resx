@@ -444,8 +444,8 @@
   <data name="PlanDuplicateNextDay" xml:space="preserve"><value>Duplicate to the next day</value></data>
   <data name="PlanEdit" xml:space="preserve"><value>Plan</value></data>
   <data name="PlanEditorHint" xml:space="preserve"><value>Up to two sessions a day; days without one are rest days. Nothing changes for the athletes until you save.</value></data>
-  <data name="PlanFacts" xml:space="preserve"><value>{0} weeks · {1} sessions · {2} following</value></data>
   <data name="PlanFinished" xml:space="preserve"><value>Finished</value></data>
+  <data name="PlanFollowersCount" xml:space="preserve"><value>{0} following|{0} following</value></data>
   <data name="PlanForTime" xml:space="preserve"><value>For time</value></data>
   <data name="PlanGroupCardio" xml:space="preserve"><value>Cardio</value></data>
   <data name="PlanGroupCore" xml:space="preserve"><value>Core</value></data>
@@ -474,6 +474,7 @@
   <data name="PlanSessionDone" xml:space="preserve"><value>Done</value></data>
   <data name="PlanSessionOf" xml:space="preserve"><value>{0}, week {1}</value></data>
   <data name="PlanSessionProblem" xml:space="preserve"><value>Week {0}, {1}: {2}</value></data>
+  <data name="PlanSessionsCount" xml:space="preserve"><value>{0} session|{0} sessions</value></data>
   <data name="PlanSessionsPastEnd" xml:space="preserve"><value>There are sessions after week {0}: remove them or add weeks.</value></data>
   <data name="PlanSki" xml:space="preserve"><value>Ski</value></data>
   <data name="PlanStarted" xml:space="preserve"><value>Started</value></data>
@@ -482,9 +483,10 @@
   <data name="PlanTargetRepetitions" xml:space="preserve"><value>Repetitions</value></data>
   <data name="PlanTargetTime" xml:space="preserve"><value>Time (m:ss)</value></data>
   <data name="PlanWeek" xml:space="preserve"><value>Week {0}</value></data>
-  <data name="PlanWeekCopied" xml:space="preserve"><value>Week {0} copied to week {1}: {2} sessions. Save to keep it.</value></data>
+  <data name="PlanWeekCopied" xml:space="preserve"><value>Week {0} copied to week {1}: {2}. Save to keep it.</value></data>
   <data name="PlanWeekNow" xml:space="preserve"><value>Now</value></data>
   <data name="PlanWeeks" xml:space="preserve"><value>Weeks</value></data>
+  <data name="PlanWeeksCount" xml:space="preserve"><value>{0} week|{0} weeks</value></data>
   <data name="PlanWeeksRange" xml:space="preserve"><value>A plan lasts from 1 to 12 weeks.</value></data>
   <data name="PlansHint" xml:space="preserve"><value>A plan is a few weeks of sessions. Athletes join it from the app, choose the Monday they start, and see each day's session on their home screen.</value></data>
   <data name="PlansNone" xml:space="preserve"><value>No plans yet. Write the first one: four weeks of base, a 2k block…</value></data>
@@ -616,8 +618,8 @@
   <data name="SegmentRest" xml:space="preserve"><value>Rest after</value></data>
   <data name="SegmentSecondsOver2k" xml:space="preserve"><value>Seconds over their 2000 m</value></data>
   <data name="SegmentWhat" xml:space="preserve"><value>What</value></data>
-  <data name="StatsActive" xml:space="preserve"><value>{0} trained in the last 30 days</value></data>
-  <data name="StatsAthletes" xml:space="preserve"><value>{0} athletes</value></data>
+  <data name="StatsActive" xml:space="preserve"><value>{0} trained in the last 30 days|{0} trained in the last 30 days</value></data>
+  <data name="StatsAthletes" xml:space="preserve"><value>{0} athlete|{0} athletes</value></data>
   <data name="StatsAverage" xml:space="preserve"><value>average of 12 weeks: {0}</value></data>
   <data name="StatsHistoryTitle" xml:space="preserve"><value>An athlete's history</value></data>
   <data name="StatsMembers" xml:space="preserve"><value>Members</value></data>
@@ -631,8 +633,8 @@
   <data name="StatsWeeksHint" xml:space="preserve"><value>The last 12 weeks, this one in red. Only what athletes shared with the box counts.</value></data>
   <data name="StatsWeeksTitle" xml:space="preserve"><value>Metres per week</value></data>
   <data name="StatsWodsTitle" xml:space="preserve"><value>WODs of the last four weeks</value></data>
-  <data name="StatsWorkouts" xml:space="preserve"><value>{0} workouts</value></data>
-  <data name="StatsWorkoutsBy" xml:space="preserve"><value>by {0} athletes</value></data>
+  <data name="StatsWorkouts" xml:space="preserve"><value>{0} workout|{0} workouts</value></data>
+  <data name="StatsWorkoutsBy" xml:space="preserve"><value>by {0} athlete|by {0} athletes</value></data>
   <data name="SuspicionBadSignature" xml:space="preserve"><value>The phone's signature doesn't match the result</value></data>
   <data name="SuspicionHeartRate" xml:space="preserve"><value>Maximum heart rate below the average</value></data>
   <data name="SuspicionMaximumWatts" xml:space="preserve"><value>Maximum watts below the average</value></data>

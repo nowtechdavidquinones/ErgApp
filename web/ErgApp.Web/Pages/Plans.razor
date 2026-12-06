@@ -30,7 +30,7 @@ else
         {
             <article class="result">
                 <p class="result-line"><a href="@($"plans/{plan.Id}")"><strong>@plan.Name</strong></a>
-                    <span class="muted small">· @Text.Format(WebTexts.PlanFacts, plan.Weeks, plan.Sessions, plan.Athletes)</span></p>
+                    <span class="muted small">· @Text.Count(WebTexts.PlanWeeksCount, plan.Weeks) · @Text.Count(WebTexts.PlanSessionsCount, plan.Sessions) · @Text.Count(WebTexts.PlanFollowersCount, plan.Athletes)</span></p>
                 @if (!string.IsNullOrWhiteSpace(plan.Description))
                 {
                     <p class="small">@plan.Description</p>

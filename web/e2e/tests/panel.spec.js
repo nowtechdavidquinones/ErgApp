@@ -269,7 +269,7 @@ test('el coach escribe un plan de dos semanas, copia la primera y lo borra', asy
   await page.getByRole('button', { name: 'Listo' }).click();
   await page.getByRole('button', { name: 'Copiar a la semana 2' }).click();
   await page.getByRole('button', { name: 'Copiar', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('1 sesiones');
+  await expect(page.getByRole('status')).toContainText('1 sesión.');
   await expect(page.locator('.plan-session', { hasText: 'Rodaje 2k' })).toHaveCount(2);
   await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByRole('status')).toHaveText('Plan guardado.');

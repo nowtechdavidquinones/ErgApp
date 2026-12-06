@@ -88,9 +88,9 @@ public sealed partial class BoxStatsViewModel : ObservableObject
         CultureInfo culture = CultureInfo.CurrentCulture;
         CloudBoxWeek thisWeek = stats.Weeks[^1];
         MembersText = stats.Members.ToString(culture);
-        ActiveText = Localized.Format(AppResources.StatsActive, stats.ActiveLast30Days);
+        ActiveText = Localized.Count(AppResources.StatsActive, stats.ActiveLast30Days);
         WeekText = thisWeek.Workouts.ToString(culture);
-        WeekDetail = Localized.Format(AppResources.StatsWorkoutsBy, thisWeek.Athletes);
+        WeekDetail = Localized.Count(AppResources.StatsWorkoutsBy, thisWeek.Athletes);
         MetersText = thisWeek.Meters.ToString("N0", culture);
         MetersDetail = Localized.Format(AppResources.StatsAverage, ((long)stats.Weeks.Average(week => week.Meters)).ToString("N0", culture));
         Weeks = new WeeklyBarsDrawing(
@@ -129,7 +129,7 @@ public sealed partial class StatsAthleteViewModel(int position, CloudAthleteTota
 
     public string Meters { get; } = athlete.Meters.ToString("N0", CultureInfo.CurrentCulture) + " m";
 
-    public string Workouts { get; } = Localized.Format(AppResources.StatsWorkouts, athlete.Workouts);
+    public string Workouts { get; } = Localized.Count(AppResources.StatsWorkouts, athlete.Workouts);
 
     [RelayCommand]
     private Task OpenAsync() => open(athlete);
@@ -142,5 +142,5 @@ public sealed class StatsWodViewModel(CloudWodTurnout wod)
 
     public string Day { get; } = wod.Day.ToString("ddd d MMM", CultureInfo.CurrentCulture);
 
-    public string Athletes { get; } = Localized.Format(AppResources.StatsAthletes, wod.Athletes);
+    public string Athletes { get; } = Localized.Count(AppResources.StatsAthletes, wod.Athletes);
 }

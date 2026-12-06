@@ -1217,19 +1217,19 @@
   <data name="StatsTitle" xml:space="preserve"><value>Statistiques du box</value></data>
   <data name="StatsRowHint" xml:space="preserve"><value>Qui s'entraîne, combien et la participation aux WOD</value></data>
   <data name="StatsMembers" xml:space="preserve"><value>Membres</value></data>
-  <data name="StatsActive" xml:space="preserve"><value>{0} actifs sur 30 jours</value></data>
+  <data name="StatsActive" xml:space="preserve"><value>{0} actif sur 30 jours|{0} actifs sur 30 jours</value></data>
   <data name="StatsThisWeek" xml:space="preserve"><value>Cette semaine</value></data>
-  <data name="StatsWorkoutsBy" xml:space="preserve"><value>séances de {0}</value></data>
+  <data name="StatsWorkoutsBy" xml:space="preserve"><value>de {0} athlète|de {0} athlètes</value></data>
   <data name="StatsMeters" xml:space="preserve"><value>Mètres</value></data>
   <data name="StatsAverage" xml:space="preserve"><value>moy. {0}</value></data>
   <data name="StatsWeeksTitle" xml:space="preserve"><value>Mètres par semaine</value></data>
   <data name="StatsWeeksHint" xml:space="preserve"><value>Seul ce que les athlètes partagent avec le box compte.</value></data>
   <data name="StatsTopTitle" xml:space="preserve"><value>Ce mois-ci, mètres par athlète</value></data>
   <data name="StatsNobodyYet" xml:space="preserve"><value>Personne ne s'est encore entraîné ce mois-ci.</value></data>
-  <data name="StatsWorkouts" xml:space="preserve"><value>{0} séances</value></data>
+  <data name="StatsWorkouts" xml:space="preserve"><value>{0} séance|{0} séances</value></data>
   <data name="StatsWodsTitle" xml:space="preserve"><value>WOD des quatre dernières semaines</value></data>
   <data name="StatsNoWods" xml:space="preserve"><value>Aucun WOD ces quatre dernières semaines.</value></data>
-  <data name="StatsAthletes" xml:space="preserve"><value>{0} athlètes</value></data>
+  <data name="StatsAthletes" xml:space="preserve"><value>{0} athlète|{0} athlètes</value></data>
   <data name="AthleteHistoryHint" xml:space="preserve"><value>Seulement ce qu'il a partagé avec le box, le plus récent d'abord.</value></data>
   <data name="AthleteHistoryNone" xml:space="preserve"><value>Rien de partagé avec le box</value></data>
   <data name="MemberHistory" xml:space="preserve"><value>Historique dans le box</value></data>
@@ -1239,8 +1239,6 @@
   <data name="PlansNoneHint" xml:space="preserve"><value>Quand un coach en écrit un (dans le panneau web), il apparaît ici.</value></data>
   <data name="PlansNoBox" xml:space="preserve"><value>Rejoins une box pour voir ses plans.</value></data>
   <data name="PlansRowHint" xml:space="preserve"><value>Des semaines de séances de tes coachs</value></data>
-  <data name="PlanFacts" xml:space="preserve"><value>{0} semaines · {1} séances</value></data>
-  <data name="PlanFactsFollowing" xml:space="preserve"><value>{0} semaines · {1} séances · {2} le suivent</value></data>
   <data name="PlanFollowingWeek" xml:space="preserve"><value>Tu le suis · semaine {0}</value></data>
   <data name="PlanStartsOn" xml:space="preserve"><value>Commence le {0}</value></data>
   <data name="PlanStartedWeek" xml:space="preserve"><value>Commencé le {0} · tu es en semaine {1}</value></data>
@@ -1271,4 +1269,7 @@
   <data name="LiveFigureRemaining" xml:space="preserve"><value>Ce qui reste</value></data>
   <data name="LiveFigureStrokeRate" xml:space="preserve"><value>Cadence</value></data>
   <data name="LiveFigureProjection" xml:space="preserve"><value>Fin prévue</value></data>
+  <data name="PlanWeeksCount" xml:space="preserve"><value>{0} semaine|{0} semaines</value></data>
+  <data name="PlanSessionsCount" xml:space="preserve"><value>{0} séance|{0} séances</value></data>
+  <data name="PlanFollowersCount" xml:space="preserve"><value>{0} le suit|{0} le suivent</value></data>
 </root>
