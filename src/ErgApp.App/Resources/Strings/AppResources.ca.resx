@@ -1272,4 +1272,29 @@
   <data name="PlanWeeksCount" xml:space="preserve"><value>{0} setmana|{0} setmanes</value></data>
   <data name="PlanSessionsCount" xml:space="preserve"><value>{0} sessió|{0} sessions</value></data>
   <data name="PlanFollowersCount" xml:space="preserve"><value>{0} el segueix|{0} el segueixen</value></data>
+  <data name="LogbookTitle" xml:space="preserve"><value>Logbook de Concept2</value></data>
+  <data name="LogbookRowHint" xml:space="preserve"><value>Els teus entrenaments al PM5, al Logbook sols</value></data>
+  <data name="LogbookHint" xml:space="preserve"><value>Connecta el teu Logbook de Concept2 i cada entrenament mesurat per un PM5 es pujarà sol, encara que tinguis el mòbil apagat. Splitbox només afegeix entrenaments: mai no hi canvia ni esborra res.</value></data>
+  <data name="LogbookConnect" xml:space="preserve"><value>Connectar el meu Logbook</value></data>
+  <data name="LogbookInBrowser" xml:space="preserve"><value>Digues que sí a la pàgina de Concept2 i torna: aquesta pantalla s'actualitza sola.</value></data>
+  <data name="LogbookConnected" xml:space="preserve"><value>Connectat</value></data>
+  <data name="LogbookConnectedAs" xml:space="preserve"><value>Connectat com a {0}</value></data>
+  <data name="LogbookCounts" xml:space="preserve"><value>{0} pujats · {1} esperant · {2} sense pujar</value></data>
+  <data name="LogbookAutomatic" xml:space="preserve"><value>Pujar els meus entrenaments sols</value></data>
+  <data name="LogbookAutomaticHint" xml:space="preserve"><value>Apagat, envies cada un des d'Historial › ⋯</value></data>
+  <data name="LogbookWhatGoes" xml:space="preserve"><value>Només puja el que ha mesurat un PM5, acabat sencer i en una sola màquina (rem, esquí o bici). Córrer, estacions, diverses màquines, els AMRAP i el que s'apunta a mà es queden a Splitbox. Es pugen sols els entrenaments des que connectes.</value></data>
+  <data name="LogbookReconnect" xml:space="preserve"><value>Connectar de nou</value></data>
+  <data name="LogbookReconnectHint" xml:space="preserve"><value>Concept2 ja no accepta la connexió. Torna a connectar: el que està pendent es puja després.</value></data>
+  <data name="LogbookDisconnect" xml:space="preserve"><value>Desconnectar</value></data>
+  <data name="LogbookDisconnectQuestion" xml:space="preserve"><value>Splitbox deixarà de pujar entrenaments. El que ja és al teu Logbook s'hi queda.</value></data>
+  <data name="LogbookDisconnected" xml:space="preserve"><value>Logbook desconnectat.</value></data>
+  <data name="LogbookUnavailable" xml:space="preserve"><value>El Logbook de Concept2 encara no està activat en aquest servidor.</value></data>
+  <data name="LogbookNotLinked" xml:space="preserve"><value>Primer connecta el teu Logbook: Perfil › Logbook de Concept2.</value></data>
+  <data name="LogbookNotEligible" xml:space="preserve"><value>Només van al Logbook els entrenaments mesurats per un PM5, sencers i en una sola màquina.</value></data>
+  <data name="LogbookNotOnServer" xml:space="preserve"><value>Aquest entrenament encara no és al servidor de Splitbox: puja'l abans (Perfil › el teu compte › Pujar ara).</value></data>
+  <data name="LogbookSignIn" xml:space="preserve"><value>Entra amb el teu compte per fer servir el Logbook.</value></data>
+  <data name="LogbookSend" xml:space="preserve"><value>Pujar al Logbook de Concept2</value></data>
+  <data name="LogbookQueued" xml:space="preserve"><value>Es puja al teu Logbook d'aquí a un moment.</value></data>
+  <data name="LogbookAlreadyThere" xml:space="preserve"><value>Ja és al teu Logbook.</value></data>
+  <data name="LogbookRefused" xml:space="preserve"><value>Concept2 no l'ha acceptat tal com és.</value></data>
 </root>

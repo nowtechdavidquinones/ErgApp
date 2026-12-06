@@ -19,6 +19,8 @@ public static class Routes
 
     public const string LiveFigures = "livefigures";
 
+    public const string Logbook = "logbook";
+
     public const string BoxData = "boxdata";
 
     public const string HeartRateMonitor = "heartratemonitor";

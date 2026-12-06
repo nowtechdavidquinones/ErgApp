@@ -178,6 +178,9 @@ public static class MauiProgram
         builder.Services.AddTransient<YourDataPage>();
         builder.Services.AddTransient<LiveFiguresViewModel>();
         builder.Services.AddTransient<LiveFiguresPage>();
+        builder.Services.AddSingleton<IBrowser>(_ => Browser.Default);
+        builder.Services.AddTransient<ErgApp.App.Logbook.LogbookViewModel>();
+        builder.Services.AddTransient<ErgApp.App.Logbook.LogbookPage>();
         builder.Services.AddTransient<HeartRateMonitorPage>();
 
 #if DEBUG

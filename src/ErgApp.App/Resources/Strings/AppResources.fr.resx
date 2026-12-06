@@ -1272,4 +1272,29 @@
   <data name="PlanWeeksCount" xml:space="preserve"><value>{0} semaine|{0} semaines</value></data>
   <data name="PlanSessionsCount" xml:space="preserve"><value>{0} séance|{0} séances</value></data>
   <data name="PlanFollowersCount" xml:space="preserve"><value>{0} le suit|{0} le suivent</value></data>
+  <data name="LogbookTitle" xml:space="preserve"><value>Logbook Concept2</value></data>
+  <data name="LogbookRowHint" xml:space="preserve"><value>Tes séances sur PM5, dans ton Logbook toutes seules</value></data>
+  <data name="LogbookHint" xml:space="preserve"><value>Connecte ton Logbook Concept2 et chaque séance mesurée par un PM5 y sera envoyée toute seule, même téléphone éteint. Splitbox ajoute seulement des séances : il ne modifie ni ne supprime jamais rien.</value></data>
+  <data name="LogbookConnect" xml:space="preserve"><value>Connecter mon Logbook</value></data>
+  <data name="LogbookInBrowser" xml:space="preserve"><value>Dis oui sur la page de Concept2 et reviens : cet écran se met à jour tout seul.</value></data>
+  <data name="LogbookConnected" xml:space="preserve"><value>Connecté</value></data>
+  <data name="LogbookConnectedAs" xml:space="preserve"><value>Connecté en tant que {0}</value></data>
+  <data name="LogbookCounts" xml:space="preserve"><value>{0} envoyées · {1} en attente · {2} non envoyées</value></data>
+  <data name="LogbookAutomatic" xml:space="preserve"><value>Envoyer mes séances toutes seules</value></data>
+  <data name="LogbookAutomaticHint" xml:space="preserve"><value>Désactivé, tu envoies chacune depuis Historique › ⋯</value></data>
+  <data name="LogbookWhatGoes" xml:space="preserve"><value>Seul ce qu'a mesuré un PM5 est envoyé : terminé en entier et sur une seule machine (rameur, SkiErg ou BikeErg). La course, les stations, plusieurs machines, les AMRAP et ce qui est saisi à la main restent dans Splitbox. Les séances sont envoyées toutes seules à partir de la connexion.</value></data>
+  <data name="LogbookReconnect" xml:space="preserve"><value>Reconnecter</value></data>
+  <data name="LogbookReconnectHint" xml:space="preserve"><value>Concept2 n'accepte plus la connexion. Reconnecte-toi : ce qui attend sera envoyé ensuite.</value></data>
+  <data name="LogbookDisconnect" xml:space="preserve"><value>Déconnecter</value></data>
+  <data name="LogbookDisconnectQuestion" xml:space="preserve"><value>Splitbox n'enverra plus rien. Ce qui est déjà dans ton Logbook y reste.</value></data>
+  <data name="LogbookDisconnected" xml:space="preserve"><value>Logbook déconnecté.</value></data>
+  <data name="LogbookUnavailable" xml:space="preserve"><value>Le Logbook Concept2 n'est pas encore activé sur ce serveur.</value></data>
+  <data name="LogbookNotLinked" xml:space="preserve"><value>Connecte d'abord ton Logbook : Profil › Logbook Concept2.</value></data>
+  <data name="LogbookNotEligible" xml:space="preserve"><value>Seules les séances mesurées par un PM5, complètes et sur une seule machine, vont dans le Logbook.</value></data>
+  <data name="LogbookNotOnServer" xml:space="preserve"><value>Cette séance n'est pas encore sur le serveur de Splitbox : envoie-la d'abord (Profil › ton compte › Envoyer maintenant).</value></data>
+  <data name="LogbookSignIn" xml:space="preserve"><value>Connecte-toi à ton compte pour utiliser le Logbook.</value></data>
+  <data name="LogbookSend" xml:space="preserve"><value>Envoyer au Logbook Concept2</value></data>
+  <data name="LogbookQueued" xml:space="preserve"><value>Elle part dans ton Logbook dans un instant.</value></data>
+  <data name="LogbookAlreadyThere" xml:space="preserve"><value>Elle est déjà dans ton Logbook.</value></data>
+  <data name="LogbookRefused" xml:space="preserve"><value>Concept2 ne l'a pas acceptée telle quelle.</value></data>
 </root>
