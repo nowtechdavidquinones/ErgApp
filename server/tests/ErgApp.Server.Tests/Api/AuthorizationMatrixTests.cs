@@ -56,7 +56,8 @@ public sealed class AuthorizationMatrixTests
     [Fact]
     public async Task EveryOtherEndpoint_WithoutAToken_IsUnauthorized()
     {
-        using ServerFactory server = new();
+        // Every endpoint from one address in a few seconds: more than the general limit allows, which is not what is tested here.
+        using ServerFactory server = new(new() { ["RequestLimits:PermitsPerMinute"] = "10000" });
         using HttpClient client = server.CreateClient();
 
         foreach (ApiEndpoint endpoint in Endpoints(server).Where(endpoint => !endpoint.IsAnonymous))

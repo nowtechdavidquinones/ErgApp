@@ -1297,4 +1297,11 @@
   <data name="LogbookQueued" xml:space="preserve"><value>It goes up to your Logbook in a moment.</value></data>
   <data name="LogbookAlreadyThere" xml:space="preserve"><value>It is already in your Logbook.</value></data>
   <data name="LogbookRefused" xml:space="preserve"><value>Concept2 did not take it as it is.</value></data>
+  <data name="PushTest" xml:space="preserve"><value>Test notices</value></data>
+  <data name="PushTestHint" xml:space="preserve"><value>Sends a test notice to this phone</value></data>
+  <data name="PushTestSent" xml:space="preserve"><value>Sent: a test notice reaches this phone in a few seconds.</value></data>
+  <data name="PushTestNotWanted" xml:space="preserve"><value>Notices on the phone are off: switch on «Notifications» first.</value></data>
+  <data name="PushTestNoService" xml:space="preserve"><value>This phone cannot get notices: this version of the app does not have them yet, or Android does not allow Splitbox's notifications (Settings › Apps › Splitbox › Notifications). You still see them when you open the app.</value></data>
+  <data name="PushTestServerOff" xml:space="preserve"><value>The server cannot send notices yet (Firebase is not set up): you see them when you open the app.</value></data>
+  <data name="PushTestNotSent" xml:space="preserve"><value>Firebase did not take it now. Try again in a while.</value></data>
 </root>

@@ -188,6 +188,24 @@ public sealed partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private Task OpenLogbookAsync() => _navigator.GoToAsync(Routes.Logbook);
 
+    /// <summary>A test push to this phone, saying what is missing when it cannot come.</summary>
+    [RelayCommand]
+    private async Task TestNoticesAsync(CancellationToken cancellationToken)
+    {
+        PushCheck check = await _push.TestAsync(cancellationToken);
+        string message = check switch
+        {
+            PushCheck.Sent => AppResources.PushTestSent,
+            PushCheck.NotWanted => AppResources.PushTestNotWanted,
+            PushCheck.NoPushService => AppResources.PushTestNoService,
+            PushCheck.ServerNotReady => AppResources.PushTestServerOff,
+            PushCheck.PhoneUnknown or PushCheck.NotSent => AppResources.PushTestNotSent,
+            PushCheck.NoAccount => AppResources.LogbookSignIn,
+            _ => AppResources.AdminOffline,
+        };
+        await _dialogs.AlertAsync(AppResources.PushTest, message, AppResources.Close);
+    }
+
     /// <summary>The phone says each segment's figures and the rests during the workout.</summary>
     [ObservableProperty]
     public partial bool SpeaksDuringWorkout { get; set; }

@@ -8,8 +8,31 @@ namespace ErgApp.Server.Application.Push;
 /// The caller's phone tells where its pushes go, for its own session only; taking it away stops them. A token another
 /// session had (the phone changed account) leaves that session, so pushes never reach the previous person.
 /// </summary>
-public sealed class MyPushDevice(IPushDeviceStore devices, TimeProvider timeProvider)
+public sealed class MyPushDevice(IPushDeviceStore devices, IPushGateway gateway, Microsoft.Extensions.Options.IOptions<NotificationOptions> options, TimeProvider timeProvider)
 {
+    /// <summary>
+    /// A push to this phone only (the caller's own session), to check that notices arrive: whether the server can send
+    /// them, whether the phone told where they go, and whether it went.
+    /// </summary>
+    public async Task<PushTest> TestAsync(Caller caller, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(caller);
+        PushDevice? mine = await devices.OfSessionAsync(caller.SessionId, cancellationToken);
+        if (!gateway.IsEnabled || mine is null)
+        {
+            return new PushTest(gateway.IsEnabled, mine is not null, false);
+        }
+
+        PushDelivery delivery = await gateway.SendAsync(mine.Token, mine.Platform, PushTexts.Test(mine.Language, options.Value.ProductName), cancellationToken);
+        if (delivery == PushDelivery.Gone)
+        {
+            devices.Remove(mine);
+            await devices.SaveChangesAsync(cancellationToken);
+        }
+
+        return new PushTest(true, delivery != PushDelivery.Gone, delivery == PushDelivery.Sent);
+    }
+
     public async Task<Outcome<bool>> RegisterAsync(Caller caller, string? token, PushPlatform? platform, string? language, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(caller);
@@ -54,3 +77,5 @@ public sealed class MyPushDevice(IPushDeviceStore devices, TimeProvider timeProv
         return Outcome.Success(true);
     }
 }
+
+public sealed record PushTest(bool ServerReady, bool PhoneRegistered, bool Sent);

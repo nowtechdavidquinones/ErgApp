@@ -59,6 +59,8 @@
             <Border Style="{StaticResource Card}" Padding="0">
                 <VerticalStackLayout>
                     <controls:SwitchRow Title="{x:Static strings:AppResources.NoticesOnPhone}" IsToggled="{Binding ShowNoticesOnPhone}" />
+                    <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" IsVisible="{Binding IsSignedIn}" />
+                    <controls:ListRow Title="{x:Static strings:AppResources.PushTest}" Detail="{x:Static strings:AppResources.PushTestHint}" Command="{Binding TestNoticesCommand}" IsVisible="{Binding IsSignedIn}" />
                     <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
                     <controls:ListRow Title="{x:Static strings:AppResources.ProfileChooseTheme}" Value="{Binding ThemeText}" Command="{Binding ChooseThemeCommand}" ShowsChevron="False" />
                     <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />

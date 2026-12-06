@@ -1297,4 +1297,11 @@
   <data name="LogbookQueued" xml:space="preserve"><value>Elle part dans ton Logbook dans un instant.</value></data>
   <data name="LogbookAlreadyThere" xml:space="preserve"><value>Elle est déjà dans ton Logbook.</value></data>
   <data name="LogbookRefused" xml:space="preserve"><value>Concept2 ne l'a pas acceptée telle quelle.</value></data>
+  <data name="PushTest" xml:space="preserve"><value>Tester les avis</value></data>
+  <data name="PushTestHint" xml:space="preserve"><value>Envoie un avis de test à ce téléphone</value></data>
+  <data name="PushTestSent" xml:space="preserve"><value>Envoyé : un avis de test arrive dans quelques secondes.</value></data>
+  <data name="PushTestNotWanted" xml:space="preserve"><value>Les avis sur le téléphone sont désactivés : active d’abord « Notifications ».</value></data>
+  <data name="PushTestNoService" xml:space="preserve"><value>Ce téléphone ne peut pas recevoir d'avis : cette version de l'app ne les a pas encore, ou Android n'autorise pas les notifications de Splitbox (Paramètres › Applications › Splitbox › Notifications). Tu les vois toujours en ouvrant l'app.</value></data>
+  <data name="PushTestServerOff" xml:space="preserve"><value>Le serveur ne peut pas encore envoyer d'avis (Firebase n'est pas configuré) : tu les vois en ouvrant l'app.</value></data>
+  <data name="PushTestNotSent" xml:space="preserve"><value>Firebase ne l'a pas accepté maintenant. Réessaie dans un moment.</value></data>
 </root>
