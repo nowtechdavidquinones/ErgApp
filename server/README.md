@@ -178,6 +178,30 @@ si el servidor tiene una cuenta de servicio de Firebase. Sin ella, todo funciona
 Para crearla: Firebase console → el proyecto → Configuración del proyecto → Cuentas de servicio → *Generar nueva clave
 privada*. Ese fichero no va nunca al repositorio.
 
+## Logbook de Concept2
+
+Cada atleta puede conectar su Logbook de Concept2 y sus entrenos en PM5 se suben solos.
+
+- **Conectar**: la app pide `POST /v1/me/concept2/connect` con su zona horaria y abre en el navegador la página de
+  Concept2 que devuelve. El atleta dice que sí y Concept2 le manda a `/v1/concept2/callback` con un código y un
+  *state* de un solo uso (10 minutos; solo se guarda su hash). Splitbox pide solo `user:read,results:write`.
+- **Qué sube**: solo lo medido por el monitor, terminado entero y con todos los tramos en la misma máquina (remo, ski o
+  bici). Correr, estaciones, varias máquinas, un AMRAP, lo apuntado a mano o lo cortado se queda en Splitbox. Sube con
+  la fecha en que acabó en la hora local del atleta, en décimas de segundo y metros; los intervalos con sus descansos
+  aparte; peso ligero o pesado del perfil (pesado si no lo ha dicho).
+- **Nunca duplica, cambia ni borra** nada en el Logbook: cada entreno se intenta una vez (si Concept2 ya lo tiene, lo
+  da por subido); si no responde, reintenta cada vez más tarde hasta 8 veces. Un entreno anterior o fallido se manda
+  a mano con `POST /v1/me/concept2/results/{id}`.
+- **Tokens** cifrados con AES-256-GCM y la clave de la carpeta de claves del servidor. Si Concept2 los rechaza, la app
+  pide conectar otra vez y lo pendiente espera. `DELETE /v1/me/concept2` los olvida (lo ya subido se queda en el
+  Logbook); borrar la cuenta también.
+
+| Variable | Qué es |
+|---|---|
+| `Concept2__ClientId`, `Concept2__ClientSecret` | La app «Splitbox» registrada en Concept2 → API Keys (en la pila: `CONCEPT2_CLIENT_ID`, `CONCEPT2_CLIENT_SECRET`). Sin ellas, el Logbook está apagado |
+| `Concept2__BaseUrl` | `https://log-dev.concept2.com/` (pruebas) hasta que Concept2 apruebe la app; luego `https://log.concept2.com/` |
+| `Concept2__RedirectUri` | La dirección de vuelta registrada en Concept2: `https://splitbox.codetersolutions.com/v1/concept2/callback` |
+
 ## Resultados
 
 La app sube cada entreno al acabarlo (o más tarde, si no había conexión). El servidor:

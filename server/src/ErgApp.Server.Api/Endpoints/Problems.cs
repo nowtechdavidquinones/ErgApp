@@ -59,6 +59,11 @@ internal static class Problems
             AccountError.LiveNotJoined => (StatusCodes.Status409Conflict, ErrorCodes.LiveNotJoined),
             AccountError.InvalidAnnouncement => (StatusCodes.Status400BadRequest, ErrorCodes.InvalidAnnouncement),
             AccountError.InvalidPlan => (StatusCodes.Status400BadRequest, ErrorCodes.InvalidPlan),
+            AccountError.Concept2Unavailable => (StatusCodes.Status503ServiceUnavailable, ErrorCodes.Concept2Unavailable),
+            AccountError.Concept2LinkExpired => (StatusCodes.Status400BadRequest, ErrorCodes.Concept2LinkExpired),
+            AccountError.Concept2Refused => (StatusCodes.Status502BadGateway, ErrorCodes.Concept2Refused),
+            AccountError.Concept2NotLinked => (StatusCodes.Status409Conflict, ErrorCodes.Concept2NotLinked),
+            AccountError.Concept2NotEligible => (StatusCodes.Status400BadRequest, ErrorCodes.Concept2NotEligible),
             _ => (StatusCodes.Status400BadRequest, "error"),
         };
         return Code(status, code, details);

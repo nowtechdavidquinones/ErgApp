@@ -124,6 +124,7 @@ internal static class ServerHosting
         app.MapChallengeEndpoints();
         app.MapAnnouncementEndpoints();
         app.MapPlanEndpoints();
+        app.MapConcept2Endpoints();
         app.MapStatsEndpoints();
         app.MapLiveEndpoints();
         app.MapWebEndpoints();
@@ -202,6 +203,7 @@ internal static class ServerHosting
             limiter.AddPolicy(AccountEndpoints.RefreshLimit, context => PerMinute(AddressOf(context), limits.RefreshesPerMinute));
             limiter.AddPolicy(LiveEndpoints.ScreenStartLimit, context => PerMinute(AddressOf(context), limits.ScreenStartsPerMinute));
             limiter.AddPolicy(LiveEndpoints.ScreenPairLimit, context => PerMinute(CallerKey(context), limits.ScreenPairingsPerMinute));
+            limiter.AddPolicy(Concept2Endpoints.LinkLimit, context => PerMinute(AddressOf(context), limits.Concept2LinksPerMinute));
         });
     }
 }

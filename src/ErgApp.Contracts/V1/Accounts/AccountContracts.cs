@@ -115,4 +115,9 @@ public static class ErrorCodes
     public const string LiveNotJoined = "live_not_joined";
     public const string InvalidAnnouncement = "invalid_announcement";
     public const string InvalidPlan = "invalid_plan";
+    public const string Concept2Unavailable = "concept2_unavailable";
+    public const string Concept2LinkExpired = "concept2_link_expired";
+    public const string Concept2Refused = "concept2_refused";
+    public const string Concept2NotLinked = "concept2_not_linked";
+    public const string Concept2NotEligible = "concept2_not_eligible";
 }

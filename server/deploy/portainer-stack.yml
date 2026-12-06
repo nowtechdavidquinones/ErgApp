@@ -121,6 +121,11 @@ services:
       Email__Password: ${EMAIL_PASSWORD:-}
       Email__FromAddress: ${EMAIL_FROM:-}
       Push__ServiceAccountBase64: ${FCM_SERVICE_ACCOUNT_BASE64:-}
+      # The Splitbox app registered in the Concept2 Logbook (log-dev until Concept2 approves it); empty, the Logbook is off.
+      Concept2__ClientId: ${CONCEPT2_CLIENT_ID:-}
+      Concept2__ClientSecret: ${CONCEPT2_CLIENT_SECRET:-}
+      Concept2__BaseUrl: ${CONCEPT2_BASE_URL:-https://log-dev.concept2.com/}
+      Concept2__RedirectUri: ${CONCEPT2_REDIRECT_URI:-https://splitbox.codetersolutions.com/v1/concept2/callback}
       # The web panel's address: the API lets only its pages call it from a browser, with the session's cookie.
       Web__Origin: ${SPLITBOX_WEB_ORIGIN:-}
     volumes:

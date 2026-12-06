@@ -24,6 +24,8 @@ public sealed class AuthorizationMatrixTests
         "POST /v1/auth/sign-in",
         "POST /v1/auth/refresh",
         "POST /v1/auth/register",
+        // The Concept2 Logbook sends the athlete back here: it works only with the one-time state of a connection under way.
+        "GET /v1/concept2/callback",
         // A shared workout's link page: only its title while the link lets people in (few tries per address).
         "GET /s/{invite}",
         // The web panel's sign-in and renewal: its own header, its origin only, few tries per address.
@@ -67,7 +69,8 @@ public sealed class AuthorizationMatrixTests
     [Fact]
     public async Task EveryOtherEndpoint_WithATokenSignedByAnotherKey_IsUnauthorized()
     {
-        using ServerFactory server = new();
+        // Every endpoint from one address in a few seconds: more than the general limit allows, which is not what is tested here.
+        using ServerFactory server = new(new() { ["RequestLimits:PermitsPerMinute"] = "10000" });
         using HttpClient client = server.CreateClient();
         (_, Contracts.V1.Accounts.TokensResponse admin) = await server.BoxWithAdminAsync("Box", "admin@box.com");
         string forged = Forge(admin.AccessToken);

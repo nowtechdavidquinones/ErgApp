@@ -36,7 +36,13 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<Push.NoticePushInterceptor>();
         services.AddHostedService<Push.PushSender>();
         services.AddScoped<Application.Platform.IBackupSettingsStore, EfBackupSettingsStore>();
-        services.AddSingleton<Application.Platform.IBackupSecrets, KeyFileBackupSecrets>();
+        services.AddSingleton<KeyFileBackupSecrets>();
+        services.AddSingleton<Application.Platform.IBackupSecrets>(provider => provider.GetRequiredService<KeyFileBackupSecrets>());
+        services.AddSingleton<Application.Concept2.ISecretProtector>(provider => provider.GetRequiredService<KeyFileBackupSecrets>());
+        services.AddScoped<Application.Concept2.IConcept2Store, EfConcept2Store>();
+        services.AddOptions<Application.Concept2.Concept2Options>().Bind(configuration.GetSection(Application.Concept2.Concept2Options.Section));
+        services.AddHttpClient<Application.Concept2.IConcept2Logbook, Concept2.Concept2LogbookClient>(http => http.Timeout = TimeSpan.FromSeconds(20));
+        services.AddHostedService<Concept2.Concept2Uploader>();
         services.AddOptions<Application.Platform.BackupOptions>().Bind(configuration.GetSection(Application.Platform.BackupOptions.Section));
 
         services.AddOptions<PasswordHashingOptions>().Bind(configuration.GetSection(PasswordHashingOptions.Section));
