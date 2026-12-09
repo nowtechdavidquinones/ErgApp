@@ -10,6 +10,24 @@ public interface ICloudPush
     Task RegisterPushAsync(Uri server, string accessToken, string pushToken, string platform, string language, CancellationToken cancellationToken);
 
     Task ForgetPushAsync(Uri server, string accessToken, CancellationToken cancellationToken);
+
+    /// <summary>A test push to this phone: whether the server can send pushes, knows this phone, and sent it.</summary>
+    Task<CloudPushTest> TestPushAsync(Uri server, string accessToken, CancellationToken cancellationToken);
+}
+
+public sealed record CloudPushTest(bool ServerReady, bool PhoneRegistered, bool Sent);
+
+/// <summary>How a test of the notices went, from the first thing missing to a push on its way.</summary>
+public enum PushCheck
+{
+    NoAccount,
+    NotWanted,
+    NoPushService,
+    Offline,
+    ServerNotReady,
+    PhoneUnknown,
+    NotSent,
+    Sent,
 }
 
 /// <summary>The phone's push service. A build without Firebase set up has no token, and the app works as before.</summary>
@@ -124,6 +142,39 @@ public sealed partial class PushRegistration : IDisposable
         {
             _one.Release();
         }
+    }
+
+    /// <summary>
+    /// Tells the server where this phone's pushes go and asks it for a test push, saying what is missing if it cannot:
+    /// the account, wanting notices, a push service in this build (or Android's permission), the network or the server.
+    /// </summary>
+    public async Task<PushCheck> TestAsync(CancellationToken cancellationToken)
+    {
+        if (await _cloud.ReadySessionAsync(cancellationToken) is null)
+        {
+            return PushCheck.NoAccount;
+        }
+
+        if (!_preferences.Wanted)
+        {
+            return PushCheck.NotWanted;
+        }
+
+        if (await TokenAsync(cancellationToken) is null)
+        {
+            return PushCheck.NoPushService;
+        }
+
+        await SyncAsync(cancellationToken);
+        CloudReply<CloudPushTest> reply = await CloudReplies.RunAsync(_cloud, (server, token, call) => _api.TestPushAsync(server, token, call), cancellationToken);
+        return reply.Value switch
+        {
+            null => PushCheck.Offline,
+            { ServerReady: false } => PushCheck.ServerNotReady,
+            { PhoneRegistered: false } => PushCheck.PhoneUnknown,
+            { Sent: false } => PushCheck.NotSent,
+            _ => PushCheck.Sent,
+        };
     }
 
     public void Dispose() => _one.Dispose();

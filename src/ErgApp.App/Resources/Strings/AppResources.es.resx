@@ -1297,4 +1297,11 @@
   <data name="LogbookQueued" xml:space="preserve"><value>Se sube a tu Logbook en un momento.</value></data>
   <data name="LogbookAlreadyThere" xml:space="preserve"><value>Ya está en tu Logbook.</value></data>
   <data name="LogbookRefused" xml:space="preserve"><value>Concept2 no lo ha aceptado tal como está.</value></data>
+  <data name="PushTest" xml:space="preserve"><value>Probar avisos</value></data>
+  <data name="PushTestHint" xml:space="preserve"><value>Manda un aviso de prueba a este móvil</value></data>
+  <data name="PushTestSent" xml:space="preserve"><value>Enviado: en unos segundos te llega un aviso de prueba.</value></data>
+  <data name="PushTestNotWanted" xml:space="preserve"><value>Los avisos al móvil están apagados: enciende antes «Notificaciones».</value></data>
+  <data name="PushTestNoService" xml:space="preserve"><value>Este móvil no puede recibir avisos: esta versión de la app aún no los trae, o Android no permite las notificaciones de Splitbox (Ajustes › Aplicaciones › Splitbox › Notificaciones). Los sigues viendo al abrir la app.</value></data>
+  <data name="PushTestServerOff" xml:space="preserve"><value>El servidor aún no puede mandar avisos (falta configurar Firebase): los ves al abrir la app.</value></data>
+  <data name="PushTestNotSent" xml:space="preserve"><value>Firebase no lo ha aceptado ahora. Prueba otra vez dentro de un rato.</value></data>
 </root>

@@ -65,6 +65,18 @@ public static class PushTexts
         ["fr"] = "un entraînement",
     };
 
+    private static readonly Dictionary<string, string> s_test = new()
+    {
+        ["es"] = "Aviso de prueba: los avisos llegan a este móvil.",
+        ["ca"] = "Avís de prova: els avisos arriben a aquest mòbil.",
+        ["en"] = "Test notice: notices reach this phone.",
+        ["fr"] = "Avis de test : les avis arrivent sur ce téléphone.",
+    };
+
+    /// <summary>The push a person sends themselves to check that notices reach the phone; it leaves nothing in the inbox.</summary>
+    public static PushMessage Test(string language, string productName)
+        => new(productName, s_test[NotificationTexts.LanguageFor(language)], "test", new Dictionary<string, string> { ["kind"] = "test" });
+
     public static PushMessage Write(NoticePush notice, string language, string productName)
     {
         ArgumentNullException.ThrowIfNull(notice);

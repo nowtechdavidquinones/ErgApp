@@ -54,6 +54,7 @@ namespace ErgApp.Contracts.V1;
 [JsonSerializable(typeof(BoxStatsResponse))]
 [JsonSerializable(typeof(CopyWeekResponse))]
 [JsonSerializable(typeof(WodRankingResponse))]
+[JsonSerializable(typeof(PushTestResponse))]
 [JsonSerializable(typeof(Concept2StatusResponse))]
 [JsonSerializable(typeof(Concept2ConnectRequest))]
 [JsonSerializable(typeof(Concept2ConnectResponse))]

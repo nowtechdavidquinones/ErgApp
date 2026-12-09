@@ -19,4 +19,9 @@ public sealed partial class HttpCloudApi : ICloudPush
 
     public Task ForgetPushAsync(Uri server, string accessToken, CancellationToken cancellationToken)
         => SendBodyAsync(server, HttpMethod.Post, "v1/me/push/delete", accessToken, null, cancellationToken);
+
+    public Task<CloudPushTest> TestPushAsync(Uri server, string accessToken, CancellationToken cancellationToken)
+        => SendAsync<object, PushTestResponse, CloudPushTest>(
+            server, HttpMethod.Post, "v1/me/push/test", accessToken, null, null,
+            ContractsJsonContext.Default.PushTestResponse, test => new CloudPushTest(test.ServerReady, test.PhoneRegistered, test.Sent), cancellationToken);
 }

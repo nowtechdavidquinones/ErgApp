@@ -48,6 +48,26 @@ public sealed class PushRegistrationTests : IDisposable
     }
 
     [Fact]
+    public async Task ATestOfTheNotices_SaysTheFirstThingMissing_OrThatItWent()
+    {
+        PushCheck signedOut = await _push.TestAsync(CancellationToken.None);
+        SignedIn();
+        _preferences.Wanted = false;
+        PushCheck notWanted = await _push.TestAsync(CancellationToken.None);
+        _preferences.Wanted = true;
+        _tokens.Token = null;
+        PushCheck noService = await _push.TestAsync(CancellationToken.None);
+        _tokens.Token = "fcm-1";
+        _api.Test = new CloudPushTest(false, true, false);
+        PushCheck serverOff = await _push.TestAsync(CancellationToken.None);
+        _api.Test = new CloudPushTest(true, true, true);
+        PushCheck sent = await _push.TestAsync(CancellationToken.None);
+
+        Assert.Equal([PushCheck.NoAccount, PushCheck.NotWanted, PushCheck.NoPushService, PushCheck.ServerNotReady, PushCheck.Sent], [signedOut, notWanted, noService, serverOff, sent]);
+        Assert.Equal("fcm-1", _api.Registered!.Value.Token);
+    }
+
+    [Fact]
     public async Task NotWantingNoticesOnThePhone_TheServerForgetsIt_Once()
     {
         SignedIn();
@@ -138,6 +158,11 @@ public sealed class PushRegistrationTests : IDisposable
             Registered = (pushToken, platform, language);
             return Task.CompletedTask;
         }
+
+        public CloudPushTest Test { get; set; } = new(true, true, true);
+
+        public Task<CloudPushTest> TestPushAsync(Uri server, string accessToken, CancellationToken cancellationToken)
+            => Failure is null ? Task.FromResult(Test) : throw Failure;
 
         public Task ForgetPushAsync(Uri server, string accessToken, CancellationToken cancellationToken)
         {

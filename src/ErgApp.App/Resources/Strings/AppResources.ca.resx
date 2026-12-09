@@ -1297,4 +1297,11 @@
   <data name="LogbookQueued" xml:space="preserve"><value>Es puja al teu Logbook d'aquí a un moment.</value></data>
   <data name="LogbookAlreadyThere" xml:space="preserve"><value>Ja és al teu Logbook.</value></data>
   <data name="LogbookRefused" xml:space="preserve"><value>Concept2 no l'ha acceptat tal com és.</value></data>
+  <data name="PushTest" xml:space="preserve"><value>Provar avisos</value></data>
+  <data name="PushTestHint" xml:space="preserve"><value>Envia un avís de prova a aquest mòbil</value></data>
+  <data name="PushTestSent" xml:space="preserve"><value>Enviat: d'aquí a uns segons t'arriba un avís de prova.</value></data>
+  <data name="PushTestNotWanted" xml:space="preserve"><value>Els avisos al mòbil estan apagats: encén abans «Notificacions».</value></data>
+  <data name="PushTestNoService" xml:space="preserve"><value>Aquest mòbil no pot rebre avisos: aquesta versió de l'app encara no els porta, o Android no permet les notificacions de Splitbox (Configuració › Aplicacions › Splitbox › Notificacions). Els continues veient en obrir l'app.</value></data>
+  <data name="PushTestServerOff" xml:space="preserve"><value>El servidor encara no pot enviar avisos (falta configurar Firebase): els veus en obrir l'app.</value></data>
+  <data name="PushTestNotSent" xml:space="preserve"><value>Firebase no l'ha acceptat ara. Torna-ho a provar d'aquí a una estona.</value></data>
 </root>

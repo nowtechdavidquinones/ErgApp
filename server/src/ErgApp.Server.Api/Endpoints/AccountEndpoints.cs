@@ -154,6 +154,13 @@ internal static class AccountEndpoints
         me.MapPut("/push", async (PushDeviceRequest? request, HttpContext context, MyPushDevice push, CancellationToken cancellationToken) =>
             Done(await push.RegisterAsync(context.Caller(), request?.Token, ToPushPlatform(request?.Platform), request?.Language, cancellationToken)));
 
+        me.MapPost("/push/test", async (HttpContext context, MyPushDevice push, CancellationToken cancellationToken) =>
+            {
+                PushTest test = await push.TestAsync(context.Caller(), cancellationToken);
+                return Results.Ok(new PushTestResponse(test.ServerReady, test.PhoneRegistered, test.Sent));
+            })
+            .RequireRateLimiting(LiveEndpoints.ScreenPairLimit); // A few per person and minute, like typing a screen's code.
+
         me.MapPost("/push/delete", async (HttpContext context, MyPushDevice push, CancellationToken cancellationToken) =>
             Done(await push.ForgetAsync(context.Caller(), cancellationToken)));
 
