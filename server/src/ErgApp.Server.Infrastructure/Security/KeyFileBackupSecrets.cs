@@ -8,11 +8,11 @@ using Microsoft.Extensions.Options;
 namespace ErgApp.Server.Infrastructure.Security;
 
 /// <summary>
-/// The copies' destination secret, encrypted with AES-256-GCM and a key the server keeps in its key folder (made the
+/// Secrets kept by the server (the copies' destination password, the Concept2 Logbook tokens), encrypted with AES-256-GCM and a key the server keeps in its key folder (made the
 /// first time). Losing the key only means typing the destination's password again. Without a key folder (development)
 /// the key lives only while the server runs.
 /// </summary>
-public sealed partial class KeyFileBackupSecrets : IBackupSecrets
+public sealed partial class KeyFileBackupSecrets : IBackupSecrets, Application.Concept2.ISecretProtector
 {
     internal const string KeyFile = "backup-secrets.key";
     private const string Version = "v1:";

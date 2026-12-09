@@ -1272,4 +1272,29 @@
   <data name="PlanWeeksCount" xml:space="preserve"><value>{0} semana|{0} semanas</value></data>
   <data name="PlanSessionsCount" xml:space="preserve"><value>{0} sesión|{0} sesiones</value></data>
   <data name="PlanFollowersCount" xml:space="preserve"><value>{0} lo sigue|{0} lo siguen</value></data>
+  <data name="LogbookTitle" xml:space="preserve"><value>Logbook de Concept2</value></data>
+  <data name="LogbookRowHint" xml:space="preserve"><value>Tus entrenos en PM5, al Logbook solos</value></data>
+  <data name="LogbookHint" xml:space="preserve"><value>Conecta tu Logbook de Concept2 y cada entreno medido por un PM5 se subirá solo, aunque tengas el móvil apagado. Splitbox solo añade entrenos: nunca cambia ni borra nada allí.</value></data>
+  <data name="LogbookConnect" xml:space="preserve"><value>Conectar mi Logbook</value></data>
+  <data name="LogbookInBrowser" xml:space="preserve"><value>Di que sí en la página de Concept2 y vuelve: esta pantalla se actualiza sola.</value></data>
+  <data name="LogbookConnected" xml:space="preserve"><value>Conectado</value></data>
+  <data name="LogbookConnectedAs" xml:space="preserve"><value>Conectado como {0}</value></data>
+  <data name="LogbookCounts" xml:space="preserve"><value>{0} subidos · {1} esperando · {2} sin subir</value></data>
+  <data name="LogbookAutomatic" xml:space="preserve"><value>Subir mis entrenos solos</value></data>
+  <data name="LogbookAutomaticHint" xml:space="preserve"><value>Apagado, mandas cada uno desde Historial › ⋯</value></data>
+  <data name="LogbookWhatGoes" xml:space="preserve"><value>Solo sube lo medido por un PM5, terminado entero y en una sola máquina (remo, ski o bici). Correr, estaciones, varias máquinas, los AMRAP y lo apuntado a mano se quedan en Splitbox. Se suben solos los entrenos desde que conectas.</value></data>
+  <data name="LogbookReconnect" xml:space="preserve"><value>Conectar otra vez</value></data>
+  <data name="LogbookReconnectHint" xml:space="preserve"><value>Concept2 ya no acepta la conexión. Vuelve a conectar: lo pendiente se sube después.</value></data>
+  <data name="LogbookDisconnect" xml:space="preserve"><value>Desconectar</value></data>
+  <data name="LogbookDisconnectQuestion" xml:space="preserve"><value>Splitbox dejará de subir entrenos. Lo que ya está en tu Logbook se queda allí.</value></data>
+  <data name="LogbookDisconnected" xml:space="preserve"><value>Logbook desconectado.</value></data>
+  <data name="LogbookUnavailable" xml:space="preserve"><value>El Logbook de Concept2 aún no está activado en este servidor.</value></data>
+  <data name="LogbookNotLinked" xml:space="preserve"><value>Primero conecta tu Logbook: Perfil › Logbook de Concept2.</value></data>
+  <data name="LogbookNotEligible" xml:space="preserve"><value>Solo van al Logbook los entrenos medidos por un PM5, enteros y en una sola máquina.</value></data>
+  <data name="LogbookNotOnServer" xml:space="preserve"><value>Este entreno aún no está en el servidor de Splitbox: súbelo antes (Perfil › tu cuenta › Subir ahora).</value></data>
+  <data name="LogbookSignIn" xml:space="preserve"><value>Entra con tu cuenta para usar el Logbook.</value></data>
+  <data name="LogbookSend" xml:space="preserve"><value>Subir al Logbook de Concept2</value></data>
+  <data name="LogbookQueued" xml:space="preserve"><value>Se sube a tu Logbook en un momento.</value></data>
+  <data name="LogbookAlreadyThere" xml:space="preserve"><value>Ya está en tu Logbook.</value></data>
+  <data name="LogbookRefused" xml:space="preserve"><value>Concept2 no lo ha aceptado tal como está.</value></data>
 </root>

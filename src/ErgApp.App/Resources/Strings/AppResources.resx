@@ -1272,4 +1272,29 @@
   <data name="PlanWeeksCount" xml:space="preserve"><value>{0} week|{0} weeks</value></data>
   <data name="PlanSessionsCount" xml:space="preserve"><value>{0} session|{0} sessions</value></data>
   <data name="PlanFollowersCount" xml:space="preserve"><value>{0} following|{0} following</value></data>
+  <data name="LogbookTitle" xml:space="preserve"><value>Concept2 Logbook</value></data>
+  <data name="LogbookRowHint" xml:space="preserve"><value>Your PM5 workouts, up to your Logbook by themselves</value></data>
+  <data name="LogbookHint" xml:space="preserve"><value>Connect your Concept2 Logbook and every workout measured by a PM5 goes up by itself, even with the phone off. Splitbox only adds workouts: it never changes or deletes anything there.</value></data>
+  <data name="LogbookConnect" xml:space="preserve"><value>Connect my Logbook</value></data>
+  <data name="LogbookInBrowser" xml:space="preserve"><value>Say yes on Concept2's page and come back: this page updates by itself.</value></data>
+  <data name="LogbookConnected" xml:space="preserve"><value>Connected</value></data>
+  <data name="LogbookConnectedAs" xml:space="preserve"><value>Connected as {0}</value></data>
+  <data name="LogbookCounts" xml:space="preserve"><value>{0} uploaded · {1} waiting · {2} not uploaded</value></data>
+  <data name="LogbookAutomatic" xml:space="preserve"><value>Upload my workouts by themselves</value></data>
+  <data name="LogbookAutomaticHint" xml:space="preserve"><value>Off, you send each one from History › ⋯</value></data>
+  <data name="LogbookWhatGoes" xml:space="preserve"><value>Only what a PM5 measured goes up: finished whole and on one machine (rower, SkiErg or BikeErg). Running, stations, several machines, AMRAPs and workouts typed by hand stay in Splitbox. Only workouts from the moment you connect go up by themselves.</value></data>
+  <data name="LogbookReconnect" xml:space="preserve"><value>Connect again</value></data>
+  <data name="LogbookReconnectHint" xml:space="preserve"><value>Concept2 no longer accepts the connection. Connect again: what is waiting goes up afterwards.</value></data>
+  <data name="LogbookDisconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="LogbookDisconnectQuestion" xml:space="preserve"><value>Splitbox will stop uploading. What is already in your Logbook stays there.</value></data>
+  <data name="LogbookDisconnected" xml:space="preserve"><value>Logbook disconnected.</value></data>
+  <data name="LogbookUnavailable" xml:space="preserve"><value>The Concept2 Logbook is not switched on in this server yet.</value></data>
+  <data name="LogbookNotLinked" xml:space="preserve"><value>Connect your Logbook first: Profile › Concept2 Logbook.</value></data>
+  <data name="LogbookNotEligible" xml:space="preserve"><value>Only workouts measured by a PM5, finished whole and on one machine go to the Logbook.</value></data>
+  <data name="LogbookNotOnServer" xml:space="preserve"><value>This workout is not on Splitbox's server yet: upload it first (Profile › your account › Upload now).</value></data>
+  <data name="LogbookSignIn" xml:space="preserve"><value>Sign in to use the Logbook.</value></data>
+  <data name="LogbookSend" xml:space="preserve"><value>Send to Concept2 Logbook</value></data>
+  <data name="LogbookQueued" xml:space="preserve"><value>It goes up to your Logbook in a moment.</value></data>
+  <data name="LogbookAlreadyThere" xml:space="preserve"><value>It is already in your Logbook.</value></data>
+  <data name="LogbookRefused" xml:space="preserve"><value>Concept2 did not take it as it is.</value></data>
 </root>

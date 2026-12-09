@@ -46,6 +46,8 @@
                     <controls:ListRow Title="{x:Static strings:AppResources.ProfileMonitor}" Value="{Binding MonitorSummary}" Command="{Binding OpenMonitorCommand}" />
                     <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
                     <controls:ListRow Title="{x:Static strings:AppResources.LiveFiguresTitle}" Detail="{x:Static strings:AppResources.LiveFiguresRowHint}" Command="{Binding OpenLiveFiguresCommand}" />
+                    <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" IsVisible="{Binding IsSignedIn}" />
+                    <controls:ListRow Title="{x:Static strings:AppResources.LogbookTitle}" Detail="{x:Static strings:AppResources.LogbookRowHint}" Command="{Binding OpenLogbookCommand}" IsVisible="{Binding IsSignedIn}" />
                     <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
                     <controls:ListRow Title="{x:Static strings:AppResources.ProfileChooseCountdown}" Value="{Binding CountdownText}" Command="{Binding ChooseCountdownCommand}" ShowsChevron="False" />
                     <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />

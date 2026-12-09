@@ -185,6 +185,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private Task OpenLiveFiguresAsync() => _navigator.GoToAsync(Routes.LiveFigures);
 
+    [RelayCommand]
+    private Task OpenLogbookAsync() => _navigator.GoToAsync(Routes.Logbook);
+
     /// <summary>The phone says each segment's figures and the rests during the workout.</summary>
     [ObservableProperty]
     public partial bool SpeaksDuringWorkout { get; set; }

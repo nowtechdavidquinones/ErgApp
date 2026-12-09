@@ -31,4 +31,7 @@ public sealed class RequestLimitOptions
 
     /// <summary>Screen codes typed by a coach, per user: enough for mistakes, too few to guess another box's screen.</summary>
     public int ScreenPairingsPerMinute { get; set; } = 10;
+
+    /// <summary>Connecting the Concept2 Logbook (starting, and coming back from it), per address: a person does it once or twice.</summary>
+    public int Concept2LinksPerMinute { get; set; } = 20;
 }

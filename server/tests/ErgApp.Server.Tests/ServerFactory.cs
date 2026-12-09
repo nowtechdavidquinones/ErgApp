@@ -78,6 +78,9 @@ internal sealed class ServerFactory : WebApplicationFactory<Program>
     /// <summary>What the server would have pushed to phones.</summary>
     public TestPushGateway Pushes { get; } = new();
 
+    /// <summary>The Concept2 Logbook as this server sees it.</summary>
+    public Concept2.TestConcept2Logbook Logbook { get; } = new();
+
     /// <summary>Errors the server logged, to explain a failing test.</summary>
     public System.Collections.Concurrent.ConcurrentQueue<string> Errors { get; } = new();
 
@@ -101,6 +104,8 @@ internal sealed class ServerFactory : WebApplicationFactory<Program>
             services.RemoveAll<INotificationChannel>();
             services.AddSingleton<INotificationChannel>(Inbox);
             services.Replace(ServiceDescriptor.Singleton<ErgApp.Server.Application.Push.IPushGateway>(Pushes));
+            services.RemoveAll<ErgApp.Server.Application.Concept2.IConcept2Logbook>();
+            services.AddSingleton<ErgApp.Server.Application.Concept2.IConcept2Logbook>(Logbook);
         });
         if (_clock is not null)
         {

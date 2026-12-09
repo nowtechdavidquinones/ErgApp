@@ -124,6 +124,11 @@ public sealed partial class HistoryItemViewModel : ObservableObject
             choices.Add(HideText);
         }
 
+        if (HasActions && _actions.CanSendToLogbook)
+        {
+            choices.Add(AppResources.LogbookSend);
+        }
+
         string? chosen = await _actions.ChooseAsync(choices);
         if (chosen == AppResources.HistorySaveAsMine)
         {
@@ -140,6 +145,10 @@ public sealed partial class HistoryItemViewModel : ObservableObject
         else if (chosen == HideText)
         {
             await HideAsync();
+        }
+        else if (chosen == AppResources.LogbookSend)
+        {
+            await _actions.SendToLogbookAsync(Workout);
         }
     }
 
@@ -167,6 +176,12 @@ public interface IHistoryActions
 
     /// <summary>The result as an image card to share outside the app.</summary>
     Task ShareAsync(CompletedWorkout workout);
+
+    /// <summary>Signed in: a workout can be sent to the athlete's Concept2 Logbook by hand.</summary>
+    bool CanSendToLogbook => false;
+
+    /// <summary>Sends it to the Logbook (the server says whether it can go) and says how it went.</summary>
+    Task SendToLogbookAsync(CompletedWorkout workout) => Task.CompletedTask;
 
     /// <summary>One of a few things to do, or null when the person cancels.</summary>
     Task<string?> ChooseAsync(IReadOnlyList<string> choices);

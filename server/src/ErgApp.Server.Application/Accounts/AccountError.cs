@@ -128,4 +128,19 @@ public enum AccountError
 
     /// <summary>A training plan cannot be like that (no name, weeks out of range, a session that is not a valid workout, or a start that is not a Monday near today); the details say which.</summary>
     InvalidPlan,
+
+    /// <summary>The Concept2 Logbook is not set up on this server.</summary>
+    Concept2Unavailable,
+
+    /// <summary>The way back from the Logbook is not valid any more (used, too old or not this server's): connect again.</summary>
+    Concept2LinkExpired,
+
+    /// <summary>The Logbook did not give the tokens for the code it sent back.</summary>
+    Concept2Refused,
+
+    /// <summary>The caller has not connected a Logbook.</summary>
+    Concept2NotLinked,
+
+    /// <summary>That workout does not go to the Logbook; the details say why.</summary>
+    Concept2NotEligible,
 }

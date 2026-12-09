@@ -34,7 +34,8 @@ public sealed partial class HistoryViewModel(
     Contests.WorkoutShare workoutShare,
     IDialogs dialogs,
     Settings.IHeartRateSettings heartRateSettings,
-    TimeProvider timeProvider) : ObservableObject, IHistoryActions
+    TimeProvider timeProvider,
+    Concept2Logbook? logbook = null) : ObservableObject, IHistoryActions
 {
     private readonly List<HistoryItemViewModel> _all = [];
     private bool _listening;
@@ -204,6 +205,27 @@ public sealed partial class HistoryViewModel(
     }
 
     public Task<string?> ChooseAsync(IReadOnlyList<string> choices) => dialogs.ChooseAsync(AppResources.MoreOptions, AppResources.Cancel, choices);
+
+    public bool CanSendToLogbook => IsSignedIn && logbook is not null;
+
+    public async Task SendToLogbookAsync(CompletedWorkout workout)
+    {
+        ArgumentNullException.ThrowIfNull(workout);
+        if (logbook is null)
+        {
+            return;
+        }
+
+        CloudReply<string> sent = await logbook.SendAsync(workout.Id.Value, CancellationToken.None);
+        string message = sent.Value switch
+        {
+            "uploaded" or "already_there" => AppResources.LogbookAlreadyThere,
+            "pending" => AppResources.LogbookQueued,
+            "refused" or "gave_up" => AppResources.LogbookRefused,
+            _ => Logbook.LogbookText.Of(sent),
+        };
+        await dialogs.AlertAsync(AppResources.LogbookTitle, message, AppResources.Close);
+    }
 
     [RelayCommand]
     private Task OpenBestsAsync() => navigator.GoToAsync(Routes.PersonalBests);

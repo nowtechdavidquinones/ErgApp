@@ -68,6 +68,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<Announcements.BoxAnnouncements>();
         services.AddScoped<Stats.BoxStats>();
         services.AddScoped<Plans.BoxPlans>();
+        services.AddScoped<Concept2.MyConcept2>();
+        services.AddScoped<Concept2.Concept2Uploads>();
         services.AddScoped<ChallengeRanking>();
         services.AddScoped<FriendContests>();
         services.AddScoped<PlatformEvents.GlobalEvents>();
