@@ -38,6 +38,13 @@ public sealed class LiveFiguresTests
         Assert.Equal(("250", "26"), (live.Tiles[0].Value, live.Tiles[1].Value));
         Assert.Contains("Value", changed);
         Assert.False(live.Tiles[2].IsShown);
+        LiveFigureRowViewModel first = Assert.Single(live.TileRows);
+        Assert.Equal((LiveFigure.Watts, LiveFigure.StrokeRate), (first.Left.Figure, first.Right!.Figure));
+
+        live.ShowSample(new ErgLiveSample(MachineType.RowErg, "PM5", new ErgSample(TimeSpan.FromSeconds(22), Distance.FromMeters(90), 26, 250, null) { Stroke = new StrokeMetrics(1.42, 520, 900) }));
+
+        Assert.Equal(2, live.TileRows.Count);
+        Assert.Equal((LiveFigure.StrokeLength, false), (live.TileRows[1].Left.Figure, live.TileRows[1].HasRight));
     }
 
     [Fact]

@@ -139,3 +139,15 @@ public sealed partial class LiveFigureTileViewModel : ObservableObject
         }
     }
 }
+
+/// <summary>A row of the cards: one or two figures side by side (a lone card keeps half the width).</summary>
+public sealed class LiveFigureRowViewModel(LiveFigureTileViewModel left, LiveFigureTileViewModel? right)
+{
+    public LiveFigureTileViewModel Left { get; } = left;
+
+    public LiveFigureTileViewModel? Right { get; } = right;
+
+    public bool HasLeft => true;
+
+    public bool HasRight => Right is not null;
+}
