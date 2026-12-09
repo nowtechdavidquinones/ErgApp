@@ -19,8 +19,8 @@ else if (Desk.Stats is BoxStatsResponse stats)
 {
     BoxWeekResponse thisWeek = stats.Weeks[^1];
     <section class="kpis">
-        <div class="card kpi"><p class="kicker">@WebTexts.StatsMembers</p><p class="figure">@stats.Members</p><p class="muted small">@Text.Format(WebTexts.StatsActive, stats.ActiveLast30Days)</p></div>
-        <div class="card kpi"><p class="kicker">@WebTexts.StatsThisWeek</p><p class="figure">@thisWeek.Workouts</p><p class="muted small">@Text.Format(WebTexts.StatsWorkoutsBy, thisWeek.Athletes)</p></div>
+        <div class="card kpi"><p class="kicker">@WebTexts.StatsMembers</p><p class="figure">@stats.Members</p><p class="muted small">@Text.Count(WebTexts.StatsActive, stats.ActiveLast30Days)</p></div>
+        <div class="card kpi"><p class="kicker">@WebTexts.StatsThisWeek</p><p class="figure">@thisWeek.Workouts</p><p class="muted small">@Text.Count(WebTexts.StatsWorkoutsBy, thisWeek.Athletes)</p></div>
         <div class="card kpi"><p class="kicker">@WebTexts.StatsMetersThisWeek</p><p class="figure">@StatsDesk.Meters(thisWeek.Meters)</p><p class="muted small">@Text.Format(WebTexts.StatsAverage, StatsDesk.Meters((long)stats.Weeks.Average(week => week.Meters)))</p></div>
     </section>
 
@@ -54,7 +54,7 @@ else if (Desk.Stats is BoxStatsResponse stats)
                             <td>@position</td>
                             <td><a href="@($"athletes/{athlete.UserId}")">@athlete.DisplayName</a></td>
                             <td>@StatsDesk.Meters(athlete.Meters)</td>
-                            <td class="muted">@Text.Format(WebTexts.StatsWorkouts, athlete.Workouts)</td>
+                            <td class="muted">@Text.Count(WebTexts.StatsWorkouts, athlete.Workouts)</td>
                         </tr>
                     }
                 </tbody>
@@ -76,7 +76,7 @@ else if (Desk.Stats is BoxStatsResponse stats)
                         <tr>
                             <td class="muted">@Format.Day(wod.Day)</td>
                             <td><a href="@($"wods/{wod.WodId}/ranking")">@wod.Title</a></td>
-                            <td>@Text.Format(WebTexts.StatsAthletes, wod.Athletes)</td>
+                            <td>@Text.Count(WebTexts.StatsAthletes, wod.Athletes)</td>
                         </tr>
                     }
                 </tbody>

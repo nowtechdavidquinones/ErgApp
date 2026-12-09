@@ -11,4 +11,15 @@ public static class Localized
     {
         return string.Format(CultureInfo.CurrentCulture, format, arguments);
     }
+
+    /// <summary>
+    /// A count said in words: the text holds the singular and the plural apart with «|» («{0} entreno|{0} entrenos»);
+    /// one takes the first, any other number the second (a text with no «|» is the same for both).
+    /// </summary>
+    public static string Count(string forms, int count)
+    {
+        ArgumentNullException.ThrowIfNull(forms);
+        string[] parts = forms.Split('|');
+        return Format(count == 1 || parts.Length == 1 ? parts[0] : parts[1], count);
+    }
 }

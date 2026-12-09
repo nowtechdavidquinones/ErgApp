@@ -81,6 +81,21 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         {
             Tiles.Add(new LiveFigureTileViewModel(this, figures[index], isLarge: index < 2));
         }
+
+        ArrangeRows();
+    }
+
+    /// <summary>The cards shown, two to a row: those with nothing to show yet (stroke data) leave no hole.</summary>
+    public ObservableCollection<LiveFigureRowViewModel> TileRows { get; } = [];
+
+    private void ArrangeRows()
+    {
+        List<LiveFigureTileViewModel> shown = [.. Tiles.Where(tile => tile.IsShown)];
+        TileRows.Clear();
+        for (int index = 0; index < shown.Count; index += 2)
+        {
+            TileRows.Add(new LiveFigureRowViewModel(shown[index], index + 1 < shown.Count ? shown[index + 1] : null));
+        }
     }
 
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
@@ -89,6 +104,11 @@ public sealed partial class LiveWorkoutViewModel : ObservableObject
         foreach (LiveFigureTileViewModel tile in Tiles)
         {
             tile.Changed(e?.PropertyName);
+        }
+
+        if (e?.PropertyName == nameof(HasStroke))
+        {
+            ArrangeRows();
         }
     }
 

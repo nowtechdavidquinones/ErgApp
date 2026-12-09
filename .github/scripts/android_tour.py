@@ -360,6 +360,35 @@ def plans():
     back()
 
 
+def plan_workout():
+    """Today's plan session (two long rowing pieces): long enough to photograph the workout screen while it runs."""
+    tap_tab("Inicio", "Home")
+    to_top()
+    tap("Empezar", scrolls=2)
+    time.sleep(2)
+    tap("Empezar", scrolls=3)
+    time.sleep(3)
+    tap("Buscar PM5", scrolls=1)
+    time.sleep(4)
+    tap("Elige un PM5", scrolls=2)
+    tap("SIM-ROW", scrolls=0)
+    tap("Empezar", scrolls=1)
+    time.sleep(8)
+    shots_down("34c-directo-tarjetas", pages=2)
+    to_top()
+    for view, name in (("Tabla", "34d-directo-tabla"), ("Ritmo", "34e-directo-ritmo"), ("Técnica", "34f-directo-tecnica")):
+        try:
+            tap(view, scrolls=0)
+            time.sleep(4)
+            shot(name)
+        except LookupError as problem:
+            note(f"no {view} view: {problem}")
+    tap("Tarjetas", scrolls=0)
+    tap("Cancelar entreno", scrolls=8)
+    time.sleep(3)
+    back()
+
+
 def figures():
     tap_tab("Perfil", "Profile")
     tap("Cifras en pantalla", scrolls=8)
@@ -404,6 +433,7 @@ step("home signed in", lambda: (tap_tab("Inicio", "Home"), shots_down("30-inicio
 step("wod", do_the_wod)
 step("wod after", lambda: (tap_tab("Inicio", "Home"), to_top(), tap("Intervalos 2×100"), shots_down("37-wod-con-resultado", pages=3), back()))
 step("plans", plans)
+step("plan workout", plan_workout)
 step("figures on screen", figures)
 step("workouts and editor", editor)
 step("admin", admin_screens)

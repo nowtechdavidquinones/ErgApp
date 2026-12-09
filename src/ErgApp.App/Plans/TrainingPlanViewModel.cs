@@ -150,7 +150,7 @@ public sealed partial class TrainingPlanViewModel : ObservableObject
         _plan = plan;
         Name = plan.Name;
         Description = plan.Description ?? string.Empty;
-        Facts = Localized.Format(AppResources.PlanFactsFollowing, plan.Weeks, plan.Sessions.Count, plan.Athletes);
+        Facts = string.Join(" · ", Localized.Count(AppResources.PlanWeeksCount, plan.Weeks), Localized.Count(AppResources.PlanSessionsCount, plan.Sessions.Count), Localized.Count(AppResources.PlanFollowersCount, plan.Athletes));
         IsMine = plan.MyStart is not null;
         OnPropertyChanged(nameof(IsNotMine));
         MineText = plan.MyStart is not DateOnly start ? string.Empty

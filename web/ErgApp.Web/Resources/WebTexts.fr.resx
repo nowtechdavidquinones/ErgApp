@@ -444,8 +444,8 @@
   <data name="PlanDuplicateNextDay" xml:space="preserve"><value>Dupliquer au lendemain</value></data>
   <data name="PlanEdit" xml:space="preserve"><value>Plan</value></data>
   <data name="PlanEditorHint" xml:space="preserve"><value>Jusqu'à deux séances par jour ; les jours sans séance sont des jours de repos. Rien ne change pour les athlètes avant d'enregistrer.</value></data>
-  <data name="PlanFacts" xml:space="preserve"><value>{0} semaines · {1} séances · {2} le suivent</value></data>
   <data name="PlanFinished" xml:space="preserve"><value>Terminé</value></data>
+  <data name="PlanFollowersCount" xml:space="preserve"><value>{0} le suit|{0} le suivent</value></data>
   <data name="PlanForTime" xml:space="preserve"><value>Pour le temps</value></data>
   <data name="PlanGroupCardio" xml:space="preserve"><value>Cardio</value></data>
   <data name="PlanGroupCore" xml:space="preserve"><value>Gainage</value></data>
@@ -474,6 +474,7 @@
   <data name="PlanSessionDone" xml:space="preserve"><value>OK</value></data>
   <data name="PlanSessionOf" xml:space="preserve"><value>{0}, semaine {1}</value></data>
   <data name="PlanSessionProblem" xml:space="preserve"><value>Semaine {0}, {1} : {2}</value></data>
+  <data name="PlanSessionsCount" xml:space="preserve"><value>{0} séance|{0} séances</value></data>
   <data name="PlanSessionsPastEnd" xml:space="preserve"><value>Il y a des séances après la semaine {0} : retirez-les ou ajoutez des semaines.</value></data>
   <data name="PlanSki" xml:space="preserve"><value>Ski</value></data>
   <data name="PlanStarted" xml:space="preserve"><value>Début</value></data>
@@ -482,9 +483,10 @@
   <data name="PlanTargetRepetitions" xml:space="preserve"><value>Répétitions</value></data>
   <data name="PlanTargetTime" xml:space="preserve"><value>Temps (m:ss)</value></data>
   <data name="PlanWeek" xml:space="preserve"><value>Semaine {0}</value></data>
-  <data name="PlanWeekCopied" xml:space="preserve"><value>Semaine {0} copiée vers la semaine {1} : {2} séances. Enregistrez pour la garder.</value></data>
+  <data name="PlanWeekCopied" xml:space="preserve"><value>Semaine {0} copiée vers la semaine {1} : {2}. Enregistrez pour la garder.</value></data>
   <data name="PlanWeekNow" xml:space="preserve"><value>Maintenant</value></data>
   <data name="PlanWeeks" xml:space="preserve"><value>Semaines</value></data>
+  <data name="PlanWeeksCount" xml:space="preserve"><value>{0} semaine|{0} semaines</value></data>
   <data name="PlanWeeksRange" xml:space="preserve"><value>Un plan dure de 1 à 12 semaines.</value></data>
   <data name="PlansHint" xml:space="preserve"><value>Un plan, ce sont quelques semaines de séances. Les athlètes s'y inscrivent depuis l'app, choisissent le lundi où ils commencent et voient la séance du jour sur leur accueil.</value></data>
   <data name="PlansNone" xml:space="preserve"><value>Pas encore de plan. Écrivez le premier : quatre semaines de base, un bloc 2k…</value></data>
@@ -616,8 +618,8 @@
   <data name="SegmentRest" xml:space="preserve"><value>Repos après</value></data>
   <data name="SegmentSecondsOver2k" xml:space="preserve"><value>Secondes par rapport à leur 2000 m</value></data>
   <data name="SegmentWhat" xml:space="preserve"><value>Quoi</value></data>
-  <data name="StatsActive" xml:space="preserve"><value>{0} se sont entraînés ces 30 derniers jours</value></data>
-  <data name="StatsAthletes" xml:space="preserve"><value>{0} athlètes</value></data>
+  <data name="StatsActive" xml:space="preserve"><value>{0} s'est entraîné ces 30 derniers jours|{0} se sont entraînés ces 30 derniers jours</value></data>
+  <data name="StatsAthletes" xml:space="preserve"><value>{0} athlète|{0} athlètes</value></data>
   <data name="StatsAverage" xml:space="preserve"><value>moyenne sur 12 semaines : {0}</value></data>
   <data name="StatsHistoryTitle" xml:space="preserve"><value>Historique d'un athlète</value></data>
   <data name="StatsMembers" xml:space="preserve"><value>Membres</value></data>
@@ -631,8 +633,8 @@
   <data name="StatsWeeksHint" xml:space="preserve"><value>Les 12 dernières semaines, celle-ci en rouge. Seul ce que les athlètes partagent avec le box compte.</value></data>
   <data name="StatsWeeksTitle" xml:space="preserve"><value>Mètres par semaine</value></data>
   <data name="StatsWodsTitle" xml:space="preserve"><value>WOD des quatre dernières semaines</value></data>
-  <data name="StatsWorkouts" xml:space="preserve"><value>{0} séances</value></data>
-  <data name="StatsWorkoutsBy" xml:space="preserve"><value>par {0} athlètes</value></data>
+  <data name="StatsWorkouts" xml:space="preserve"><value>{0} séance|{0} séances</value></data>
+  <data name="StatsWorkoutsBy" xml:space="preserve"><value>par {0} athlète|par {0} athlètes</value></data>
   <data name="SuspicionBadSignature" xml:space="preserve"><value>La signature du téléphone ne correspond pas au résultat</value></data>
   <data name="SuspicionHeartRate" xml:space="preserve"><value>Fréquence max sous la moyenne</value></data>
   <data name="SuspicionMaximumWatts" xml:space="preserve"><value>Watts max sous la moyenne</value></data>

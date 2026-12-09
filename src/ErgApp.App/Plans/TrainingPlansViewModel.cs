@@ -77,7 +77,7 @@ public sealed partial class TrainingPlanRowViewModel(CloudTrainingPlanSummary pl
 {
     public string Name => plan.Name;
 
-    public string Facts { get; } = Localized.Format(AppResources.PlanFacts, plan.Weeks, plan.Sessions);
+    public string Facts { get; } = $"{Localized.Count(AppResources.PlanWeeksCount, plan.Weeks)} · {Localized.Count(AppResources.PlanSessionsCount, plan.Sessions)}";
 
     public bool IsMine => plan.MyStart is not null;
 

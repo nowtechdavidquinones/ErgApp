@@ -201,30 +201,53 @@
                             </VerticalStackLayout>
                         </Grid>
                         <Label Text="{Binding Live.PaceLabel}" Style="{StaticResource Overline}" IsVisible="{Binding Live.IsManual}" />
-                        <!-- The figures the athlete chose (Settings › Figures on screen), two to a row, the first two large. -->
-                        <FlexLayout Wrap="Wrap" JustifyContent="SpaceBetween" Margin="0,0,0,-10" BindableLayout.ItemsSource="{Binding Live.Tiles}" IsVisible="{Binding Live.IsOnMachine}">
+                        <!-- The figures the athlete chose (Profile › Figures on screen), two to a row, the first two large. -->
+                        <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Live.TileRows}" IsVisible="{Binding Live.IsOnMachine}">
                             <BindableLayout.ItemTemplate>
-                                <DataTemplate x:DataType="workout:LiveFigureTileViewModel">
-                                    <Border Style="{StaticResource Card}" Padding="14,12" FlexLayout.Basis="48.5%" Margin="0,0,0,10" IsVisible="{Binding IsShown}">
-                                        <Border.Triggers>
-                                            <MultiTrigger TargetType="Border">
-                                                <MultiTrigger.Conditions>
-                                                    <BindingCondition Binding="{Binding IsStrokeRate}" Value="True" />
-                                                    <BindingCondition Binding="{Binding Guides.IsRateOff}" Value="True" />
-                                                </MultiTrigger.Conditions>
-                                                <Setter Property="BackgroundColor" Value="{StaticResource WaitAmber}" />
-                                            </MultiTrigger>
-                                        </Border.Triggers>
-                                        <VerticalStackLayout Spacing="2">
-                                            <Label Text="{Binding Label}" Style="{StaticResource Overline}" />
-                                            <Label Text="{Binding Value}" Style="{StaticResource FigureLarge}" IsVisible="{Binding IsLarge}" />
-                                            <Label Text="{Binding Value}" Style="{StaticResource Figure}" IsVisible="{Binding IsSmall}" />
-                                            <Label Text="{Binding Guides.HeartRateZoneText}" Style="{StaticResource Hint}" FontFamily="BarlowSemiBold" IsVisible="{Binding IsHeartRate}" />
-                                        </VerticalStackLayout>
-                                    </Border>
+                                <DataTemplate x:DataType="workout:LiveFigureRowViewModel">
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                    <ContentView Grid.Column="0" BindingContext="{Binding Left}" IsVisible="{Binding HasLeft}">
+                                        <Border x:DataType="workout:LiveFigureTileViewModel" Style="{StaticResource Card}" Padding="14,12">
+                                            <Border.Triggers>
+                                                <MultiTrigger TargetType="Border">
+                                                    <MultiTrigger.Conditions>
+                                                        <BindingCondition Binding="{Binding IsStrokeRate}" Value="True" />
+                                                        <BindingCondition Binding="{Binding Guides.IsRateOff}" Value="True" />
+                                                    </MultiTrigger.Conditions>
+                                                    <Setter Property="BackgroundColor" Value="{StaticResource WaitAmber}" />
+                                                </MultiTrigger>
+                                            </Border.Triggers>
+                                            <VerticalStackLayout Spacing="2">
+                                                <Label Text="{Binding Label}" Style="{StaticResource Overline}" />
+                                                <Label Text="{Binding Value}" Style="{StaticResource FigureLarge}" IsVisible="{Binding IsLarge}" />
+                                                <Label Text="{Binding Value}" Style="{StaticResource Figure}" IsVisible="{Binding IsSmall}" />
+                                                <Label Text="{Binding Guides.HeartRateZoneText}" Style="{StaticResource Hint}" FontFamily="BarlowSemiBold" IsVisible="{Binding IsHeartRate}" />
+                                            </VerticalStackLayout>
+                                        </Border>
+                                    </ContentView>
+                                    <ContentView Grid.Column="1" BindingContext="{Binding Right}" IsVisible="{Binding HasRight}">
+                                        <Border x:DataType="workout:LiveFigureTileViewModel" Style="{StaticResource Card}" Padding="14,12">
+                                            <Border.Triggers>
+                                                <MultiTrigger TargetType="Border">
+                                                    <MultiTrigger.Conditions>
+                                                        <BindingCondition Binding="{Binding IsStrokeRate}" Value="True" />
+                                                        <BindingCondition Binding="{Binding Guides.IsRateOff}" Value="True" />
+                                                    </MultiTrigger.Conditions>
+                                                    <Setter Property="BackgroundColor" Value="{StaticResource WaitAmber}" />
+                                                </MultiTrigger>
+                                            </Border.Triggers>
+                                            <VerticalStackLayout Spacing="2">
+                                                <Label Text="{Binding Label}" Style="{StaticResource Overline}" />
+                                                <Label Text="{Binding Value}" Style="{StaticResource FigureLarge}" IsVisible="{Binding IsLarge}" />
+                                                <Label Text="{Binding Value}" Style="{StaticResource Figure}" IsVisible="{Binding IsSmall}" />
+                                                <Label Text="{Binding Guides.HeartRateZoneText}" Style="{StaticResource Hint}" FontFamily="BarlowSemiBold" IsVisible="{Binding IsHeartRate}" />
+                                            </VerticalStackLayout>
+                                        </Border>
+                                    </ContentView>
+                                    </Grid>
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
-                        </FlexLayout>
+                        </VerticalStackLayout>
                         <Button Text="{x:Static strings:AppResources.LiveFiguresChoose}" Style="{StaticResource TextButton}" Command="{Binding ChooseFiguresCommand}" IsVisible="{Binding Live.IsWaitingToStart}" HorizontalOptions="Center" />
                     </VerticalStackLayout>
                     <VerticalStackLayout Spacing="10" IsVisible="{Binding Live.IsTechniqueView}">
